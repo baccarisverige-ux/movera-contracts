@@ -25,7 +25,8 @@ sch = spec['components']['schemas']
 assert sch['RiderAppConfig']['properties']['features']['properties']['pin']['type'] == 'boolean', 'features.pin stays a boolean'
 assert 'pickupPin.required' in sch['RiderAppConfig']['properties']['features']['properties']['pin']['description'], 'features.pin source'
 assert sch['Rider']['properties']['safety'] == {'$ref': '#/components/schemas/RiderSafety'}, 'Rider.safety'
-assert sch['RiderSafety']['required'] == ['pinAlways'] and sch['RiderSafety']['additionalProperties'] is False, 'RiderSafety'
+# v0.18.185 (shareTripV3.preferences) adds tripShare and tripShareAuto; pinAlways stays required.
+assert sch['RiderSafety']['required'][0] == 'pinAlways' and sch['RiderSafety']['additionalProperties'] is False, 'RiderSafety'
 assert sch['RiderProfileUpdate']['properties']['safety'] == {'$ref': '#/components/schemas/RiderSafetyUpdate'}, 'update safety'
 assert 'safety' not in sch['RiderProfileUpdate'].get('required', []), 'safety optional'
 assert sch['TripProjection']['properties']['pinSource']['enum'] == g['sources'], 'pinSource'

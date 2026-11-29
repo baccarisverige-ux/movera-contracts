@@ -20,7 +20,8 @@ assert 'v0.18.181' in spec['components']['schemas']['Driver']['properties']['off
 md = open('CONTRACT.md', encoding='utf-8').read()
 ch = open('CHANGELOG.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']), 'title'
-assert 'v0.18.181 (job 0.18.177, trip radar hold' in md and '**v0.18.181 (reverses' in md, 'notes'
+# v0.18.185 moved the v0.18.181 note word for word to CHANGELOG.md (Rule 25); either file holds it.
+assert 'v0.18.181 (job 0.18.177, trip radar hold' in md + ch and '**v0.18.181 (reverses' in md, 'notes'
 for v in ('0.18.171', '0.18.170'):
     assert '\nv%s (' % v not in md and '\nv%s (' % v in ch, v + ' note moved'
 assert md.count('\n') <= 1500, 'CONTRACT.md at most 1500 lines'
