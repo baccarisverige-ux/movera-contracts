@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""v0.18.187 (diagnostic trace, the bug log; owner 2026-11-29): contract.json#diagnosticTrace, openapi part 2020,
+fixtures/diagnostic_trace.json, the CONTRACT.md note and the v0.18.181 note moved word for word to CHANGELOG.md
+(Rule 21 / Rule 25). Run by scripts/verify.sh from the repository root (own file, Rule 25)."""
+import json, re, yaml
+c = json.load(open('contract.json'))
+assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 187), 'version'
+d = c['diagnosticTrace']
+assert d['since'] == '0.18.187' and d['bufferSize'] == 300 and d['suspiciousResumeMs'] == 5000, 'numbers'
+for a in ('app', 'screen', 'action', 'online', 'sound', 'push', 'realtime', 'ride', 'net', 'perm'):
+    assert a in d['areas'], a
+for n in ('quote', 'book', 'search', 'offer_shown', 'accept', 'decline', 'arrived', 'pin', 'start', 'stop', 'end', 'pay_in_car', 'rating', 'cancel', 'upgrade', 'raise_price', 'no_show', 'scheduled'):
+    assert n in d['areas']['ride'], n
+assert set(d['triggers']) == {'error', 'suspicious', 'switch'}, 'triggers'
+assert 'No names, phone numbers, e-mails, free text' in d['privacy'] and 'coordinates' in d['privacy'], 'privacy'
+assert 'trace_summary' in d['server'] and 'keepDays (1-30, default 30)' in d['server'] and 'enabled (default true)' in d['server'], 'server'
+for k, v in d['texts'].items():
+    assert set(v) == {'sv', 'fr', 'en'}, k
+o = yaml.safe_load(open('openapi.yaml'))
+for p in ('/telemetry/traces', '/telemetry/trace-switch', '/admin/traces', '/admin/traces/{traceId}', '/admin/traces/settings', '/admin/traces/switches/{actor}/{subjectId}'):
+    assert p in o['paths'], p
+assert o['components']['schemas']['TelemetryTrace']['properties']['events']['maxItems'] == 300
+f = json.load(open('fixtures/diagnostic_trace.json'))
+assert len(f['cases']) >= 8 and len(f['suspicious']) >= 4, 'fixture'
+tok = re.compile(d['tokenPattern'])
+for case in f['cases']:
+    if case['out']:
+        for v in case['out']['f'].values():
+            assert isinstance(v, (bool, int)) or tok.fullmatch(v), v
+md = open('CONTRACT.md', encoding='utf-8').read()
+ch = open('CHANGELOG.md', encoding='utf-8').read()
+assert md.startswith('# Movera shared contract v' + c['version']), 'title'
+assert d['note'] in md + ch, 'note'
+assert md.count('\n') <= 1500, 'CONTRACT.md at most 1500 lines'
+assert '\nv0.18.181 (job 0.18.177' in ch and '\nv0.18.181 (job 0.18.177' not in md, 'v0.18.181 note in CHANGELOG.md only'
+print('v0.18.187 diagnosticTrace ok')
