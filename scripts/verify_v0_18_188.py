@@ -38,3 +38,10 @@ assert ss['default'] == 30 and ss['minimum'] == 1 and ss['maximum'] == 365, 'set
 assert 'followUpDueAt' in spec['components']['schemas']['SupportTicket']['properties']
 assert 'followUp' in spec['components']['schemas']['SupportTicket']['properties']['late']['properties']
 print('v0.18.188 deletion follow-up deadline ok')
+# Owner 2026-11-29: reactivation within the erase window (driver only).
+r = d['reactivation']
+assert 'eraseAfterDays' in r and 'reactivated: true' in r and 'Riders: unchanged' in r and 'migration 0149' in r
+assert spec['components']['schemas']['DeletedAccount']['properties']['status']['enum'] == ['closed', 'erased', 'reactivated']
+assert 'reactivatedAt' in spec['components']['schemas']['DeletedAccount']['properties']
+assert 'reactivated' in spec['components']['schemas']['AuthTokens']['properties']
+print('v0.18.188 driver reactivation ok')
