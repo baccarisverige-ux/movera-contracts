@@ -28,3 +28,13 @@ assert md.count('\n') <= 1500, 'CONTRACT.md at most 1500 lines'
 assert '\nv0.18.184 (SMS company Infobip first' in ch and '\nv0.18.184 (' not in md, 'v0.18.184 note in CHANGELOG.md only'
 assert 'the v0.18.184 note moved in v0.18.188' in md, 'pointer'
 print('v0.18.188 deletionFollowUp ok')
+# Owner 2026-11-29 "Yes, 30 days alert": the deadline setting, the overdue mark and the alert kind.
+assert c['supportDesk']['settings']['defaults']['deletionFollowUpDays'] == 30, 'deadline default 30'
+assert c['alertDesk']['kindGroups']['deletion_follow_up'] == 'riders'
+assert c['alertDesk']['serverDetection']['kindDefaults']['deletion_follow_up']['level'] == 'important'
+assert '30 days alert' in d['deadline'] and 'never blocks or undoes' in d['deadline']
+ss = spec['components']['schemas']['SupportSettings']['properties']['deletionFollowUpDays']
+assert ss['default'] == 30 and ss['minimum'] == 1 and ss['maximum'] == 365, 'setting 1-365, default 30'
+assert 'followUpDueAt' in spec['components']['schemas']['SupportTicket']['properties']
+assert 'followUp' in spec['components']['schemas']['SupportTicket']['properties']['late']['properties']
+print('v0.18.188 deletion follow-up deadline ok')
