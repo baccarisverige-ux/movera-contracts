@@ -13,7 +13,7 @@ for n in ('quote', 'book', 'search', 'offer_shown', 'accept', 'decline', 'arrive
     assert n in d['areas']['ride'], n
 assert set(d['triggers']) == {'error', 'suspicious', 'switch'}, 'triggers'
 assert 'No names, phone numbers, e-mails, free text' in d['privacy'] and 'coordinates' in d['privacy'], 'privacy'
-assert 'trace_summary' in d['server'] and 'keepDays (1-30, default 30)' in d['server'] and 'enabled (default true)' in d['server'], 'server'
+assert 'trace_summary' in d['server'] and 'keepDays (1-30, default 30)' in d['server'] and 'enabled (the master switch, default true), apps { driver, rider, admin }' in d['server'], 'server'
 for k, v in d['texts'].items():
     assert set(v) == {'sv', 'fr', 'en'}, k
 o = yaml.safe_load(open('openapi.yaml'))
@@ -33,4 +33,9 @@ assert md.startswith('# Movera shared contract v' + c['version']), 'title'
 assert d['note'] in md + ch, 'note'
 assert md.count('\n') <= 1500, 'CONTRACT.md at most 1500 lines'
 assert '\nv0.18.181 (job 0.18.177' in ch and '\nv0.18.181 (job 0.18.177' not in md, 'v0.18.181 note in CHANGELOG.md only'
+assert d['areas']['error'] == ['window_error', 'unhandled_rejection', 'render_error', 'api_error'], 'admin error area'
+assert 'app = admin' in d['admin_panel'] and 'never its message or stack' in d['admin_panel'], 'admin panel'
+assert 'admin' in o['components']['schemas']['TelemetryTrace']['properties']['app']['enum'], 'admin app'
+assert 'Rider app | Driver app | Admin panel' in d['separation'] and 'errorId' in d['separation'], 'separation'
+assert set(o['components']['schemas']['AdminTraceSettings']['properties']['apps']['properties']) == {'driver', 'rider', 'admin'}, 'per-app switch'
 print('v0.18.187 diagnosticTrace ok')
