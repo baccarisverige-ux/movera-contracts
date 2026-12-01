@@ -24994,6 +24994,8 @@ components:
             a trip booked before v0.18.182 with pinRequired reads ''zone''.'
         upgrade:
           $ref: '#/components/schemas/TripUpgrade'
+        leg:
+          $ref: '#/components/schemas/TripLeg'
     DriverSilentAlert:
       type: object
       description: 'v0.7.0: documents the server''s alert of 2026-10-26: no position for 30 min with the rider on board; the
@@ -25255,6 +25257,15 @@ components:
             the decoded Quote.routePolyline as the trip line and hide the "Approximate route" badge. Without it (estimate,
             an older server, an empty or broken line) they keep the straight line through the stops and the badge (fallback).
             The waiting-for-driver and on-trip maps are unchanged.'
+        pickupEtaSeconds:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: 'v0.18.194 (contract.json#routeEtaEverywhere): Quote.pickupEtaSeconds: seconds for the nearest free
+            online driver of the category to reach the pickup (the dispatch road estimate, no Google call per candidate);
+            null with no driver online and on a booked ride. Select ride and Finding show it as "N min" (never a constant);
+            arrive-by = now + pickupEtaSeconds + tripSeconds.'
     RouteQuote:
       type: object
       description: 'Price for a route change after request; apply with PATCH /trips/{tripId}. Priced from the booking (owner
@@ -39798,6 +39809,33 @@ components:
               minLength: 1
               description: Google encoded polyline (precision 5).
           additionalProperties: false
+        legVersion:
+          type: integer
+          minimum: 0
+          description: 'v0.18.194 (contract.json#routeEtaEverywhere): TripEta.legVersion (every location event, every viewer,
+            and the stored trip ETA): the leg.version the ETA follows (0 = no stored route). A client whose leg.version differs
+            re-reads the trip; there is no "sent once" event any more (TripEta.legRoute on the rider copy stays for older
+            apps).'
+        nextStop:
+          type: object
+          description: 'v0.18.194 (contract.json#routeEtaEverywhere): TripEta.nextStop {index, etaSeconds, distanceMeters}
+            (to the drop-off through stops): the next stop not yet visited, measured along the stored route from the car at
+            the route''s average speed; absent with no stored route or when the stop is off it.'
+          required:
+          - index
+          - etaSeconds
+          - distanceMeters
+          properties:
+            index:
+              type: integer
+              minimum: 0
+            etaSeconds:
+              type: integer
+              minimum: 0
+            distanceMeters:
+              type: integer
+              minimum: 0
+          additionalProperties: false
     WaitingRuleOverride:
       type: object
       description: 'v0.18.8: DriverAppConfig.waiting (Admin › Dispatch › Waiting at pickup, per zone): farPickup { on, km,
@@ -46903,4 +46941,53 @@ components:
           minimum: 1
           maximum: 168
           description: Default trace_settings.defaultHours.
+      additionalProperties: false
+    TripLeg:
+      type: object
+      description: 'v0.18.194 (contract.json#routeEtaEverywhere): TripProjection.leg (route-eta-2026-12-01, Fable single-source
+        design): {legId, target, polyline, meters, seconds, source, version, computedAt}: the stored Google route of the leg
+        under way (trips.eta_route), the SAME object on the trip reads of the rider (GET /trips/{tripId}, GET /rider/trips/active),
+        the driver (GET /trips/{tripId}) and the admin (GET /admin/trips/{tripId}); never in events, lists or command answers;
+        absent with no stored route (then no line is drawn). version = computedAt in whole seconds; legId = tripId:target:version.'
+      required:
+      - legId
+      - target
+      - polyline
+      - meters
+      - seconds
+      - source
+      - version
+      - computedAt
+      properties:
+        legId:
+          type: string
+          description: tripId:target:version.
+        target:
+          type: string
+          enum:
+          - pickup
+          - dropoff
+          description: pickup or dropoff.
+        polyline:
+          type: string
+          minLength: 1
+          description: Google encoded polyline (precision 5).
+        meters:
+          type: integer
+          minimum: 0
+        seconds:
+          type: integer
+          minimum: 0
+        source:
+          type: string
+          enum:
+          - google
+          description: google.
+        version:
+          type: integer
+          minimum: 1
+          description: computedAt in whole seconds; a new route = a higher version.
+        computedAt:
+          type: string
+          format: date-time
       additionalProperties: false

@@ -12,3 +12,21 @@ for _f in ("routePolyline", "legRoute"):
     S["TripProjection"]["properties"][_f]["description"] += " " + _V194 + _RE194["adminRead"]
 S["GoogleRoutesBudget"]["properties"]["quotesPerDay"]["description"] += " " + _V194 + "default 1000."
 S["GoogleRoutesBudget"]["properties"]["roadLinesPerDay"]["description"] += " " + _V194 + "default 1000."
+# The leg object, the leg version on every location event, the next-stop ETA and the quote's pickup ETA.
+assert "TripLeg" not in S, "TripLeg exists before v0.18.194"
+S["TripLeg"] = obj(OrderedDict([
+    ("legId", s("tripId:target:version.")),
+    ("target", s("pickup or dropoff.", enum=["pickup", "dropoff"])),
+    ("polyline", s("Google encoded polyline (precision 5).", minLength=1)),
+    ("meters", i(minimum=0)),
+    ("seconds", i(minimum=0)),
+    ("source", s("google.", enum=["google"])),
+    ("version", i("computedAt in whole seconds; a new route = a higher version.", minimum=1)),
+    ("computedAt", s(format="date-time")),
+]), ["legId", "target", "polyline", "meters", "seconds", "source", "version", "computedAt"], _V194 + _RE194["legObject"], addl=False)
+S["TripProjection"]["properties"]["leg"] = ref("TripLeg")
+S["TripEta"]["properties"]["legVersion"] = i(_V194 + _RE194["legVersion"], minimum=0)
+S["TripEta"]["properties"]["nextStop"] = obj(OrderedDict([
+    ("index", i(minimum=0)), ("etaSeconds", i(minimum=0)), ("distanceMeters", i(minimum=0)),
+]), ["index", "etaSeconds", "distanceMeters"], _V194 + _RE194["nextStop"], addl=False)
+S["Quote"]["properties"]["pickupEtaSeconds"] = {**i(_V194 + _RE194["pickupEta"], minimum=0), "type": ["integer", "null"]}

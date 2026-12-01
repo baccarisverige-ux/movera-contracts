@@ -20,4 +20,10 @@ md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']), 'title'
 assert '\nv0.18.194 (route + ETA everywhere' in md
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
+for k in ('legObject', 'legVersion', 'nextStop', 'pickupEta', 'arriveBy', 'history'):
+    assert isinstance(f[k], str) and f[k], k
+assert sc['TripProjection']['properties']['leg'] == {'$ref': '#/components/schemas/TripLeg'}
+assert set(sc['TripLeg']['required']) == {'legId', 'target', 'polyline', 'meters', 'seconds', 'source', 'version', 'computedAt'}
+assert 'legVersion' in sc['TripEta']['properties'] and 'nextStop' in sc['TripEta']['properties']
+assert sc['Quote']['properties']['pickupEtaSeconds']['type'] == ['integer', 'null']
 print('v0.18.194 ok')
