@@ -12992,6 +12992,7 @@
     "nextStop": "TripEta.nextStop {index, etaSeconds, distanceMeters} (to the drop-off through stops): the next stop not yet visited, measured along the stored route from the car at the route's average speed; absent with no stored route or when the stop is off it.",
     "pickupEta": "Quote.pickupEtaSeconds: seconds for the nearest free online driver of the category to reach the pickup (the dispatch road estimate, no Google call per candidate); null with no driver online and on a booked ride. Select ride and Finding show it as \"N min\" (never a constant); arrive-by = now + pickupEtaSeconds + tripSeconds.",
     "arriveBy": "One arrive-by formula on every screen: the server ETA's at + etaSeconds (the rider shows etaSeconds aged by now - at); before booking now + pickupEtaSeconds + tripSeconds; a booked ride's drop-off = pickup time + the quote's tripSeconds.",
-    "history": "GET /trips/{tripId}/path: with no driven trace the planned line is the trip's stored quote route (trips.route_polyline) when it has more than two points, never a straight join."
+    "history": "GET /trips/{tripId}/path: with no driven trace the planned line is the trip's stored quote route (trips.route_polyline) when it has more than two points, never a straight join.",
+    "tripSeconds": "TripProjection.tripSeconds (same trip reads as leg): the booked trip time pickup to drop-off from the quote route (trips.duration_seconds). Waiting for driver arrive-by = the pickup ETA (at + etaSeconds) + tripSeconds; on trip arrive-by = at + etaSeconds. Never a local estimate."
   }
 }

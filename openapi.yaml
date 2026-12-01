@@ -24996,6 +24996,12 @@ components:
           $ref: '#/components/schemas/TripUpgrade'
         leg:
           $ref: '#/components/schemas/TripLeg'
+        tripSeconds:
+          type: integer
+          minimum: 1
+          description: 'v0.18.194 (contract.json#routeEtaEverywhere): TripProjection.tripSeconds (same trip reads as leg):
+            the booked trip time pickup to drop-off from the quote route (trips.duration_seconds). Waiting for driver arrive-by
+            = the pickup ETA (at + etaSeconds) + tripSeconds; on trip arrive-by = at + etaSeconds. Never a local estimate.'
     DriverSilentAlert:
       type: object
       description: 'v0.7.0: documents the server''s alert of 2026-10-26: no position for 30 min with the rider on board; the

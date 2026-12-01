@@ -26,4 +26,5 @@ assert sc['TripProjection']['properties']['leg'] == {'$ref': '#/components/schem
 assert set(sc['TripLeg']['required']) == {'legId', 'target', 'polyline', 'meters', 'seconds', 'source', 'version', 'computedAt'}
 assert 'legVersion' in sc['TripEta']['properties'] and 'nextStop' in sc['TripEta']['properties']
 assert sc['Quote']['properties']['pickupEtaSeconds']['type'] == ['integer', 'null']
+assert 'tripSeconds' in sc['TripProjection']['properties'] and f['tripSeconds']
 print('v0.18.194 ok')

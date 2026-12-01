@@ -30,3 +30,4 @@ S["TripEta"]["properties"]["nextStop"] = obj(OrderedDict([
     ("index", i(minimum=0)), ("etaSeconds", i(minimum=0)), ("distanceMeters", i(minimum=0)),
 ]), ["index", "etaSeconds", "distanceMeters"], _V194 + _RE194["nextStop"], addl=False)
 S["Quote"]["properties"]["pickupEtaSeconds"] = {**i(_V194 + _RE194["pickupEta"], minimum=0), "type": ["integer", "null"]}
+S["TripProjection"]["properties"]["tripSeconds"] = i(_V194 + _RE194["tripSeconds"], minimum=1)
