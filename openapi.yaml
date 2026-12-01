@@ -1,11 +1,11 @@
-# Movera API v0.18.193 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.194 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.193
+  version: 0.18.194
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.193 in this folder; this file must agree with them.
+    v0.18.194 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.193
+  version: 0.18.194
   source: contract.json
 paths:
   /auth/otp/request:
@@ -5862,6 +5862,10 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+      description: ' v0.18.194 (contract.json#routeEtaEverywhere): GET /admin/trips/{tripId} (the admin trip read only; never
+        the list, events or command answers) carries TripProjection.routePolyline (the booked Google route) and TripProjection.legRoute
+        (the current leg''s stored Google route, re-routes included) when the trip has them; the admin trip map draws them
+        (planned line and driver-to-pickup line) and never a straight join. 0 Google calls.'
   /admin/trips/{tripId}/cancel:
     post:
       operationId: adminCancelTrip
@@ -10886,7 +10890,14 @@ paths:
       summary: Road route between two points (Movera OSRM)
       description: 'No route → 404 not_found (reason no_route); the app then draws a straight line. lat / lng as everywhere
         else. v0.18.41 §66: No road route: the answer is the straight line through every point, [from, ...via, to], never
-        from -> to when there are stops.'
+        from -> to when there are stops. v0.18.194 (contract.json#routeEtaEverywhere): POST /routes (from v0.18.194): with
+        a Google router the road line is asked from Google, counted on the road-line share of the daily budget (contract.json#googleRoadLines.dailyBudget),
+        cached per leg (points rounded to 4 decimals) for 30 minutes; provider google. Over the budget or with Google failing:
+        the straight estimate as before (two points, provider estimate), which the apps never draw. Every map in the rider
+        app, the driver app and the admin panel draws a route only when it has MORE than two points (a road line). A line
+        of two points or fewer (the straight estimate, source estimate, or a straight join of the stops) is never drawn: no
+        line until the road line is there, or the last real road line kept and marked approximate. The driven GPS trace (admin)
+        is real and is drawn as it is.'
       tags:
       - Maps
       x-actor:
@@ -24930,7 +24941,11 @@ components:
             or settled, rating pending) opens Ride completed, the same screen a cold restore shows (never treated as the rider''s
             cancel, never kept in History as cancelled); any other terminal status shows its end sheet. A cancel the server
             refuses (409 invalid_transition) on a tripStatus.driverAssigned or completed trip moves the rider on the same
-            way and never starts the search again.'
+            way and never starts the search again. v0.18.194 (contract.json#routeEtaEverywhere): GET /admin/trips/{tripId}
+            (the admin trip read only; never the list, events or command answers) carries TripProjection.routePolyline (the
+            booked Google route) and TripProjection.legRoute (the current leg''s stored Google route, re-routes included)
+            when the trip has them; the admin trip map draws them (planned line and driver-to-pickup line) and never a straight
+            join. 0 Google calls.'
         legRoute:
           type: object
           description: 'v0.18.170 (contract.json#riderLegRouteLine): TripProjection.legRoute {target, polyline}: the stored
@@ -24948,7 +24963,11 @@ components:
             per trip, contract.json#liveTraffic.calls). POST /routes is unchanged. Waiting for driver draws legRoute (target
             pickup) as the driver-to-pickup line; the on-trip map draws legRoute (target dropoff) when sent, else TripProjection.routePolyline,
             else the road-route request (POST /routes) as before. A legRoute whose target is not the screen''s leg is not
-            drawn. Movera colours only (#12201C, #2FBF5B).'
+            drawn. Movera colours only (#12201C, #2FBF5B). v0.18.194 (contract.json#routeEtaEverywhere): GET /admin/trips/{tripId}
+            (the admin trip read only; never the list, events or command answers) carries TripProjection.routePolyline (the
+            booked Google route) and TripProjection.legRoute (the current leg''s stored Google route, re-routes included)
+            when the trip has them; the admin trip map draws them (planned line and driver-to-pickup line) and never a straight
+            join. 0 Google calls.'
           required:
           - target
           - polyline
@@ -32497,6 +32516,16 @@ components:
                     or by the first ETA tick, whichever comes first; the other follows the stored route) and the rest for
                     re-routes and ETA re-calls (off the route, behind). The rider''s maps add 0 calls. POST /routes is unchanged
                     (estimate). 1 to 4, default 4.'
+                reroutesPerTrip:
+                  type: integer
+                  minimum: 0
+                  maximum: 20
+                  description: 'v0.18.194 (contract.json#routeEtaEverywhere): DispatchDocument.liveTraffic.roadLines.reroutesPerTrip
+                    (owner 2026-12-01 "More Google calls"): re-route Google calls a trip may use on top of maxCallsPerTrip
+                    (quote + pickup stay as before). Integer 0 to 20, default 8, per zone or country Standard; the trip cap
+                    = maxCallsPerTrip + reroutesPerTrip. The daily budget defaults become 1,000 quotes / 1,000 road lines
+                    of 2,000 (the admin sets them on Settings > Google budget; the budget alert is unchanged).'
+                  default: 8
               additionalProperties: false
           additionalProperties: false
         upgradeOffer:
@@ -45644,12 +45673,14 @@ components:
           type: integer
           minimum: 0
           maximum: 100000
-          description: The part kept for prices (quotes), default 1400.
+          description: 'The part kept for prices (quotes), default 1400. v0.18.194 (contract.json#routeEtaEverywhere): default
+            1000.'
         roadLinesPerDay:
           type: integer
           minimum: 0
           maximum: 100000
-          description: 'dailyLimit - quotesPerDay: the part for road lines, default 600.'
+          description: 'dailyLimit - quotesPerDay: the part for road lines, default 600. v0.18.194 (contract.json#routeEtaEverywhere):
+            default 1000.'
         today:
           type: object
           required:
