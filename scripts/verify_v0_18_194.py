@@ -31,4 +31,5 @@ assert 'pickupEtaSeconds' not in sc['Quote'].get('required', []) and 'three or m
 assert sc['RoadRoute']['properties']['points']['minItems'] == 0 and 'estimate' in sc['TripPath']['properties']['source']['enum']
 assert f['oldApps'] and f['pickupEtaSource'] and f['rerouteTiming'] and 'stop' in f['navigationMatch']
 assert '1,400' not in c['googleRoadLines']['dailyBudget'] and 'never calls Google' not in c['liveTraffic']['navigation']
+assert 'PRICES share' in f['postRoutes'] and 'road-line share of the daily budget' not in f['note'] and 'else the straight line' not in c['googleRoadLines']['navigation'] and 'RE-ROUTES only' in f['reroutes']
 print('v0.18.194 ok')
