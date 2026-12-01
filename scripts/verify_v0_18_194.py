@@ -28,4 +28,5 @@ assert 'legVersion' in sc['TripEta']['properties'] and 'nextStop' in sc['TripEta
 assert sc['Quote']['properties']['pickupEtaSeconds']['type'] == ['integer', 'null']
 assert 'tripSeconds' in sc['TripProjection']['properties'] and f['tripSeconds']
 assert 'pickupEtaSeconds' in sc['Quote']['required'] and 'three or more' in f['neverStraight'] and 'SEPARATE' in f['reroutes'] and f['navigationMatch']
+assert sc['RoadRoute']['properties']['points']['minItems'] == 0 and 'estimate' in sc['TripPath']['properties']['source']['enum']
 print('v0.18.194 ok')

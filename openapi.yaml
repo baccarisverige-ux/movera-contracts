@@ -33169,15 +33169,24 @@ components:
           enum:
           - driven
           - planned
+          - estimate
           description: 'driven: thinned from the trip''s GPS trace; planned: the server''s road route (trace deleted or never
-            sent).'
+            sent). estimate (v0.18.194): no road line known, points [] (never the stops joined straight).'
         points:
           type: array
           items:
             $ref: '#/components/schemas/LatLng'
-          minItems: 2
+          minItems: 0
           maxItems: 300
-          description: The line, in order.
+          description: 'The line, in order. v0.18.194 (contract.json#routeEtaEverywhere): Every map in the rider app, the
+            driver app and the admin panel draws a route only when it has MORE than two points (a road line). A line of two
+            points or fewer (the straight estimate, source estimate, or a straight join of the stops) is never drawn: no line
+            until the road line is there, or the last real road line kept and marked approximate. The driven GPS trace (admin)
+            is real and is drawn as it is. A straight JOIN of points (two points, or three or more points joined straight:
+            the stops, the waypoints, the asked points) is never a road line either: the server sends no geometry for it (POST
+            /routes points [], GET /routes/driving coordinates [], GET /trips/{tripId}/path points [] with source estimate)
+            and no client draws one. The only straight piece allowed is the short connector (at most 300 m) from the car to
+            the nearest point of a real road line.'
         pickup:
           $ref: '#/components/schemas/LatLng'
         dropoff:
@@ -33347,8 +33356,16 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/LatLng'
-          minItems: 2
-          description: The road geometry, in order.
+          minItems: 0
+          description: 'The road geometry, in order. v0.18.194 (contract.json#routeEtaEverywhere): Every map in the rider
+            app, the driver app and the admin panel draws a route only when it has MORE than two points (a road line). A line
+            of two points or fewer (the straight estimate, source estimate, or a straight join of the stops) is never drawn:
+            no line until the road line is there, or the last real road line kept and marked approximate. The driven GPS trace
+            (admin) is real and is drawn as it is. A straight JOIN of points (two points, or three or more points joined straight:
+            the stops, the waypoints, the asked points) is never a road line either: the server sends no geometry for it (POST
+            /routes points [], GET /routes/driving coordinates [], GET /trips/{tripId}/path points [] with source estimate)
+            and no client draws one. The only straight piece allowed is the short connector (at most 300 m) from the car to
+            the nearest point of a real road line.'
         distanceMeters:
           type: integer
           minimum: 0
@@ -33450,8 +33467,16 @@ components:
                   type: number
                 minItems: 2
                 maxItems: 2
-              minItems: 2
-              description: '[lng, lat] pairs'
+              minItems: 0
+              description: '[lng, lat] pairs v0.18.194 (contract.json#routeEtaEverywhere): Every map in the rider app, the
+                driver app and the admin panel draws a route only when it has MORE than two points (a road line). A line of
+                two points or fewer (the straight estimate, source estimate, or a straight join of the stops) is never drawn:
+                no line until the road line is there, or the last real road line kept and marked approximate. The driven GPS
+                trace (admin) is real and is drawn as it is. A straight JOIN of points (two points, or three or more points
+                joined straight: the stops, the waypoints, the asked points) is never a road line either: the server sends
+                no geometry for it (POST /routes points [], GET /routes/driving coordinates [], GET /trips/{tripId}/path points
+                [] with source estimate) and no client draws one. The only straight piece allowed is the short connector (at
+                most 300 m) from the car to the nearest point of a real road line.'
         distance:
           type: number
           minimum: 0

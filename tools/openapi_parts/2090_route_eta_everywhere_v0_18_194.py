@@ -35,3 +35,13 @@ if "pickupEtaSeconds" not in S["Quote"]["required"]: S["Quote"]["required"].appe
 S["TripProjection"]["properties"]["tripSeconds"] = i(_V194 + _RE194["tripSeconds"], minimum=1)
 PATHS["/routes/driving/{coordinates}"]["get"]["description"] = PATHS["/routes/driving/{coordinates}"]["get"].get("description", "") + " " + _V194 + _RE194["navigationMatch"] + " " + _RE194["neverStraight"]
 PATHS["/trips/{tripId}/path"]["get"]["description"] = PATHS["/trips/{tripId}/path"]["get"].get("description", "") + " " + _V194 + _RE194["neverStraight"]
+# neverStraight: no road line = no geometry (an empty list), never a straight join.
+_NS = " " + _V194 + _RE194["neverStraight"]
+S["RoadRoute"]["properties"]["points"]["minItems"] = 0
+S["RoadRoute"]["properties"]["points"]["description"] += _NS
+S["TripPath"]["properties"]["points"]["minItems"] = 0
+S["TripPath"]["properties"]["points"]["description"] += _NS
+S["TripPath"]["properties"]["source"]["enum"] = ["driven", "planned", "estimate"]
+S["TripPath"]["properties"]["source"]["description"] += " estimate (v0.18.194): no road line known, points [] (never the stops joined straight)."
+S["OsrmRoute"]["properties"]["geometry"]["properties"]["coordinates"]["minItems"] = 0
+S["OsrmRoute"]["properties"]["geometry"]["properties"]["coordinates"]["description"] += _NS
