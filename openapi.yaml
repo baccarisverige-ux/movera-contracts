@@ -10891,13 +10891,18 @@ paths:
       description: 'No route → 404 not_found (reason no_route); the app then draws a straight line. lat / lng as everywhere
         else. v0.18.41 §66: No road route: the answer is the straight line through every point, [from, ...via, to], never
         from -> to when there are stops. v0.18.194 (contract.json#routeEtaEverywhere): POST /routes (from v0.18.194): with
-        a Google router the road line is asked from Google, counted on the road-line share of the daily budget (contract.json#googleRoadLines.dailyBudget),
-        cached per leg (points rounded to 4 decimals) for 30 minutes; provider google. Over the budget or with Google failing:
-        the straight estimate as before (two points, provider estimate), which the apps never draw. Every map in the rider
-        app, the driver app and the admin panel draws a route only when it has MORE than two points (a road line). A line
-        of two points or fewer (the straight estimate, source estimate, or a straight join of the stops) is never drawn: no
-        line until the road line is there, or the last real road line kept and marked approximate. The driven GPS trace (admin)
-        is real and is drawn as it is.'
+        a Google router and the zone''s roadLines on, the road line is asked from Google, counted on the road-line share of
+        the daily budget, at most 20 calls per caller per hour, cached per leg (points rounded to 3 decimals, about 100 m)
+        for 30 minutes in a bounded cache (2,000 legs). Over any of these, or with Google failing: points [] (no geometry),
+        provider estimate, distance and duration still answered; the apps draw no line. Every map in the rider app, the driver
+        app and the admin panel draws a route only when it has MORE than two points (a road line). A line of two points or
+        fewer (the straight estimate, source estimate, or a straight join of the stops) is never drawn: no line until the
+        road line is there, or the last real road line kept and marked approximate. The driven GPS trace (admin) is real and
+        is drawn as it is. A straight JOIN of points (two points, or three or more points joined straight: the stops, the
+        waypoints, the asked points) is never a road line either: the server sends no geometry for it (POST /routes points
+        [], GET /routes/driving coordinates [], GET /trips/{tripId}/path points [] with source estimate) and no client draws
+        one. The only straight piece allowed is the short connector (at most 300 m) from the car to the nearest point of a
+        real road line.'
       tags:
       - Maps
       x-actor:
@@ -10968,7 +10973,17 @@ paths:
         keeps following the stored Google route (remaining distance along it, source google), never jumps to the straight-line
         estimate while a stored route exists; GET /routes/driving answers source stored, else estimate. At most one road-line
         Google call per trip leg per 60 s, checked against the stored route''s time (trips.eta_route.at) in the database,
-        so it holds across server copies. Any in-memory cache is best effort per copy.'
+        so it holds across server copies. Any in-memory cache is best effort per copy. v0.18.194 (contract.json#routeEtaEverywhere):
+        GET /routes/driving answers the active trip leg only when the asked destination (last point) is that leg''s target
+        (within 150 m); any other asked route (destination mode, a preview) gets no Google call and no geometry (source estimate).
+        Every map in the rider app, the driver app and the admin panel draws a route only when it has MORE than two points
+        (a road line). A line of two points or fewer (the straight estimate, source estimate, or a straight join of the stops)
+        is never drawn: no line until the road line is there, or the last real road line kept and marked approximate. The
+        driven GPS trace (admin) is real and is drawn as it is. A straight JOIN of points (two points, or three or more points
+        joined straight: the stops, the waypoints, the asked points) is never a road line either: the server sends no geometry
+        for it (POST /routes points [], GET /routes/driving coordinates [], GET /trips/{tripId}/path points [] with source
+        estimate) and no client draws one. The only straight piece allowed is the short connector (at most 300 m) from the
+        car to the nearest point of a real road line.'
       tags:
       - Maps
       x-actor:
@@ -11378,7 +11393,15 @@ paths:
         §12) from boarding to the end: fixes with accuracy ≤ 50 m, a step only once the car moved 25 m, no step faster than
         150 km/h, then evenly thinned to at most maxPoints. At least 2 such points are needed. No usable trace (the trace
         was deleted after liveDrivers.traceKeepDays, or never sent): the server''s road route (§10, OSRM or the straight-line
-        estimate) from the pickup through the stops to the drop-off.'
+        estimate) from the pickup through the stops to the drop-off. v0.18.194 (contract.json#routeEtaEverywhere): Every map
+        in the rider app, the driver app and the admin panel draws a route only when it has MORE than two points (a road line).
+        A line of two points or fewer (the straight estimate, source estimate, or a straight join of the stops) is never drawn:
+        no line until the road line is there, or the last real road line kept and marked approximate. The driven GPS trace
+        (admin) is real and is drawn as it is. A straight JOIN of points (two points, or three or more points joined straight:
+        the stops, the waypoints, the asked points) is never a road line either: the server sends no geometry for it (POST
+        /routes points [], GET /routes/driving coordinates [], GET /trips/{tripId}/path points [] with source estimate) and
+        no client draws one. The only straight piece allowed is the short connector (at most 300 m) from the car to the nearest
+        point of a real road line.'
       tags:
       - Trips
       x-actor:
@@ -25188,6 +25211,7 @@ components:
       - pickup
       - dropoff
       - stops
+      - pickupEtaSeconds
       properties:
         quoteId:
           $ref: '#/components/schemas/Id'
@@ -32538,10 +32562,11 @@ components:
                   minimum: 0
                   maximum: 20
                   description: 'v0.18.194 (contract.json#routeEtaEverywhere): DispatchDocument.liveTraffic.roadLines.reroutesPerTrip
-                    (owner 2026-12-01 "More Google calls"): re-route Google calls a trip may use on top of maxCallsPerTrip
-                    (quote + pickup stay as before). Integer 0 to 20, default 8, per zone or country Standard; the trip cap
-                    = maxCallsPerTrip + reroutesPerTrip. The daily budget defaults become 1,000 quotes / 1,000 road lines
-                    of 2,000 (the admin sets them on Settings > Google budget; the budget alert is unchanged).'
+                    (owner 2026-12-01 "More Google calls"): a SEPARATE allowance: the quote and the drive to the pickup are
+                    counted under maxCallsPerTrip; re-routes (off the route, wrong way, behind, the driver''s off-route re-ask)
+                    may go on until maxCallsPerTrip + reroutesPerTrip. Integer 0 to 20, default 8, per zone or country Standard.
+                    The daily budget defaults become 1,000 quotes / 1,000 road lines of 2,000 (the admin sets them on Settings
+                    > Google budget; the budget alert is unchanged).'
                   default: 8
               additionalProperties: false
           additionalProperties: false

@@ -30,4 +30,8 @@ S["TripEta"]["properties"]["nextStop"] = obj(OrderedDict([
     ("index", i(minimum=0)), ("etaSeconds", i(minimum=0)), ("distanceMeters", i(minimum=0)),
 ]), ["index", "etaSeconds", "distanceMeters"], _V194 + _RE194["nextStop"], addl=False)
 S["Quote"]["properties"]["pickupEtaSeconds"] = {**i(_V194 + _RE194["pickupEta"], minimum=0), "type": ["integer", "null"]}
+S["Quote"].setdefault("required", [])
+if "pickupEtaSeconds" not in S["Quote"]["required"]: S["Quote"]["required"].append("pickupEtaSeconds")
 S["TripProjection"]["properties"]["tripSeconds"] = i(_V194 + _RE194["tripSeconds"], minimum=1)
+PATHS["/routes/driving/{coordinates}"]["get"]["description"] = PATHS["/routes/driving/{coordinates}"]["get"].get("description", "") + " " + _V194 + _RE194["navigationMatch"] + " " + _RE194["neverStraight"]
+PATHS["/trips/{tripId}/path"]["get"]["description"] = PATHS["/trips/{tripId}/path"]["get"].get("description", "") + " " + _V194 + _RE194["neverStraight"]

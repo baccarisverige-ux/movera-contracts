@@ -27,4 +27,5 @@ assert set(sc['TripLeg']['required']) == {'legId', 'target', 'polyline', 'meters
 assert 'legVersion' in sc['TripEta']['properties'] and 'nextStop' in sc['TripEta']['properties']
 assert sc['Quote']['properties']['pickupEtaSeconds']['type'] == ['integer', 'null']
 assert 'tripSeconds' in sc['TripProjection']['properties'] and f['tripSeconds']
+assert 'pickupEtaSeconds' in sc['Quote']['required'] and 'three or more' in f['neverStraight'] and 'SEPARATE' in f['reroutes'] and f['navigationMatch']
 print('v0.18.194 ok')
