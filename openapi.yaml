@@ -25211,7 +25211,6 @@ components:
       - pickup
       - dropoff
       - stops
-      - pickupEtaSeconds
       properties:
         quoteId:
           $ref: '#/components/schemas/Id'
@@ -25295,7 +25294,8 @@ components:
           description: 'v0.18.194 (contract.json#routeEtaEverywhere): Quote.pickupEtaSeconds: seconds for the nearest free
             online driver of the category to reach the pickup (the dispatch road estimate, no Google call per candidate);
             null with no driver online and on a booked ride. Select ride and Finding show it as "N min" (never a constant);
-            arrive-by = now + pickupEtaSeconds + tripSeconds.'
+            arrive-by = now + pickupEtaSeconds + tripSeconds. Always sent by a v0.18.194 server (null when no driver); optional
+            in the schema only so answers of older servers stay valid (additive rule).'
     RouteQuote:
       type: object
       description: 'Price for a route change after request; apply with PATCH /trips/{tripId}. Priced from the booking (owner
