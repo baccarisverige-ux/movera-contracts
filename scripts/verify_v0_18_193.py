@@ -39,3 +39,11 @@ assert 'admin' in o['components']['schemas']['TelemetryTrace']['properties']['ap
 assert 'Rider app | Driver app | Admin panel' in d['separation'] and 'errorId' in d['separation'], 'separation'
 assert set(o['components']['schemas']['AdminTraceSettings']['properties']['apps']['properties']) == {'driver', 'rider', 'admin'}, 'per-app switch'
 print('v0.18.193 diagnosticTrace ok')
+# Owner 2026-12-01: one privacy sentence about the bug log, every country and language.
+_LOG = {'sv': 'Vi sparar anonyma tekniska loggar i upp till 30 dagar för att hitta och rätta fel.',
+        'fr': 'Nous conservons des journaux techniques anonymes pendant 30 jours au maximum pour trouver et corriger les bugs.',
+        'en': 'We save anonymous technical logs for up to 30 days to find and fix bugs.'}
+for _cc in c['legal']['defaults']:
+    for _l, _s in _LOG.items():
+        assert _s in c['legal']['defaults'][_cc]['privacy']['text'][_l], 'privacy log sentence ' + _cc + ' ' + _l
+print('v0.18.193 privacy log sentence ok')
