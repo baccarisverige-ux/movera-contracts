@@ -69,8 +69,8 @@ assert 'frosted blur' in b['apps']['scanBlur'] and 'Try again' in b['apps']['sca
 assert b['texts']['signingIn'] == {'sv': 'Loggar in…', 'fr': 'Connexion…', 'en': 'Signing in…'} and b['texts']['signingInCancel']['sv'] == 'Avbryt', 'owner "Loggar in…" + Avbryt'
 assert 'signInError' in b['texts'] and 'spinner' in b['apps']['signingIn'] and b['texts']['doneTitle']['sv'] == 'Klart!' and 'choiceDone' in b['apps'], 'wait step + choice success flow'
 # Fable review 2026-12-02 (S1-S7) written into the contract.
-assert 'never accepted again' in b['lostAnswer'] and b['enrollWindowMinutes'] == 10 and b['devicesMax'] == 3, 'S2 / S5'
-assert 'biometric_enroll_stale' in b['enroll'] and 'biometric.sign_in' in b['refresh'], 'S5 / S6'
+assert 'never accepted again' in b['lostAnswer'] and b['devicesMax'] == 3 and 'x-movera-device' in b['deviceHeader'], 'S2 / S5 / S1'
+assert 'owner decision pending' in b['enroll'] and 'biometric.sign_in' in b['refresh'], 'S5 / S6'
 assert any('expired sessions included' in w for w in b['revokedWhen']) and any('for a rider too' in w for w in b['revokedWhen']), 'S1 + new phone'
-assert 'languageOf' in b['invitePush'] and 'out_of_scope' in b['invitePush'] and 'wait for the next send' not in b['invitePush'], 'S3 / S4 / admin text'
+assert 'languageOf' in b['invitePush'] and 'zone_out_of_scope' in b['invitePush'] and 'wait for the next send' not in b['invitePush'], 'S3 / S4 / admin text'
 assert 'plain white' in b['apps']['choice'], 'white choice screen'
