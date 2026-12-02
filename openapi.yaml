@@ -23137,7 +23137,8 @@ paths:
           - rider
           - driver
           - admin
-        description: Before sign-in the app names itself; signed in, the caller's own app is used when it is left out.
+        description: 'Before sign-in the app names itself; signed in, the caller''s own app is used when it is left out; neither
+          = { on: false }.'
       - $ref: '#/components/parameters/RequestId'
       - $ref: '#/components/parameters/ApiVersion'
       responses:
