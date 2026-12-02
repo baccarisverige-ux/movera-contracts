@@ -50,4 +50,5 @@ assert '(the straight line)' not in src['source'] and '(the straight line)' in s
 rid = find_parent('riderBefore194')
 assert 'straight-line minutes only' not in rid['rider'] and 'straight-line minutes only' in rid['riderBefore194']
 assert 'no map ever draws a straight line' in f['driver'] and f['driverBefore194']
+assert 'never a straight-line guess in a live build' in f['driver'] and 'authRequired' in f['driver']
 print('v0.18.194 ok')
