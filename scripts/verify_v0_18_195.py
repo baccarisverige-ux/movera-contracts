@@ -9,7 +9,7 @@ c = json.load(open('contract.json'))
 assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 195), 'version 0.18.195 or later'
 b = c['biometricSignIn']
 assert b['since'] == '0.18.195', 'since'
-assert c['configDefaults']['biometricSignIn'] == {'enabled': True, 'maxAgeDays': None, 'askScreen': True, 'invitePush': False, 'askAgainDays': 30}, 'defaults: on, no maximum age (owner: no periodic SMS), ask screen on, push off until shipped'
+assert c['configDefaults']['biometricSignIn'] == {'enabled': True, 'maxAgeDays': None, 'askScreen': True, 'invitePush': False, 'askAgainDays': 30, 'autoScan': True}, 'defaults: on, no maximum age (owner: no periodic SMS), ask screen on, push off until shipped'
 assert b['maxAgeDaysRange'] == [1, 365] and b['lostAnswerSeconds'] == 60 and b['apps']['offersMax'] == 2, 'numbers'
 assert 'no periodic SMS check' in b['smsAskedWhen'] and 'Nothing biometric ever leaves the phone' in b['note'], 'owner rule + privacy'
 assert re.fullmatch(b['deviceIdPattern'], 'a' * 16) and not re.fullmatch(b['deviceIdPattern'], 'a' * 15), 'device id pattern'
@@ -22,7 +22,7 @@ assert 'askTitle' not in b['texts'], 'the card was replaced by the choice screen
 assert b['texts']['pushBody']['sv'] == 'Aktivera {method} och logga in snabbare utan SMS-kod.' and 'never repeated' in b['invitePush'] and b['quietHours'] == {'from': 21, 'to': 8}, 'one-time push'
 assert 'rememberMe' not in b['texts'], 'final design: no Kom ihåg mig'
 assert b['texts']['welcomeBack']['sv'] == 'Välkommen tillbaka' and b['texts']['quickButton']['sv'] == 'Logga in med {method}' and b['texts']['otherMethod']['sv'] == 'Annan metod', 'owner 2026-12-02 sign-in block'
-assert 'No scan starts by itself' in b['apps']['open'] and 'stay on this screen' in b['apps']['quickSignIn'], 'button, no auto scan'
+assert 'scan starts by itself (autoScan)' in b['apps']['open'] and 'stay on this screen' in b['apps']['quickSignIn'], 'button; the scan by itself only with autoScan'
 assert '403 biometric_revoked' in b['adminRevokeHolds'] and 'biometric_revoked' in b['enroll'], 'revoke fix 1'
 assert 'session_expired' in b['apps']['endedByMovera'] and 'no scan' in b['apps']['endedByMovera'], 'revoke fix 2'
 assert b['texts']['optInTitle']['sv'] == 'Använd {method} nästa gång?' and b['texts']['unlockTitle']['sv'] == 'Lås upp Movera', 'v5 texts'
@@ -58,3 +58,19 @@ _ad = cr['properties']['askAgainDays']
 assert _ad['default'] == 30 and _ad['minimum'] == 7 and _ad['maximum'] == 180, 'CountryRules.biometricSignIn.askAgainDays'
 _st = S['BiometricStatus']
 assert 'askAgainDays' in _st['properties'] and 'askAgainDays' in _st['required'], 'status answers askAgainDays'
+# Owner 2026-12-02 "Yes, automatic": the scan starts by itself when the sign-in screen with the Face ID block is fully shown
+# (once per showing; cancel stays), admin setting autoScan (default on), cached by the app from the status answer.
+assert c['configDefaults']['biometricSignIn'].get('autoScan') is True, 'autoScan default on'
+assert 'autoScan' in b['apps'] and 'foreground' in b['apps']['autoScan'] and 'autoScan' in b['setting'], 'autoScan rule written'
+assert 'No scan starts by itself' not in b['apps']['open'], 'the old no-auto-scan line replaced'
+assert S['CountryRules']['properties']['biometricSignIn']['properties']['autoScan']['default'] is True, 'CountryRules autoScan'
+assert 'autoScan' in S['BiometricStatus']['required'], 'status answers autoScan'
+assert 'frosted blur' in b['apps']['scanBlur'] and 'Try again' in b['apps']['scanBlur'], 'owner "Blur it"'
+assert b['texts']['signingIn'] == {'sv': 'Loggar in…', 'fr': 'Connexion…', 'en': 'Signing in…'} and b['texts']['signingInCancel']['sv'] == 'Avbryt', 'owner "Loggar in…" + Avbryt'
+assert 'signInError' in b['texts'] and 'spinner' in b['apps']['signingIn'] and b['texts']['doneTitle']['sv'] == 'Klart!' and 'choiceDone' in b['apps'], 'wait step + choice success flow'
+# Fable review 2026-12-02 (S1-S7) written into the contract.
+assert 'never accepted again' in b['lostAnswer'] and b['enrollWindowMinutes'] == 10 and b['devicesMax'] == 3, 'S2 / S5'
+assert 'biometric_enroll_stale' in b['enroll'] and 'biometric.sign_in' in b['refresh'], 'S5 / S6'
+assert any('expired sessions included' in w for w in b['revokedWhen']) and any('for a rider too' in w for w in b['revokedWhen']), 'S1 + new phone'
+assert 'languageOf' in b['invitePush'] and 'out_of_scope' in b['invitePush'] and 'wait for the next send' not in b['invitePush'], 'S3 / S4 / admin text'
+assert 'plain white' in b['apps']['choice'], 'white choice screen'
