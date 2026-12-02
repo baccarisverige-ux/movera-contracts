@@ -6,7 +6,7 @@ c = json.load(open('contract.json'))
 assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 196), 'version'
 s = c['sentry']
 assert s['since'] == '0.18.196', 'since'
-assert s['options']['sendDefaultPii'] is False and s['options']['tracesSampleRate'] == 0.1, 'options'
+assert s['options']['sendDefaultPii'] is False and s['options']['tracesSampleRate'] == 0 and 'ALLOWLIST' in s['sent'] and s['allow']['messages'][0] == '[message removed]', 'options'
 assert s['roles']['revealRoles'] == ['super', 'support'], 'roles'
 assert 'default false' in s['setting'] and 'keep_days' in s['setting'], 'default off + retention'
 assert 'houssem' not in json.dumps(c) and 'SENTRY_ORG' in s['server'], 'org by env'
@@ -27,4 +27,6 @@ md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v0.18.196') and 'contract.json#sentry' in md, 'CONTRACT.md'
 assert len(md.splitlines()) <= 1500, 'CONTRACT.md at most 1500 lines'
 assert 'v0.18.188 (driver account deletion follow-up' in open('CHANGELOG.md', encoding='utf-8').read(), 'v0.18.188 note moved'
+adv = json.load(open('fixtures/sentry_adversarial.json'))
+assert len(adv['cases']) >= 30 and all(c['needles'] for c in adv['cases']), 'adversarial'
 print('v0.18.196 sentry ok')
