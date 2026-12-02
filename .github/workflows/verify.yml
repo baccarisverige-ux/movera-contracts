@@ -10,6 +10,9 @@ on:
     tags: ['v*']
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  # CI all-tests job (2026-12-02): a reviewer can re-run every check on any
+  # branch from the Actions tab instead of running scripts/verify.sh by hand.
+  workflow_dispatch:
 
 jobs:
   verify:
