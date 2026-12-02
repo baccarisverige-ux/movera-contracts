@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """v0.18.195 (job 0.18.189, biometric sign-in for existing accounts; owner 2026-11-29 "Build now", "SMS only the first time to sign in",
-"Yes, build"; renumbered 2026-12-02; owner 2026-11-30 short question; owner 2026-12-02 the 2 revoke fixes): contract.json#biometricSignIn,
+"Yes, build"; renumbered 2026-12-02; owner 2026-12-02 sign-in block, no popup; owner 2026-12-02 the 2 revoke fixes): contract.json#biometricSignIn,
 openapi part 2100 (three auth routes, the admin device routes, CountryRules.biometricSignIn), the CONTRACT.md note and the v0.18.188 note
 moved word for word to CHANGELOG.md.
 Run by scripts/verify.sh from the repository root (own file, Rule 25)."""
@@ -9,16 +9,20 @@ c = json.load(open('contract.json'))
 assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 195), 'version 0.18.195 or later'
 b = c['biometricSignIn']
 assert b['since'] == '0.18.195', 'since'
-assert c['configDefaults']['biometricSignIn'] == {'enabled': True, 'maxAgeDays': None}, 'defaults: on, no maximum age (owner: no periodic SMS)'
+assert c['configDefaults']['biometricSignIn'] == {'enabled': True, 'maxAgeDays': None, 'askScreen': True, 'invitePush': False}, 'defaults: on, no maximum age (owner: no periodic SMS), ask screen on, push off until shipped'
 assert b['maxAgeDaysRange'] == [1, 365] and b['lostAnswerSeconds'] == 60 and b['apps']['offersMax'] == 2, 'numbers'
 assert 'no periodic SMS check' in b['smsAskedWhen'] and 'Nothing biometric ever leaves the phone' in b['note'], 'owner rule + privacy'
 assert re.fullmatch(b['deviceIdPattern'], 'a' * 16) and not re.fullmatch(b['deviceIdPattern'], 'a' * 15), 'device id pattern'
-for k in ('optInTitle', 'optInBody', 'yes', 'notNow', 'unlockTitle', 'unlockBody', 'useSms', 'failTitle', 'failBody', 'retry', 'changedBody', 'revokedBody', 'settingRow', 'systemReason', 'askTitle'):
+for k in ('optInTitle', 'optInBody', 'yes', 'notNow', 'unlockTitle', 'unlockBody', 'useSms', 'failTitle', 'failBody', 'retry', 'changedBody', 'revokedBody', 'settingRow', 'systemReason', 'welcomeBack', 'quickButton', 'otherMethod', 'choiceBack', 'choiceBodyFace', 'choiceBodyFinger', 'choicePrivacyLink', 'choiceUseTitle', 'choiceNoTitle', 'choiceNoLine', 'choiceLater', 'privacyText', 'pushTitle', 'pushBody'):
     t = b['texts'][k]
     assert set(t) == {'sv', 'fr', 'en'} and all(t.values()), 'texts.' + k
     assert all(('{method}' in v) == ('{method}' in t['sv']) for v in t.values()), 'texts.' + k + ' placeholder'
-assert b['texts']['askTitle'] == {'sv': 'Använd {method}?', 'fr': 'Utiliser {method} ?', 'en': 'Use {method}?'}, 'owner 2026-11-30 short question'
-assert 'NO body text' in b['apps']['askSignedIn'] and 'offersMax' in b['apps']['askSignedIn'], 'short question: no body, counts in the 2 offers'
+assert b['texts']['choiceUseTitle']['sv'] == 'Använd {method}' and b['texts']['choiceLater']['sv'] == 'Ställ in senare i Inställningar' and 'ONCE' in b['apps']['askSignedIn'], 'owner 2026-12-02: the choice screen'
+assert 'askTitle' not in b['texts'], 'the card was replaced by the choice screen'
+assert b['texts']['pushBody']['sv'] == 'Aktivera {method} och logga in snabbare utan SMS-kod.' and 'never repeated' in b['invitePush'] and b['quietHours'] == {'from': 21, 'to': 8}, 'one-time push'
+assert 'rememberMe' not in b['texts'], 'final design: no Kom ihåg mig'
+assert b['texts']['welcomeBack']['sv'] == 'Välkommen tillbaka' and b['texts']['quickButton']['sv'] == 'Logga in med {method}' and b['texts']['otherMethod']['sv'] == 'Annan metod', 'owner 2026-12-02 sign-in block'
+assert 'No scan starts by itself' in b['apps']['open'] and 'stay on this screen' in b['apps']['quickSignIn'], 'button, no auto scan'
 assert '403 biometric_revoked' in b['adminRevokeHolds'] and 'biometric_revoked' in b['enroll'], 'revoke fix 1'
 assert 'session_expired' in b['apps']['endedByMovera'] and 'no scan' in b['apps']['endedByMovera'], 'revoke fix 2'
 assert b['texts']['optInTitle']['sv'] == 'Använd {method} nästa gång?' and b['texts']['unlockTitle']['sv'] == 'Lås upp Movera', 'v5 texts'
@@ -45,4 +49,5 @@ assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 assert 'v0.18.195 (job 0.18.189, biometric sign-in; Rule 21 / Rule 25: moved from CONTRACT.md word for word' in ch, 'CHANGELOG move line'
 assert '\nv0.18.188 (driver account deletion' in ch and '\nv0.18.188 (' not in md, 'v0.18.188 note in CHANGELOG.md only'
 assert 'the v0.18.188 note moved in v0.18.195' in md, 'pointer'
+assert P['/admin/biometric-invite/send']['post']['x-permission'] == 'settings.publish' and '200' in P['/auth/biometric/status']['put']['responses'], 'push + status routes'
 print('v0.18.195 ok')
