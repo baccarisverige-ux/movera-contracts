@@ -75,3 +75,8 @@ assert 'timeout 0' in b['apps']['storage'] and 'CryptoObject' in b['apps']['stor
 assert any('expired sessions included' in w for w in b['revokedWhen']) and any('for a rider too' in w for w in b['revokedWhen']), 'S1 + new phone'
 assert 'languageOf' in b['invitePush'] and 'zone_out_of_scope' in b['invitePush'] and 'wait for the next send' not in b['invitePush'], 'S3 / S4 / admin text'
 assert 'plain white' in b['apps']['choice'], 'white choice screen'
+# Fable round 2 (2026-12-02).
+assert b['historyDays'] == 90 and 'EVERY session' in b['lostAnswer'], 'B1 + retention'
+assert 'RSA key pair' in b['apps']['storage'] and 'one scan per sign-in' in b['apps']['storage'], 'B2'
+assert "THIS account's devices" in b['deviceHeader'] and 'biometric.sign_in_refused' in b['refresh'], 'header + S6'
+assert b['toConfirm'][0].startswith('Decided') and 'ends the old phone' in b['toConfirm'][0], 'owner rule'
