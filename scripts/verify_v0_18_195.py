@@ -9,7 +9,7 @@ c = json.load(open('contract.json'))
 assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 195), 'version 0.18.195 or later'
 b = c['biometricSignIn']
 assert b['since'] == '0.18.195', 'since'
-assert c['configDefaults']['biometricSignIn'] == {'enabled': True, 'maxAgeDays': None, 'askScreen': True, 'invitePush': False}, 'defaults: on, no maximum age (owner: no periodic SMS), ask screen on, push off until shipped'
+assert c['configDefaults']['biometricSignIn'] == {'enabled': True, 'maxAgeDays': None, 'askScreen': True, 'invitePush': False, 'askAgainDays': 30}, 'defaults: on, no maximum age (owner: no periodic SMS), ask screen on, push off until shipped'
 assert b['maxAgeDaysRange'] == [1, 365] and b['lostAnswerSeconds'] == 60 and b['apps']['offersMax'] == 2, 'numbers'
 assert 'no periodic SMS check' in b['smsAskedWhen'] and 'Nothing biometric ever leaves the phone' in b['note'], 'owner rule + privacy'
 assert re.fullmatch(b['deviceIdPattern'], 'a' * 16) and not re.fullmatch(b['deviceIdPattern'], 'a' * 15), 'device id pattern'
@@ -51,3 +51,10 @@ assert '\nv0.18.188 (driver account deletion' in ch and '\nv0.18.188 (' not in m
 assert 'the v0.18.188 note moved in v0.18.195' in md, 'pointer'
 assert P['/admin/biometric-invite/send']['post']['x-permission'] == 'settings.publish' and '200' in P['/auth/biometric/status']['put']['responses'], 'push + status routes'
 print('v0.18.195 ok')
+# Owner 2026-12-02 answer 3: "Ställ in senare" / Tillbaka asks ONCE more after askAgainDays (admin, default 30, 7-180), then never.
+assert c['configDefaults']['biometricSignIn'].get('askAgainDays') == 30 and b.get('askAgainDaysRange') == [7, 180], 'askAgainDays default 30, range 7-180'
+assert 'askAgainDays' in b['setting'] and 'askAgain' in b['apps'] and 'Använd inte Face ID' in b['apps']['askAgain'], 'askAgain rule written'
+_ad = cr['properties']['askAgainDays']
+assert _ad['default'] == 30 and _ad['minimum'] == 7 and _ad['maximum'] == 180, 'CountryRules.biometricSignIn.askAgainDays'
+_st = S['BiometricStatus']
+assert 'askAgainDays' in _st['properties'] and 'askAgainDays' in _st['required'], 'status answers askAgainDays'
