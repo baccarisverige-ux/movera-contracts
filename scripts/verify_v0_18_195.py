@@ -28,7 +28,7 @@ assert 'session_expired' in b['apps']['endedByMovera'] and 'no scan' in b['apps'
 assert b['texts']['optInTitle']['sv'] == 'Använd {method} nästa gång?' and b['texts']['unlockTitle']['sv'] == 'Lås upp Movera', 'v5 texts'
 for k in ('faceId', 'touchId', 'fingerprint', 'faceUnlock', 'biometrics'):
     assert set(b['methodNames'][k]) == {'sv', 'fr', 'en'}, 'methodNames.' + k
-assert all('Face ID can also be used to confirm a payment.' in v for v in b['iosUsage'].values()), 'iOS text keeps the payment sentence'
+# Owner 2026-12-02 "Remove it": the payment sentence is gone (checked at the end).
 spec = yaml.safe_load(open('openapi.yaml'))
 S, P = spec['components']['schemas'], spec['paths']
 assert P['/auth/biometric/refresh']['post']['security'] == [], 'refresh has no bearer'
@@ -82,3 +82,4 @@ assert "THIS account's devices" in b['deviceHeader'] and 'biometric.sign_in_refu
 assert b['toConfirm'][0].startswith('Decided') and 'ends the old phone' in b['toConfirm'][0], 'owner rule'
 # Fable round 3 texts.
 assert 'switchFailed' in b['texts'] and 'scanLocked' in b['texts'] and 'scanUnavailable' in b['texts'] and 'Pricing' in b['admin'], 'round 3 texts'
+assert all('payment' not in t for t in b['iosUsage'].values()) and any(t.startswith('Decided (owner 2026-12-02 "Remove it")') for t in b['toConfirm']), 'iOS text: sign-in only'
