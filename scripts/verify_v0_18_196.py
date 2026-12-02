@@ -8,6 +8,10 @@ s = c['sentry']
 assert s['since'] == '0.18.196', 'since'
 assert s['options']['sendDefaultPii'] is False and s['options']['tracesSampleRate'] == 0.1, 'options'
 assert s['roles']['revealRoles'] == ['super', 'support'], 'roles'
+assert 'default false' in s['setting'] and 'keep_days' in s['setting'], 'default off + retention'
+assert 'houssem' not in json.dumps(c) and 'SENTRY_ORG' in s['server'], 'org by env'
+f_ = json.load(open('fixtures/sentry_scrub.json'))
+assert len(f_['cases']) >= 25 and f_['exceptions'] and f_['values'], 'scrub cases'
 assert set(s['projects']) == {'rider', 'driver', 'admin'}, 'projects'
 assert 'de.sentry.io' in s['region'] and 'SENTRY_API_TOKEN' in s['server'], 'server'
 for w in ('name', 'phone', 'e-mail', 'address'):
@@ -15,7 +19,7 @@ for w in ('name', 'phone', 'e-mail', 'address'):
 for k, v in s['texts'].items():
     assert set(v) == {'sv', 'fr', 'en'}, k
 o = yaml.safe_load(open('openapi.yaml'))
-for p in ('/telemetry/sentry-switch', '/admin/sentry/settings', '/admin/sentry/{app}/issues', '/admin/sentry/{app}/issues/{issueId}'):
+for p in ('/telemetry/sentry-switch', '/admin/sentry/settings', '/admin/sentry/{app}/issues', '/admin/sentry/{app}/issues/{issueId}', '/admin/sentry/views'):
     assert p in o['paths'], p
 f = json.load(open('fixtures/sentry_scrub.json'))
 assert len(f['cases']) >= 8 and f['user']['out'] == {'id': f['user']['in']['id']}, 'fixture'
