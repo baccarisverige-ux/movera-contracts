@@ -13044,9 +13044,9 @@
         "en": "Send to Sentry"
       },
       "adminSentryEvents": {
-        "sv": "Händelser",
-        "fr": "Événements",
-        "en": "Events"
+        "sv": "Förekomster",
+        "fr": "Occurrences",
+        "en": "Occurrences"
       },
       "adminSentryUsers": {
         "sv": "Användare",
@@ -13055,7 +13055,7 @@
       },
       "adminSentryLastSeen": {
         "sv": "Senast sedd",
-        "fr": "Vu pour la dernière fois",
+        "fr": "Vu la dernière fois",
         "en": "Last seen"
       },
       "adminSentryPerson": {
