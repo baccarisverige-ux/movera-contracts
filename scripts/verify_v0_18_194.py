@@ -32,4 +32,22 @@ assert sc['RoadRoute']['properties']['points']['minItems'] == 0 and 'estimate' i
 assert f['oldApps'] and f['pickupEtaSource'] and f['rerouteTiming'] and 'stop' in f['navigationMatch']
 assert '1,400' not in c['googleRoadLines']['dailyBudget'] and 'never calls Google' not in c['liveTraffic']['navigation']
 assert 'PRICES share' in f['postRoutes'] and 'road-line share of the daily budget' not in f['note'] and 'else the straight line' not in c['googleRoadLines']['navigation'] and 'RE-ROUTES only' in f['reroutes']
+# Fable round 4: whole-trip re-route count, quotes stop + alert, no straight-line texts left (old kept as *Before194).
+assert 'WHOLE trip' in f['reroutes'] and 'never a re-route' in f['reroutes'] and 'quotesPerDay' in f['reroutes']
+gl = c['googleRoadLines']
+assert 'Quotes may use the whole limit' not in gl['dailyBudget'] and 'Quotes may use the whole limit' in gl['dailyBudgetBefore194']
+def find_parent(key):
+    stack = [c]
+    while stack:
+        o = stack.pop()
+        if isinstance(o, dict):
+            if key in o:
+                return o
+            stack.extend(o.values())
+    raise AssertionError(key)
+src = find_parent('sourceBefore194')
+assert '(the straight line)' not in src['source'] and '(the straight line)' in src['sourceBefore194']
+rid = find_parent('riderBefore194')
+assert 'straight-line minutes only' not in rid['rider'] and 'straight-line minutes only' in rid['riderBefore194']
+assert 'no map ever draws a straight line' in f['driver'] and f['driverBefore194']
 print('v0.18.194 ok')
