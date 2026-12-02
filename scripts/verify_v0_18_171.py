@@ -37,7 +37,7 @@ lr = sc['TripEta']['properties']['legRoute']
 assert lr['required'] == ['target', 'polyline'] and lr['additionalProperties'] is False and 'legRoute' not in sc['TripEta'].get('required', [])
 rl = sc['DispatchDocument']['properties']['liveTraffic']['properties']['roadLines']
 m = rl['properties']['maxCallsPerTrip']
-assert (m['minimum'], m['maximum']) in ((1, 4), (10, 50)), 'maxCallsPerTrip 1..4 (v0.18.194: the safety ceiling 10..50)'
+assert (m['minimum'], m['maximum']) in ((1, 4), (1, 50)), 'maxCallsPerTrip 1..4 (v0.18.194: schema 1..50, the safety ceiling reads 10..50)'
 b = sc['GoogleRoutesBudget']
 assert b['properties']['dailyLimit']['maximum'] == 100000 and sc['GoogleRoutesBudgetCommand']['properties']['dailyLimit']['maximum'] == 100000, 'raise by admin only'
 assert 'invalid_budget' in g['budgetSetting'] and 'not_all_countries' in g['budgetSetting'], 'PUT errors'

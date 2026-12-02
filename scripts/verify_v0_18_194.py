@@ -62,6 +62,11 @@ assert '10..50, default 20' in g['setting'] and 'SAFETY CEILING' in g['setting']
 assert 'ALWAYS allowed' in f['reroutes'] and 'safety ceiling maxCallsPerTrip (default 20' in f['reroutes'] and f['reroutesBefore194'], 'reroutes'
 _oa = open('openapi.yaml', encoding='utf-8').read()
 _i = _oa.index('maxCallsPerTrip:')
-assert 'minimum: 10' in _oa[_i:_i + 200] and 'maximum: 50' in _oa[_i:_i + 200], 'openapi ceiling 10..50'
+# Fable round 7: the schema stays 1..50 (an old saved 1-4 still publishes/restores; below 10 reads as 20).
+assert 'minimum: 1\n' in _oa[_i:_i + 200] and 'maximum: 50' in _oa[_i:_i + 200], 'openapi 1..50'
+assert 'READS as 20' in _oa[_i:_i + 2000].replace('\n', ' ').replace('  ', ' ') or 'READS as' in _oa[_i:_i + 2000], 'openapi: below 10 reads 20'
 assert 'SAFETY CEILING' in _oa[_i:_i + 1500].replace('\n', ' '), 'openapi text'
+assert '10..50' in g['admin'] and 'Re-routes per trip' in g['admin'] and g['adminBefore194'], 'admin text'
+assert 'on top of maxCallsPerTrip' not in c['routeEtaEverywhere']['note'] and 'on top of maxCallsPerTrip' not in open('CONTRACT.md', encoding='utf-8').read(), 'no on top of'
+assert 'stays counted even when its store loses the race' in g['counter'], 'answered calls stay counted'
 print('v0.18.194 ok')
