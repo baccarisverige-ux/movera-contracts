@@ -27,7 +27,7 @@ assert set(sc['TripLeg']['required']) == {'legId', 'target', 'polyline', 'meters
 assert 'legVersion' in sc['TripEta']['properties'] and 'nextStop' in sc['TripEta']['properties']
 assert sc['Quote']['properties']['pickupEtaSeconds']['type'] == ['integer', 'null']
 assert 'tripSeconds' in sc['TripProjection']['properties'] and f['tripSeconds']
-assert 'pickupEtaSeconds' not in sc['Quote'].get('required', []) and 'three or more' in f['neverStraight'] and 'SEPARATE' in f['reroutes'] and f['navigationMatch']
+assert 'pickupEtaSeconds' not in sc['Quote'].get('required', []) and 'three or more' in f['neverStraight'] and 'RE-ROUTES only' in f['reroutes'] and f['navigationMatch']
 assert sc['RoadRoute']['properties']['points']['minItems'] == 0 and 'estimate' in sc['TripPath']['properties']['source']['enum']
 assert f['oldApps'] and f['pickupEtaSource'] and f['rerouteTiming'] and 'stop' in f['navigationMatch']
 assert '1,400' not in c['googleRoadLines']['dailyBudget'] and 'never calls Google' not in c['liveTraffic']['navigation']
