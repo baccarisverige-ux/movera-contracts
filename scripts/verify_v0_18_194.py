@@ -51,4 +51,17 @@ rid = find_parent('riderBefore194')
 assert 'straight-line minutes only' not in rid['rider'] and 'straight-line minutes only' in rid['riderBefore194']
 assert 'no map ever draws a straight line' in f['driver'] and f['driverBefore194']
 assert 'never a straight-line guess in a live build' in f['driver'] and 'authRequired' in f['driver']
+# Fable round 6: the real call rule in every text (old kept as *Before194).
+g = c['googleRoadLines']
+for k in ('calls', 'counter', 'atCap', 'setting'):
+    assert g[k + 'Before194'], k
+assert 'ALWAYS allowed' in g['calls'] and 'reroutesPerTrip per TRIP' in g['calls'] and 'SAFETY CEILING' in g['calls'] and 'default 20' in g['calls'] and 'daily budget' in g['calls'], 'calls'
+assert 'ONE update BEFORE the call' in g['counter'] and 'route_reroutes' in g['counter'], 'counter'
+assert 'safety ceiling' in g['atCap'] and 'first route of a leg is refused only by' in g['atCap'], 'atCap'
+assert '10..50, default 20' in g['setting'] and 'SAFETY CEILING' in g['setting'], 'setting'
+assert 'ALWAYS allowed' in f['reroutes'] and 'safety ceiling maxCallsPerTrip (default 20' in f['reroutes'] and f['reroutesBefore194'], 'reroutes'
+_oa = open('openapi.yaml', encoding='utf-8').read()
+_i = _oa.index('maxCallsPerTrip:')
+assert 'minimum: 10' in _oa[_i:_i + 200] and 'maximum: 50' in _oa[_i:_i + 200], 'openapi ceiling 10..50'
+assert 'SAFETY CEILING' in _oa[_i:_i + 1500].replace('\n', ' '), 'openapi text'
 print('v0.18.194 ok')

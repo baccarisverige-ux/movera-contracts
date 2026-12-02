@@ -12,9 +12,9 @@ assert g['since'] == '0.18.171'
 for k in ('note', 'navigation', 'offRouteRule', 'trust', 'source', 'codeRule', 'calls', 'counter', 'atCap', 'spacing', 'dailyBudget', 'dayBoundary', 'budgetSetting', 'budgetAlert', 'quotaExceeded', 'riderEvent', 'setting', 'driver', 'rider', 'admin'):
     assert isinstance(g[k], str) and g[k], k
 assert g['offRouteMeters'] == 50 and '50 m' in g['offRouteRule'], '50 m rule'
-assert 'the quote call INCLUDED' in g['calls'] and 'starts at 1' in g['calls'] and 'default 4' in g['calls'], 'cap includes the quote'
-assert 'outside trips.eta_route' in g['counter'] and 'ONE update' in g['counter'], 'counter'
-assert 'never jumps to the straight-line estimate' in g['atCap'], 'at cap'
+assert 'the quote call INCLUDED' in g.get('callsBefore194', g['calls']) and 'starts at 1' in g.get('callsBefore194', g['calls']) and 'default 4' in g.get('callsBefore194', g['calls']), 'cap includes the quote'
+assert 'outside trips.eta_route' in g.get('counterBefore194', g['counter']) and 'ONE update' in g.get('counterBefore194', g['counter']), 'counter'
+assert 'never jumps to the straight-line estimate' in g.get('atCapBefore194', g['atCap']), 'at cap'
 assert 'trips.eta_route.at' in g['spacing'] and 'best effort per copy' in g['spacing'], '60 s rule'
 _b = g.get('dailyBudgetBefore194', g['dailyBudget'])  # v0.18.194 changed the defaults; the 0.18.171 text is kept
 assert 'SUM over all countries' in _b and '1400' in _b and '600' in _b and '2000' in _b, 'budget'
@@ -24,7 +24,7 @@ assert '429' in g['quotaExceeded'] and 'RESOURCE_EXHAUSTED' in g['quotaExceeded'
 assert '150 m' in g['trust'] and 'driver_locations' in g['trust'], 'trust'
 assert 'code stays Ok' in g['codeRule'], 'Q1'
 assert "Never on the driver's or admin's copy" in g['riderEvent'], 'rider only'
-assert '1..4, default 4' in g['setting'], 'range'
+assert '1..4, default 4' in g.get('settingBefore194', g['setting']), 'range'
 assert '#12201C' in g['rider'] and 'no blue' in g['driver'], 'colours'
 r = c['riderLegRouteLine']
 assert 'tripBefore171' in r and 'TripEta.legRoute' in r['trip'] and 'never for the driver or admin' in r['trip'], '0.18.170 reworded'
@@ -37,7 +37,7 @@ lr = sc['TripEta']['properties']['legRoute']
 assert lr['required'] == ['target', 'polyline'] and lr['additionalProperties'] is False and 'legRoute' not in sc['TripEta'].get('required', [])
 rl = sc['DispatchDocument']['properties']['liveTraffic']['properties']['roadLines']
 m = rl['properties']['maxCallsPerTrip']
-assert m['minimum'] == 1 and m['maximum'] == 4, 'maxCallsPerTrip 1..4'
+assert (m['minimum'], m['maximum']) in ((1, 4), (10, 50)), 'maxCallsPerTrip 1..4 (v0.18.194: the safety ceiling 10..50)'
 b = sc['GoogleRoutesBudget']
 assert b['properties']['dailyLimit']['maximum'] == 100000 and sc['GoogleRoutesBudgetCommand']['properties']['dailyLimit']['maximum'] == 100000, 'raise by admin only'
 assert 'invalid_budget' in g['budgetSetting'] and 'not_all_countries' in g['budgetSetting'], 'PUT errors'
