@@ -10,7 +10,7 @@ assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 195), 'version 0.18.1
 b = c['biometricSignIn']
 assert b['since'] == '0.18.195', 'since'
 assert c['configDefaults']['biometricSignIn'] == {'enabled': True, 'maxAgeDays': None, 'askScreen': True, 'invitePush': False, 'askAgainDays': 30, 'autoScan': True}, 'defaults: on, no maximum age (owner: no periodic SMS), ask screen on, push off until shipped'
-assert b['maxAgeDaysRange'] == [1, 365] and b['lostAnswerSeconds'] == 60 and b['apps']['offersMax'] == 2, 'numbers'
+assert b['maxAgeDaysRange'] == [1, 365] and 'lostAnswerSeconds' not in b and b['apps']['offersMax'] == 2, 'numbers (Fable round 3: lostAnswerSeconds removed)'
 assert 'no periodic SMS check' in b['smsAskedWhen'] and 'Nothing biometric ever leaves the phone' in b['note'], 'owner rule + privacy'
 assert re.fullmatch(b['deviceIdPattern'], 'a' * 16) and not re.fullmatch(b['deviceIdPattern'], 'a' * 15), 'device id pattern'
 for k in ('optInTitle', 'optInBody', 'yes', 'notNow', 'unlockTitle', 'unlockBody', 'useSms', 'failTitle', 'failBody', 'retry', 'changedBody', 'revokedBody', 'settingRow', 'systemReason', 'welcomeBack', 'quickButton', 'otherMethod', 'choiceBack', 'choiceBodyFace', 'choiceBodyFinger', 'choicePrivacyLink', 'choiceUseTitle', 'choiceNoTitle', 'choiceNoLine', 'choiceLater', 'privacyText', 'pushTitle', 'pushBody'):
@@ -80,3 +80,5 @@ assert b['historyDays'] == 90 and 'EVERY session' in b['lostAnswer'], 'B1 + rete
 assert 'RSA key pair' in b['apps']['storage'] and 'one scan per sign-in' in b['apps']['storage'], 'B2'
 assert "THIS account's devices" in b['deviceHeader'] and 'biometric.sign_in_refused' in b['refresh'], 'header + S6'
 assert b['toConfirm'][0].startswith('Decided') and 'ends the old phone' in b['toConfirm'][0], 'owner rule'
+# Fable round 3 texts.
+assert 'switchFailed' in b['texts'] and 'scanLocked' in b['texts'] and 'scanUnavailable' in b['texts'] and 'Pricing' in b['admin'], 'round 3 texts'
