@@ -18,7 +18,8 @@ assert (rl['minimum'], rl['maximum'], rl['default']) == (0, 20, 8)
 assert 'v0.18.194' in paths['/routes']['post']['description'] and 'v0.18.194' in paths['/admin/trips/{tripId}']['get']['description']
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']), 'title'
-assert '\nv0.18.194 (route + ETA everywhere' in md
+# v0.18.200 moved the note word for word to CHANGELOG.md (Rule 21 / Rule 25).
+assert '\nv0.18.194 (route + ETA everywhere' in md or '\nv0.18.194 (route + ETA everywhere' in open('CHANGELOG.md', encoding='utf-8').read()
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 for k in ('legObject', 'legVersion', 'nextStop', 'pickupEta', 'arriveBy', 'history'):
     assert isinstance(f[k], str) and f[k], k
