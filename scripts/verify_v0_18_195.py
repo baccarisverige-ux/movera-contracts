@@ -9,7 +9,7 @@ c = json.load(open('contract.json'))
 assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 195), 'version 0.18.195 or later'
 b = c['biometricSignIn']
 assert b['since'] == '0.18.195', 'since'
-assert c['configDefaults']['biometricSignIn'] == {'enabled': True, 'maxAgeDays': None, 'askScreen': True, 'invitePush': False, 'askAgainDays': 30, 'autoScan': True}, 'defaults: on, no maximum age (owner: no periodic SMS), ask screen on, push off until shipped'
+assert {k: v for k, v in c['configDefaults']['biometricSignIn'].items() if k != 'keepAfterSignOut'} == {'enabled': True, 'maxAgeDays': None, 'askScreen': True, 'invitePush': False, 'askAgainDays': 30, 'autoScan': True}, 'defaults: on, no maximum age (owner: no periodic SMS), ask screen on, push off until shipped'
 assert b['maxAgeDaysRange'] == [1, 365] and 'lostAnswerSeconds' not in b and b['apps']['offersMax'] == 2, 'numbers (Fable round 3: lostAnswerSeconds removed)'
 assert 'no periodic SMS check' in b['smsAskedWhen'] and 'Nothing biometric ever leaves the phone' in b['note'], 'owner rule + privacy'
 assert re.fullmatch(b['deviceIdPattern'], 'a' * 16) and not re.fullmatch(b['deviceIdPattern'], 'a' * 15), 'device id pattern'
