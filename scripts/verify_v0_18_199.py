@@ -28,3 +28,10 @@ assert st['keepAfterSignOut']['type'] == 'boolean', 'BiometricStatus.keepAfterSi
 assert 'keepAfterSignOut' in spec['paths']['/auth/sign-out']['post']['description'], 'sign-out description'
 assert open('CONTRACT.md').read().startswith('# Movera shared contract v0.18.199'), 'CONTRACT.md title'
 print('v0.18.199 ok')
+# Owner 2026-12-03 "Wait for a tap": right after the own Logga ut no scan by itself; a cold start keeps autoScan.
+_so = b['apps']['signedOut']
+assert 'Wait for a tap' in _so and 'cold start' in _so, 'apps.signedOut: wait for a tap after Logga ut'
+# Fable round 1: the own sign-out is never read as "ended by Movera" (P1 publish revoke, race).
+assert 'keep_after_sign_out_off' in b['keepAfterSignOut'], 'on -> off ends the kept phones'
+assert 'session_ended' in _so, 'own sign-out never read as ended by Movera'
+print('v0.18.199 round 1 ok')
