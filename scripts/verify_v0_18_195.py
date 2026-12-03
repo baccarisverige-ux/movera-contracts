@@ -83,3 +83,8 @@ assert b['toConfirm'][0].startswith('Decided') and 'ends the old phone' in b['to
 # Fable round 3 texts.
 assert 'switchFailed' in b['texts'] and 'scanLocked' in b['texts'] and 'scanUnavailable' in b['texts'] and 'Pricing' in b['admin'], 'round 3 texts'
 assert all('payment' not in t for t in b['iosUsage'].values()) and any(t.startswith('Decided (owner 2026-12-02 "Remove it")') for t in b['toConfirm']), 'iOS text: sign-in only'
+# Fable round 4 (item 3): the server migration is 0152 (the route job took 0151).
+for _f in ('contract.json', 'CONTRACT.md', 'README.md'):
+    _t = open(_f).read()
+    assert 'server migration 0151' not in _t and 'server migration 0152' in _t, _f + ': server migration 0152'
+assert 'scanFailed' in b['texts'], 'round 4 scanFailed text'
