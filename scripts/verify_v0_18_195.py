@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """v0.18.195 (job 0.18.189, biometric sign-in for existing accounts; owner 2026-11-29 "Build now", "SMS only the first time to sign in",
 "Yes, build"; renumbered 2026-12-02; owner 2026-12-02 sign-in block, no popup; owner 2026-12-02 the 2 revoke fixes): contract.json#biometricSignIn,
-openapi part 2100 (three auth routes, the admin device routes, CountryRules.biometricSignIn), the CONTRACT.md note and the v0.18.188 note
-moved word for word to CHANGELOG.md.
+openapi part 2100 (three auth routes, the admin device routes, CountryRules.biometricSignIn), the CONTRACT.md note and the v0.18.191 note
+moved word for word to CHANGELOG.md (main's v0.18.194 moved the v0.18.188 note).
 Run by scripts/verify.sh from the repository root (own file, Rule 25)."""
 import json, re, yaml
 c = json.load(open('contract.json'))
@@ -47,8 +47,8 @@ assert md.startswith('# Movera shared contract v' + c['version']), 'CONTRACT.md 
 assert '\nv0.18.195 (job 0.18.189, biometric sign-in for existing accounts;' in md + ch, 'note'
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 assert 'v0.18.195 (job 0.18.189, biometric sign-in; Rule 21 / Rule 25: moved from CONTRACT.md word for word' in ch, 'CHANGELOG move line'
-assert '\nv0.18.188 (driver account deletion' in ch and '\nv0.18.188 (' not in md, 'v0.18.188 note in CHANGELOG.md only'
-assert 'the v0.18.188 note moved in v0.18.195' in md, 'pointer'
+assert '\nv0.18.191 (cancel free' in ch and '\nv0.18.191 (' not in md, 'v0.18.191 note in CHANGELOG.md only'
+assert 'the v0.18.191 note moved in v0.18.195' in md, 'pointer'
 assert P['/admin/biometric-invite/send']['post']['x-permission'] == 'settings.publish' and '200' in P['/auth/biometric/status']['put']['responses'], 'push + status routes'
 print('v0.18.195 ok')
 # Owner 2026-12-02 answer 3: "Ställ in senare" / Tillbaka asks ONCE more after askAgainDays (admin, default 30, 7-180), then never.
