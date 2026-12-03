@@ -26,7 +26,7 @@ assert len(f['cases']) >= 8 and f['user']['out'] == {'id': f['user']['in']['id']
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v0.18.196') and 'contract.json#sentry' in md, 'CONTRACT.md'
 assert len(md.splitlines()) <= 1500, 'CONTRACT.md at most 1500 lines'
-assert 'v0.18.188 (driver account deletion follow-up' in open('CHANGELOG.md', encoding='utf-8').read(), 'v0.18.188 note moved'
+assert 'v0.18.192 (searching sheet v2' in open('CHANGELOG.md', encoding='utf-8').read(), 'v0.18.192 note moved'
 adv = json.load(open('fixtures/sentry_adversarial.json'))
 assert len(adv['cases']) >= 30 and all(c['needles'] for c in adv['cases']), 'adversarial'
 print('v0.18.196 sentry ok')
