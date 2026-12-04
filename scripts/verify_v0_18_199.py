@@ -26,7 +26,7 @@ assert cr['keepAfterSignOut']['type'] == 'boolean' and cr['keepAfterSignOut']['d
 st = spec['components']['schemas']['BiometricStatus']['properties']
 assert st['keepAfterSignOut']['type'] == 'boolean', 'BiometricStatus.keepAfterSignOut'
 assert 'keepAfterSignOut' in spec['paths']['/auth/sign-out']['post']['description'], 'sign-out description'
-assert open('CONTRACT.md').read().startswith('# Movera shared contract v0.18.199'), 'CONTRACT.md title'
+assert open('CONTRACT.md').read().startswith('# Movera shared contract v' + c['version']), 'CONTRACT.md title'
 print('v0.18.199 ok')
 # Owner 2026-12-03 "Wait for a tap": right after the own Logga ut no scan by itself; a cold start keeps autoScan.
 _so = b['apps']['signedOut']
