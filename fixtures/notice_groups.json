@@ -1,0 +1,36 @@
+{
+  "note": "v0.18.202 (owner 2026-12-04 driver Meddelanden tab; Fable decisions): THE one table the server uses to set Notification.group and Notification.important on every driver notice. The apps only read the two fields. A kind ending in _* is every kind with that prefix. A driver kind not listed gets no group (shown under All only). Rider notices get no group. important: true = shown bold with the red mark and counted in unreadCounts.important; movera_message: the admin chooses per message (default false).",
+  "since": "0.18.202",
+  "groups": ["trips", "money", "account", "messages"],
+  "labels": {
+    "trips": {"sv": "Resor", "fr": "Courses", "en": "Trips"},
+    "money": {"sv": "Pengar", "fr": "Argent", "en": "Money"},
+    "account": {"sv": "Konto", "fr": "Compte", "en": "Account"},
+    "messages": {"sv": "Meddelanden", "fr": "Messages", "en": "Messages"}
+  },
+  "kinds": [
+    {"kind": "reservation_*", "group": "trips", "important": false},
+    {"kind": "heading_not_to_rider", "group": "trips", "important": true},
+    {"kind": "trip_taken_back", "group": "trips", "important": true},
+    {"kind": "next_trip_cancelled", "group": "trips", "important": true},
+    {"kind": "driver_trip_update", "group": "trips", "important": true},
+    {"kind": "route_change", "group": "trips", "important": false},
+    {"kind": "ride_check", "group": "trips", "important": true},
+    {"kind": "driver_pay_changed", "group": "trips", "important": false},
+    {"kind": "payout_sent", "group": "money", "important": false},
+    {"kind": "earnings_summary", "group": "money", "important": false},
+    {"kind": "fleet_*", "group": "account", "important": false},
+    {"kind": "document_*", "group": "account", "important": false},
+    {"kind": "vehicle_*", "group": "account", "important": false},
+    {"kind": "finish_sign_up", "group": "account", "important": false},
+    {"kind": "driver_pay_movera", "group": "account", "important": true},
+    {"kind": "driver_refund_taken", "group": "account", "important": false},
+    {"kind": "signed_in_elsewhere", "group": "account", "important": true},
+    {"kind": "phone_changed", "group": "account", "important": true},
+    {"kind": "email_changed", "group": "account", "important": true},
+    {"kind": "review_warning", "group": "account", "important": true},
+    {"kind": "set_offline", "group": "account", "important": false},
+    {"kind": "support_reply", "group": "messages", "important": false},
+    {"kind": "movera_message", "group": "messages", "important": "admin"}
+  ]
+}
