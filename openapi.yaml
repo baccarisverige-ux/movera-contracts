@@ -27624,8 +27624,8 @@ components:
         important:
           type: boolean
           description: 'v0.18.202 (contract.json#driverNoticeGroups): important true = the app shows the row bold with the
-            red mark and counts it in unreadCounts.important. From the table; for movera_message the admin chooses per message
-            (default false).'
+            red mark and counts it in unreadCounts.important. Always from the table; movera_message is ALWAYS important true
+            (owner; never false, no per-message choice).'
         data:
           type: object
           description: 'v0.18.202 (contract.json#driverNoticeGroups): the notice''s extra data (open; data.texts is never
@@ -27652,6 +27652,18 @@ components:
         Kind fleet_membership, in the person''s language. SE and FR. data { fleetId, driverId, change: removed | left }. v0.18.5
         (G9): The server writes no stored notification (GET /notifications) for a chat message, so no bell line carries a
         message. Notices kind trip_message already stored are deleted (server migration).'
+      if:
+        properties:
+          kind:
+            const: movera_message
+        required:
+        - kind
+      then:
+        required:
+        - important
+        properties:
+          important:
+            const: true
     Message:
       type: object
       description: 'A trip chat message. v0.13.0 (CONTRACT.md §23): kept 90 days (longer when the trip has a safety case);

@@ -25,3 +25,5 @@ _LP[_at:_at] = [q("group", {"type": "string", "enum": _G}, _V202 + _NG["filters"
 op("get", "/notifications/unread-counts", "getNotificationUnreadCounts", "Unread notices: total, important, per group", ["rider", "driver"],
    "Notifications & messages", ok=(200, "NotificationUnreadCounts"), desc=_V202 + _NG["unreadCounts"])
 S["SupportTicket"]["properties"]["origin"] = s(_V202 + _NG["moveraMessage"], enum=["person", "movera"], default="person")
+S["Notification"]["if"] = {"properties": {"kind": {"const": "movera_message"}}, "required": ["kind"]}
+S["Notification"]["then"] = {"required": ["important"], "properties": {"important": {"const": True}}}

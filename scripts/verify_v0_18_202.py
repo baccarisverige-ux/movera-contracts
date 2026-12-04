@@ -15,6 +15,8 @@ def ok(schema, v):
         return ok(S[schema['$ref'].split('/')[-1]], v)
     if 'oneOf' in schema:
         return sum(ok(x, v) for x in schema['oneOf']) == 1
+    if 'if' in schema and ok({k: x for k, x in schema['if'].items()}, v) and not ok(schema['then'], v):
+        return False
     if 'allOf' in schema and not all(ok(x, v) for x in schema['allOf']):
         return False
     t = schema.get('type')
@@ -69,7 +71,7 @@ assert len(kinds) == len(set(kinds)), 'a kind listed twice'
 for k in g['kinds']:
     assert re.fullmatch(r'[a-z][a-z0-9_]{0,61}(_\*)?', k['kind']), k['kind']
     assert k['group'] in g['groups'], k
-    assert k['important'] in (True, False) or (k['kind'] == 'movera_message' and k['important'] == 'admin'), k
+    assert k['important'] in (True, False), k
 for grp in g['groups']:
     assert set(g['labels'][grp]) == {'sv', 'fr', 'en'}
 assert g['labels']['messages']['sv'] == 'Meddelanden' and g['labels']['money']['sv'] == 'Pengar'
@@ -80,10 +82,30 @@ want = {
     'messages': ['support_reply', 'movera_message'],
 }
 for grp, ks in want.items():
-    assert sorted(k['kind'] for k in g['kinds'] if k['group'] == grp) == sorted(ks), grp
-assert sorted(kinds) == sorted(sum(want.values(), [])), 'table = the Fable mapping, nothing more'
+    assert sorted(k['kind'] for k in g['kinds'] if k['group'] == grp and k['kind'] in sum(want.values(), [])) == sorted(ks), grp
+def look(kind):
+    # contract.json#driverNoticeGroups.precedence: exact first, then the longest wildcard, else no group.
+    ex = [k for k in g['kinds'] if k['kind'] == kind]
+    if ex: return ex[0]['group'], ex[0]['important']
+    wc = sorted((k for k in g['kinds'] if k['kind'].endswith('_*') and kind.startswith(k['kind'][:-1])), key=lambda k: -len(k['kind']))
+    return (wc[0]['group'], wc[0]['important']) if wc else (None, False)
+extra = [k for k in g['kinds'] if k['kind'] not in sum(want.values(), [])]
+for k in extra:  # extra rows are exact kinds that only raise important inside a listed wildcard of the same group
+    assert not k['kind'].endswith('_*') and k['important'] is True, k
+    assert any(x.endswith('_*') and k['kind'].startswith(x[:-1]) and grp == k['group'] for grp, xs in want.items() for x in xs), k
+for kind, exp in {'document_rejected': ('account', True), 'document_approved': ('account', False), 'vehicle_blocked': ('account', True),
+                  'vehicle_approved': ('account', False), 'reservation_lost': ('trips', True), 'reservation_new': ('trips', False),
+                  'set_offline': ('account', True), 'support_reply': ('messages', False), 'movera_message': ('messages', True),
+                  'fleet_invitation': ('account', False), 'driver_trip_update': ('trips', True), 'surge_started': (None, False)}.items():
+    assert look(kind) == exp, (kind, look(kind))
+assert 'exact kind overrides a wildcard' in c['driverNoticeGroups']['precedence'] and 'longest' in c['driverNoticeGroups']['precedence']
+rk = g['reservationKinds']
+assert len(rk['important']) + len(rk['notImportant']) == 17 and not set(rk['important']) & set(rk['notImportant'])
+for kind in rk['important']: assert look(kind) == ('trips', True), kind
+for kind in rk['notImportant']: assert look(kind) == ('trips', False), kind
+assert 'movera_message_not_important' in {k['id'] for k in fx['invalid']}
 assert set(d['newKinds']) == {'payout_sent', 'earnings_summary', 'movera_message'}
-for k in ('note', 'server', 'important', 'filters', 'unreadCounts', 'moveraMessage', 'deviceName', 'driver', 'rider', 'admin'):
+for k in ('precedence', 'note', 'server', 'important', 'filters', 'unreadCounts', 'moveraMessage', 'deviceName', 'driver', 'rider', 'admin'):
     assert isinstance(d[k], str) and d[k], k
 
 # List filters and the counts endpoint.
