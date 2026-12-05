@@ -85,3 +85,8 @@ assert 'searchMatch' in G['search'] and 'accent-insensitive' in G['search']
 assert S['TripProjection']['properties']['searchMatch']['enum'] == ['trip_id', 'phone', 'holder_name', 'guest_name']
 assert 'searchMatch' not in S['TripProjection'].get('required', [])
 print('verify_v0_18_205: search + deletion wording ok')
+# Fable admin step: chat list marker and rating guest name.
+assert S['AdminChatRow']['properties']['guestRide']['type'] == 'boolean' and 'guestRide' not in S['AdminChatRow'].get('required', [])
+gn(S['AdminRating']); assert 'guestName' not in S['AdminRating'].get('required', [])
+assert 'stays the account holder' in G['adminChatsRatings']
+print('verify_v0_18_205: chats + ratings ok')
