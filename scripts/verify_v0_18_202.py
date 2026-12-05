@@ -138,6 +138,7 @@ assert look('document_expired') == ('account', True) and look('document_expiring
 ms = d['moveraSend']
 for k in ('single', 'bulk', 'all', 'reply', 'reopen', 'readOnOpen', 'permission', 'driverInbox', 'unreadForAdmin'):
     assert isinstance(ms[k], str) and ms[k], k
+assert ms['defaultTitle'] == {'sv': 'Meddelande från Movera', 'fr': 'Message de Movera', 'en': 'Message from Movera'}
 assert ms['permission'] == 'support.reply' and ms['bulkMaxIds'] == 500 and ms['batchSize'] == 200
 B = P['/admin/drivers/messages']['post']
 assert B['operationId'] == 'adminBulkMessageDrivers' and B['x-permission'] == 'support.reply'
