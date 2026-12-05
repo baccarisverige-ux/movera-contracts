@@ -79,3 +79,9 @@ assert [x['shown'] for x in dr] == [True, False, False, False] and dr[0]['guestN
 assert all('guestName' not in x for x in dr[1:])
 assert RG in S['DriverReservation']['properties']['guestName']['description']
 print('verify_v0_18_205: reservation gate ok')
+# Fable review of #373: the deletion wording says what the server does; admin search by name with searchMatch.
+assert 'clears guest_name' in G['deletion'] and 'rider_summary' in G['deletion'] and 'follows' not in G['deletion']
+assert 'searchMatch' in G['search'] and 'accent-insensitive' in G['search']
+assert S['TripProjection']['properties']['searchMatch']['enum'] == ['trip_id', 'phone', 'holder_name', 'guest_name']
+assert 'searchMatch' not in S['TripProjection'].get('required', [])
+print('verify_v0_18_205: search + deletion wording ok')
