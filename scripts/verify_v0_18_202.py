@@ -187,6 +187,25 @@ for l in ('sv', 'fr', 'en'):
     assert '{amount}' in ps['texts']['body'][l]
 assert look('payout_sent') == ('money', False) and 'earnings_summary' in [k['kind'] for k in g['kinds']]
 
+# Step 4d (Fable 2026-12-05): X-Movera-Client on sign-in and token refresh.
+import re as _re
+ch = c['headers']['X-Movera-Client']
+cl = d['clientHeader']
+assert cl['maxLength'] == 120 and cl['optional'] is True and 'web' in cl['web'] and 'never' in cl['web']
+pat = _re.compile(cl['pattern'])
+fxc = json.load(open('fixtures/client_header.json'))
+for v in fxc['valid']:
+    assert pat.fullmatch(v['value']) and len(v['value']) <= 120, v
+    assert v['deviceName'] == ('iPhone' if '(iOS' in v['value'] else 'Android phone')
+for v in fxc['invalid']:
+    assert not pat.fullmatch(v), v
+assert 'MoveraDriver/1.4.0 (iOS 26.1)' in ch and 'Never sent by the web' in ch
+for path in ('/auth/otp/verify', '/auth/provider', '/auth/refresh'):
+    ps = [p for p in P[path]['post']['parameters'] if p.get('$ref') == '#/components/parameters/MoveraClient']
+    assert ps, path
+mc = spec['components']['parameters']['MoveraClient']
+assert mc['in'] == 'header' and mc['name'] == 'X-Movera-Client' and mc['required'] is False and mc['schema']['maxLength'] == 120 and mc['schema']['pattern'] == cl['pattern']
+
 md = open('CONTRACT.md', encoding='utf-8').read()
 ch = open('CHANGELOG.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']), 'title'
