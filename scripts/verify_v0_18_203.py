@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # v0.18.203 (live pickup ETA on Choose your ride; reviewer plan step 1): GET /rider/pickup-eta, PickupEtaAnswer,
-# DispatchDocument.livePickupEta (contract.json#livePickupEta, openapi part 2160). Fails on main, passes here.
+# DispatchDocument.livePickupEta (contract.json#livePickupEta, openapi part 2170). Fails on main, passes here.
 import json, re, yaml
 c = json.load(open('contract.json'))
 assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 203), 'version 0.18.203 or later'
