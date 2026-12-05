@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # v0.18.203 (live pickup ETA on Choose your ride; reviewer plan step 1): GET /rider/pickup-eta, PickupEtaAnswer,
 # DispatchDocument.livePickupEta (contract.json#livePickupEta, openapi part 2160). Fails on main, passes here.
-import json, re, yaml, jsonschema
+import json, re, yaml
 c = json.load(open('contract.json'))
 assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 203), 'version 0.18.203 or later'
 L = c['livePickupEta']
@@ -54,14 +54,32 @@ def walk(sc, seen=()):
             walk(pv, seen)
 walk({'$ref': '#/components/schemas/PickupEtaAnswer'})
 assert 'no driver id' in L['privacy'] and 'no coordinates' in L['privacy']
-# Fixtures against the schema.
-schema = {'$ref': '#/components/schemas/PickupEtaAnswer', 'components': spec['components']}
+# Fixtures against the schema (a small validator for the keywords these schemas use; CI has no jsonschema).
+TYPES = {'object': dict, 'array': list, 'string': str, 'null': type(None)}
+def ok(v, sc):
+    if '$ref' in sc: return ok(v, S[sc['$ref'].split('/')[-1]])
+    if 'oneOf' in sc: return sum(ok(v, x) for x in sc['oneOf']) == 1
+    t = sc.get('type')
+    if t == 'integer' and (isinstance(v, bool) or not isinstance(v, int)): return False
+    if t == 'number' and (isinstance(v, bool) or not isinstance(v, (int, float))): return False
+    if t in TYPES and not isinstance(v, TYPES[t]): return False
+    if 'enum' in sc and v not in sc['enum']: return False
+    if 'minimum' in sc and v < sc['minimum']: return False
+    if 'maximum' in sc and v > sc['maximum']: return False
+    if 'pattern' in sc and not re.search(sc['pattern'], v): return False
+    if t == 'array': return all(ok(x, sc['items']) for x in v)
+    if t == 'object':
+        pr = sc.get('properties', {})
+        if any(k not in v for k in sc.get('required', [])): return False
+        if sc.get('additionalProperties') is False and any(k not in pr for k in v): return False
+        return all(ok(x, pr[k]) for k, x in v.items() if k in pr)
+    return True
+ANSWER = {'$ref': '#/components/schemas/PickupEtaAnswer'}
 fx = json.load(open('fixtures/live_pickup_eta.json'))
-V = jsonschema.Draft202012Validator
 for a in fx['valid']:
-    V(schema).validate(a)
+    assert ok(a, ANSWER), 'valid answer rejected'
 for r in fx['rejected']:
-    assert not V(schema).is_valid(r['answer']), 'should be rejected: ' + r['why']
+    assert not ok(r['answer'], ANSWER), 'should be rejected: ' + r['why']
 assert len(fx['rejected']) >= 9
 assert fx['refusal']['status'] == 429 and int(fx['refusal']['headers']['Retry-After']) >= 0 and fx['refusal']['body']['code'] == 'rate_limited'
 md = open('CONTRACT.md', encoding='utf-8').read()
