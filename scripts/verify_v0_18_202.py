@@ -10,11 +10,11 @@ spec = yaml.safe_load(open('openapi.yaml'))
 S = spec['components']['schemas']
 
 def ok(schema, v):
-    """Small JSON-schema check (no jsonschema in CI): $ref, oneOf, type, enum, const, pattern, required, properties, additionalProperties, items, min/max."""
+    """Small JSON-schema check (oneOf is checked together with the rest of the schema) (no jsonschema in CI): $ref, oneOf, type, enum, const, pattern, required, properties, additionalProperties, items, min/max."""
     if '$ref' in schema:
         return ok(S[schema['$ref'].split('/')[-1]], v)
-    if 'oneOf' in schema:
-        return sum(ok(x, v) for x in schema['oneOf']) == 1
+    if 'oneOf' in schema and sum(ok(x, v) for x in schema['oneOf']) != 1:
+        return False
     if 'if' in schema and ok({k: x for k, x in schema['if'].items()}, v) and not ok(schema['then'], v):
         return False
     if 'allOf' in schema and not all(ok(x, v) for x in schema['allOf']):
@@ -39,6 +39,8 @@ def ok(schema, v):
                 if not ok(props[k], x): return False
             elif schema.get('additionalProperties') is False:
                 return False
+    if isinstance(v, (list, str)) and (len(v) < schema.get('minItems', schema.get('minLength', 0)) or len(v) > schema.get('maxItems', schema.get('maxLength', 10**9))):
+        return False
     if isinstance(v, list) and 'items' in schema and not all(ok(schema['items'], x) for x in v): return False
     return True
 
@@ -130,6 +132,39 @@ assert not ok(U, {'total': -1, 'important': 0, 'byGroup': {'trips': 0, 'money': 
 # A Movera message is a support ticket opened by Movera.
 o = S['SupportTicket']['properties']['origin']
 assert o['enum'] == ['person', 'movera'] and o['default'] == 'person' and 'origin' not in S['SupportTicket']['required']
+
+# Step 3 (Fable 2026-12-05): Movera messages: single send origin movera, bulk send, reopen no-op, reply kind, read on open.
+assert look('document_expired') == ('account', True) and look('document_expiring') == ('account', False)
+ms = d['moveraSend']
+for k in ('single', 'bulk', 'all', 'reply', 'reopen', 'readOnOpen', 'permission', 'driverInbox', 'unreadForAdmin'):
+    assert isinstance(ms[k], str) and ms[k], k
+assert ms['permission'] == 'support.reply' and ms['bulkMaxIds'] == 500 and ms['batchSize'] == 200
+B = P['/admin/drivers/messages']['post']
+assert B['operationId'] == 'adminBulkMessageDrivers' and B['x-permission'] == 'support.reply'
+assert {'$ref': '#/components/parameters/IdempotencyKey'} in B['parameters']
+assert B['requestBody']['content']['application/json']['schema'] == {'$ref': '#/components/schemas/AdminDriverBulkMessageCommand'}
+assert B['responses']['202']['content']['application/json']['schema'] == {'$ref': '#/components/schemas/AdminDriverBulkMessageResult'}
+BC = S['AdminDriverBulkMessageCommand']
+assert BC['additionalProperties'] is False and BC['required'] == ['title', 'body']
+assert ok(BC, {'driverIds': ['drv_1', 'drv_2'], 'title': 'Hej', 'body': 'Nya regler'}) and ok(BC, {'all': True, 'title': 'Hej', 'body': 'x'})
+assert not ok(BC, {'driverIds': ['drv_1'], 'all': True, 'title': 'Hej', 'body': 'x'}), 'driverIds or all, not both'
+assert not ok(BC, {'title': 'Hej', 'body': 'x'}), 'driverIds or all needed'
+assert not ok(BC, {'all': False, 'title': 'Hej', 'body': 'x'}), 'all is only true'
+assert not ok(BC, {'driverIds': [], 'title': 'Hej', 'body': 'x'}), 'at least one id'
+BR = S['AdminDriverBulkMessageResult']
+assert BR['required'] == ['sendId', 'queued', 'sentBy', 'sentAt'] and ok(BR, {'sendId': 'snd_1', 'queued': 3, 'sentBy': 'adm_1', 'sentAt': '2026-12-05T08:00:00Z'})
+G = P['/admin/drivers/messages/{sendId}']['get']
+assert G['responses']['200']['content']['application/json']['schema'] == {'$ref': '#/components/schemas/AdminDriverBulkMessageStatus'}
+assert set(S['AdminDriverBulkMessageStatus']['properties']) >= {'sendId', 'queued', 'sent', 'skipped', 'done', 'sentBy', 'sentAt', 'all'}
+pm = S['AdminPersonMessageCommand']
+assert pm['required'] == ['text'] and pm['properties']['title']['maxLength'] == 80, 'single send: optional title'
+assert 'origin movera' in P['/admin/drivers/{driverId}/message']['post']['description']
+assert 'no-op' in P['/admin/tickets/{ticketId}/reopen']['post']['description']
+assert 'movera_message' in P['/admin/tickets/{ticketId}/reply']['post']['description']
+assert 'marks read' in P['/support/tickets/{ticketId}']['get']['description']
+tp = {p.get('name'): p for p in P['/admin/tickets']['get']['parameters']}
+assert tp['origin']['schema']['enum'] == ['person', 'movera']
+assert S['SupportTicket']['properties']['unreadForAdmin']['type'] == 'boolean' and 'unreadForAdmin' not in S['SupportTicket']['required']
 
 md = open('CONTRACT.md', encoding='utf-8').read()
 ch = open('CHANGELOG.md', encoding='utf-8').read()
