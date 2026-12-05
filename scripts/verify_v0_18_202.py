@@ -97,7 +97,7 @@ for k in extra:  # extra rows are exact kinds that only raise important inside a
     assert any(x.endswith('_*') and k['kind'].startswith(x[:-1]) and grp == k['group'] for grp, xs in want.items() for x in xs), k
 for kind, exp in {'document_rejected': ('account', True), 'document_approved': ('account', False), 'vehicle_blocked': ('account', True),
                   'vehicle_approved': ('account', False), 'reservation_lost': ('trips', True), 'reservation_new': ('trips', False),
-                  'set_offline': ('account', True), 'support_reply': ('messages', False), 'movera_message': ('messages', True),
+                  'set_offline': ('account', True), 'support_reply': ('messages', True), 'movera_message': ('messages', True),
                   'fleet_invitation': ('account', False), 'driver_trip_update': ('trips', True), 'surge_started': (None, False)}.items():
     assert look(kind) == exp, (kind, look(kind))
 assert 'exact kind overrides a wildcard' in c['driverNoticeGroups']['precedence'] and 'longest' in c['driverNoticeGroups']['precedence']
@@ -141,7 +141,7 @@ for k in ('single', 'bulk', 'all', 'reply', 'reopen', 'readOnOpen', 'permission'
 assert ms['defaultTitle'] == {'sv': 'Meddelande från Movera', 'fr': 'Message de Movera', 'en': 'Message from Movera'}
 assert ms['permission'] == 'support.reply' and ms['bulkMaxIds'] == 500 and ms['batchSize'] == 200
 B = P['/admin/drivers/messages']['post']
-assert B['operationId'] == 'adminBulkMessageDrivers' and B['x-permission'] == 'support.reply'
+assert B['operationId'] == 'adminBulkMessageDrivers' and B['x-permission'] == 'drivers.broadcast'
 assert {'$ref': '#/components/parameters/IdempotencyKey'} in B['parameters']
 assert B['requestBody']['content']['application/json']['schema'] == {'$ref': '#/components/schemas/AdminDriverBulkMessageCommand'}
 assert B['responses']['202']['content']['application/json']['schema'] == {'$ref': '#/components/schemas/AdminDriverBulkMessageResult'}
@@ -176,7 +176,7 @@ assert S['AdminDriverBulkMessageCount']['required'] == ['queued']
 cl = P['/admin/tickets/{ticketId}/close']['post']
 assert cl['x-permission'] == 'support.reply' and 'no notice' in ms['close'] and 'not_movera_ticket' in ms['close']
 pa = d['preferredAreaNotice']
-assert pa['kinds'] == ['reservation_new', 'reservation_popup'] and pa['withoutAreas'] is True and 'homeArea' in pa['homeArea']
+assert pa['kinds'] == ['reservation_new', 'reservation_popup'] and pa['withoutAreas'] is False and 'no notice' in pa['withoutAreasNote'] and 'homeArea' in pa['homeArea']
 dn = d['signedInElsewhere']
 for l in ('sv', 'fr', 'en'):
     assert '{device}' in dn['withDevice']['body'][l] and '{device}' not in dn['withDevice']['title'][l]
@@ -205,6 +205,14 @@ for path in ('/auth/otp/verify', '/auth/provider', '/auth/refresh'):
     assert ps, path
 mc = spec['components']['parameters']['MoveraClient']
 assert mc['in'] == 'header' and mc['name'] == 'X-Movera-Client' and mc['required'] is False and mc['schema']['maxLength'] == 120 and mc['schema']['pattern'] == cl['pattern']
+
+# Owner 2026-12-05 answers: bulk / all need their own permission; single sends stay on support.reply.
+AP = c['adminPermissions']
+assert 'drivers.broadcast' in AP['values'] and 'drivers.broadcast' in AP['groups']['act'] and len(AP['values']) == 35
+assert ms['permission'] == 'support.reply' and ms['bulkPermission'] == 'drivers.broadcast'
+assert P['/admin/drivers/messages']['post']['x-permission'] == 'drivers.broadcast'
+assert P['/admin/drivers/messages/{sendId}']['get']['x-permission'] == 'drivers.broadcast'
+assert P['/admin/drivers/{driverId}/message']['post']['x-permission'] == 'support.reply'
 
 md = open('CONTRACT.md', encoding='utf-8').read()
 ch = open('CHANGELOG.md', encoding='utf-8').read()
