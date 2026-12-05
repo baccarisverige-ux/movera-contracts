@@ -176,7 +176,15 @@ assert S['AdminDriverBulkMessageCount']['required'] == ['queued']
 cl = P['/admin/tickets/{ticketId}/close']['post']
 assert cl['x-permission'] == 'support.reply' and 'no notice' in ms['close'] and 'not_movera_ticket' in ms['close']
 pa = d['preferredAreaNotice']
-assert pa['kinds'] == ['reservation_new', 'reservation_popup'] and pa['withoutAreas'] is False and 'no notice' in pa['withoutAreasNote'] and 'homeArea' in pa['homeArea']
+assert pa['kinds'] == ['reservation_new', 'reservation_popup'] and 'homeArea' in pa['homeArea'] and 'withoutAreas' not in pa
+# Fable 2026-12-05: the no-areas rule is a zone setting; default = the old behaviour (notify), so a deploy changes nothing.
+assert pa['setting'] == 'DriverAppConfig.reservations.noticeWithoutPreferredAreas' and 'default true' in pa['settingNote'] and 'false' in pa['settingNote']
+assert c['configDefaults']['reservations']['noticeWithoutPreferredAreas'] is True
+assert json.load(open('fixtures/config/driver_app_config.json'))['reservations']['noticeWithoutPreferredAreas'] is True
+nw = S['DriverReservations']['properties']['noticeWithoutPreferredAreas']
+assert nw['type'] == 'boolean' and nw['default'] is True
+# Fable 2026-12-05: support_reply important only for rows written after the deploy; old rows stay false.
+assert 'stay important false' in d['importantFrom'] and 'support_reply' in d['importantFrom']
 dn = d['signedInElsewhere']
 for l in ('sv', 'fr', 'en'):
     assert '{device}' in dn['withDevice']['body'][l] and '{device}' not in dn['withDevice']['title'][l]
