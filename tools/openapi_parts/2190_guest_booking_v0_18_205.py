@@ -13,7 +13,7 @@ S["CreateTripRequest"]["properties"]["guestName"] = {
     "description": _V205 + _GB["requests"] + " " + _GR["rule"] + " " + _GB["stored"] + " " + _GB["price"] + " " + _GB["idempotency"] + " " + _GB["flag"],
     "oneOf": [s(minLength=_GR["minLength"], maxLength=_GR["maxLength"]), {"type": "null"}]}
 S["TripProjection"]["properties"]["guestName"] = _gname("the guest the account holder booked for; absent = a ride for the account holder. Rider, driver (from accept) and admin views. " + _GB["immutable"] + " " + _GB["driver"])
-S["DriverReservation"]["properties"]["guestName"] = _gname("scope accepted only, beside riderFirstName. " + _GB["offer"])
+S["DriverReservation"]["properties"]["guestName"] = _gname("scope accepted only, beside riderFirstName. " + _GB["offer"] + " " + _GB["reservationGate"])
 S["Receipt"]["properties"]["guestName"] = _gname(_GB["receipt"])
 _RS = S["RiderSummary"]["properties"]["firstName"]
 _RS["description"] = (_RS.get("description", "") + " " + _V205 + "always the account holder: the person calls and chat reach, also on a guest trip.").strip()

@@ -71,3 +71,11 @@ assert okname('Ali Omar') and not okname('')
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and 'v0.18.205 (guest booking' in md
 print('verify_v0_18_205: guest booking ok')
+# Fable review of #240: DriverReservation.guestName only once accepted, as riderFirstName.
+RG = G['reservationGate']
+assert 'scope=accepted' in RG and 'scope=open' in RG and 'replaced' in RG and 'did not get it' in RG
+dr = fx['driverReservation']
+assert [x['shown'] for x in dr] == [True, False, False, False] and dr[0]['guestName'] and dr[0]['riderFirstName']
+assert all('guestName' not in x for x in dr[1:])
+assert RG in S['DriverReservation']['properties']['guestName']['description']
+print('verify_v0_18_205: reservation gate ok')

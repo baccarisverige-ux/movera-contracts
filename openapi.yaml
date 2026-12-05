@@ -43304,10 +43304,13 @@ components:
           description: 'v0.18.205 (contract.json#guestBooking): scope accepted only, beside riderFirstName. The Offer carries
             no name before acceptance today (only riderRating / riderTrips), so the Offer gets no guestName either: no name
             before acceptance. guestName appears from accept on, exactly where the rider''s first name does (TripProjection
-            in the driver view, DriverReservation scope accepted). Normalise to NFC; turn each typographic apostrophe (apostrophes)
-            into a plain ''; trim spaces and collapse repeated spaces to one; then 2-40 characters (code points), only letters
-            of any script (Unicode L*), combining marks (M*), spaces, hyphens and plain apostrophes, at least 2 letters. No
-            digits, other symbols, emoji, ''@'', URLs or line breaks. Cases: fixtures/guest_booking.json.'
+            in the driver view, DriverReservation scope accepted). DriverReservation.guestName follows riderFirstName exactly:
+            present only in GET /driver/reservations?scope=accepted (and only to the driver who holds the ride), never in
+            scope=open or any untaken list, never to a driver who was offered the ride and did not get it, and no longer to
+            a driver who was replaced. Cases: fixtures/guest_booking.json#driverReservation. Normalise to NFC; turn each typographic
+            apostrophe (apostrophes) into a plain ''; trim spaces and collapse repeated spaces to one; then 2-40 characters
+            (code points), only letters of any script (Unicode L*), combining marks (M*), spaces, hyphens and plain apostrophes,
+            at least 2 letters. No digits, other symbols, emoji, ''@'', URLs or line breaks. Cases: fixtures/guest_booking.json.'
     DriverReservationPage:
       type: object
       description: v0.18.17.

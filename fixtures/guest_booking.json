@@ -61,5 +61,25 @@
    "n": "Ali"
   },
   "A-'"
+ ],
+ "driverReservation": [
+  {
+   "case": "scope accepted, the driver who holds the ride",
+   "guestName": "Ali Omar",
+   "riderFirstName": "Maria",
+   "shown": true
+  },
+  {
+   "case": "scope open (untaken list)",
+   "shown": false
+  },
+  {
+   "case": "offered, not taken by this driver",
+   "shown": false
+  },
+  {
+   "case": "driver replaced (reassign / take back)",
+   "shown": false
+  }
  ]
 }
