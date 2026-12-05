@@ -15,7 +15,14 @@ assert 'no Google' in L['cost'] and 'unchanged' in L['fallback']
 st = L['settingRanges']
 assert st['pollAfterSeconds'] == {'min': 5, 'max': 60, 'default': 12}
 assert st['staleAfterSeconds'] == {'min': 10, 'max': 120, 'default': 30}
-assert c['configDefaults']['livePickupEta'] == {'on': False, 'pollAfterSeconds': 12, 'staleAfterSeconds': 30}, 'off by default'
+assert st['freshFixSeconds'] == {'min': 15, 'max': 120, 'default': 45}
+assert c['configDefaults']['livePickupEta'] == {'on': False, 'pollAfterSeconds': 12, 'staleAfterSeconds': 30, 'freshFixSeconds': 45}, 'off by default'
+# Review point 1: the app learns the switch from its rider config, never by calling the endpoint.
+assert 'features.livePickupEta' in L['riderConfig'] and 'does not call' in L['setting']
+# Review point 2: live only on a fresh fix; measuredAt = the computation time.
+assert 'freshFixSeconds' in L['live'] and 'computation' in L['live'] and 'exact pickup point' in L['cache']
+for k in ('freshFix', 'outsideZone'):
+    assert isinstance(L[k], str) and L[k], k
 spec = yaml.safe_load(open('openapi.yaml'))
 S = spec['components']['schemas']
 # The path: rider only, read-only, lat/lng required, 429 with Retry-After.
@@ -33,6 +40,7 @@ for k, r in st.items():
     p = d['properties'][k]
     assert (p['minimum'], p['maximum'], p['default']) == (r['min'], r['max'], r['default']), k
 assert d['properties']['on']['default'] is False
+assert spec['components']['schemas']['RiderAppConfig']['properties']['features']['properties']['livePickupEta']['type'] == 'boolean'
 # The quote schema is unchanged by this version (the quote's ETA stays the fallback).
 q = S['Quote']
 assert 'pickupEtaSeconds' in q['properties'] and not any(k.startswith('live') for k in q['properties'])

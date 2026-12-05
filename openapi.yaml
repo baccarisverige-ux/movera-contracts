@@ -24089,14 +24089,19 @@ paths:
         without pricing: one indexed database read per zone and cell for all categories, then straight-line distance in memory.
         It makes no Google call and no paid routing call per poll or per driver: the figure is the dispatch straight-line
         estimate (Google is kept for road lines and the quote route). One database read per cell per cacheSeconds. Each server
-        copy keeps the answer per zone and grid cell (the nearby-cars cell, 0.005 degrees) for cacheSeconds (10); riders in
-        the same cell share one computation; measuredAt is the time of that computation, so a cached entry is at most cacheSeconds
-        old. At most perSessionPerMinute calls per signed-in session per minute on each server copy; over it 429 rate_limited
-        with Retry-After (seconds until the window ends). The app waits Retry-After before asking again and keeps the static
-        pill meanwhile. The rider app polls only while Choose your ride is on screen and in the foreground: it stops when
-        the screen is left, covered by another screen or sheet, or the app goes to the background, and after maxOnScreenMinutes
-        on the screen without a touch (it starts again on the next touch). It waits pollAfterSeconds from the last answer
-        (never under pollFloorSeconds).'
+        copy keeps the candidate free drivers (position, fix time, categories; never sent) of a 0.005-degree cell and its
+        8 neighbours, for all categories in one indexed read, for cacheSeconds (10); the ETA is then worked out per request
+        from the exact pickup point, in memory. measuredAt is the request time; the driver positions used are at most cacheSeconds
+        older than the fix age the freshFixSeconds check sees (that check uses the fix time, not the cache time). A driver
+        who goes offline disappears from answers within cacheSeconds. At most perSessionPerMinute calls per signed-in session
+        per minute on each server copy; over it 429 rate_limited with Retry-After (seconds until the window ends). The app
+        waits Retry-After before asking again and keeps the static pill meanwhile. The rider app polls only while Choose your
+        ride is on screen and in the foreground: it stops when the screen is left, covered by another screen or sheet, or
+        the app goes to the background, and after maxOnScreenMinutes on the screen without a touch (it starts again on the
+        next touch). It waits pollAfterSeconds from the last answer (never under pollFloorSeconds). A pickup in no open zone:
+        403 forbidden, reason service_not_available (the same answer as POST /quotes). lat or lng missing or out of range:
+        400. Signed out: 401. A zone with no published pricing: 503 unavailable, reason pricing_not_published (as POST /quotes).
+        The categories are the zone pricing document''s enabled ones, in catalogue order (as POST /quotes).'
       tags:
       - Rider · Booking
       x-actor:
@@ -32075,6 +32080,13 @@ components:
             shareTrip:
               type: boolean
               description: 'v0.18.116 (contract.json#shareTrip): the same value as shareTrip.on (served by the server).'
+            livePickupEta:
+              type: boolean
+              description: 'v0.18.203 (contract.json#livePickupEta): Step 1 review point 1 (Fable 2026-12-05): GET /rider/config
+                always serves RiderAppConfig.features.livePickupEta = the zone''s live DispatchDocument.livePickupEta.on (its
+                own dispatch document, else its country standard''s, else false), as features.pin is served from the driver
+                document. The rider document''s own value is ignored on read. The app calls GET /rider/pickup-eta only while
+                it is true; a dispatch publish reaches the app at its next config read.'
           additionalProperties:
             type: boolean
         paymentMethods:
@@ -33703,11 +33715,13 @@ components:
           $ref: '#/components/schemas/UpgradePopupSettings'
         livePickupEta:
           type: object
-          description: 'v0.18.203 (contract.json#livePickupEta): DispatchDocument.livePickupEta { on, pollAfterSeconds, staleAfterSeconds
-            } per zone (country standard for zones without their own). on false (default) = every category answers source
-            estimate with the quote-time figure rule, so the app behaves exactly as the static pill. staleAfterSeconds must
-            be greater than pollAfterSeconds (400 invalid_document otherwise). Dispatch › zone settings: Live pickup ETA (on/off,
-            poll seconds, stale seconds) on the DispatchDocument, beside liveTraffic.'
+          description: 'v0.18.203 (contract.json#livePickupEta): DispatchDocument.livePickupEta { on, pollAfterSeconds, staleAfterSeconds,
+            freshFixSeconds } per zone (country standard for zones without their own; a missing or out-of-range value reads
+            as its default). on false (default): the rider app does not call the endpoint at all (RiderAppConfig.features.livePickupEta
+            is false) and shows the static pill; a call made anyway answers every category with source estimate and etaSeconds
+            null, without reading drivers. staleAfterSeconds must be greater than pollAfterSeconds (400 invalid_document otherwise).
+            Dispatch › zone settings: Live pickup ETA (on/off, poll seconds, stale seconds) on the DispatchDocument, beside
+            liveTraffic.'
           required:
           - 'on'
           properties:
@@ -33730,6 +33744,13 @@ components:
               description: 'v0.18.203 (contract.json#livePickupEta): seconds after which a live reading no longer pulses,
                 10 to 120, default 30.'
               default: 30
+            freshFixSeconds:
+              type: integer
+              minimum: 15
+              maximum: 120
+              description: 'v0.18.203 (contract.json#livePickupEta): the oldest driver fix (at the computation) that still
+                gives source live, 15 to 120, default 45.'
+              default: 45
           additionalProperties: false
       x-server-only: true
       x-ranges:
@@ -49009,12 +49030,17 @@ components:
       additionalProperties: false
     PickupEtaLive:
       type: object
-      description: 'v0.18.203 (contract.json#livePickupEta): source live: etaSeconds was worked out just now (at measuredAt)
-        from the current positions of the free online drivers of that category, with the same estimator and the same driver
-        rule as Quote.pickupEtaSeconds (pickupEtaSecondsFor: active, online, approved for the category and the zone, not on
-        a trip, a fix measured in the last 300 s; nearest by straight distance x road factor at dispatch.score.pickupKmh,
-        at least 60 s). etaSeconds null with source live = measured just now and no free car of the category. measuredAt is
-        required.'
+      description: 'v0.18.203 (contract.json#livePickupEta): source live: etaSeconds was worked out at measuredAt (the server
+        time of that computation) from the current positions of the free online drivers of that category, with the same estimator
+        and the same driver rule as Quote.pickupEtaSeconds (pickupEtaSecondsFor: active, online, approved for the category
+        and the zone, not on a trip, a fix measured in the last 300 s; nearest by straight distance x road factor at dispatch.score.pickupKmh,
+        at least 60 s), so for the same pickup, category and moment the number equals the quote''s. The entry is live only
+        when the fix of the driver it used was measured no more than freshFixSeconds (setting, default 45; fixes arrive every
+        10 s) before measuredAt; an older fix gives the same etaSeconds with source estimate. etaSeconds null with source
+        live = measured just now and no free car of the category. measuredAt is required. Step 1 review point 2 (Fable 2026-12-05):
+        a reading built on a minutes-old position is not live. With freshFixSeconds 45, cacheSeconds 10 and pollAfterSeconds
+        12 a live reading is at most about 25 s old when shown (measuredAt is the computation time), inside the 30 s staleAfterSeconds
+        default.'
       required:
       - categoryId
       - etaSeconds
@@ -49039,8 +49065,8 @@ components:
     PickupEtaEstimate:
       type: object
       description: 'v0.18.203 (contract.json#livePickupEta): source estimate: anything that is not a live measurement (the
-        zone switch off, the database could not be read in time, a fallback). measuredAt is optional; etaSeconds may be null
-        (no figure).'
+        zone switch off, the nearest driver''s fix older than freshFixSeconds, a fallback). measuredAt is optional; etaSeconds
+        may be null (no figure).'
       required:
       - categoryId
       - etaSeconds
