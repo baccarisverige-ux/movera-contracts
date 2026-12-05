@@ -167,6 +167,26 @@ tp = {p.get('name'): p for p in P['/admin/tickets']['get']['parameters']}
 assert tp['origin']['schema']['enum'] == ['person', 'movera']
 assert S['SupportTicket']['properties']['unreadForAdmin']['type'] == 'boolean' and 'unreadForAdmin' not in S['SupportTicket']['required']
 
+# Step 3 fixes + step 4 (Fable 2026-12-05).
+assert 'created at or before sentAt' in ms['all'] and 'never more than queued' in ms['all']
+dr = S['AdminDriverBulkMessageCommand']['properties']['dryRun']
+assert dr['type'] == 'boolean' and 'dryRun' in ms and 'same query' in ms['dryRun']
+assert P['/admin/drivers/messages']['post']['responses']['200']['content']['application/json']['schema'] == {'$ref': '#/components/schemas/AdminDriverBulkMessageCount'}
+assert S['AdminDriverBulkMessageCount']['required'] == ['queued']
+cl = P['/admin/tickets/{ticketId}/close']['post']
+assert cl['x-permission'] == 'support.reply' and 'no notice' in ms['close'] and 'not_movera_ticket' in ms['close']
+pa = d['preferredAreaNotice']
+assert pa['kinds'] == ['reservation_new', 'reservation_popup'] and pa['withoutAreas'] is True and 'homeArea' in pa['homeArea']
+dn = d['signedInElsewhere']
+for l in ('sv', 'fr', 'en'):
+    assert '{device}' in dn['withDevice']['body'][l] and '{device}' not in dn['withDevice']['title'][l]
+assert dn['maxLength'] == 60 and 'raw user agent' in dn['note']
+ps = d['payoutSent']
+assert ps['kind'] == 'payout_sent' and ps['deepLink'] == 'movera-driver://payouts/{payoutId}' and ps['data'] == ['payoutId', 'amount']
+for l in ('sv', 'fr', 'en'):
+    assert '{amount}' in ps['texts']['body'][l]
+assert look('payout_sent') == ('money', False) and 'earnings_summary' in [k['kind'] for k in g['kinds']]
+
 md = open('CONTRACT.md', encoding='utf-8').read()
 ch = open('CHANGELOG.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']), 'title'
