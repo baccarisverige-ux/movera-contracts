@@ -2,7 +2,7 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
-v0.18.204 (Sentry fix-forward; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.200 note (below).
+v0.18.203 (Sentry fix-forward; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.200 note (below).
 
 v0.18.200 (busy category on 'Choose your ride'; owner 2026-12-03 "Busy but still can book" + "V1 grey Busy pill" (Rules decisions/session-2026-12-01.md, plan/screens-2026-12-03-busy/); Rule 0; X-Api-Version stays `0.5`; additive, optional; no migration; openapi part 2140; follows v0.18.198 (0.18.199 is Face ID kept after logout)): **`Quote.availability`** `available | busy | unknown` per category (busy = no free online driver of that category in the zone with a fresh location right now; a booked ride is never busy; absent = older server, behave as before). The rider app shows a small grey pill with the busy text where the time line was; the row stays selectable and bookable, the selection never moves, no popup. Per zone **`RiderAppConfig.busyLabel`** { on (default true), text { sv, fr, en } (defaults Upptagen / Occupé / Busy) } in Admin › Dispatch › Safety (`contract.json#busyCategory`).
 
