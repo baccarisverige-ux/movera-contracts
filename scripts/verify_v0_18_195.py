@@ -85,6 +85,6 @@ assert 'switchFailed' in b['texts'] and 'scanLocked' in b['texts'] and 'scanUnav
 assert all('payment' not in t for t in b['iosUsage'].values()) and any(t.startswith('Decided (owner 2026-12-02 "Remove it")') for t in b['toConfirm']), 'iOS text: sign-in only'
 # Fable round 4 (item 3): the server migration is 0152 (the route job took 0151).
 for _f in ('contract.json', 'CONTRACT.md', 'README.md'):
-    _t = open(_f).read()
+    _t = open(_f).read() + (open('CHANGELOG.md').read() if _f == 'CONTRACT.md' else '')  # v0.18.201 moved the note to CHANGELOG.md
     assert 'server migration 0151' not in _t and 'server migration 0152' in _t, _f + ': server migration 0152'
 assert 'scanFailed' in b['texts'], 'round 4 scanFailed text'
