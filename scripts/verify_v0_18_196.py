@@ -24,7 +24,7 @@ for p in ('/telemetry/sentry-switch', '/admin/sentry/settings', '/admin/sentry/{
 f = json.load(open('fixtures/sentry_scrub.json'))
 assert len(f['cases']) >= 8 and f['user']['out'] == {'id': f['user']['in']['id']}, 'fixture'
 md = open('CONTRACT.md', encoding='utf-8').read()
-assert md.startswith('# Movera shared contract v' + c['version']) and 'contract.json#sentry' in md, 'CONTRACT.md'
+assert md.startswith('# Movera shared contract v' + c['version']) and 'contract.json#sentry' in md + open('CHANGELOG.md', encoding='utf-8').read(), 'CONTRACT.md'  # v0.18.205: the v0.18.201 note moved to CHANGELOG.md
 assert len(md.splitlines()) <= 1500, 'CONTRACT.md at most 1500 lines'
 assert 'v0.18.192 (searching sheet v2' in open('CHANGELOG.md', encoding='utf-8').read(), 'v0.18.192 note moved'
 adv = json.load(open('fixtures/sentry_adversarial.json'))
