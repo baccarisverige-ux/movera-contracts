@@ -14,7 +14,7 @@ assert EXTRAS == ['child_seat'], 'D7: extras stay fixed'
 assert R['offRowDefaults'] == {'on': False, 'minSeats': 'CategoryDef.seats (1-9)', 'fuels': FUELS, 'minYear': 'baseYearBuiltIn'}
 assert 'category_off' in R['unknownCategory']['rule'] and 'archived' in R['unknownCategory']['rule'] and 'category_off' in R['computeOnRead']['missingCustom']
 assert 'leaves them out' in R['computeOnRead']['rule'] and 'NOT sent' in R['unknownCategory']['paths']['patch'] and 'strict' in R['unknownCategory']['paths']['review']
-assert 'built-in ones included' in R['publishRules']['inUse'] and 'base, perKm, perMin and minimum all 0' in R['audit']['route']
+assert 'built-in ones included' in R['publishRules']['inUse'] and 'amountMinor 0' in R['audit']['route']
 assert R['publishRules']['baseYearProblem'] == 'vehicles.<category>: the year cannot be older than <baseYear>'
 assert R['archive']['reason'] == 'category_rules_on' and 'category_rules_on' in c['errors']['reason']
 assert 'category_rules_on' in c['categoryCatalog']['archive'] and 'category_in_use' in R['publishRules']['inUse']
@@ -109,7 +109,9 @@ assert ('old_custom' in {r['category'] for r in read(DEF + dr['stored'], driver=
 zp = fx['zeroPrice']
 CP = yaml.safe_load(open('openapi.yaml'))['components']['schemas']['CategoryPricing']['properties']
 assert all(k in CP for k in zp['fields'])
-zero = lambda p: p['enabled'] and all(p[k] == 0 for k in zp['fields'])
+amt = lambda v: 0 if v is None or v == 0 else v['amountMinor']
+zero = lambda p: p['enabled'] and all(amt(p.get(k)) == 0 for k in zp['fields'])
+assert all(isinstance(zp['zero'][k], dict) for k in zp['fields'])
 assert zero(zp['zero']) and not zero(zp['notZero'])
 su = fx['storedUnknown']
 assert su['ruleProblems'] == ['foo:unknown_category'] and su['fitCategoriesHasFoo'] is False
