@@ -9263,16 +9263,16 @@ paths:
         stored. v0.18.5 (owner G2-D5.7 "Reason always (Recommended)"): every rejection needs a reason: POST /admin/documents/{documentId}/review,
         /admin/drivers/{driverId}/documents/{type}/check and /admin/drivers/{driverId}/bank/review with decision rejected,
         and /admin/vehicles/{vehicleId}/review with rejected or blocked, without a non-empty note are 400 invalid_request,
-        reason note_required. The driver always sees why. v0.18.206 (contract.json#categoryRulesAny): The three admin paths
-        accept a category only when it is a catalog id, not archived, with a rule row that is On (stored or computed) and
-        the car fits it, or an extra under the v0.18.3 rules. Anything else (an id not in the catalog, an archived id, a non-seed
-        id with no row) is details "<id>:unknown_category" on that path''s existing refusal. A seed id whose row is Off stays
-        "<id>:category_off". POST /admin/vehicles/{vehicleId}/review { decision: approved, categoryIds }: 409 invalid_transition,
-        reason vehicle_rules_not_met, details "<id>:unknown_category" (as since v0.18.5, now also for a catalog id with no
-        row and an archived id). An unknown id already stored on a car or driver (PATCH and PUT never checked before) causes
-        no error on read, is never removed by the system (Rule 21), gets no trips (dispatch matches ids only, and fitCategories
-        never lists it) and shows as "<id>:unknown_category" in Vehicle.ruleProblems. Since a car must fit every one of its
-        categories, a PATCH of that car is refused with the same detail until an admin sends categoryIds without it.'
+        reason note_required. The driver always sees why. v0.18.206 (contract.json#categoryRulesAny): Two refusals, kept apart.
+        "<id>:unknown_category" = the id is not in the catalog, or is archived. "<id>:category_off" = a catalog id whose rule
+        row is Off (stored or computed, seed or not). An On row the car does not fit gives the vehicleRules problem (year_too_old,
+        too_few_seats, fuel_not_allowed, fuel_required); extras follow the v0.18.3 rules. Each detail rides on that path''s
+        existing refusal. POST /admin/vehicles/{vehicleId}/review { decision: approved, categoryIds }: 409 invalid_transition,
+        reason vehicle_rules_not_met, details "<id>:unknown_category" or "<id>:category_off". Approve stays strict: every
+        category the car will hold is checked, stored ones included. An unknown id already stored on a car or driver (PATCH
+        and PUT never checked before) causes no error on read, is never removed by the system (Rule 21), gets no trips (dispatch
+        matches ids only, and fitCategories never lists it) and shows as "<id>:unknown_category" in Vehicle.ruleProblems.
+        A PATCH without categoryIds keeps it; only an admin who sends categoryIds without it removes it.'
   /admin/documents/{documentId}/review:
     post:
       operationId: adminReviewDocument
@@ -9876,7 +9876,8 @@ paths:
         false in the one being published) while trips of that category are booked and not finished in the country: 409 invalid_transition,
         reason category_in_use, details "<category>:<count>". Counted: trips with category_id = the category and status not
         terminal (live trips and reservations), whose zone is in the document''s country. Trips of another country do not
-        count. The admin waits or cancels them.'
+        count. The admin waits or cancels them. This applies to every category, built-in ones included (new for built-in categories
+        in v0.18.206).'
       tags:
       - Admin · Config
       x-actor:
@@ -12218,16 +12219,17 @@ paths:
         conflict, reason plate_taken. A driver who has the car picked keeps only the categories the car still has. v0.18.183
         (contract.json#carCatalogue): PATCH /admin/vehicles/{vehicleId} also takes makeId / modelId (nullable). Changing make
         by hand without sending makeId in the same call clears make_id AND model_id (the text is no longer the catalogue''s);
-        changing only model clears model_id. v0.18.206 (contract.json#categoryRulesAny): The three admin paths accept a category
-        only when it is a catalog id, not archived, with a rule row that is On (stored or computed) and the car fits it, or
-        an extra under the v0.18.3 rules. Anything else (an id not in the catalog, an archived id, a non-seed id with no row)
-        is details "<id>:unknown_category" on that path''s existing refusal. A seed id whose row is Off stays "<id>:category_off".
-        PATCH /admin/vehicles/{vehicleId}: 400 invalid_request, reason category_not_allowed, details "<id>:unknown_category"
-        (new: before v0.18.206 any id was stored). An unknown id already stored on a car or driver (PATCH and PUT never checked
-        before) causes no error on read, is never removed by the system (Rule 21), gets no trips (dispatch matches ids only,
-        and fitCategories never lists it) and shows as "<id>:unknown_category" in Vehicle.ruleProblems. Since a car must fit
-        every one of its categories, a PATCH of that car is refused with the same detail until an admin sends categoryIds
-        without it.'
+        changing only model clears model_id. v0.18.206 (contract.json#categoryRulesAny): Two refusals, kept apart. "<id>:unknown_category"
+        = the id is not in the catalog, or is archived. "<id>:category_off" = a catalog id whose rule row is Off (stored or
+        computed, seed or not). An On row the car does not fit gives the vehicleRules problem (year_too_old, too_few_seats,
+        fuel_not_allowed, fuel_required); extras follow the v0.18.3 rules. Each detail rides on that path''s existing refusal.
+        PATCH /admin/vehicles/{vehicleId}: 400 invalid_request, reason category_not_allowed. When categoryIds is sent, a list
+        with an unknown id is refused ("<id>:unknown_category"; new: before v0.18.206 any id was stored). When categoryIds
+        is NOT sent (e.g. only the colour changes), stored unknown ids are skipped in the check and kept; they still show
+        in Vehicle.ruleProblems. An unknown id already stored on a car or driver (PATCH and PUT never checked before) causes
+        no error on read, is never removed by the system (Rule 21), gets no trips (dispatch matches ids only, and fitCategories
+        never lists it) and shows as "<id>:unknown_category" in Vehicle.ruleProblems. A PATCH without categoryIds keeps it;
+        only an admin who sends categoryIds without it removes it.'
       tags:
       - Admin · People
       x-actor:
@@ -12338,16 +12340,16 @@ paths:
         has no endpoint. PUT /admin/drivers/{driverId}/categories { expectedVersion, categoryIds: CategoryId[] } (vehicles.edit)
         → Driver. Only categories of the driver''s picked car that the car fits (400 invalid_request, reason category_not_allowed,
         details "<category>:<problem>", problem not_on_car or a vehicleRules problem); no car picked: 409 invalid_transition,
-        reason no_vehicle; at least one category. v0.18.206 (contract.json#categoryRulesAny): The three admin paths accept
-        a category only when it is a catalog id, not archived, with a rule row that is On (stored or computed) and the car
-        fits it, or an extra under the v0.18.3 rules. Anything else (an id not in the catalog, an archived id, a non-seed
-        id with no row) is details "<id>:unknown_category" on that path''s existing refusal. A seed id whose row is Off stays
-        "<id>:category_off". PUT /admin/drivers/{driverId}/categories: 400 invalid_request, reason category_not_allowed, details
-        "<id>:unknown_category" (new: before v0.18.206 only "on the car" and the rule were checked). An unknown id already
+        reason no_vehicle; at least one category. v0.18.206 (contract.json#categoryRulesAny): Two refusals, kept apart. "<id>:unknown_category"
+        = the id is not in the catalog, or is archived. "<id>:category_off" = a catalog id whose rule row is Off (stored or
+        computed, seed or not). An On row the car does not fit gives the vehicleRules problem (year_too_old, too_few_seats,
+        fuel_not_allowed, fuel_required); extras follow the v0.18.3 rules. Each detail rides on that path''s existing refusal.
+        PUT /admin/drivers/{driverId}/categories: 400 invalid_request, reason category_not_allowed, details "<id>:unknown_category"
+        when the list contains one (new: before v0.18.206 only "on the car" and the rule were checked). An unknown id already
         stored on a car or driver (PATCH and PUT never checked before) causes no error on read, is never removed by the system
         (Rule 21), gets no trips (dispatch matches ids only, and fitCategories never lists it) and shows as "<id>:unknown_category"
-        in Vehicle.ruleProblems. Since a car must fit every one of its categories, a PATCH of that car is refused with the
-        same detail until an admin sends categoryIds without it.'
+        in Vehicle.ruleProblems. A PATCH without categoryIds keeps it; only an admin who sends categoryIds without it removes
+        it.'
       tags:
       - Admin · People
       x-actor:
@@ -24497,8 +24499,9 @@ paths:
         one being published) while trips of that category are booked and not finished in the country: 409 invalid_transition,
         reason category_in_use, details "<category>:<count>". Counted: trips with category_id = the category and status not
         terminal (live trips and reservations), whose zone is in the document''s country. Trips of another country do not
-        count. The admin waits or cancels them. A rule change never changes cars or drivers by itself: cars that no longer
-        fit get the red Vehicle.ruleProblems as today and dispatch still offers meanwhile.'
+        count. The admin waits or cancels them. This applies to every category, built-in ones included (new for built-in categories
+        in v0.18.206). A rule change never changes cars or drivers by itself: cars that no longer fit get the red Vehicle.ruleProblems
+        as today and dispatch still offers meanwhile.'
       tags:
       - Admin · Config
       x-actor:
@@ -24545,9 +24548,9 @@ paths:
         CategoryAudit { generatedAt, countries: [{ country, missingSeedRows: CategoryId[] (seed ride categories missing from
         the country''s published onboarding document; empty when the country uses defaults), unknownIds: [{ categoryId, cars,
         drivers }] (ids on cars or drivers of the country that are not in the catalog or are archived), zonesOnWithoutPrice:
-        [{ zoneId, categoryId }] (zones whose live pricing has a category enabled with a zero price) }] }. The owner opens
-        it once after the server deploy and the numbers are recorded; if it shows anything, the reviewer looks before any
-        category is created.'
+        [{ zoneId, categoryId }] (zones whose live pricing has the category enabled with a zero price: CategoryPricing base,
+        perKm, perMin and minimum all 0) }] }. The owner opens it once after the server deploy and the numbers are recorded;
+        if it shows anything, the reviewer looks before any category is created.'
       tags:
       - Admin · Config
       x-actor:
@@ -27443,8 +27446,8 @@ components:
             also has the rolling age year of vehicleRules.maxAge (FR: 6 years, hybrid and electric exempt). v0.18.206 (contract.json#categoryRulesAny):
             An unknown id already stored on a car or driver (PATCH and PUT never checked before) causes no error on read,
             is never removed by the system (Rule 21), gets no trips (dispatch matches ids only, and fitCategories never lists
-            it) and shows as "<id>:unknown_category" in Vehicle.ruleProblems. Since a car must fit every one of its categories,
-            a PATCH of that car is refused with the same detail until an admin sends categoryIds without it.'
+            it) and shows as "<id>:unknown_category" in Vehicle.ruleProblems. A PATCH without categoryIds keeps it; only an
+            admin who sends categoryIds without it removes it.'
         pickable:
           type: boolean
           description: 'v0.18.0: the asking driver can pick this car now. v0.18.0 (owner decision 19: "Driver dont see documents
@@ -38388,19 +38391,21 @@ components:
         each id at most once. Any other id is refused on save and publish with the problem "vehicles.categories: unknown category
         <id>" (400 invalid_request, as the other onboarding problems). The seed-only check is gone; nothing else in the row
         changes (VehicleCategoryRule). GET /admin/config/onboarding?country and GET /driver/onboarding/settings answer vehicles.categories
-        with one row per ride category of the catalog that is not archived (catalog order; stored rows of archived ids are
-        kept and served too). A row missing from the stored document is filled on read; nothing is written into drafts or
-        published documents. Publish stores the rows it is sent. A missing SEED ride category (categories.seed, not an extra)
-        gets that country''s CONTRACT DEFAULT rule (driverOnboarding.settings.defaults[country].vehicles.categories, as the
-        defaults are used today). Example: a stored SE document without "pet" reads the SE default pet rule (on, 2015, 4 seats,
-        every fuel). A missing NON-seed catalog category reads as Off: { category, on: false, minYear: the country''s base
-        year of the built-in categories (baseYearBuiltIn; the year limit when none is on), minSeats: 4, fuels: every fuel
-        }. Off means not offered: it is never in Vehicle.fitCategories and approve, PATCH and PUT refuse it (unknownCategory).
-        Extras (child_seat) get no computed row; a car with an extra keeps the v0.18.3 base-year rule. A custom category cannot
-        be an extra in this job: extraCategories stays fixed. A stored 7-rule document (every document published before v0.18.206)
-        still loads and reads unchanged for its 7 rows. Publish (and save) refuses an On non-seed category whose minYear is
-        below baseYearBuiltIn, so a new category never loosens the base year; approved cars never go back to pending (no migration
-        like 0035). Problem: vehicles.<category>: the year cannot be older than <baseYear>.'
+        with one row per ride category of the catalog that is not archived (catalog order). Stored rows of ARCHIVED categories
+        are kept and served by the admin read only; GET /driver/onboarding/settings leaves them out. A row missing from the
+        stored document is filled on read; nothing is written into drafts or published documents. Publish stores the rows
+        it is sent. A missing SEED ride category (categories.seed, not an extra) gets that country''s CONTRACT DEFAULT rule
+        (driverOnboarding.settings.defaults[country].vehicles.categories, as the defaults are used today). Example: a stored
+        SE document without "pet" reads the SE default pet rule (on, 2015, 4 seats, every fuel). A missing NON-seed catalog
+        category reads as Off: { category, on: false, minYear: the country''s base year of the built-in categories (baseYearBuiltIn;
+        the year limit when none is on), minSeats: the catalog''s CategoryDef.seats clamped to 1-9 (limits.minSeats), fuels:
+        every fuel }. Off means not offered: it is never in Vehicle.fitCategories and approve, PATCH and PUT refuse it with
+        "<id>:category_off" (as a seed category that is Off). Extras (child_seat) get no computed row; a car with an extra
+        keeps the v0.18.3 base-year rule. A custom category cannot be an extra in this job: extraCategories stays fixed. A
+        stored 7-rule document (every document published before v0.18.206) still loads and reads unchanged for its 7 rows.
+        Publish (and save) refuses an On non-seed category whose minYear is below baseYearBuiltIn, so a new category never
+        loosens the base year; approved cars never go back to pending (no migration like 0035). Problem: vehicles.<category>:
+        the year cannot be older than <baseYear>.'
     LocalText:
       type: object
       required:
@@ -50077,9 +50082,9 @@ components:
         CategoryAudit { generatedAt, countries: [{ country, missingSeedRows: CategoryId[] (seed ride categories missing from
         the country''s published onboarding document; empty when the country uses defaults), unknownIds: [{ categoryId, cars,
         drivers }] (ids on cars or drivers of the country that are not in the catalog or are archived), zonesOnWithoutPrice:
-        [{ zoneId, categoryId }] (zones whose live pricing has a category enabled with a zero price) }] }. The owner opens
-        it once after the server deploy and the numbers are recorded; if it shows anything, the reviewer looks before any
-        category is created.'
+        [{ zoneId, categoryId }] (zones whose live pricing has the category enabled with a zero price: CategoryPricing base,
+        perKm, perMin and minimum all 0) }] }. The owner opens it once after the server deploy and the numbers are recorded;
+        if it shows anything, the reviewer looks before any category is created.'
       required:
       - generatedAt
       - countries

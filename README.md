@@ -6,7 +6,7 @@ serve all three. This repository is the only place the contract changes.
 Each app and the server carries a byte-for-byte copy under `contracts/` and checks it
 against `CHECKSUMS`.
 
-Current version: **0.18.204** (`contract.json#version`, tag `v0.18.204`; 0.18.204 live pickup ETA on Choose your ride: `GET /rider/pickup-eta` (per category etaSeconds, source live | estimate, measuredAt; serverTime, pollAfterSeconds, staleAfterSeconds; no driver id or coordinates; 429 with Retry-After), per-zone `DispatchDocument.livePickupEta` (default off, freshFixSeconds 45), `RiderAppConfig.features.livePickupEta`; `contract.json#livePickupEta`; openapi part 2180; no migration; follows 0.18.203).
+Current version: **0.18.206** (`contract.json#version`, tag `v0.18.206`; 0.18.206 car rules for any catalog category: compute-on-read rule rows, unknown_category vs category_off on review / PATCH / PUT, archive refused while On (category_rules_on), publish base-year and category_in_use guards, `GET /admin/config/onboarding/rules-impact`, read-only `GET /admin/category-audit`; see `contract.json#categoryRulesAny`).
 Was (v0.18.203): **0.18.203** (Sentry fix-forward, see CONTRACT.md).
 Was: **0.18.201** (`contract.json#version`, tag `v0.18.201`; 0.18.201 Sentry test event (POST /admin/sentry/{app}/test, super only; the switch answer carries testId and netErrors), per-app "Send network errors" (default off, rate-limited, no PII) and the release DSN check; `contract.json#sentryTest`; openapi part 2150; server migration 0154).
 Was (v0.18.200): **0.18.200** (`contract.json#version`, tag `v0.18.200`; 0.18.200 busy category on Choose your ride: `Quote.availability` available | busy | unknown, per-zone `RiderAppConfig.busyLabel` { on, text sv/fr/en }; `contract.json#busyCategory`).

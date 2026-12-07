@@ -4,44 +4,54 @@
  "catalog": [
   {
    "id": "economy",
-   "builtIn": true
+   "builtIn": true,
+   "seats": 4
   },
   {
    "id": "comfort",
-   "builtIn": true
+   "builtIn": true,
+   "seats": 4
   },
   {
    "id": "premium",
-   "builtIn": true
+   "builtIn": true,
+   "seats": 4
   },
   {
    "id": "priority",
-   "builtIn": true
+   "builtIn": true,
+   "seats": 4
   },
   {
    "id": "xl",
-   "builtIn": true
+   "builtIn": true,
+   "seats": 6
   },
   {
    "id": "electric",
-   "builtIn": true
+   "builtIn": true,
+   "seats": 4
   },
   {
    "id": "pet",
-   "builtIn": true
+   "builtIn": true,
+   "seats": 4
   },
   {
    "id": "child_seat",
-   "builtIn": true
+   "builtIn": true,
+   "seats": 4
   },
   {
    "id": "airport_van",
-   "builtIn": false
+   "builtIn": false,
+   "seats": 8
   },
   {
    "id": "old_custom",
    "builtIn": false,
-   "archivedAt": "2026-12-01T10:00:00Z"
+   "archivedAt": "2026-12-01T10:00:00Z",
+   "seats": 4
   }
  ],
  "computeOnRead": [
@@ -134,7 +144,7 @@
     "category": "airport_van",
     "on": false,
     "minYear": 2015,
-    "minSeats": 4,
+    "minSeats": 8,
     "fuels": [
      "petrol",
      "diesel",
@@ -233,7 +243,7 @@
     "category": "airport_van",
     "on": false,
     "minYear": 2015,
-    "minSeats": 4,
+    "minSeats": 8,
     "fuels": [
      "petrol",
      "diesel",
@@ -429,7 +439,7 @@
    ],
    "rows": "no airport_van row",
    "details": [
-    "airport_van:unknown_category"
+    "airport_van:category_off"
    ]
   },
   {
@@ -597,5 +607,88 @@
     "zonesOnWithoutPrice": []
    }
   ]
+ },
+ "patchNoIds": {
+  "name": "PATCH colour on a car holding foo -> 200, foo kept",
+  "vehicle": {
+   "categoryIds": [
+    "economy",
+    "foo"
+   ],
+   "year": 2020,
+   "seats": 4,
+   "fuel": "petrol"
+  },
+  "patch": {
+   "color": "blue"
+  },
+  "status": 200,
+  "categoryIdsAfter": [
+   "economy",
+   "foo"
+  ],
+  "ruleProblems": [
+   "foo:unknown_category"
+  ]
+ },
+ "patchWithIds": {
+  "vehicle": {
+   "categoryIds": [
+    "economy"
+   ],
+   "year": 2020,
+   "seats": 4,
+   "fuel": "petrol"
+  },
+  "patch": {
+   "categoryIds": [
+    "economy",
+    "foo"
+   ]
+  },
+  "status": 400,
+  "details": [
+   "foo:unknown_category"
+  ]
+ },
+ "driverRead": {
+  "stored": [
+   {
+    "category": "old_custom",
+    "on": false,
+    "minYear": 2015,
+    "minSeats": 4,
+    "fuels": [
+     "petrol",
+     "diesel",
+     "hybrid",
+     "electric"
+    ]
+   }
+  ],
+  "adminHasOldCustom": true,
+  "driverHasOldCustom": false
+ },
+ "zeroPrice": {
+  "fields": [
+   "base",
+   "perKm",
+   "perMin",
+   "minimum"
+  ],
+  "zero": {
+   "enabled": true,
+   "base": 0,
+   "perKm": 0,
+   "perMin": 0,
+   "minimum": 0
+  },
+  "notZero": {
+   "enabled": true,
+   "base": 0,
+   "perKm": 0,
+   "perMin": 0,
+   "minimum": 5000
+  }
  }
 }

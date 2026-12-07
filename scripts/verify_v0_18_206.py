@@ -11,7 +11,10 @@ assert R['since'] == '0.18.206' and R['fixture'] == 'fixtures/category_rules_any
 SEED = c['categories']['seed']; EXTRAS = c['driverOnboarding']['vehicleRules']['extraCategories']
 FUELS = c['driverOnboarding']['settings']['fuels']
 assert EXTRAS == ['child_seat'], 'D7: extras stay fixed'
-assert R['offRowDefaults'] == {'on': False, 'minSeats': 4, 'fuels': FUELS, 'minYear': 'baseYearBuiltIn'}
+assert R['offRowDefaults'] == {'on': False, 'minSeats': 'CategoryDef.seats (1-9)', 'fuels': FUELS, 'minYear': 'baseYearBuiltIn'}
+assert 'category_off' in R['unknownCategory']['rule'] and 'archived' in R['unknownCategory']['rule'] and 'category_off' in R['computeOnRead']['missingCustom']
+assert 'leaves them out' in R['computeOnRead']['rule'] and 'NOT sent' in R['unknownCategory']['paths']['patch'] and 'strict' in R['unknownCategory']['paths']['review']
+assert 'built-in ones included' in R['publishRules']['inUse'] and 'base, perKm, perMin and minimum all 0' in R['audit']['route']
 assert R['publishRules']['baseYearProblem'] == 'vehicles.<category>: the year cannot be older than <baseYear>'
 assert R['archive']['reason'] == 'category_rules_on' and 'category_rules_on' in c['errors']['reason']
 assert 'category_rules_on' in c['categoryCatalog']['archive'] and 'category_in_use' in R['publishRules']['inUse']
@@ -32,16 +35,18 @@ assert any(not x['builtIn'] and 'archivedAt' not in x for x in fx['catalog']), '
 def base_builtin(rows):
     ys = [r['minYear'] for r in rows if r['on'] and r['category'] in SEED and r['category'] not in EXTRAS]
     return min(ys) if ys else c['driverOnboarding']['settings']['limits']['minYear'][0]
-def read(stored):
-    """Reference compute-on-read (D1/D2)."""
+SEATS = c['driverOnboarding']['settings']['limits']['minSeats']
+def read(stored, driver=False):
+    """Reference compute-on-read (D1/D2); the driver read leaves out archived rows."""
     by = {r['category']: r for r in stored}
     out = []
     for x in fx['catalog']:
         i = x['id']
+        if driver and 'archivedAt' in x: continue
         if i in by: out.append(by[i]); continue
         if 'archivedAt' in x or i in EXTRAS: continue
         if i in SEED: out.append(next(r for r in DEF if r['category'] == i))
-        else: out.append({'category': i, 'on': False, 'minYear': base_builtin(stored), 'minSeats': 4, 'fuels': FUELS})
+        else: out.append({'category': i, 'on': False, 'minYear': base_builtin(stored), 'minSeats': min(max(x['seats'], SEATS[0]), SEATS[1]), 'fuels': FUELS})
     return out
 for case in fx['computeOnRead']:
     rows = {r['category']: r for r in read(case['stored'])}
@@ -68,9 +73,12 @@ def assign(car, ids, rows):
     out = []
     for i in ids:
         x = CAT.get(i)
-        if x is None or 'archivedAt' in x or i not in by: out.append(i + ':unknown_category'); continue
+        if x is None or 'archivedAt' in x:
+            if i not in EXTRAS: out.append(i + ':unknown_category')
+            continue
+        if i not in by: continue  # an extra: v0.18.3 rules
         r = by[i]
-        if not r['on']: p = 'category_off' if i in SEED else 'unknown_category'
+        if not r['on']: p = 'category_off'
         elif car['year'] < r['minYear']: p = 'year_too_old'
         elif car['seats'] < r['minSeats']: p = 'too_few_seats'
         elif car['fuel'] not in r['fuels']: p = 'fuel_not_allowed'
@@ -83,6 +91,26 @@ for a in fx['assign']:
 P = fx['paths']
 assert P['review'] == {'status': 409, 'code': 'invalid_transition', 'reason': c['driverOnboarding']['vehicleRules']['approvalReason']}
 assert P['patch']['reason'] == P['put']['reason'] == c['driverOnboarding']['vehicleRules']['reason']
+def patch(vehicle, body):
+    ids = body.get('categoryIds')
+    if ids is None:
+        known = [i for i in vehicle['categoryIds'] if i in CAT and 'archivedAt' not in CAT[i]]
+        return (200 if not assign(vehicle, known, DEF) else 400), vehicle['categoryIds']
+    d = assign(vehicle, ids, DEF)
+    return (400, d) if d else (200, ids)
+pn = fx['patchNoIds']
+assert patch(pn['vehicle'], pn['patch']) == (pn['status'], pn['categoryIdsAfter']) and 'foo' in pn['categoryIdsAfter']
+assert assign(pn['vehicle'], pn['vehicle']['categoryIds'], DEF) == pn['ruleProblems']
+pw = fx['patchWithIds']
+assert patch(pw['vehicle'], pw['patch']) == (pw['status'], pw['details'])
+dr = fx['driverRead']
+assert ('old_custom' in {r['category'] for r in read(DEF + dr['stored'])}) == dr['adminHasOldCustom']
+assert ('old_custom' in {r['category'] for r in read(DEF + dr['stored'], driver=True)}) == dr['driverHasOldCustom']
+zp = fx['zeroPrice']
+CP = yaml.safe_load(open('openapi.yaml'))['components']['schemas']['CategoryPricing']['properties']
+assert all(k in CP for k in zp['fields'])
+zero = lambda p: p['enabled'] and all(p[k] == 0 for k in zp['fields'])
+assert zero(zp['zero']) and not zero(zp['notZero'])
 su = fx['storedUnknown']
 assert su['ruleProblems'] == ['foo:unknown_category'] and su['fitCategoriesHasFoo'] is False
 for a in fx['archive']:
