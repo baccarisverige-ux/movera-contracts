@@ -12,6 +12,7 @@ assert c['configDefaults']['tabBarNativeIosOn'] is True, 'default on'
 assert 'missing nativeIos = true' in t['setting'] and 'invalid_document' in t['setting'], 'missing = true, bad = 400'
 assert 'ALWAYS serves tabBar' in t['server'], 'always served'
 assert 'Native iOS tab bar (iOS 26)' in t['admin'] and 'Off = all riders get the classic bar at their next app start.' in t['admin']
+assert 'history?limit=1' in t['allZones'] and 'country=<CC>' in t['allZones'], 'standard live read'
 assert 'NEXT cold start' in t['rider'] and 'never swaps' in t['rider'] and 'last value' in t['rider'], 'rider keeps the last value'
 fx = json.load(open('fixtures/config/rider_app_config.json'))
 assert fx['tabBar'] == {'nativeIos': True}
