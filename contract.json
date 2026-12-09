@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.205",
+  "version": "0.18.214",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -4381,6 +4381,9 @@
     },
     "guestBooking": {
       "on": true
+    },
+    "walletPayInCar": {
+      "useOnPayInCar": false
     }
   },
   "realtime": {
@@ -4562,7 +4565,7 @@
       "internal",
       "upgrade_required"
     ],
-    "reason": "optional machine-readable detail under a code (snake_case), e.g. invalid_request + invalid_phone, invalid_otp_code, invalid_otp_session; never shown to users as is. v0.15.0: the sign-in reasons are listed in auth.signInErrors. v0.18.5 reasons: invalid_file_content, categories_required, note_required, expiry_too_far, driver_photo_unavailable, legal_country_unknown. v0.18.7 reasons: pickup_move_too_far, pickup_fixed_after_arrival, route_change_not_available. v0.18.8 reasons: pin_required, pin_wrong, pin_locked, pin_not_required, pin_not_now, pin_blocked, pin_trip_over, not_a_no_show. v0.18.24 reason: too_many_requests (429 rate_limited, contract.json#rateLimit). v0.18.30 reasons: invalid_ticket_category, invalid_ticket_body (contract.json#smallFixes.ticketReasons). v0.18.44 reason: dropoff_too_close (400 invalid_request, contract.json#sameAddress). v0.18.49 reason: sign_out_on_trip (409 conflict, contract.json#auth.signOutOnTrip). v0.18.56 reasons: message_too_long, unknown_quick_reply, translate_target_not_allowed (400 invalid_request), translation_off (403 forbidden), coming_soon (503 unavailable) (contract.json#chat, §78). v0.18.64 reason: auto_translate_off (403 forbidden, contract.json#chat.autoTranslate, §85). v0.18.76 reasons: email_needs_code (400 invalid_request), email_not_verified (409 invalid_transition) (contract.json#emailVerified). v0.18.82 reason: fare_is_driver_pay (400 invalid_request, admin adjust / complete sent the old fare field; contract.json#moneyBase.adminFare). v0.18.84 reasons (contract.json#debtModel): rider_debt_above_max (409 conflict, POST /trips pay in car), driver_owes_movera (409 conflict, admin assign of a cash trip to a driver at or over the owes-limit), owed_changed (409 conflict, paid-movera), paid_above_owed and owes_limit_needs_amount (400 invalid_request). v0.18.86 reason: commission_steps_invalid (400 invalid_request, PUT /admin/config/pricing and its publish; details [\"step:<index>\", \"problem:<code>\"], contract.json#commissionSteps.validation). v0.18.93 reasons: driver_away_from_pickup (409, the driver's no-show while the waiting clock is stopped), invalid_auto_arrive_distance (400, contract.json#autoArrive.settings.validation). v0.18.108 reason: not_at_stop (409 invalid_transition, the driver's stop tap or back tap farther than allowed from the stop; contract.json#autoArrive.stops.tap / back). v0.18.205 reason: invalid_guest_name (400 invalid_request, contract.json#guestBooking).",
+    "reason": "optional machine-readable detail under a code (snake_case), e.g. invalid_request + invalid_phone, invalid_otp_code, invalid_otp_session; never shown to users as is. v0.15.0: the sign-in reasons are listed in auth.signInErrors. v0.18.5 reasons: invalid_file_content, categories_required, note_required, expiry_too_far, driver_photo_unavailable, legal_country_unknown. v0.18.7 reasons: pickup_move_too_far, pickup_fixed_after_arrival, route_change_not_available. v0.18.8 reasons: pin_required, pin_wrong, pin_locked, pin_not_required, pin_not_now, pin_blocked, pin_trip_over, not_a_no_show. v0.18.24 reason: too_many_requests (429 rate_limited, contract.json#rateLimit). v0.18.30 reasons: invalid_ticket_category, invalid_ticket_body (contract.json#smallFixes.ticketReasons). v0.18.44 reason: dropoff_too_close (400 invalid_request, contract.json#sameAddress). v0.18.49 reason: sign_out_on_trip (409 conflict, contract.json#auth.signOutOnTrip). v0.18.56 reasons: message_too_long, unknown_quick_reply, translate_target_not_allowed (400 invalid_request), translation_off (403 forbidden), coming_soon (503 unavailable) (contract.json#chat, §78). v0.18.64 reason: auto_translate_off (403 forbidden, contract.json#chat.autoTranslate, §85). v0.18.76 reasons: email_needs_code (400 invalid_request), email_not_verified (409 invalid_transition) (contract.json#emailVerified). v0.18.82 reason: fare_is_driver_pay (400 invalid_request, admin adjust / complete sent the old fare field; contract.json#moneyBase.adminFare). v0.18.84 reasons (contract.json#debtModel): rider_debt_above_max (409 conflict, POST /trips pay in car), driver_owes_movera (409 conflict, admin assign of a cash trip to a driver at or over the owes-limit), owed_changed (409 conflict, paid-movera), paid_above_owed and owes_limit_needs_amount (400 invalid_request). v0.18.86 reason: commission_steps_invalid (400 invalid_request, PUT /admin/config/pricing and its publish; details [\"step:<index>\", \"problem:<code>\"], contract.json#commissionSteps.validation). v0.18.93 reasons: driver_away_from_pickup (409, the driver's no-show while the waiting clock is stopped), invalid_auto_arrive_distance (400, contract.json#autoArrive.settings.validation). v0.18.108 reason: not_at_stop (409 invalid_transition, the driver's stop tap or back tap farther than allowed from the stop; contract.json#autoArrive.stops.tap / back). v0.18.205 reason: invalid_guest_name (400 invalid_request, contract.json#guestBooking). v0.18.214 reasons (contract.json#walletPayInCar): voucher_invalid (400 invalid_request), voucher_expired, voucher_used (409 conflict), wallet_setting_country_only (400 invalid_request).",
     "upgradeRequired": "v0.18.154 (P16c minimum app version; owner 2026-11-21 20:30 \"Yes, build it now (Recommended)\", Rules plan/NUMBERS.md P16c; Rule 0; X-Api-Version stays 0.5; additive; no migration; follows v0.18.153): upgrade_required is HTTP 426, never retryable; reason app_update_required (contract.json#appUpdate.server)."
   },
   "headers": {
@@ -13802,5 +13805,88 @@
     "adminChatsRatings": "Admin chat list (GET /admin/chats): riderFirstName stays the account holder; AdminChatRow.guestRide true marks a guest ride (the name is not in the list). Admin ratings (GET /admin/ratings): the rating stays with the account holder; AdminRating.guestName is the guest when the rated trip was a guest ride.",
     "rider": "Rider app: a Guest pill on Plan your ride while features.guestBooking is true; the name field validates with nameRules before sending; trip cards, history and receipt show it.",
     "server": "Server: validate and normalise (nameRules), store on the trip, return it in every read listed, keep it through every change, clear it with the account."
+  },
+  "walletPayInCar": {
+    "since": "0.18.214",
+    "note": "v0.18.214 (RIDER WALLET for pay-in-car; owner 2026-12-08 \"Vouchers + wallet now\" (decisions/session-2026-12-08-answers.md:319), owner 2026-12-09 wallet half sheet with the per-ride switch, negative balance locked on, voucher on Wallet & Payments; Rules plan/WALLET-STEPS-S2.md; Rule 0; Rule D; X-Api-Version stays `0.5`; additive, optional; no migration (the setting lives in the country standard; 0167 stays reserved, unused); openapi part 2280; follows v0.18.213): the rider's Movera balance (filled only by Movera: refunds, admin Add money, vouchers) is used automatically on a pay-in-car trip and the rest is paid in the car. The wallet is NOT a payment method and never a discount; only 'Pay the driver in the car' is shown (no top-up, no card, no Swish: Rule D).",
+    "setting": {
+      "name": "wallet.useOnPayInCar",
+      "field": "CountryRules.wallet.useOnPayInCar",
+      "default": false,
+      "scope": "country",
+      "rule": "One normal setting per country (the country standard only, Admin › Payments with the top country selector; a zone's own value is ignored, 400 invalid_request reason wallet_setting_country_only). Off (default) = today: a pay-in-car trip pays nothing from the wallet (walletApplied 0) and the rider app shows no balance line on Choose a ride; the debt rule (an unpaid fee added at payment, debtModel) is unchanged either way. The server copies it to RiderAppConfig.wallet.useOnPayInCar for the zone's country. Ships off until the owner says on (the accountant's VAT question stays open)."
+    },
+    "perRide": {
+      "field": "CreateTripRequest.useWalletBalance",
+      "default": true,
+      "rule": "The per-ride switch 'Use Movera balance on this ride' on the Wallet & Payments half sheet opened from the pay row of Choose a ride (default on). true = walletApplied = max(0, min(balance in the trip's currency, fare - discount)); false = walletApplied 0. Sent with POST /trips (ride now and booked rides); absent = true. When both useWalletBalance and the older walletFirst are sent, useWalletBalance wins; walletFirst stays for older apps (Rule 21). TripProjection.useWalletBalance echoes what the trip uses.",
+      "forcedWhenNegative": "While the rider's balance in the trip's currency is below 0, useWalletBalance is ignored and read as true (TripProjection.useWalletBalance true, useWalletBalanceLocked true): the app shows the switch on and disabled, and the debt is added to what is paid in the car (the outstanding_fee line, cashDueOutstandingFee). A negative balance never pays anything itself.",
+      "settingOff": "With wallet.useOnPayInCar off the switch is not shown and the field changes nothing (walletApplied 0 on a pay-in-car trip); a negative balance is still added at payment as today."
+    },
+    "formula": {
+      "order": [
+        "fare",
+        "discount",
+        "wallet",
+        "debt"
+      ],
+      "rule": "cashDue = fare - discount (paid by Movera; promotions) - walletApplied + debt (outstanding_fee). The discount comes first, the wallet after it (the wallet is not a discount and never competes with a promotion), never below 0. The driver earns the full price: the wallet part is Movera money owed to the driver (the same 'Movera credits you Y' line as the Lane B credit ledger, movera_credit source wallet), written once in the same transaction as the trip end.",
+      "currency": "Only the balance in the trip's currency is used (contract.json#walletCurrency); another currency's balance never pays.",
+      "refund": "A refund of a trip gives the wallet part back to the wallet (kind refund)."
+    },
+    "quote": "Quote.walletPart (Money, absent when the setting is off, the balance is 0 or below, or the trip is not pay in car) and Quote.payInCar (fare - walletPart) give the Choose a ride pay line 'Movera balance -Y · Pay X in the car'; information only, worked out again at booking and at the trip end (never more than the balance then).",
+    "receipt": "Receipt.walletPaid (exists) shows the line texts.receiptLine; cashPaid what was paid in the car.",
+    "vouchers": {
+      "route": "POST /rider/vouchers/redeem",
+      "rule": "The rider types a voucher code on Wallet & Payments (never on Choose a ride). The amount is CREDITED to the wallet balance in the voucher's currency (Movera-funded; one wallet entry of kind adjustment), never a ride discount. Idempotent per rider + code: the same rider redeeming again gets the same answer with alreadyRedeemed true and no second credit. Shape as movera-server draft PR #379 (src/promotions/vouchers.ts); the voucher itself is made in the PROMOTIONS job (0.18.213).",
+      "codePattern": "^[A-Z0-9-]{4,24}$",
+      "normalise": "trim, upper case",
+      "errors": {
+        "voucher_invalid": {
+          "status": 400,
+          "code": "invalid_request",
+          "when": "unknown, paused, not yet started or malformed code (one answer: no hint which part failed)"
+        },
+        "voucher_expired": {
+          "status": 409,
+          "code": "conflict",
+          "when": "after its end, or ended"
+        },
+        "voucher_used": {
+          "status": 409,
+          "code": "conflict",
+          "when": "maxUsesTotal riders reached or the budget would be passed"
+        }
+      }
+    },
+    "texts": {
+      "switchLabel": {
+        "sv": "Använd Movera-saldo på den här resan",
+        "en": "Use Movera balance on this ride",
+        "fr": "Utiliser le solde Movera pour cette course"
+      },
+      "payLine": {
+        "sv": "Movera-saldo −{wallet} · Betala {cash} i bilen",
+        "en": "Movera balance −{wallet} · Pay {cash} in the car",
+        "fr": "Solde Movera −{wallet} · Payez {cash} à bord"
+      },
+      "receiptLine": {
+        "sv": "Betalt från ditt Movera-saldo",
+        "en": "Paid from your Movera balance",
+        "fr": "Payé avec votre solde Movera"
+      },
+      "lockedNegative": {
+        "sv": "Ditt saldo är negativt och läggs till resan",
+        "en": "Your balance is negative and is added to this ride",
+        "fr": "Votre solde est négatif et s’ajoute à cette course"
+      },
+      "voucherField": {
+        "sv": "Ange kod",
+        "en": "Enter code",
+        "fr": "Saisir le code"
+      }
+    },
+    "ruleD": "Wallet & Payments is reused as is (owner: do not redesign); only the 'Add funds unavailable' button is lighter. With the setting on, no top-up, card or Swish is shown; POST /wallet/topup stays in the contract unused (Rule 21).",
+    "compat": "Additive and optional: released apps never send useWalletBalance (read as true, but the setting is off so nothing changes), never read the new Quote fields or RiderAppConfig.wallet.useOnPayInCar; the driver app is unchanged in this version (its cash sheet line comes with the Lane B ledger)."
   }
 }
