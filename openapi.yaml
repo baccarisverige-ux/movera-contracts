@@ -24450,11 +24450,12 @@ paths:
         who, discount, limits, dates, look, code, Home) + Review with the worst-case cost (budget, and maxRiders × ridesPerRider
         × cap); start needs name and rider text in sv, en and fr (400 three_languages_required). Results per promotion: riders
         reached / waiting, rides, discount paid, held, budget left, card views / taps per design. Finance: "Promotion cost"
-        per promotion and voucher (GET /admin/promotions/cost). The on/off setting is one switch for the country chosen in
-        the top selector ("Waits for the accountant"). Marketing (riders.promotions) makes groups, drafts and vouchers; a
-        senior admin (riders.promotions.start) starts, pauses, ends, changes the budget and may choose everyone; the category
-        editor (riders.promotions.look) sets non-default colours. super has all. Every save, start, pause, end and budget
-        change is audited (promotion.create, promotion.start, promotion.pause, promotion.end, promotion.budget, voucher.create).'
+        per promotion (ride discounts) and voucher (wallet credits) (GET /admin/promotions/cost). The on/off setting is one
+        switch for the country chosen in the top selector ("Waits for the accountant"). Marketing (riders.promotions) makes
+        groups, drafts and vouchers; a senior admin (riders.promotions.start) starts, pauses, ends, changes the budget and
+        may choose everyone; the category editor (riders.promotions.look) sets non-default colours. super has all. Every save,
+        start, pause, end and budget change is audited (promotion.create, promotion.start, promotion.pause, promotion.end,
+        promotion.budget, voucher.create; voucher.redeem by a rider, with no admin).'
       tags:
       - Admin · Promotions
       x-actor:
@@ -24503,7 +24504,8 @@ paths:
       description: 'v0.18.213 (contract.json#promotions): Marketing (riders.promotions) makes groups, drafts and vouchers;
         a senior admin (riders.promotions.start) starts, pauses, ends, changes the budget and may choose everyone; the category
         editor (riders.promotions.look) sets non-default colours. super has all. Every save, start, pause, end and budget
-        change is audited (promotion.create, promotion.start, promotion.pause, promotion.end, promotion.budget, voucher.create).'
+        change is audited (promotion.create, promotion.start, promotion.pause, promotion.end, promotion.budget, voucher.create;
+        voucher.redeem by a rider, with no admin).'
       tags:
       - Admin · Promotions
       x-actor:
@@ -24557,7 +24559,8 @@ paths:
       description: 'v0.18.213 (contract.json#promotions): Marketing (riders.promotions) makes groups, drafts and vouchers;
         a senior admin (riders.promotions.start) starts, pauses, ends, changes the budget and may choose everyone; the category
         editor (riders.promotions.look) sets non-default colours. super has all. Every save, start, pause, end and budget
-        change is audited (promotion.create, promotion.start, promotion.pause, promotion.end, promotion.budget, voucher.create).'
+        change is audited (promotion.create, promotion.start, promotion.pause, promotion.end, promotion.budget, voucher.create;
+        voucher.redeem by a rider, with no admin).'
       tags:
       - Admin · Promotions
       x-actor:
@@ -24611,7 +24614,8 @@ paths:
       description: 'v0.18.213 (contract.json#promotions): Marketing (riders.promotions) makes groups, drafts and vouchers;
         a senior admin (riders.promotions.start) starts, pauses, ends, changes the budget and may choose everyone; the category
         editor (riders.promotions.look) sets non-default colours. super has all. Every save, start, pause, end and budget
-        change is audited (promotion.create, promotion.start, promotion.pause, promotion.end, promotion.budget, voucher.create).'
+        change is audited (promotion.create, promotion.start, promotion.pause, promotion.end, promotion.budget, voucher.create;
+        voucher.redeem by a rider, with no admin).'
       tags:
       - Admin · Promotions
       x-actor:
@@ -24721,8 +24725,8 @@ paths:
         who, discount, limits, dates, look, code, Home) + Review with the worst-case cost (budget, and maxRiders × ridesPerRider
         × cap); start needs name and rider text in sv, en and fr (400 three_languages_required). Results per promotion: riders
         reached / waiting, rides, discount paid, held, budget left, card views / taps per design. Finance: "Promotion cost"
-        per promotion and voucher (GET /admin/promotions/cost). The on/off setting is one switch for the country chosen in
-        the top selector ("Waits for the accountant").'
+        per promotion (ride discounts) and voucher (wallet credits) (GET /admin/promotions/cost). The on/off setting is one
+        switch for the country chosen in the top selector ("Waits for the accountant").'
       tags:
       - Admin · Promotions
       x-actor:
@@ -24766,8 +24770,9 @@ paths:
       operationId: adminPromotionCost
       summary: Promotion cost per promotion and voucher
       description: 'v0.18.213 (contract.json#promotions): Movera pays: the driver earns the full fare and is credited the
-        discount as one movera_credit earnings entry at completion (Lane B job 1 ledger, DriverCredit); the rider pays cash
-        = fare - discount in the car (Rule D: pay in car only). The driver sees "Collect X. Movera credits you Y."'
+        discount as one movera_credit earnings entry (Lane B job 1 ledger: fixed at board, written at the paid end, only on
+        a cash trip with CountryRules.moveraCredit.enabled); the rider pays cash = fare - wallet - credit in the car (Rule
+        D: pay in car only). The driver sees "Collect X. Movera credits you Y."'
       tags:
       - Admin · Promotions
       x-actor:
@@ -24815,10 +24820,11 @@ paths:
     post:
       operationId: adminCreateVoucher
       summary: Create a voucher code
-      description: 'v0.18.213 (contract.json#promotions): A voucher has the promotion rules (percent, cap, min fare, ride
-        types, min distance, dates in zone local time) plus maxUsesTotal, maxUsesPerRider and a budget; redeemed at quote,
-        held at booking, counted at completion, released on cancel. Codes are stored upper case and unique regardless of case
-        (typed in any case); a taken code is 409 conflict voucher_code_taken.'
+      description: 'v0.18.213 (contract.json#promotions): Owner 2026-12-09: a voucher is redeemed on the Wallet screen and
+        its amount is CREDITED to the rider wallet (a Movera-funded credit in the voucher currency: one wallet entry kind
+        adjustment, +amount). It is never a ride discount and never competes with a promotion. Admin: amountMinor, maxUsesTotal
+        and budgetMinor are required, start and end in zone local time. Codes are stored upper case and unique regardless
+        of case (typed in any case, trimmed); a taken code is 409 conflict voucher_code_taken.'
       tags:
       - Admin · Promotions
       x-actor:
@@ -24846,6 +24852,59 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Voucher'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /rider/vouchers/redeem:
+    post:
+      operationId: riderRedeemVoucher
+      summary: Redeem a voucher code into the wallet
+      description: 'v0.18.213 (contract.json#promotions): POST /rider/vouchers/redeem { code } -> 200 VoucherRedeemResult
+        { voucherId, code, credited, balance, redeemedAt, alreadyRedeemed }. Idempotent per rider + code: the same rider again
+        gets the same credited and redeemedAt with alreadyRedeemed true and no second credit. 400 invalid_request voucher_invalid
+        (unknown, malformed, paused or not started: one answer), 409 conflict voucher_used (max uses total or budget reached),
+        409 conflict voucher_expired. The voucher row is locked for the redeem, so two riders never both take the last use.
+        Audited (voucher.redeem). Owner 2026-12-09: a voucher is redeemed on the Wallet screen and its amount is CREDITED
+        to the rider wallet (a Movera-funded credit in the voucher currency: one wallet entry kind adjustment, +amount). It
+        is never a ride discount and never competes with a promotion. Admin: amountMinor, maxUsesTotal and budgetMinor are
+        required, start and end in zone local time.'
+      tags:
+      - Rider · Payments
+      x-actor:
+      - rider
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoucherRedeemCommand'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoucherRedeemResult'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -26018,6 +26077,22 @@ components:
           allOf:
           - $ref: '#/components/schemas/Id'
           description: 'outstanding_fee only: the earlier trip whose unpaid fee this is (v0.5.1, CONTRACT.md §3.7).'
+        source:
+          type: object
+          description: 'v0.18.213 (contract.json#promotions): discount only: the promotion (or invite credit) the discount
+            line comes from. The discount line is a memo line outside the total, amount negative.'
+          required:
+          - type
+          - id
+          properties:
+            type:
+              type: string
+              enum:
+              - promotion
+              - invite
+            id:
+              $ref: '#/components/schemas/Id'
+          additionalProperties: false
     QuoteRef:
       type: object
       required:
@@ -27119,26 +27194,6 @@ components:
           oneOf:
           - $ref: '#/components/schemas/AppliedDiscount'
           - type: 'null'
-        betterOfferHint:
-          type: boolean
-          description: 'v0.18.213 (contract.json#promotions): Owner 2026-12-08 (decisions :294): a voucher the rider typed
-            always wins unless the rider removes it. When it saves less than an enrolled promotion, the rider sees one line
-            (texts.betterOfferHint); removing the code gives a new quote with the best promotion. Text: contract.json#promotions.texts.betterOfferHint.'
-        voucherStatus:
-          type: string
-          enum:
-          - applied
-          - unknown
-          - expired
-          - paused
-          - used_up
-          - other_country
-          - ride_type
-          - min_fare
-          - min_distance
-          - nothing_to_discount
-          description: 'v0.18.213 (contract.json#promotions): only when QuoteRequest.voucherCode was sent: applied, or why
-            the code did not apply (the best promotion applies instead).'
     RouteQuote:
       type: object
       description: 'Price for a route change after request; apply with PATCH /trips/{tripId}. Priced from the booking (owner
@@ -36328,10 +36383,11 @@ components:
             fraud_limits_required, everyone_needs_budget, percent_invalid, limits_invalid, group_required, riders_required,
             name_required, colour_invalid, design_media_id_only, promotion_dates_invalid, three_languages_required, budget_used,
             promotion_ended, promotion_changed, promotion_not_found, promotion_role, voucher_code_invalid, voucher_code_taken,
-            promotions_setting_invalid (400 invalid_request; voucher_code_taken, budget_used, promotion_ended 409 conflict;
-            promotion_changed 409 version_mismatch; promotion_role 403 forbidden; promotion_not_found 404). v0.18.109 reason:
-            fleet_other_country (409 conflict, the driver''s country is not the fleet''s; contract.json#driverOnboarding.fleetInvitations.oneCountry).
-            v0.18.174 (contract.json#priceChangeAsk): price_changed_ask (409 conflict, POST /trips and POST /trips/{tripId}/reschedule
+            voucher_invalid, voucher_used, voucher_expired, promotions_setting_invalid (400 invalid_request; voucher_code_taken,
+            voucher_used, voucher_expired, budget_used, promotion_ended 409 conflict; promotion_changed 409 version_mismatch;
+            promotion_role 403 forbidden; promotion_not_found 404). v0.18.109 reason: fleet_other_country (409 conflict, the
+            driver''s country is not the fleet''s; contract.json#driverOnboarding.fleetInvitations.oneCountry). v0.18.174
+            (contract.json#priceChangeAsk): price_changed_ask (409 conflict, POST /trips and POST /trips/{tripId}/reschedule
             with agreedQuoteId): 409 conflict: the fresh price is higher than the agreed one and the rider has not accepted
             it; ask with the fresh quote''s price, then send again with priceAccepted true.'
         details:
@@ -36969,13 +37025,6 @@ components:
           - $ref: '#/components/schemas/Id'
           description: 'v0.6.0: one of the zone''s fixed routes; for a route of the quoted category the fixed_route line replaces
             the ride part, otherwise the category is priced normally.'
-        voucherCode:
-          description: 'v0.18.213 (contract.json#promotions): a voucher code the rider typed (any case). Codes are stored
-            upper case and unique regardless of case (typed in any case); a taken code is 409 conflict voucher_code_taken.'
-          oneOf:
-          - type: string
-            maxLength: 40
-          - type: 'null'
     QuoteWarning:
       type: object
       description: 'v0.18.30 (contract.json#smallFixes.samePoint, owner Q9): a warning only; the quote can still be booked.'
@@ -50314,12 +50363,11 @@ components:
       additionalProperties: false
     AppliedDiscount:
       type: object
-      description: 'v0.18.213 (contract.json#promotions): the ONE discount of this quote (never stacked). POST /quotes takes
-        optional QuoteRequest.voucherCode. Each Quote may carry appliedDiscount (the ONE discount: source, id, amount, percentOff,
-        cap, paidBy movera), betterOfferHint (true only when the applied voucher saves less than an enrolled promotion would)
-        and voucherStatus (only when a code was sent: applied, or why not; the best promotion then applies). Quote.total stays
-        the full price; the app shows the new price total - appliedDiscount.amount with the full price crossed out. Typing
-        or removing a code fetches a NEW quote (new quoteIds); an earlier quote is never changed.'
+      description: 'v0.18.213 (contract.json#promotions): the ONE discount of this quote (never stacked). Each Quote may carry
+        appliedDiscount (the ONE automatic discount: source, id, amount, percentOff, cap, paidBy movera), only for a rider
+        enrolled in a running promotion with rides left. Quote.total stays the full price; the app shows the new price total
+        - appliedDiscount.amount with the full price crossed out. At booking the discount becomes the trip fare line { code
+        discount, amount NEGATIVE, paidBy movera, source }, a memo line outside the total (Lane B job 1).'
       required:
       - source
       - id
@@ -50330,11 +50378,10 @@ components:
         source:
           type: string
           enum:
-          - voucher
           - promotion
           - invite
-          description: A typed voucher that applies always wins. Otherwise the biggest saving wins, then the one ending soonest,
-            then the oldest (then the id). The server decides at quote time.
+          description: 'Automatic only (no code at booking): the biggest saving wins, then the one ending soonest, then the
+            oldest (then the id). The server decides at quote time.'
         id:
           $ref: '#/components/schemas/Id'
         amount:
@@ -50357,16 +50404,17 @@ components:
           enum:
           - movera
           description: 'Movera pays: the driver earns the full fare and is credited the discount as one movera_credit earnings
-            entry at completion (Lane B job 1 ledger, DriverCredit); the rider pays cash = fare - discount in the car (Rule
-            D: pay in car only). The driver sees "Collect X. Movera credits you Y."'
+            entry (Lane B job 1 ledger: fixed at board, written at the paid end, only on a cash trip with CountryRules.moveraCredit.enabled);
+            the rider pays cash = fare - wallet - credit in the car (Rule D: pay in car only). The driver sees "Collect X.
+            Movera credits you Y."'
       additionalProperties: false
     PromotionsSetting:
       type: object
       description: 'v0.18.213 (contract.json#promotions): CountryRules.promotions { enabled } is ONE normal setting saved
         in each country''s settings document (the country standard of country_rules, chosen with the admin top country selector;
         a zone''s own value is ignored). Default false in every country document (configDefaults.promotions). Off = exactly
-        today: no discount, no betterOfferHint, no voucherStatus, no enrolment. Save check: { enabled: boolean } only, else
-        400 promotions_setting_invalid.'
+        today: no discount, no enrolment (vouchers are not under this switch: a voucher exists only once an admin creates
+        one). Save check: { enabled: boolean } only, else 400 promotions_setting_invalid.'
       required:
       - enabled
       properties:
@@ -50407,12 +50455,13 @@ components:
       additionalProperties: false
     PromotionCreate:
       type: object
-      description: 'v0.18.213 (contract.json#promotions): Required on every promotion and voucher (vouchers also maxUsesTotal
-        and maxUsesPerRider): a save without them is 400 fraud_limits_required. A promotion for everyone without a budget
-        is blocked: 400 everyone_needs_budget. Marketing (riders.promotions) makes groups, drafts and vouchers; a senior admin
-        (riders.promotions.start) starts, pauses, ends, changes the budget and may choose everyone; the category editor (riders.promotions.look)
-        sets non-default colours. super has all. Every save, start, pause, end and budget change is audited (promotion.create,
-        promotion.start, promotion.pause, promotion.end, promotion.budget, voucher.create).'
+      description: 'v0.18.213 (contract.json#promotions): Required on every promotion (vouchers: amountMinor, maxUsesTotal
+        and budgetMinor): a save without them is 400 fraud_limits_required. A promotion for everyone without a budget is blocked:
+        400 everyone_needs_budget. Marketing (riders.promotions) makes groups, drafts and vouchers; a senior admin (riders.promotions.start)
+        starts, pauses, ends, changes the budget and may choose everyone; the category editor (riders.promotions.look) sets
+        non-default colours. super has all. Every save, start, pause, end and budget change is audited (promotion.create,
+        promotion.start, promotion.pause, promotion.end, promotion.budget, voucher.create; voucher.redeem by a rider, with
+        no admin).'
       required:
       - country
       - currency
@@ -50509,8 +50558,7 @@ components:
         minDistanceMeters:
           type: integer
           minimum: 0
-          description: 'minDistanceMeters: no discount on a quoted route shorter than this (voucherStatus min_distance for
-            a code).'
+          description: 'minDistanceMeters: no discount on a quoted route shorter than this.'
         startsLocal:
           type: string
           pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
@@ -50675,8 +50723,7 @@ components:
         minDistanceMeters:
           type: integer
           minimum: 0
-          description: 'minDistanceMeters: no discount on a quoted route shorter than this (voucherStatus min_distance for
-            a code).'
+          description: 'minDistanceMeters: no discount on a quoted route shorter than this.'
         startsLocal:
           type: string
           pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
@@ -50732,8 +50779,8 @@ components:
         who, discount, limits, dates, look, code, Home) + Review with the worst-case cost (budget, and maxRiders × ridesPerRider
         × cap); start needs name and rider text in sv, en and fr (400 three_languages_required). Results per promotion: riders
         reached / waiting, rides, discount paid, held, budget left, card views / taps per design. Finance: "Promotion cost"
-        per promotion and voucher (GET /admin/promotions/cost). The on/off setting is one switch for the country chosen in
-        the top selector ("Waits for the accountant").'
+        per promotion (ride discounts) and voucher (wallet credits) (GET /admin/promotions/cost). The on/off setting is one
+        switch for the country chosen in the top selector ("Waits for the accountant").'
       required:
       - promotionId
       - status
@@ -50803,7 +50850,8 @@ components:
       additionalProperties: false
     PromotionCostReport:
       type: object
-      description: 'v0.18.213 (contract.json#promotions): Movera''s Promotion cost: counted discounts settled in [from, to).'
+      description: 'v0.18.213 (contract.json#promotions): Movera''s Promotion cost in [from, to): counted ride discounts per
+        promotion and wallet credits per voucher.'
       required:
       - rows
       properties:
@@ -50815,8 +50863,8 @@ components:
             - sourceType
             - sourceId
             - currency
-            - rides
-            - discount
+            - count
+            - cost
             properties:
               sourceType:
                 type: string
@@ -50827,27 +50875,27 @@ components:
                 $ref: '#/components/schemas/Id'
               currency:
                 $ref: '#/components/schemas/CurrencyCode'
-              rides:
+              count:
                 type: integer
                 minimum: 0
-              discount:
+                description: Rides (promotion) or riders who redeemed (voucher).
+              cost:
                 $ref: '#/components/schemas/Money'
             additionalProperties: false
       additionalProperties: false
     VoucherCreate:
       type: object
-      description: 'v0.18.213 (contract.json#promotions): A voucher has the promotion rules (percent, cap, min fare, ride
-        types, min distance, dates in zone local time) plus maxUsesTotal, maxUsesPerRider and a budget; redeemed at quote,
-        held at booking, counted at completion, released on cancel.'
+      description: 'v0.18.213 (contract.json#promotions): Owner 2026-12-09: a voucher is redeemed on the Wallet screen and
+        its amount is CREDITED to the rider wallet (a Movera-funded credit in the voucher currency: one wallet entry kind
+        adjustment, +amount). It is never a ride discount and never competes with a promotion. Admin: amountMinor, maxUsesTotal
+        and budgetMinor are required, start and end in zone local time.'
       required:
       - code
       - country
       - currency
       - timeZone
-      - percentOff
-      - capMinor
+      - amountMinor
       - maxUsesTotal
-      - maxUsesPerRider
       - budgetMinor
       - startsLocal
       - endsLocal
@@ -50855,8 +50903,8 @@ components:
         code:
           type: string
           maxLength: 40
-          description: Codes are stored upper case and unique regardless of case (typed in any case); a taken code is 409
-            conflict voucher_code_taken.
+          description: Codes are stored upper case and unique regardless of case (typed in any case, trimmed); a taken code
+            is 409 conflict voucher_code_taken.
         country:
           type: string
           pattern: ^[A-Z]{2}$
@@ -50864,38 +50912,18 @@ components:
           $ref: '#/components/schemas/CurrencyCode'
         timeZone:
           type: string
-        promotionId:
-          $ref: '#/components/schemas/Id'
-        percentOff:
+        amountMinor:
           type: integer
           minimum: 1
-          maximum: 100
-        capMinor:
-          type: integer
-          minimum: 1
-          description: Required. Minor units of the promotion's currency.
-        minFareMinor:
-          type: integer
-          minimum: 0
-        categoryIds:
-          type: array
-          items:
-            $ref: '#/components/schemas/CategoryId'
+          description: The wallet credit per rider (required). Minor units of the promotion's currency.
         maxUsesTotal:
           type: integer
           minimum: 1
-          description: Required.
-        maxUsesPerRider:
-          type: integer
-          minimum: 1
-          description: Required.
+          description: Riders who may redeem it (required).
         budgetMinor:
           type: integer
           minimum: 1
-          description: Required. Minor units of the promotion's currency.
-        minDistanceMeters:
-          type: integer
-          minimum: 0
+          description: Total credit (required, at least amountMinor). Minor units of the promotion's currency.
         startsLocal:
           type: string
           pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
@@ -50905,20 +50933,22 @@ components:
       additionalProperties: false
     Voucher:
       type: object
-      description: 'v0.18.213 (contract.json#promotions): A voucher has the promotion rules (percent, cap, min fare, ride
-        types, min distance, dates in zone local time) plus maxUsesTotal, maxUsesPerRider and a budget; redeemed at quote,
-        held at booking, counted at completion, released on cancel.'
+      description: 'v0.18.213 (contract.json#promotions): Owner 2026-12-09: a voucher is redeemed on the Wallet screen and
+        its amount is CREDITED to the rider wallet (a Movera-funded credit in the voucher currency: one wallet entry kind
+        adjustment, +amount). It is never a ride discount and never competes with a promotion. Admin: amountMinor, maxUsesTotal
+        and budgetMinor are required, start and end in zone local time.'
       required:
       - voucherId
       - code
       - status
       - country
       - currency
-      - percentOff
-      - capMinor
+      - amountMinor
       - maxUsesTotal
-      - maxUsesPerRider
       - budgetMinor
+      - uses
+      - startsAt
+      - endsAt
       properties:
         voucherId:
           $ref: '#/components/schemas/Id'
@@ -50931,13 +50961,18 @@ components:
           - running
           - paused
           - ended
+        uses:
+          type: integer
+          minimum: 0
         paid:
-          $ref: '#/components/schemas/Money'
-        held:
           $ref: '#/components/schemas/Money'
         version:
           type: integer
           minimum: 1
+        startsAt:
+          $ref: '#/components/schemas/Timestamp'
+        endsAt:
+          $ref: '#/components/schemas/Timestamp'
         country:
           type: string
           pattern: ^[A-Z]{2}$
@@ -50945,44 +50980,67 @@ components:
           $ref: '#/components/schemas/CurrencyCode'
         timeZone:
           type: string
-        promotionId:
-          $ref: '#/components/schemas/Id'
-        percentOff:
+        amountMinor:
           type: integer
           minimum: 1
-          maximum: 100
-        capMinor:
-          type: integer
-          minimum: 1
-          description: Required. Minor units of the promotion's currency.
-        minFareMinor:
-          type: integer
-          minimum: 0
-        categoryIds:
-          type: array
-          items:
-            $ref: '#/components/schemas/CategoryId'
+          description: The wallet credit per rider (required). Minor units of the promotion's currency.
         maxUsesTotal:
           type: integer
           minimum: 1
-          description: Required.
-        maxUsesPerRider:
-          type: integer
-          minimum: 1
-          description: Required.
+          description: Riders who may redeem it (required).
         budgetMinor:
           type: integer
           minimum: 1
-          description: Required. Minor units of the promotion's currency.
-        minDistanceMeters:
-          type: integer
-          minimum: 0
+          description: Total credit (required, at least amountMinor). Minor units of the promotion's currency.
         startsLocal:
           type: string
           pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
         endsLocal:
           type: string
           pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+      additionalProperties: false
+    VoucherRedeemCommand:
+      type: object
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          maxLength: 40
+          description: As typed (any case, trimmed).
+      additionalProperties: false
+    VoucherRedeemResult:
+      type: object
+      description: 'v0.18.213 (contract.json#promotions): POST /rider/vouchers/redeem { code } -> 200 VoucherRedeemResult
+        { voucherId, code, credited, balance, redeemedAt, alreadyRedeemed }. Idempotent per rider + code: the same rider again
+        gets the same credited and redeemedAt with alreadyRedeemed true and no second credit. 400 invalid_request voucher_invalid
+        (unknown, malformed, paused or not started: one answer), 409 conflict voucher_used (max uses total or budget reached),
+        409 conflict voucher_expired. The voucher row is locked for the redeem, so two riders never both take the last use.
+        Audited (voucher.redeem).'
+      required:
+      - voucherId
+      - code
+      - credited
+      - balance
+      - redeemedAt
+      - alreadyRedeemed
+      properties:
+        voucherId:
+          $ref: '#/components/schemas/Id'
+        code:
+          type: string
+          pattern: ^[A-Z0-9-]{4,24}$
+        credited:
+          $ref: '#/components/schemas/Money'
+        balance:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: The rider wallet in the voucher currency after the credit.
+        redeemedAt:
+          $ref: '#/components/schemas/Timestamp'
+        alreadyRedeemed:
+          type: boolean
+          description: 'true: this rider had redeemed the code before; nothing new was credited.'
       additionalProperties: false
     RiderPromotion:
       type: object

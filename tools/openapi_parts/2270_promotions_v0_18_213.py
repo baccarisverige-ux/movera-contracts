@@ -1,9 +1,9 @@
 # Runs inside tools/gen_openapi.py in name order with its globals (rule 25 split). v0.18.213 DRAFT (rider promotions +
-# vouchers, Lane B job 2): Quote.appliedDiscount / betterOfferHint / voucherStatus, QuoteRequest.voucherCode,
-# CountryRules.promotions, the admin promotion and voucher endpoints and GET /promotions/mine (contract.json#promotions).
+# wallet vouchers, Lane B job 2): Quote.appliedDiscount, FareLine.source, CountryRules.promotions, the admin promotion and
+# voucher endpoints, GET /promotions/mine and POST /rider/vouchers/redeem (contract.json#promotions).
 _PR = C["promotions"]
 _V213 = "v0.18.213 (contract.json#promotions): "
-assert "AppliedDiscount" not in S and "promotions" not in S["CountryRules"]["properties"] and "voucherCode" not in S["QuoteRequest"]["properties"]
+assert "AppliedDiscount" not in S and "promotions" not in S["CountryRules"]["properties"] and "source" not in S["FareLine"]["properties"]
 assert "/admin/promotions" not in PATHS and "/promotions/mine" not in PATHS
 _E = _PR["engine"]
 _L = _PR["look"]
@@ -21,10 +21,8 @@ S["AppliedDiscount"] = obj(OrderedDict([
 ]), ["source", "id", "amount", "percentOff", "paidBy"], _V213 + "the ONE discount of this quote (never stacked). " + _PR["quote"], addl=False)
 _Q = S["Quote"]["properties"]
 _Q["appliedDiscount"] = {"description": _V213 + "absent or null: no discount.", "oneOf": [ref("AppliedDiscount"), {"type": "null"}]}
-_Q["betterOfferHint"] = b(_V213 + _PR["voucherWins"] + " Text: contract.json#promotions.texts.betterOfferHint.")
-_Q["voucherStatus"] = s(_V213 + "only when QuoteRequest.voucherCode was sent: applied, or why the code did not apply (the best promotion applies instead).", enum=_PR["voucherStatus"])
-S["QuoteRequest"]["properties"]["voucherCode"] = {"description": _V213 + "a voucher code the rider typed (any case). " + _PR["vouchers"]["unique"],
-                                                  "oneOf": [s(maxLength=40), {"type": "null"}]}
+S["FareLine"]["properties"]["source"] = obj(OrderedDict([("type", s(enum=_E["sources"])), ("id", ref("Id"))]), ["type", "id"],
+    _V213 + "discount only: the promotion (or invite credit) the discount line comes from. The discount line is a memo line outside the total, amount negative.", addl=False)
 S["PromotionsSetting"] = obj({"enabled": dflt(b("Off by default in every country document."), False)}, ["enabled"], _V213 + _PR["setting"], addl=False)
 S["CountryRules"]["properties"]["promotions"] = ref("PromotionsSetting")
 
@@ -64,21 +62,26 @@ S["PromotionResults"] = obj(OrderedDict([
                         ["designId", "mediaId", "enabled", "views", "taps"], addl=False))),
 ]), ["promotionId", "status", "ridersReached", "ridersWaiting", "rides", "discountPaid", "held", "budgetLeft", "designs"], _V213 + _PR["admin"], addl=False)
 S["PromotionCostReport"] = obj({"rows": arr(obj(OrderedDict([
-    ("sourceType", s(enum=["promotion", "voucher"])), ("sourceId", ref("Id")), ("currency", ref("CurrencyCode")), ("rides", i(minimum=0)), ("discount", ref("Money")),
-]), ["sourceType", "sourceId", "currency", "rides", "discount"], addl=False))}, ["rows"], _V213 + "Movera's Promotion cost: counted discounts settled in [from, to).", addl=False)
+    ("sourceType", s(enum=["promotion", "voucher"])), ("sourceId", ref("Id")), ("currency", ref("CurrencyCode")),
+    ("count", i("Rides (promotion) or riders who redeemed (voucher).", minimum=0)), ("cost", ref("Money")),
+]), ["sourceType", "sourceId", "currency", "count", "cost"], addl=False))}, ["rows"], _V213 + "Movera's Promotion cost in [from, to): counted ride discounts per promotion and wallet credits per voucher.", addl=False)
 S["VoucherCreate"] = obj(OrderedDict([
     ("code", s(_PR["vouchers"]["unique"], maxLength=40)), ("country", s(pattern="^[A-Z]{2}$")), ("currency", ref("CurrencyCode")), ("timeZone", s()),
-    ("promotionId", ref("Id")), ("percentOff", i(minimum=1, maximum=100)), ("capMinor", _MINOR("Required.")), ("minFareMinor", i(minimum=0)),
-    ("categoryIds", arr(ref("CategoryId"))), ("maxUsesTotal", i("Required.", minimum=1)), ("maxUsesPerRider", i("Required.", minimum=1)),
-    ("budgetMinor", _MINOR("Required.")), ("minDistanceMeters", i(minimum=0)),
+    ("amountMinor", _MINOR("The wallet credit per rider (required).")), ("maxUsesTotal", i("Riders who may redeem it (required).", minimum=1)),
+    ("budgetMinor", _MINOR("Total credit (required, at least amountMinor).")),
     ("startsLocal", s(pattern="^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$")), ("endsLocal", s(pattern="^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$")),
-]), ["code", "country", "currency", "timeZone", "percentOff", "capMinor", "maxUsesTotal", "maxUsesPerRider", "budgetMinor", "startsLocal", "endsLocal"],
-    _V213 + _PR["vouchers"]["note"], addl=False)
+]), ["code", "country", "currency", "timeZone", "amountMinor", "maxUsesTotal", "budgetMinor", "startsLocal", "endsLocal"], _V213 + _PR["vouchers"]["note"], addl=False)
 S["Voucher"] = obj(OrderedDict([
     ("voucherId", ref("Id")), ("code", s(pattern=_PR["vouchers"]["codePattern"])), ("status", s(enum=["running", "paused", "ended"])),
-    ("paid", ref("Money")), ("held", ref("Money")), ("version", i(minimum=1)),
+    ("uses", i(minimum=0)), ("paid", ref("Money")), ("version", i(minimum=1)), ("startsAt", ref("Timestamp")), ("endsAt", ref("Timestamp")),
     *[(k, v) for k, v in S["VoucherCreate"]["properties"].items() if k != "code"],
-]), ["voucherId", "code", "status", "country", "currency", "percentOff", "capMinor", "maxUsesTotal", "maxUsesPerRider", "budgetMinor"], _V213 + _PR["vouchers"]["note"], addl=False)
+]), ["voucherId", "code", "status", "country", "currency", "amountMinor", "maxUsesTotal", "budgetMinor", "uses", "startsAt", "endsAt"], _V213 + _PR["vouchers"]["note"], addl=False)
+S["VoucherRedeemCommand"] = obj({"code": s("As typed (any case, trimmed).", maxLength=40)}, ["code"], addl=False)
+S["VoucherRedeemResult"] = obj(OrderedDict([
+    ("voucherId", ref("Id")), ("code", s(pattern=_PR["vouchers"]["codePattern"])), ("credited", ref("Money")),
+    ("balance", {"allOf": [ref("Money")], "description": "The rider wallet in the voucher currency after the credit."}),
+    ("redeemedAt", ref("Timestamp")), ("alreadyRedeemed", b("true: this rider had redeemed the code before; nothing new was credited.")),
+]), ["voucherId", "code", "credited", "balance", "redeemedAt", "alreadyRedeemed"], _V213 + _PR["vouchers"]["redeem"], addl=False)
 S["RiderPromotion"] = obj(OrderedDict([
     ("promotionId", ref("Id")), ("names", _LANG3), ("texts", _LANG3), ("percentOff", i(minimum=1, maximum=100)), ("cap", ref("Money")), ("minFare", ref("Money")),
     ("categoryIds", arr(ref("CategoryId"))), ("ridesLeft", i(minimum=1)), ("endsAt", ref("Timestamp")),
@@ -105,5 +108,7 @@ op("get", "/admin/promotions/cost", "adminPromotionCost", "Promotion cost per pr
    permission="finance.read", read_only=True, desc=_V213 + _PR["driver"])
 op("post", "/admin/vouchers", "adminCreateVoucher", "Create a voucher code", ["admin"], _ADM, body="VoucherCreate", ok=(201, "Voucher"), mutation=True,
    permission=_PR["roles"]["draft"], desc=_V213 + _PR["vouchers"]["note"] + " " + _PR["vouchers"]["unique"])
+op("post", "/rider/vouchers/redeem", "riderRedeemVoucher", "Redeem a voucher code into the wallet", ["rider"], "Rider · Payments", body="VoucherRedeemCommand",
+   ok=(200, "VoucherRedeemResult"), mutation=True, desc=_V213 + _PR["vouchers"]["redeem"] + " " + _PR["vouchers"]["note"])
 op("get", "/promotions/mine", "riderMyPromotions", "The rider's own promotions and the Home card", ["rider"], "Rider · Booking", ok=(200, "RiderPromotions"),
    read_only=True, desc=_V213 + _PR["rider"])

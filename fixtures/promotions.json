@@ -1,8 +1,8 @@
 {
-  "note": "v0.18.213 DRAFT (contract.json#promotions): quote cases (one applied discount, voucher wins, hint, fallback, switch, tie-break, fees, limits, rounding), a locked trip whose fare changed on the way, a promotion paused by its budget, and the per-country switch. scripts/verify_v0_18_213.py replays them.",
+  "note": "v0.18.213 DRAFT (contract.json#promotions): automatic quote cases (one applied discount, tie-break, fees, limits, rounding, switch), a locked trip whose fare changed on the way, a promotion paused by its budget, the per-country switch, and wallet voucher redeem cases. scripts/verify_v0_18_213.py replays them.",
   "quotes": [
     {
-      "name": "no_voucher_best_promotion",
+      "name": "best_promotion",
       "quote": {
         "categoryId": "standard",
         "distanceMeters": 5000,
@@ -34,122 +34,7 @@
           "source": "promotion",
           "id": "prm_b",
           "amountMinor": 3000
-        },
-        "betterOfferHint": false
-      }
-    },
-    {
-      "name": "voucher_wins_smaller_with_hint",
-      "quote": {
-        "categoryId": "standard",
-        "distanceMeters": 5000,
-        "fareLines": [
-          {
-            "code": "base",
-            "amountMinor": 20000
-          }
-        ]
-      },
-      "promotions": [
-        {
-          "id": "prm_a",
-          "percentOff": 30,
-          "capMinor": 10000,
-          "endsAt": "2026-12-31T00:00:00Z",
-          "createdAt": "2026-11-01T00:00:00Z"
         }
-      ],
-      "voucher": {
-        "id": "vch_small",
-        "percentOff": 5,
-        "capMinor": 3000,
-        "endsAt": "2026-12-31T00:00:00Z",
-        "createdAt": "2026-11-01T00:00:00Z"
-      },
-      "expect": {
-        "appliedDiscount": {
-          "source": "voucher",
-          "id": "vch_small",
-          "amountMinor": 1000
-        },
-        "betterOfferHint": true
-      }
-    },
-    {
-      "name": "voucher_wins_bigger_no_hint",
-      "quote": {
-        "categoryId": "standard",
-        "distanceMeters": 5000,
-        "fareLines": [
-          {
-            "code": "base",
-            "amountMinor": 20000
-          }
-        ]
-      },
-      "promotions": [
-        {
-          "id": "prm_a",
-          "percentOff": 10,
-          "capMinor": 10000,
-          "endsAt": "2026-12-31T00:00:00Z",
-          "createdAt": "2026-11-01T00:00:00Z"
-        }
-      ],
-      "voucher": {
-        "id": "vch_big",
-        "percentOff": 40,
-        "capMinor": 10000,
-        "endsAt": "2026-12-31T00:00:00Z",
-        "createdAt": "2026-11-01T00:00:00Z"
-      },
-      "expect": {
-        "appliedDiscount": {
-          "source": "voucher",
-          "id": "vch_big",
-          "amountMinor": 8000
-        },
-        "betterOfferHint": false
-      }
-    },
-    {
-      "name": "voucher_ride_type_falls_back",
-      "quote": {
-        "categoryId": "standard",
-        "distanceMeters": 5000,
-        "fareLines": [
-          {
-            "code": "base",
-            "amountMinor": 20000
-          }
-        ]
-      },
-      "promotions": [
-        {
-          "id": "prm_a",
-          "percentOff": 10,
-          "capMinor": 10000,
-          "endsAt": "2026-12-31T00:00:00Z",
-          "createdAt": "2026-11-01T00:00:00Z"
-        }
-      ],
-      "voucher": {
-        "id": "vch_xl",
-        "percentOff": 40,
-        "capMinor": 10000,
-        "endsAt": "2026-12-31T00:00:00Z",
-        "createdAt": "2026-11-01T00:00:00Z",
-        "categoryIds": [
-          "xl"
-        ]
-      },
-      "expect": {
-        "appliedDiscount": {
-          "source": "promotion",
-          "id": "prm_a",
-          "amountMinor": 2000
-        },
-        "betterOfferHint": false
       }
     },
     {
@@ -175,16 +60,8 @@
           "createdAt": "2026-11-01T00:00:00Z"
         }
       ],
-      "voucher": {
-        "id": "vch_big",
-        "percentOff": 40,
-        "capMinor": 10000,
-        "endsAt": "2026-12-31T00:00:00Z",
-        "createdAt": "2026-11-01T00:00:00Z"
-      },
       "expect": {
-        "appliedDiscount": null,
-        "betterOfferHint": false
+        "appliedDiscount": null
       }
     },
     {
@@ -227,8 +104,7 @@
           "source": "promotion",
           "id": "prm_old",
           "amountMinor": 2000
-        },
-        "betterOfferHint": false
+        }
       }
     },
     {
@@ -273,8 +149,7 @@
           "source": "promotion",
           "id": "prm_a",
           "amountMinor": 1200
-        },
-        "betterOfferHint": false
+        }
       }
     },
     {
@@ -308,8 +183,7 @@
         }
       ],
       "expect": {
-        "appliedDiscount": null,
-        "betterOfferHint": false
+        "appliedDiscount": null
       }
     },
     {
@@ -338,8 +212,7 @@
           "source": "promotion",
           "id": "prm_a",
           "amountMinor": 126
-        },
-        "betterOfferHint": false
+        }
       }
     }
   ],
@@ -368,5 +241,72 @@
   "perCountrySwitch": {
     "SE": false,
     "FR": true
+  },
+  "voucherRedeem": {
+    "note": "One voucher: amountMinor 5000 SEK, maxUsesTotal 2, budgetMinor 10000. Steps in order; each answer is the redeem result or the error reason.",
+    "voucher": {
+      "code": "GIFT-50",
+      "amountMinor": 5000,
+      "currency": "SEK",
+      "maxUsesTotal": 2,
+      "budgetMinor": 10000,
+      "endsAt": "2026-12-31T00:00:00Z"
+    },
+    "steps": [
+      {
+        "rider": "a",
+        "code": " gift-50 ",
+        "at": "2026-12-15T12:00:00Z",
+        "expect": {
+          "creditedMinor": 5000,
+          "alreadyRedeemed": false,
+          "balanceMinor": 5000
+        }
+      },
+      {
+        "rider": "a",
+        "code": "GIFT-50",
+        "at": "2026-12-15T12:01:00Z",
+        "expect": {
+          "creditedMinor": 5000,
+          "alreadyRedeemed": true,
+          "balanceMinor": 5000
+        }
+      },
+      {
+        "rider": "b",
+        "code": "GIFT-50",
+        "at": "2026-12-15T12:02:00Z",
+        "expect": {
+          "creditedMinor": 5000,
+          "alreadyRedeemed": false,
+          "balanceMinor": 5000
+        }
+      },
+      {
+        "rider": "c",
+        "code": "GIFT-50",
+        "at": "2026-12-15T12:03:00Z",
+        "expect": {
+          "error": "voucher_used"
+        }
+      },
+      {
+        "rider": "c",
+        "code": "NOPE-0000",
+        "at": "2026-12-15T12:03:00Z",
+        "expect": {
+          "error": "voucher_invalid"
+        }
+      },
+      {
+        "rider": "d",
+        "code": "GIFT-50",
+        "at": "2026-12-31T00:00:00Z",
+        "expect": {
+          "error": "voucher_expired"
+        }
+      }
+    ]
   }
 }
