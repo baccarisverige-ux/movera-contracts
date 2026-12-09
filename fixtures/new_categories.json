@@ -1,0 +1,437 @@
+{
+  "note": "v0.18.212 (contract.json#newCategories): the seven category rows as the server seeds them (new ids active false in every zone), the per-country default rules, and fit cases: which categories a car fits from its year, seats, fuel and APPROVED features (pending / rejected never count).",
+  "rows": [
+    {
+      "id": "wheelchair",
+      "new": true,
+      "activeInZones": false,
+      "names": {
+        "sv": "Rullstol",
+        "en": "Wheelchair",
+        "fr": "Fauteuil roulant"
+      },
+      "seats": 4
+    },
+    {
+      "id": "child_seat",
+      "new": false,
+      "activeInZones": "unchanged",
+      "names": {
+        "sv": "Bälteskudde",
+        "en": "Booster seat",
+        "fr": "Rehausseur"
+      },
+      "seats": 4
+    },
+    {
+      "id": "pet",
+      "new": false,
+      "activeInZones": "unchanged",
+      "names": {
+        "sv": "Husdjur",
+        "en": "Pet",
+        "fr": "Animaux"
+      },
+      "seats": 4
+    },
+    {
+      "id": "premium_electric",
+      "new": true,
+      "activeInZones": false,
+      "names": {
+        "sv": "Premium El",
+        "en": "Premium Electric",
+        "fr": "Premium Électrique"
+      },
+      "seats": 4
+    },
+    {
+      "id": "women_for_women",
+      "new": true,
+      "activeInZones": false,
+      "names": {
+        "sv": "Kvinnor för kvinnor",
+        "en": "Women for women",
+        "fr": "Femmes pour femmes"
+      },
+      "seats": 4
+    },
+    {
+      "id": "courier",
+      "new": true,
+      "activeInZones": false,
+      "names": {
+        "sv": "Bud",
+        "en": "Courier",
+        "fr": "Coursier"
+      },
+      "seats": 2
+    },
+    {
+      "id": "transport",
+      "new": true,
+      "activeInZones": false,
+      "names": {
+        "sv": "Transport",
+        "en": "Transport",
+        "fr": "Transport"
+      },
+      "seats": 6
+    }
+  ],
+  "countryDefaults": {
+    "SE": [
+      {
+        "category": "wheelchair",
+        "on": false,
+        "minYear": 2015,
+        "minSeats": 4,
+        "fuels": [
+          "petrol",
+          "diesel",
+          "hybrid",
+          "electric"
+        ],
+        "features": [
+          "wheelchair_space"
+        ]
+      },
+      {
+        "category": "premium_electric",
+        "on": false,
+        "minYear": 2021,
+        "minSeats": 4,
+        "fuels": [
+          "electric"
+        ]
+      },
+      {
+        "category": "women_for_women",
+        "on": false,
+        "minYear": 2015,
+        "minSeats": 4,
+        "fuels": [
+          "petrol",
+          "diesel",
+          "hybrid",
+          "electric"
+        ]
+      },
+      {
+        "category": "courier",
+        "on": false,
+        "minYear": 2015,
+        "minSeats": 2,
+        "fuels": [
+          "petrol",
+          "diesel",
+          "hybrid",
+          "electric"
+        ]
+      },
+      {
+        "category": "transport",
+        "on": false,
+        "minYear": 2015,
+        "minSeats": 6,
+        "fuels": [
+          "petrol",
+          "diesel",
+          "hybrid",
+          "electric"
+        ]
+      }
+    ],
+    "FR": [
+      {
+        "category": "wheelchair",
+        "on": false,
+        "minYear": 2016,
+        "minSeats": 4,
+        "fuels": [
+          "petrol",
+          "diesel",
+          "hybrid",
+          "electric"
+        ],
+        "features": [
+          "wheelchair_space"
+        ]
+      },
+      {
+        "category": "premium_electric",
+        "on": false,
+        "minYear": 2022,
+        "minSeats": 4,
+        "fuels": [
+          "electric"
+        ]
+      },
+      {
+        "category": "women_for_women",
+        "on": false,
+        "minYear": 2016,
+        "minSeats": 4,
+        "fuels": [
+          "petrol",
+          "diesel",
+          "hybrid",
+          "electric"
+        ]
+      },
+      {
+        "category": "courier",
+        "on": false,
+        "minYear": 2016,
+        "minSeats": 2,
+        "fuels": [
+          "petrol",
+          "diesel",
+          "hybrid",
+          "electric"
+        ]
+      },
+      {
+        "category": "transport",
+        "on": false,
+        "minYear": 2016,
+        "minSeats": 6,
+        "fuels": [
+          "petrol",
+          "diesel",
+          "hybrid",
+          "electric"
+        ]
+      }
+    ],
+    "TN": [
+      {
+        "category": "wheelchair",
+        "on": false,
+        "minYear": 2012,
+        "minSeats": 4,
+        "fuels": [
+          "petrol",
+          "diesel",
+          "hybrid",
+          "electric"
+        ],
+        "features": [
+          "wheelchair_space"
+        ]
+      },
+      {
+        "category": "premium_electric",
+        "on": false,
+        "minYear": 2018,
+        "minSeats": 4,
+        "fuels": [
+          "electric"
+        ]
+      },
+      {
+        "category": "women_for_women",
+        "on": false,
+        "minYear": 2012,
+        "minSeats": 4,
+        "fuels": [
+          "petrol",
+          "diesel",
+          "hybrid",
+          "electric"
+        ]
+      },
+      {
+        "category": "courier",
+        "on": false,
+        "minYear": 2012,
+        "minSeats": 2,
+        "fuels": [
+          "petrol",
+          "diesel",
+          "hybrid",
+          "electric"
+        ]
+      },
+      {
+        "category": "transport",
+        "on": false,
+        "minYear": 2012,
+        "minSeats": 6,
+        "fuels": [
+          "petrol",
+          "diesel",
+          "hybrid",
+          "electric"
+        ]
+      }
+    ]
+  },
+  "fitCases": [
+    {
+      "name": "wheelchair with approved ramp",
+      "country": "SE",
+      "car": {
+        "year": 2020,
+        "seats": 4,
+        "fuel": "diesel",
+        "features": [
+          {
+            "feature": "wheelchair_space",
+            "status": "approved"
+          }
+        ]
+      },
+      "category": "wheelchair",
+      "ruleOn": true,
+      "fits": true
+    },
+    {
+      "name": "wheelchair with pending ramp",
+      "country": "SE",
+      "car": {
+        "year": 2020,
+        "seats": 4,
+        "fuel": "diesel",
+        "features": [
+          {
+            "feature": "wheelchair_space",
+            "status": "pending"
+          }
+        ]
+      },
+      "category": "wheelchair",
+      "ruleOn": true,
+      "fits": false,
+      "problem": "feature_missing"
+    },
+    {
+      "name": "wheelchair with rejected ramp",
+      "country": "SE",
+      "car": {
+        "year": 2020,
+        "seats": 4,
+        "fuel": "diesel",
+        "features": [
+          {
+            "feature": "wheelchair_space",
+            "status": "rejected"
+          }
+        ]
+      },
+      "category": "wheelchair",
+      "ruleOn": true,
+      "fits": false,
+      "problem": "feature_missing"
+    },
+    {
+      "name": "wheelchair without ramp",
+      "country": "SE",
+      "car": {
+        "year": 2020,
+        "seats": 4,
+        "fuel": "diesel",
+        "features": []
+      },
+      "category": "wheelchair",
+      "ruleOn": true,
+      "fits": false,
+      "problem": "feature_missing"
+    },
+    {
+      "name": "premium electric petrol car",
+      "country": "SE",
+      "car": {
+        "year": 2023,
+        "seats": 4,
+        "fuel": "petrol",
+        "features": []
+      },
+      "category": "premium_electric",
+      "ruleOn": true,
+      "fits": false,
+      "problem": "fuel_not_allowed"
+    },
+    {
+      "name": "premium electric too old (premium year)",
+      "country": "SE",
+      "car": {
+        "year": 2020,
+        "seats": 4,
+        "fuel": "electric",
+        "features": []
+      },
+      "category": "premium_electric",
+      "ruleOn": true,
+      "fits": false,
+      "problem": "year_too_old"
+    },
+    {
+      "name": "premium electric ok",
+      "country": "SE",
+      "car": {
+        "year": 2022,
+        "seats": 4,
+        "fuel": "electric",
+        "features": []
+      },
+      "category": "premium_electric",
+      "ruleOn": true,
+      "fits": true
+    },
+    {
+      "name": "courier two seats",
+      "country": "FR",
+      "car": {
+        "year": 2018,
+        "seats": 2,
+        "fuel": "diesel",
+        "features": []
+      },
+      "category": "courier",
+      "ruleOn": true,
+      "fits": true
+    },
+    {
+      "name": "transport five seats",
+      "country": "FR",
+      "car": {
+        "year": 2018,
+        "seats": 5,
+        "fuel": "diesel",
+        "features": []
+      },
+      "category": "transport",
+      "ruleOn": true,
+      "fits": false,
+      "problem": "too_few_seats"
+    },
+    {
+      "name": "women for women default off",
+      "country": "SE",
+      "car": {
+        "year": 2020,
+        "seats": 4,
+        "fuel": "hybrid",
+        "features": []
+      },
+      "category": "women_for_women",
+      "ruleOn": false,
+      "fits": false,
+      "problem": "category_off"
+    },
+    {
+      "name": "women for women switched on (no gender data)",
+      "country": "SE",
+      "car": {
+        "year": 2020,
+        "seats": 4,
+        "fuel": "hybrid",
+        "features": []
+      },
+      "category": "women_for_women",
+      "ruleOn": true,
+      "fits": true
+    }
+  ]
+}

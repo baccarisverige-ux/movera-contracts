@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.205",
+  "version": "0.18.212",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -35,7 +35,7 @@
   },
   "categories": {
     "pattern": "^[a-z][a-z0-9_]{1,31}$",
-    "note": "Category ids come from the admin Pricing catalog; admins can add, delete and deactivate categories and the apps follow the admin catalog. These are the seed ids every app must know. labels are display only (the catalog's label wins). v0.6.0: child_seat (Child Seat) joins the seed; the rider app's former id kids is read as child_seat for one release, and the driver app's \"Booster Seat\" is the child_seat category.",
+    "note": "Category ids come from the admin Pricing catalog; admins can add, delete and deactivate categories and the apps follow the admin catalog. These are the seed ids every app must know. labels are display only (the catalog's label wins). v0.6.0: child_seat (Child Seat) joins the seed; the rider app's former id kids is read as child_seat for one release, and the driver app's \"Booster Seat\" is the child_seat category. v0.18.212: wheelchair, premium_electric, women_for_women, courier and transport join the seed (contract.json#newCategories); every app must handle them (and any unknown id) without a crash: an unknown or new id uses the app's fallback picture and the catalog's label.",
     "seed": [
       "economy",
       "comfort",
@@ -44,7 +44,12 @@
       "xl",
       "electric",
       "pet",
-      "child_seat"
+      "child_seat",
+      "wheelchair",
+      "premium_electric",
+      "women_for_women",
+      "courier",
+      "transport"
     ],
     "labels": {
       "economy": "Movera",
@@ -54,7 +59,12 @@
       "xl": "Movera XL",
       "electric": "Electric",
       "pet": "Movera Pet",
-      "child_seat": "Child Seat"
+      "child_seat": "Child Seat",
+      "wheelchair": "Wheelchair",
+      "premium_electric": "Premium Electric",
+      "women_for_women": "Women for women",
+      "courier": "Courier",
+      "transport": "Transport"
     },
     "aliases": {
       "movera": "economy",
@@ -2357,6 +2367,66 @@
                   "hybrid",
                   "electric"
                 ]
+              },
+              {
+                "category": "wheelchair",
+                "on": false,
+                "minYear": 2015,
+                "minSeats": 4,
+                "fuels": [
+                  "petrol",
+                  "diesel",
+                  "hybrid",
+                  "electric"
+                ],
+                "features": [
+                  "wheelchair_space"
+                ]
+              },
+              {
+                "category": "premium_electric",
+                "on": false,
+                "minYear": 2021,
+                "minSeats": 4,
+                "fuels": [
+                  "electric"
+                ]
+              },
+              {
+                "category": "women_for_women",
+                "on": false,
+                "minYear": 2015,
+                "minSeats": 4,
+                "fuels": [
+                  "petrol",
+                  "diesel",
+                  "hybrid",
+                  "electric"
+                ]
+              },
+              {
+                "category": "courier",
+                "on": false,
+                "minYear": 2015,
+                "minSeats": 2,
+                "fuels": [
+                  "petrol",
+                  "diesel",
+                  "hybrid",
+                  "electric"
+                ]
+              },
+              {
+                "category": "transport",
+                "on": false,
+                "minYear": 2015,
+                "minSeats": 6,
+                "fuels": [
+                  "petrol",
+                  "diesel",
+                  "hybrid",
+                  "electric"
+                ]
               }
             ],
             "warnDays": 30,
@@ -2525,6 +2595,66 @@
                   "hybrid",
                   "electric"
                 ]
+              },
+              {
+                "category": "wheelchair",
+                "on": false,
+                "minYear": 2016,
+                "minSeats": 4,
+                "fuels": [
+                  "petrol",
+                  "diesel",
+                  "hybrid",
+                  "electric"
+                ],
+                "features": [
+                  "wheelchair_space"
+                ]
+              },
+              {
+                "category": "premium_electric",
+                "on": false,
+                "minYear": 2022,
+                "minSeats": 4,
+                "fuels": [
+                  "electric"
+                ]
+              },
+              {
+                "category": "women_for_women",
+                "on": false,
+                "minYear": 2016,
+                "minSeats": 4,
+                "fuels": [
+                  "petrol",
+                  "diesel",
+                  "hybrid",
+                  "electric"
+                ]
+              },
+              {
+                "category": "courier",
+                "on": false,
+                "minYear": 2016,
+                "minSeats": 2,
+                "fuels": [
+                  "petrol",
+                  "diesel",
+                  "hybrid",
+                  "electric"
+                ]
+              },
+              {
+                "category": "transport",
+                "on": false,
+                "minYear": 2016,
+                "minSeats": 6,
+                "fuels": [
+                  "petrol",
+                  "diesel",
+                  "hybrid",
+                  "electric"
+                ]
               }
             ],
             "warnDays": 30,
@@ -2677,6 +2807,66 @@
                 "on": true,
                 "minYear": 2012,
                 "minSeats": 4,
+                "fuels": [
+                  "petrol",
+                  "diesel",
+                  "hybrid",
+                  "electric"
+                ]
+              },
+              {
+                "category": "wheelchair",
+                "on": false,
+                "minYear": 2012,
+                "minSeats": 4,
+                "fuels": [
+                  "petrol",
+                  "diesel",
+                  "hybrid",
+                  "electric"
+                ],
+                "features": [
+                  "wheelchair_space"
+                ]
+              },
+              {
+                "category": "premium_electric",
+                "on": false,
+                "minYear": 2018,
+                "minSeats": 4,
+                "fuels": [
+                  "electric"
+                ]
+              },
+              {
+                "category": "women_for_women",
+                "on": false,
+                "minYear": 2012,
+                "minSeats": 4,
+                "fuels": [
+                  "petrol",
+                  "diesel",
+                  "hybrid",
+                  "electric"
+                ]
+              },
+              {
+                "category": "courier",
+                "on": false,
+                "minYear": 2012,
+                "minSeats": 2,
+                "fuels": [
+                  "petrol",
+                  "diesel",
+                  "hybrid",
+                  "electric"
+                ]
+              },
+              {
+                "category": "transport",
+                "on": false,
+                "minYear": 2012,
+                "minSeats": 6,
                 "fuels": [
                   "petrol",
                   "diesel",
@@ -2955,14 +3145,15 @@
       "contentSlot": "driver-info-session"
     },
     "vehicleRules": {
-      "note": "v0.18.0 (owner item 11: \"Make them real (Recommended)\"): POST /driver/vehicles is checked against settings.vehicles of the fleet's country. Each categoryId must fit: the category on, year ≥ minYear, seats ≥ minSeats, fuel in fuels; else 400 invalid_request, reason category_not_allowed, details \"<category>:<problem>\" with problem category_off, year_too_old, too_few_seats, fuel_not_allowed or fuel_required (fuel missing while the category does not allow every fuel). v0.18.3: a category with no rule in the document (e.g. child_seat) is no longer skipped: the car must still meet the base year (baseYear) and an extra needs a ride category (extraCategories). With photosNeeded the four photo types (settings.photoTypes) are added to Vehicle.requiredDocuments, uploaded like other car documents (POST /driver/documents, ownerId = vehicleId) and approved by an admin; the car cannot be picked or driven without them.",
+      "note": "v0.18.0 (owner item 11: \"Make them real (Recommended)\"): POST /driver/vehicles is checked against settings.vehicles of the fleet's country. Each categoryId must fit: the category on, year ≥ minYear, seats ≥ minSeats, fuel in fuels; else 400 invalid_request, reason category_not_allowed, details \"<category>:<problem>\" with problem category_off, year_too_old, too_few_seats, fuel_not_allowed or fuel_required (fuel missing while the category does not allow every fuel). v0.18.3: a category with no rule in the document (e.g. child_seat) is no longer skipped: the car must still meet the base year (baseYear) and an extra needs a ride category (extraCategories). With photosNeeded the four photo types (settings.photoTypes) are added to Vehicle.requiredDocuments, uploaded like other car documents (POST /driver/documents, ownerId = vehicleId) and approved by an admin; the car cannot be picked or driven without them. v0.18.212: problem feature_missing (the country rule lists a vehicle feature the car does not have approved; contract.json#newCategories.vehicleFeatures).",
       "problems": [
         "category_off",
         "year_too_old",
         "too_few_seats",
         "fuel_not_allowed",
         "fuel_required",
-        "extra_needs_ride"
+        "extra_needs_ride",
+        "feature_missing"
       ],
       "reason": "category_not_allowed",
       "photosForAll": "v0.18.0 (owner item 16: \"Before approve any car must have photos uppload led and approv it\"; \"First answer and keep approved account works for test only\"): every car, also one approved before v0.18.0, needs the four photos approved before it can be picked or driven (409 documents_not_approved, reason vehicle_documents_not_approved, details vehicle:vehicle_photo_*). The Home sheet shows one line vehicle_photos_needed (\"Add 4 photos of your car\"). Exempt: a test account (its phone is a driver-app number of the test phones, the seeded test drivers included): it is never asked for the photos.",
@@ -4562,7 +4753,7 @@
       "internal",
       "upgrade_required"
     ],
-    "reason": "optional machine-readable detail under a code (snake_case), e.g. invalid_request + invalid_phone, invalid_otp_code, invalid_otp_session; never shown to users as is. v0.15.0: the sign-in reasons are listed in auth.signInErrors. v0.18.5 reasons: invalid_file_content, categories_required, note_required, expiry_too_far, driver_photo_unavailable, legal_country_unknown. v0.18.7 reasons: pickup_move_too_far, pickup_fixed_after_arrival, route_change_not_available. v0.18.8 reasons: pin_required, pin_wrong, pin_locked, pin_not_required, pin_not_now, pin_blocked, pin_trip_over, not_a_no_show. v0.18.24 reason: too_many_requests (429 rate_limited, contract.json#rateLimit). v0.18.30 reasons: invalid_ticket_category, invalid_ticket_body (contract.json#smallFixes.ticketReasons). v0.18.44 reason: dropoff_too_close (400 invalid_request, contract.json#sameAddress). v0.18.49 reason: sign_out_on_trip (409 conflict, contract.json#auth.signOutOnTrip). v0.18.56 reasons: message_too_long, unknown_quick_reply, translate_target_not_allowed (400 invalid_request), translation_off (403 forbidden), coming_soon (503 unavailable) (contract.json#chat, §78). v0.18.64 reason: auto_translate_off (403 forbidden, contract.json#chat.autoTranslate, §85). v0.18.76 reasons: email_needs_code (400 invalid_request), email_not_verified (409 invalid_transition) (contract.json#emailVerified). v0.18.82 reason: fare_is_driver_pay (400 invalid_request, admin adjust / complete sent the old fare field; contract.json#moneyBase.adminFare). v0.18.84 reasons (contract.json#debtModel): rider_debt_above_max (409 conflict, POST /trips pay in car), driver_owes_movera (409 conflict, admin assign of a cash trip to a driver at or over the owes-limit), owed_changed (409 conflict, paid-movera), paid_above_owed and owes_limit_needs_amount (400 invalid_request). v0.18.86 reason: commission_steps_invalid (400 invalid_request, PUT /admin/config/pricing and its publish; details [\"step:<index>\", \"problem:<code>\"], contract.json#commissionSteps.validation). v0.18.93 reasons: driver_away_from_pickup (409, the driver's no-show while the waiting clock is stopped), invalid_auto_arrive_distance (400, contract.json#autoArrive.settings.validation). v0.18.108 reason: not_at_stop (409 invalid_transition, the driver's stop tap or back tap farther than allowed from the stop; contract.json#autoArrive.stops.tap / back). v0.18.205 reason: invalid_guest_name (400 invalid_request, contract.json#guestBooking).",
+    "reason": "optional machine-readable detail under a code (snake_case), e.g. invalid_request + invalid_phone, invalid_otp_code, invalid_otp_session; never shown to users as is. v0.15.0: the sign-in reasons are listed in auth.signInErrors. v0.18.5 reasons: invalid_file_content, categories_required, note_required, expiry_too_far, driver_photo_unavailable, legal_country_unknown. v0.18.7 reasons: pickup_move_too_far, pickup_fixed_after_arrival, route_change_not_available. v0.18.8 reasons: pin_required, pin_wrong, pin_locked, pin_not_required, pin_not_now, pin_blocked, pin_trip_over, not_a_no_show. v0.18.24 reason: too_many_requests (429 rate_limited, contract.json#rateLimit). v0.18.30 reasons: invalid_ticket_category, invalid_ticket_body (contract.json#smallFixes.ticketReasons). v0.18.44 reason: dropoff_too_close (400 invalid_request, contract.json#sameAddress). v0.18.49 reason: sign_out_on_trip (409 conflict, contract.json#auth.signOutOnTrip). v0.18.56 reasons: message_too_long, unknown_quick_reply, translate_target_not_allowed (400 invalid_request), translation_off (403 forbidden), coming_soon (503 unavailable) (contract.json#chat, §78). v0.18.64 reason: auto_translate_off (403 forbidden, contract.json#chat.autoTranslate, §85). v0.18.76 reasons: email_needs_code (400 invalid_request), email_not_verified (409 invalid_transition) (contract.json#emailVerified). v0.18.82 reason: fare_is_driver_pay (400 invalid_request, admin adjust / complete sent the old fare field; contract.json#moneyBase.adminFare). v0.18.84 reasons (contract.json#debtModel): rider_debt_above_max (409 conflict, POST /trips pay in car), driver_owes_movera (409 conflict, admin assign of a cash trip to a driver at or over the owes-limit), owed_changed (409 conflict, paid-movera), paid_above_owed and owes_limit_needs_amount (400 invalid_request). v0.18.86 reason: commission_steps_invalid (400 invalid_request, PUT /admin/config/pricing and its publish; details [\"step:<index>\", \"problem:<code>\"], contract.json#commissionSteps.validation). v0.18.93 reasons: driver_away_from_pickup (409, the driver's no-show while the waiting clock is stopped), invalid_auto_arrive_distance (400, contract.json#autoArrive.settings.validation). v0.18.108 reason: not_at_stop (409 invalid_transition, the driver's stop tap or back tap farther than allowed from the stop; contract.json#autoArrive.stops.tap / back). v0.18.205 reason: invalid_guest_name (400 invalid_request, contract.json#guestBooking). v0.18.212 reasons (contract.json#newCategories): vehicle_feature_unknown, vehicle_feature_not_declared (400 invalid_request); category_not_allowed gains the problem feature_missing.",
     "upgradeRequired": "v0.18.154 (P16c minimum app version; owner 2026-11-21 20:30 \"Yes, build it now (Recommended)\", Rules plan/NUMBERS.md P16c; Rule 0; X-Api-Version stays 0.5; additive; no migration; follows v0.18.153): upgrade_required is HTTP 426, never retryable; reason app_update_required (contract.json#appUpdate.server)."
   },
   "headers": {
@@ -13802,5 +13993,218 @@
     "adminChatsRatings": "Admin chat list (GET /admin/chats): riderFirstName stays the account holder; AdminChatRow.guestRide true marks a guest ride (the name is not in the list). Admin ratings (GET /admin/ratings): the rating stays with the account holder; AdminRating.guestName is the guest when the rated trip was a guest ride.",
     "rider": "Rider app: a Guest pill on Plan your ride while features.guestBooking is true; the name field validates with nameRules before sending; trip cards, history and receipt show it.",
     "server": "Server: validate and normalise (nameRules), store on the trip, return it in every read listed, keep it through every change, clear it with the account."
+  },
+  "newCategories": {
+    "since": "0.18.212",
+    "note": "v0.18.212 (NEW-CATEGORIES, Lane A job 3; owner 2026-12-09 \"New cathegories and promotion u can start\", \"It's only new cathegories and admin can set its prices etc.\", \"I can switch off on\", \"Add now\" (Courier, Transport), \"Yes set in admin\"; Rules plan/NEWCAT-STEPS-S1.md sections E, F, I and the owner note; Rule 0; X-Api-Version stays `0.5`; additive, optional; server migration 0165; openapi part 2260; follows v0.18.211): seven category rows (Wheelchair, Booster seat, Pet, Premium Electric, Women for women, Courier, Transport) are normal categories like the existing ones: the admin sets prices, seats, names, minimum car year and on/off per country (top country selector). Five ids are new (wheelchair, premium_electric, women_for_women, courier, transport); Booster seat is the existing child_seat and Pet the existing pet (ids never change, Rule 21; only their shown names). Every new row ships OFF in every zone and country; the owner switches rows on.",
+    "newIds": [
+      "wheelchair",
+      "premium_electric",
+      "women_for_women",
+      "courier",
+      "transport"
+    ],
+    "existingIds": {
+      "child_seat": "Booster seat = the existing child_seat category (decisions/session-2026-12-05-answers.md:236); no new id, no new row in the table.",
+      "pet": "Pet = the existing pet category; only the shown name changes (admin, per country)."
+    },
+    "rows": [
+      {
+        "id": "wheelchair",
+        "new": true,
+        "names": {
+          "sv": "Rullstol",
+          "en": "Wheelchair",
+          "fr": "Fauteuil roulant"
+        },
+        "lines": {
+          "sv": "Plats för rullstol, ramp i bilen",
+          "en": "Room for a wheelchair, ramp on board",
+          "fr": "Place pour un fauteuil, rampe à bord"
+        },
+        "sign": null,
+        "picture": "wheelchair",
+        "seats": 4,
+        "on": false
+      },
+      {
+        "id": "child_seat",
+        "new": false,
+        "names": {
+          "sv": "Bälteskudde",
+          "en": "Booster seat",
+          "fr": "Rehausseur"
+        },
+        "lines": {
+          "sv": "Bil med bälteskudde för barn",
+          "en": "Car with a booster seat for children",
+          "fr": "Voiture avec rehausseur pour enfants"
+        },
+        "sign": "seat",
+        "picture": "child_seat",
+        "seats": 4
+      },
+      {
+        "id": "pet",
+        "new": false,
+        "names": {
+          "sv": "Husdjur",
+          "en": "Pet",
+          "fr": "Animaux"
+        },
+        "lines": {
+          "sv": "Resor där husdjur är välkomna",
+          "en": "Pet-friendly rides",
+          "fr": "Trajets acceptant les animaux"
+        },
+        "sign": "paw",
+        "picture": "pet",
+        "seats": 4
+      },
+      {
+        "id": "premium_electric",
+        "new": true,
+        "names": {
+          "sv": "Premium El",
+          "en": "Premium Electric",
+          "fr": "Premium Électrique"
+        },
+        "lines": {
+          "sv": "Eldrivna premiumbilar, toppförare",
+          "en": "Electric premium cars, top-rated drivers",
+          "fr": "Voitures premium électriques, meilleurs chauffeurs"
+        },
+        "sign": "bolt",
+        "picture": "premium",
+        "seats": 4,
+        "on": false
+      },
+      {
+        "id": "women_for_women",
+        "new": true,
+        "names": {
+          "sv": "Kvinnor för kvinnor",
+          "en": "Women for women",
+          "fr": "Femmes pour femmes"
+        },
+        "lines": {
+          "sv": "Kommer snart",
+          "en": "Coming soon",
+          "fr": "Bientôt disponible"
+        },
+        "sign": null,
+        "picture": "women",
+        "seats": 4,
+        "on": false
+      },
+      {
+        "id": "courier",
+        "new": true,
+        "names": {
+          "sv": "Bud",
+          "en": "Courier",
+          "fr": "Coursier"
+        },
+        "lines": {
+          "sv": "Skicka ett paket i stan",
+          "en": "Send a parcel across town",
+          "fr": "Envoyez un colis en ville"
+        },
+        "sign": null,
+        "picture": "courier",
+        "seats": 2,
+        "on": false
+      },
+      {
+        "id": "transport",
+        "new": true,
+        "names": {
+          "sv": "Transport",
+          "en": "Transport",
+          "fr": "Transport"
+        },
+        "lines": {
+          "sv": "Skåpbil med högt tak för större last",
+          "en": "High-roof van for bigger loads",
+          "fr": "Fourgon surélevé pour les gros volumes"
+        },
+        "sign": null,
+        "picture": "transport",
+        "seats": 6,
+        "on": false
+      }
+    ],
+    "signs": {
+      "seat": {
+        "sv": "Bälteskudde",
+        "en": "Booster seat",
+        "fr": "Rehausseur"
+      },
+      "paw": {
+        "sv": "Husdjur välkomna",
+        "en": "Pets welcome",
+        "fr": "Animaux acceptés"
+      },
+      "bolt": {
+        "sv": "Eldriven",
+        "en": "Electric",
+        "fr": "Électrique"
+      }
+    },
+    "signsRule": "A small black cartoon sign top-right of the existing car photo (v36): seat on child_seat, paw on pet, lightning (bolt) on premium_electric; each sign has a spoken label sv/en/fr (signs). Pictures by id from the app's own assets; an unknown id uses the fallback picture and never crashes.",
+    "shipsOff": "Migration 0165 inserts the five new ids with active false (ON CONFLICT DO NOTHING) and every zone's pricing document gets them with enabled false; the country rules (driverOnboarding.settings.vehicles.categories) carry them with on false. A category that is off is never in RiderAppConfig / DriverAppConfig catalog.categories, never quoted and never dispatched.",
+    "perCountry": "Per country (Admin › Vehicles › Rules, the onboarding document of the country chosen at the top; the same draft / publish rule) each VehicleCategoryRule may carry names { sv, en, fr } (the shown name, 1-40), lines { sv, en, fr } (the sub-line, 1-80), seats (1-8, the seats the rider sees) besides on, minYear, minSeats, fuels and features. Absent = the catalog's label / line / seats. The server fills catalog.categories[].names, .line and .seats in RiderAppConfig / DriverAppConfig from the zone's country; the apps show names[app language] when present, else label.",
+    "defaults": "Defaults per country (admin can change): premium_electric minYear = premium's, fuels electric only; wheelchair, women_for_women, courier minYear = economy's; transport minYear and minSeats = xl's; courier minSeats 2; wheelchair needs the approved wheelchair_space feature; names and lines = rows[] (en default, sv / fr drafts).",
+    "vehicleFeatures": {
+      "list": [
+        "wheelchair_space",
+        "booster_seat",
+        "pets_ok"
+      ],
+      "labels": {
+        "wheelchair_space": {
+          "sv": "Ramp / plats för rullstol",
+          "en": "Ramp / wheelchair space",
+          "fr": "Rampe / place pour fauteuil"
+        },
+        "booster_seat": {
+          "sv": "Bälteskudde för barn i bilen",
+          "en": "Booster seat for children on board",
+          "fr": "Rehausseur pour enfants à bord"
+        },
+        "pets_ok": {
+          "sv": "Husdjur tillåtna",
+          "en": "Pets accepted",
+          "fr": "Animaux acceptés"
+        }
+      },
+      "statuses": [
+        "pending",
+        "approved",
+        "rejected"
+      ],
+      "declare": "The driver (or fleet owner) declares the car's features with VehicleRequest.features on POST /driver/vehicles (and PUT for an existing car): each new feature is pending; a feature already approved stays approved; a feature left out is removed. An unknown feature is 400 invalid_request reason vehicle_feature_unknown.",
+      "approve": "Features count only after admin approval, like documents: PUT /admin/vehicles/{vehicleId}/features { expectedVersion, decisions: [{ feature, decision approve | reject, note? }] } (vehicles.edit; audited vehicle.features). A decision on a feature the car does not declare is 400 invalid_request reason vehicle_feature_not_declared; a stale expectedVersion 409 version_conflict.",
+      "use": "A category rule with features needs every listed feature approved: until then the category is not in Vehicle.fitCategories, the admin cannot give it (400 invalid_request reason category_not_allowed, details \"<category>:feature_missing\") and dispatch never offers that category's trips to the car. Pending and rejected features never count.",
+      "wheelchair": "A wheelchair trip is never offered to a car without the approved wheelchair_space feature, not even as a fallback, upgrade or ladder step (dispatch, Priority / raise ladders, the busy fallback).",
+      "booster": "The booster_seat feature is the driver's statement that he brings a booster seat that fits the child; Movera does not check the seat (owner to word the responsibility). child_seat keeps today's rules (an extra together with a ride category, one seat fee); booster_seat is required for it only when the admin adds it to the country's child_seat rule."
+    },
+    "womenForWomen": "A shell only: a normal category row with a normal on/off switch, OFF by default (owner \"I can switch off on\"; no lock). There is no gender data anywhere: no gender field on rider, driver, vehicle, trip or category, no women-only matching; dispatch treats it as any category whose cars meet the country rule. Never presented or demonstrated as working. Lawyer item (SE + FR) stays on the lawyer list; the owner decides when to switch it on.",
+    "noGenderData": "No schema in openapi.yaml has a property named gender, sex or anything like it; verify_v0_18_212 checks it.",
+    "courierTransport": "Courier and Transport are normal ride categories (seats, prices, on/off per country) with their own car photos (rider assets v38/courier, v38/transport); no parcel flow and no new body type in this version. Goods-transport rules per country stay a lawyer item; both ship OFF.",
+    "compat": "Additive and optional: released apps ignore unknown ids (fallback picture, catalog label), names, features and the new route; existing ids, labels in the table and every existing category's rules are unchanged.",
+    "errors": {
+      "vehicle_feature_unknown": {
+        "status": 400,
+        "code": "invalid_request"
+      },
+      "vehicle_feature_not_declared": {
+        "status": 400,
+        "code": "invalid_request"
+      },
+      "feature_missing": {
+        "problemOf": "category_not_allowed"
+      }
+    }
   }
 }

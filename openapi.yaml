@@ -1,11 +1,11 @@
-# Movera API v0.18.205 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.212 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.205
+  version: 0.18.212
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.205 in this folder; this file must agree with them.
+    v0.18.212 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.205
+  version: 0.18.212
   source: contract.json
 paths:
   /auth/otp/request:
@@ -9263,7 +9263,10 @@ paths:
         stored. v0.18.5 (owner G2-D5.7 "Reason always (Recommended)"): every rejection needs a reason: POST /admin/documents/{documentId}/review,
         /admin/drivers/{driverId}/documents/{type}/check and /admin/drivers/{driverId}/bank/review with decision rejected,
         and /admin/vehicles/{vehicleId}/review with rejected or blocked, without a non-empty note are 400 invalid_request,
-        reason note_required. The driver always sees why.'
+        reason note_required. The driver always sees why. v0.18.212 (contract.json#newCategories): A category rule with features
+        needs every listed feature approved: until then the category is not in Vehicle.fitCategories, the admin cannot give
+        it (400 invalid_request reason category_not_allowed, details "<category>:feature_missing") and dispatch never offers
+        that category''s trips to the car. Pending and rejected features never count.'
   /admin/documents/{documentId}/review:
     post:
       operationId: adminReviewDocument
@@ -24442,6 +24445,113 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /driver/vehicles/{vehicleId}/features:
+    put:
+      operationId: driverPutVehicleFeatures
+      summary: Declare the car's features (ramp, booster seat, pets)
+      description: 'v0.18.212 (contract.json#newCategories): The driver (or fleet owner) declares the car''s features with
+        VehicleRequest.features on POST /driver/vehicles (and PUT for an existing car): each new feature is pending; a feature
+        already approved stays approved; a feature left out is removed. An unknown feature is 400 invalid_request reason vehicle_feature_unknown.
+        Only the car''s driver or its fleet owner; another car is 404 not_found. The booster_seat feature is the driver''s
+        statement that he brings a booster seat that fits the child; Movera does not check the seat (owner to word the responsibility).
+        child_seat keeps today''s rules (an extra together with a ride category, one seat fee); booster_seat is required for
+        it only when the admin adds it to the country''s child_seat rule.'
+      tags:
+      - Driver · Account
+      x-actor:
+      - driver
+      parameters:
+      - $ref: '#/components/parameters/VehicleId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DriverVehicleFeaturesCommand'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/vehicles/{vehicleId}/features:
+    put:
+      operationId: adminPutVehicleFeatures
+      summary: Approve or reject a car's declared features
+      description: 'v0.18.212 (contract.json#newCategories): Features count only after admin approval, like documents: PUT
+        /admin/vehicles/{vehicleId}/features { expectedVersion, decisions: [{ feature, decision approve | reject, note? }]
+        } (vehicles.edit; audited vehicle.features). A decision on a feature the car does not declare is 400 invalid_request
+        reason vehicle_feature_not_declared; a stale expectedVersion 409 version_conflict. A category rule with features needs
+        every listed feature approved: until then the category is not in Vehicle.fitCategories, the admin cannot give it (400
+        invalid_request reason category_not_allowed, details "<category>:feature_missing") and dispatch never offers that
+        category''s trips to the car. Pending and rejected features never count. A wheelchair trip is never offered to a car
+        without the approved wheelchair_space feature, not even as a fallback, upgrade or ladder step (dispatch, Priority
+        / raise ladders, the busy fallback).'
+      tags:
+      - Admin · People
+      x-actor:
+      - admin
+      x-permission: vehicles.edit
+      parameters:
+      - $ref: '#/components/parameters/VehicleId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminVehicleFeaturesCommand'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
 components:
   securitySchemes:
     bearerAuth:
@@ -25017,6 +25127,11 @@ components:
       - electric
       - pet
       - child_seat
+      - wheelchair
+      - premium_electric
+      - women_for_women
+      - courier
+      - transport
       x-seed:
       - economy
       - comfort
@@ -25026,6 +25141,11 @@ components:
       - electric
       - pet
       - child_seat
+      - wheelchair
+      - premium_electric
+      - women_for_women
+      - courier
+      - transport
       x-aliases:
         movera: economy
         kids: child_seat
@@ -27364,6 +27484,17 @@ components:
             pattern: ^[a-z0-9][a-z0-9.-]{0,79}$
           - type: 'null'
           description: 'v0.18.183 (contract.json#carCatalogue): null or missing = typed by hand (Annat).'
+        features:
+          type: array
+          items:
+            $ref: '#/components/schemas/VehicleFeatureState'
+          description: 'v0.18.212 (contract.json#newCategories): The driver (or fleet owner) declares the car''s features
+            with VehicleRequest.features on POST /driver/vehicles (and PUT for an existing car): each new feature is pending;
+            a feature already approved stays approved; a feature left out is removed. An unknown feature is 400 invalid_request
+            reason vehicle_feature_unknown. A category rule with features needs every listed feature approved: until then
+            the category is not in Vehicle.fitCategories, the admin cannot give it (400 invalid_request reason category_not_allowed,
+            details "<category>:feature_missing") and dispatch never offers that category''s trips to the car. Pending and
+            rejected features never count.'
     DriverAccountType:
       type: string
       enum:
@@ -31032,6 +31163,31 @@ components:
                 - $ref: '#/components/schemas/LocalizedLine'
                 description: 'v0.7.1: the sub-line under the name (admin Manage categories), e.g. Movera XL — up to 6 people;
                   the rider app shows it.'
+              names:
+                type: object
+                description: 'v0.18.212 (contract.json#newCategories): The country''s shown name (VehicleCategoryRule.names
+                  of the zone''s country); the app shows names[its language] when present, else label. A small black cartoon
+                  sign top-right of the existing car photo (v36): seat on child_seat, paw on pet, lightning (bolt) on premium_electric;
+                  each sign has a spoken label sv/en/fr (signs). Pictures by id from the app''s own assets; an unknown id
+                  uses the fallback picture and never crashes.'
+                required:
+                - sv
+                - en
+                - fr
+                properties:
+                  sv:
+                    type: string
+                    minLength: 1
+                    maxLength: 40
+                  en:
+                    type: string
+                    minLength: 1
+                    maxLength: 40
+                  fr:
+                    type: string
+                    minLength: 1
+                    maxLength: 40
+                additionalProperties: false
     AppUpdate:
       type: object
       description: 'Below minimumVersion = forced update; below latestVersion = soft update. v0.18.154 (contract.json#appUpdate):
@@ -35836,11 +35992,13 @@ components:
             v0.18.93 reasons: driver_away_from_pickup (409, the driver''s no-show while the waiting clock is stopped), invalid_auto_arrive_distance
             (400, contract.json#autoArrive.settings.validation). v0.18.108 reason: not_at_stop (409 invalid_transition, the
             driver''s stop tap or back tap farther than allowed from the stop; contract.json#autoArrive.stops.tap / back).
-            v0.18.205 reason: invalid_guest_name (400 invalid_request, contract.json#guestBooking). v0.18.109 reason: fleet_other_country
-            (409 conflict, the driver''s country is not the fleet''s; contract.json#driverOnboarding.fleetInvitations.oneCountry).
-            v0.18.174 (contract.json#priceChangeAsk): price_changed_ask (409 conflict, POST /trips and POST /trips/{tripId}/reschedule
-            with agreedQuoteId): 409 conflict: the fresh price is higher than the agreed one and the rider has not accepted
-            it; ask with the fresh quote''s price, then send again with priceAccepted true.'
+            v0.18.205 reason: invalid_guest_name (400 invalid_request, contract.json#guestBooking). v0.18.212 reasons (contract.json#newCategories):
+            vehicle_feature_unknown, vehicle_feature_not_declared (400 invalid_request); category_not_allowed gains the problem
+            feature_missing. v0.18.109 reason: fleet_other_country (409 conflict, the driver''s country is not the fleet''s;
+            contract.json#driverOnboarding.fleetInvitations.oneCountry). v0.18.174 (contract.json#priceChangeAsk): price_changed_ask
+            (409 conflict, POST /trips and POST /trips/{tripId}/reschedule with agreedQuoteId): 409 conflict: the fresh price
+            is higher than the agreed one and the rider has not accepted it; ask with the fresh quote''s price, then send
+            again with priceAccepted true.'
         details:
           type: array
           items:
@@ -37082,6 +37240,15 @@ components:
             pattern: ^[a-z0-9][a-z0-9.-]{0,79}$
           - type: 'null'
           description: 'v0.18.183 (contract.json#carCatalogue): null or missing = typed by hand (Annat).'
+        features:
+          type: array
+          items:
+            $ref: '#/components/schemas/VehicleFeature'
+          uniqueItems: true
+          description: 'v0.18.212 (contract.json#newCategories): The driver (or fleet owner) declares the car''s features
+            with VehicleRequest.features on POST /driver/vehicles (and PUT for an existing car): each new feature is pending;
+            a feature already approved stays approved; a feature left out is removed. An unknown feature is 400 invalid_request
+            reason vehicle_feature_unknown.'
       description: 'v0.18.0: v0.18.0 (owner item 11: "Make them real (Recommended)"): POST /driver/vehicles is checked against
         settings.vehicles of the fleet''s country. Each categoryId must fit: the category on, year ≥ minYear, seats ≥ minSeats,
         fuel in fuels; else 400 invalid_request, reason category_not_allowed, details "<category>:<problem>" with problem
@@ -37090,7 +37257,8 @@ components:
         car must still meet the base year (baseYear) and an extra needs a ride category (extraCategories). With photosNeeded
         the four photo types (settings.photoTypes) are added to Vehicle.requiredDocuments, uploaded like other car documents
         (POST /driver/documents, ownerId = vehicleId) and approved by an admin; the car cannot be picked or driven without
-        them.'
+        them. v0.18.212: problem feature_missing (the country rule lists a vehicle feature the car does not have approved;
+        contract.json#newCategories.vehicleFeatures).'
     DocumentUpload:
       type: object
       required:
@@ -38239,6 +38407,70 @@ components:
             - hybrid
             - electric
           uniqueItems: true
+        names:
+          type: object
+          description: 'v0.18.212 (contract.json#newCategories): The shown name in this country. Per country (Admin › Vehicles
+            › Rules, the onboarding document of the country chosen at the top; the same draft / publish rule) each VehicleCategoryRule
+            may carry names { sv, en, fr } (the shown name, 1-40), lines { sv, en, fr } (the sub-line, 1-80), seats (1-8,
+            the seats the rider sees) besides on, minYear, minSeats, fuels and features. Absent = the catalog''s label / line
+            / seats. The server fills catalog.categories[].names, .line and .seats in RiderAppConfig / DriverAppConfig from
+            the zone''s country; the apps show names[app language] when present, else label.'
+          required:
+          - sv
+          - en
+          - fr
+          properties:
+            sv:
+              type: string
+              minLength: 1
+              maxLength: 40
+            en:
+              type: string
+              minLength: 1
+              maxLength: 40
+            fr:
+              type: string
+              minLength: 1
+              maxLength: 40
+          additionalProperties: false
+        lines:
+          type: object
+          description: 'v0.18.212 (contract.json#newCategories): The sub-line in this country.'
+          required:
+          - sv
+          - en
+          - fr
+          properties:
+            sv:
+              type: string
+              minLength: 1
+              maxLength: 80
+            en:
+              type: string
+              minLength: 1
+              maxLength: 80
+            fr:
+              type: string
+              minLength: 1
+              maxLength: 80
+          additionalProperties: false
+        seats:
+          type: integer
+          minimum: 1
+          maximum: 8
+          description: 'v0.18.212 (contract.json#newCategories): The seats the rider sees in this country (absent = the catalog''s
+            seats).'
+        features:
+          type: array
+          items:
+            $ref: '#/components/schemas/VehicleFeature'
+          uniqueItems: true
+          description: 'v0.18.212 (contract.json#newCategories): A category rule with features needs every listed feature
+            approved: until then the category is not in Vehicle.fitCategories, the admin cannot give it (400 invalid_request
+            reason category_not_allowed, details "<category>:feature_missing") and dispatch never offers that category''s
+            trips to the car. Pending and rejected features never count. A wheelchair trip is never offered to a car without
+            the approved wheelchair_space feature, not even as a fallback, upgrade or ladder step (dispatch, Priority / raise
+            ladders, the busy fallback).'
     LocalText:
       type: object
       required:
@@ -38521,7 +38753,8 @@ components:
             no longer skipped: the car must still meet the base year (baseYear) and an extra needs a ride category (extraCategories).
             With photosNeeded the four photo types (settings.photoTypes) are added to Vehicle.requiredDocuments, uploaded
             like other car documents (POST /driver/documents, ownerId = vehicleId) and approved by an admin; the car cannot
-            be picked or driven without them.'
+            be picked or driven without them. v0.18.212: problem feature_missing (the country rule lists a vehicle feature
+            the car does not have approved; contract.json#newCategories.vehicleFeatures).'
           required:
           - categories
           - warnDays
@@ -38812,6 +39045,50 @@ components:
               - diesel
               - hybrid
               - electric
+            - category: wheelchair
+              'on': false
+              minYear: 2015
+              minSeats: 4
+              fuels:
+              - petrol
+              - diesel
+              - hybrid
+              - electric
+              features:
+              - wheelchair_space
+            - category: premium_electric
+              'on': false
+              minYear: 2021
+              minSeats: 4
+              fuels:
+              - electric
+            - category: women_for_women
+              'on': false
+              minYear: 2015
+              minSeats: 4
+              fuels:
+              - petrol
+              - diesel
+              - hybrid
+              - electric
+            - category: courier
+              'on': false
+              minYear: 2015
+              minSeats: 2
+              fuels:
+              - petrol
+              - diesel
+              - hybrid
+              - electric
+            - category: transport
+              'on': false
+              minYear: 2015
+              minSeats: 6
+              fuels:
+              - petrol
+              - diesel
+              - hybrid
+              - electric
             warnDays: 30
             autoHold: true
             photosNeeded: true
@@ -38937,6 +39214,50 @@ components:
               - diesel
               - hybrid
               - electric
+            - category: wheelchair
+              'on': false
+              minYear: 2016
+              minSeats: 4
+              fuels:
+              - petrol
+              - diesel
+              - hybrid
+              - electric
+              features:
+              - wheelchair_space
+            - category: premium_electric
+              'on': false
+              minYear: 2022
+              minSeats: 4
+              fuels:
+              - electric
+            - category: women_for_women
+              'on': false
+              minYear: 2016
+              minSeats: 4
+              fuels:
+              - petrol
+              - diesel
+              - hybrid
+              - electric
+            - category: courier
+              'on': false
+              minYear: 2016
+              minSeats: 2
+              fuels:
+              - petrol
+              - diesel
+              - hybrid
+              - electric
+            - category: transport
+              'on': false
+              minYear: 2016
+              minSeats: 6
+              fuels:
+              - petrol
+              - diesel
+              - hybrid
+              - electric
             warnDays: 30
             autoHold: true
             photosNeeded: true
@@ -39048,6 +39369,50 @@ components:
               'on': true
               minYear: 2012
               minSeats: 4
+              fuels:
+              - petrol
+              - diesel
+              - hybrid
+              - electric
+            - category: wheelchair
+              'on': false
+              minYear: 2012
+              minSeats: 4
+              fuels:
+              - petrol
+              - diesel
+              - hybrid
+              - electric
+              features:
+              - wheelchair_space
+            - category: premium_electric
+              'on': false
+              minYear: 2018
+              minSeats: 4
+              fuels:
+              - electric
+            - category: women_for_women
+              'on': false
+              minYear: 2012
+              minSeats: 4
+              fuels:
+              - petrol
+              - diesel
+              - hybrid
+              - electric
+            - category: courier
+              'on': false
+              minYear: 2012
+              minSeats: 2
+              fuels:
+              - petrol
+              - diesel
+              - hybrid
+              - electric
+            - category: transport
+              'on': false
+              minYear: 2012
+              minSeats: 6
               fuels:
               - petrol
               - diesel
@@ -49811,4 +50176,88 @@ components:
             - $ref: '#/components/schemas/PickupEtaLive'
             - $ref: '#/components/schemas/PickupEtaEstimate'
           description: One entry per category of the zone.
+      additionalProperties: false
+    VehicleFeature:
+      type: string
+      enum:
+      - wheelchair_space
+      - booster_seat
+      - pets_ok
+      description: 'v0.18.212 (contract.json#newCategories): A vehicle feature the driver declares and an admin approves.
+        A category rule with features needs every listed feature approved: until then the category is not in Vehicle.fitCategories,
+        the admin cannot give it (400 invalid_request reason category_not_allowed, details "<category>:feature_missing") and
+        dispatch never offers that category''s trips to the car. Pending and rejected features never count.'
+    VehicleFeatureState:
+      type: object
+      description: 'v0.18.212 (contract.json#newCategories): Features count only after admin approval, like documents: PUT
+        /admin/vehicles/{vehicleId}/features { expectedVersion, decisions: [{ feature, decision approve | reject, note? }]
+        } (vehicles.edit; audited vehicle.features). A decision on a feature the car does not declare is 400 invalid_request
+        reason vehicle_feature_not_declared; a stale expectedVersion 409 version_conflict.'
+      required:
+      - feature
+      - status
+      properties:
+        feature:
+          $ref: '#/components/schemas/VehicleFeature'
+        status:
+          type: string
+          enum:
+          - pending
+          - approved
+          - rejected
+        decidedAt:
+          $ref: '#/components/schemas/Timestamp'
+        note:
+          type: string
+          maxLength: 500
+          description: The admin's note on a rejection.
+      additionalProperties: false
+    DriverVehicleFeaturesCommand:
+      type: object
+      description: 'v0.18.212 (contract.json#newCategories): The car''s declared features (the whole list).'
+      required:
+      - features
+      properties:
+        features:
+          type: array
+          items:
+            $ref: '#/components/schemas/VehicleFeature'
+          uniqueItems: true
+          description: 'The driver (or fleet owner) declares the car''s features with VehicleRequest.features on POST /driver/vehicles
+            (and PUT for an existing car): each new feature is pending; a feature already approved stays approved; a feature
+            left out is removed. An unknown feature is 400 invalid_request reason vehicle_feature_unknown.'
+      additionalProperties: false
+    AdminVehicleFeaturesCommand:
+      type: object
+      description: 'v0.18.212 (contract.json#newCategories): Features count only after admin approval, like documents: PUT
+        /admin/vehicles/{vehicleId}/features { expectedVersion, decisions: [{ feature, decision approve | reject, note? }]
+        } (vehicles.edit; audited vehicle.features). A decision on a feature the car does not declare is 400 invalid_request
+        reason vehicle_feature_not_declared; a stale expectedVersion 409 version_conflict.'
+      required:
+      - expectedVersion
+      - decisions
+      properties:
+        expectedVersion:
+          type: integer
+          minimum: 0
+        decisions:
+          type: array
+          items:
+            type: object
+            required:
+            - feature
+            - decision
+            properties:
+              feature:
+                $ref: '#/components/schemas/VehicleFeature'
+              decision:
+                type: string
+                enum:
+                - approve
+                - reject
+              note:
+                type: string
+                maxLength: 500
+            additionalProperties: false
+          minItems: 1
       additionalProperties: false
