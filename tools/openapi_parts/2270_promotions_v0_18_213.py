@@ -106,6 +106,11 @@ op("get", "/admin/promotions/{promotionId}/results", "adminPromotionResults", "R
 op("get", "/admin/promotions/cost", "adminPromotionCost", "Promotion cost per promotion and voucher", ["admin"], _ADM,
    params=[{**q("from", ref("Timestamp")), "required": True}, {**q("to", ref("Timestamp")), "required": True}], ok=(200, "PromotionCostReport"),
    permission="finance.read", read_only=True, desc=_V213 + _PR["driver"])
+S["VoucherPage"] = obj({"items": arr(ref("Voucher")), "nextCursor": {"oneOf": [s(), {"type": "null"}]}}, ["items", "nextCursor"],
+    _V213 + "GET /admin/vouchers: newest first; status = the state now (ended when ended or past its end).", addl=False)
+op("get", "/admin/vouchers", "adminListVouchers", "List voucher codes", ["admin"], _ADM,
+   params=[q("country", s(pattern="^[A-Z]{2}$")), q("status", s(enum=["running", "paused", "ended"])), q("cursor", s(maxLength=512)), q("limit", i(minimum=1, maximum=200))],
+   ok=(200, "VoucherPage"), permission="riders.read", read_only=True, desc=_V213 + _PR["vouchers"]["note"])
 op("post", "/admin/vouchers", "adminCreateVoucher", "Create a voucher code", ["admin"], _ADM, body="VoucherCreate", ok=(201, "Voucher"), mutation=True,
    permission=_PR["roles"]["draft"], desc=_V213 + _PR["vouchers"]["note"] + " " + _PR["vouchers"]["unique"])
 op("post", "/rider/vouchers/redeem", "riderRedeemVoucher", "Redeem a voucher code into the wallet", ["rider"], "Rider · Payments", body="VoucherRedeemCommand",

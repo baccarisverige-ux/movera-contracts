@@ -102,9 +102,10 @@ assert d['required'] == ['mediaId'] and d['additionalProperties'] is False and '
 paths = spec['paths']
 for p, m in (('/admin/promotions', 'post'), ('/admin/promotions/{promotionId}/start', 'post'), ('/admin/promotions/{promotionId}/pause', 'post'),
              ('/admin/promotions/{promotionId}/end', 'post'), ('/admin/promotions/{promotionId}/budget', 'put'), ('/admin/promotions/{promotionId}/results', 'get'),
-             ('/admin/promotions/cost', 'get'), ('/admin/vouchers', 'post'), ('/promotions/mine', 'get'), ('/rider/vouchers/redeem', 'post')):
+             ('/admin/promotions/cost', 'get'), ('/admin/vouchers', 'post'), ('/admin/vouchers', 'get'), ('/promotions/mine', 'get'), ('/rider/vouchers/redeem', 'post')):
     assert m in paths[p], (p, m)
 assert paths['/promotions/mine']['get']['x-actor'] == ['rider'] and paths['/rider/vouchers/redeem']['post']['x-actor'] == ['rider']
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and 'v0.18.213 (rider promotions' in md and 'betterOfferHint' not in md.split('\nv0.18.205')[0]
+assert [p['name'] for p in paths['/admin/vouchers']['get']['parameters'][:4]] == ['country', 'status', 'cursor', 'limit'] and S['VoucherPage']['required'] == ['items', 'nextCursor']
 print('verify_v0_18_213: promotions ok')

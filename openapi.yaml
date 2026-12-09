@@ -24817,6 +24817,74 @@ paths:
         '503':
           $ref: '#/components/responses/Unavailable'
   /admin/vouchers:
+    get:
+      operationId: adminListVouchers
+      summary: List voucher codes
+      description: 'v0.18.213 (contract.json#promotions): Owner 2026-12-09: a voucher is redeemed on the Wallet screen and
+        its amount is CREDITED to the rider wallet (a Movera-funded credit in the voucher currency: one wallet entry kind
+        adjustment, +amount). It is never a ride discount and never competes with a promotion. Admin: amountMinor, maxUsesTotal
+        and budgetMinor are required, start and end in zone local time.'
+      tags:
+      - Admin · Promotions
+      x-actor:
+      - admin
+      x-permission: riders.read
+      x-read-only: true
+      parameters:
+      - name: country
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[A-Z]{2}$
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - running
+          - paused
+          - ended
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 512
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoucherPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
     post:
       operationId: adminCreateVoucher
       summary: Create a voucher code
@@ -51168,5 +51236,22 @@ components:
                       additionalProperties: false
                   additionalProperties: false
             additionalProperties: false
+          - type: 'null'
+      additionalProperties: false
+    VoucherPage:
+      type: object
+      description: 'v0.18.213 (contract.json#promotions): GET /admin/vouchers: newest first; status = the state now (ended
+        when ended or past its end).'
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Voucher'
+        nextCursor:
+          oneOf:
+          - type: string
           - type: 'null'
       additionalProperties: false
