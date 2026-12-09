@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.205",
+  "version": "0.18.213",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -1274,6 +1274,8 @@
         "safety.edit",
         "riders.block",
         "riders.promotions",
+        "riders.promotions.start",
+        "riders.promotions.look",
         "drivers.activate",
         "drivers.bonuses",
         "drivers.broadcast",
@@ -1314,6 +1316,8 @@
       "safety.edit",
       "riders.block",
       "riders.promotions",
+      "riders.promotions.start",
+      "riders.promotions.look",
       "drivers.activate",
       "drivers.bonuses",
       "documents.approve",
@@ -4381,6 +4385,9 @@
     },
     "guestBooking": {
       "on": true
+    },
+    "promotions": {
+      "enabled": false
     }
   },
   "realtime": {
@@ -4562,7 +4569,7 @@
       "internal",
       "upgrade_required"
     ],
-    "reason": "optional machine-readable detail under a code (snake_case), e.g. invalid_request + invalid_phone, invalid_otp_code, invalid_otp_session; never shown to users as is. v0.15.0: the sign-in reasons are listed in auth.signInErrors. v0.18.5 reasons: invalid_file_content, categories_required, note_required, expiry_too_far, driver_photo_unavailable, legal_country_unknown. v0.18.7 reasons: pickup_move_too_far, pickup_fixed_after_arrival, route_change_not_available. v0.18.8 reasons: pin_required, pin_wrong, pin_locked, pin_not_required, pin_not_now, pin_blocked, pin_trip_over, not_a_no_show. v0.18.24 reason: too_many_requests (429 rate_limited, contract.json#rateLimit). v0.18.30 reasons: invalid_ticket_category, invalid_ticket_body (contract.json#smallFixes.ticketReasons). v0.18.44 reason: dropoff_too_close (400 invalid_request, contract.json#sameAddress). v0.18.49 reason: sign_out_on_trip (409 conflict, contract.json#auth.signOutOnTrip). v0.18.56 reasons: message_too_long, unknown_quick_reply, translate_target_not_allowed (400 invalid_request), translation_off (403 forbidden), coming_soon (503 unavailable) (contract.json#chat, §78). v0.18.64 reason: auto_translate_off (403 forbidden, contract.json#chat.autoTranslate, §85). v0.18.76 reasons: email_needs_code (400 invalid_request), email_not_verified (409 invalid_transition) (contract.json#emailVerified). v0.18.82 reason: fare_is_driver_pay (400 invalid_request, admin adjust / complete sent the old fare field; contract.json#moneyBase.adminFare). v0.18.84 reasons (contract.json#debtModel): rider_debt_above_max (409 conflict, POST /trips pay in car), driver_owes_movera (409 conflict, admin assign of a cash trip to a driver at or over the owes-limit), owed_changed (409 conflict, paid-movera), paid_above_owed and owes_limit_needs_amount (400 invalid_request). v0.18.86 reason: commission_steps_invalid (400 invalid_request, PUT /admin/config/pricing and its publish; details [\"step:<index>\", \"problem:<code>\"], contract.json#commissionSteps.validation). v0.18.93 reasons: driver_away_from_pickup (409, the driver's no-show while the waiting clock is stopped), invalid_auto_arrive_distance (400, contract.json#autoArrive.settings.validation). v0.18.108 reason: not_at_stop (409 invalid_transition, the driver's stop tap or back tap farther than allowed from the stop; contract.json#autoArrive.stops.tap / back). v0.18.205 reason: invalid_guest_name (400 invalid_request, contract.json#guestBooking).",
+    "reason": "optional machine-readable detail under a code (snake_case), e.g. invalid_request + invalid_phone, invalid_otp_code, invalid_otp_session; never shown to users as is. v0.15.0: the sign-in reasons are listed in auth.signInErrors. v0.18.5 reasons: invalid_file_content, categories_required, note_required, expiry_too_far, driver_photo_unavailable, legal_country_unknown. v0.18.7 reasons: pickup_move_too_far, pickup_fixed_after_arrival, route_change_not_available. v0.18.8 reasons: pin_required, pin_wrong, pin_locked, pin_not_required, pin_not_now, pin_blocked, pin_trip_over, not_a_no_show. v0.18.24 reason: too_many_requests (429 rate_limited, contract.json#rateLimit). v0.18.30 reasons: invalid_ticket_category, invalid_ticket_body (contract.json#smallFixes.ticketReasons). v0.18.44 reason: dropoff_too_close (400 invalid_request, contract.json#sameAddress). v0.18.49 reason: sign_out_on_trip (409 conflict, contract.json#auth.signOutOnTrip). v0.18.56 reasons: message_too_long, unknown_quick_reply, translate_target_not_allowed (400 invalid_request), translation_off (403 forbidden), coming_soon (503 unavailable) (contract.json#chat, §78). v0.18.64 reason: auto_translate_off (403 forbidden, contract.json#chat.autoTranslate, §85). v0.18.76 reasons: email_needs_code (400 invalid_request), email_not_verified (409 invalid_transition) (contract.json#emailVerified). v0.18.82 reason: fare_is_driver_pay (400 invalid_request, admin adjust / complete sent the old fare field; contract.json#moneyBase.adminFare). v0.18.84 reasons (contract.json#debtModel): rider_debt_above_max (409 conflict, POST /trips pay in car), driver_owes_movera (409 conflict, admin assign of a cash trip to a driver at or over the owes-limit), owed_changed (409 conflict, paid-movera), paid_above_owed and owes_limit_needs_amount (400 invalid_request). v0.18.86 reason: commission_steps_invalid (400 invalid_request, PUT /admin/config/pricing and its publish; details [\"step:<index>\", \"problem:<code>\"], contract.json#commissionSteps.validation). v0.18.93 reasons: driver_away_from_pickup (409, the driver's no-show while the waiting clock is stopped), invalid_auto_arrive_distance (400, contract.json#autoArrive.settings.validation). v0.18.108 reason: not_at_stop (409 invalid_transition, the driver's stop tap or back tap farther than allowed from the stop; contract.json#autoArrive.stops.tap / back). v0.18.205 reason: invalid_guest_name (400 invalid_request, contract.json#guestBooking). v0.18.213 reasons (contract.json#promotions): fraud_limits_required, everyone_needs_budget, percent_invalid, limits_invalid, group_required, riders_required, name_required, colour_invalid, design_media_id_only, promotion_dates_invalid, three_languages_required, budget_used, promotion_ended, promotion_changed, promotion_not_found, promotion_role, voucher_code_invalid, voucher_code_taken, promotions_setting_invalid (400 invalid_request; voucher_code_taken, budget_used, promotion_ended 409 conflict; promotion_changed 409 version_mismatch; promotion_role 403 forbidden; promotion_not_found 404).",
     "upgradeRequired": "v0.18.154 (P16c minimum app version; owner 2026-11-21 20:30 \"Yes, build it now (Recommended)\", Rules plan/NUMBERS.md P16c; Rule 0; X-Api-Version stays 0.5; additive; no migration; follows v0.18.153): upgrade_required is HTTP 426, never retryable; reason app_update_required (contract.json#appUpdate.server)."
   },
   "headers": {
@@ -13802,5 +13809,136 @@
     "adminChatsRatings": "Admin chat list (GET /admin/chats): riderFirstName stays the account holder; AdminChatRow.guestRide true marks a guest ride (the name is not in the list). Admin ratings (GET /admin/ratings): the rating stays with the account holder; AdminRating.guestName is the guest when the rated trip was a guest ride.",
     "rider": "Rider app: a Guest pill on Plan your ride while features.guestBooking is true; the name field validates with nameRules before sending; trip cards, history and receipt show it.",
     "server": "Server: validate and normalise (nameRules), store on the trip, return it in every read listed, keep it through every change, clear it with the account."
+  },
+  "promotions": {
+    "since": "0.18.213",
+    "note": "v0.18.213 DRAFT (rider promotions + vouchers; Lane B job 2, Rules plan/PROMOTIONS-STEPS-S2.md; owner GO 2026-12-09 \"promotion u can start\"; Rule 0; X-Api-Version stays `0.5`; additive, optional; server migration 0166 (new tables only); openapi part 2270; follows v0.18.212): admins create rider promotions (percent off, capped per ride, from a min fare, on chosen ride types) for everyone, a rider group or picked riders, and voucher codes; the server applies at most ONE discount per ride and Movera pays it. Built OFF: nothing changes for anyone until a country turns CountryRules.promotions.enabled on (after the accountant answers there).",
+    "setting": "CountryRules.promotions { enabled } is ONE normal setting saved in each country's settings document (the country standard of country_rules, chosen with the admin top country selector; a zone's own value is ignored). Default false in every country document (configDefaults.promotions). Off = exactly today: no discount, no betterOfferHint, no voucherStatus, no enrolment. Save check: { enabled: boolean } only, else 400 promotions_setting_invalid.",
+    "engine": {
+      "oneDiscount": true,
+      "sources": [
+        "voucher",
+        "promotion",
+        "invite"
+      ],
+      "order": [
+        "voucher",
+        "best_saving",
+        "ends_soonest",
+        "oldest"
+      ],
+      "orderNote": "A typed voucher that applies always wins. Otherwise the biggest saving wins, then the one ending soonest, then the oldest (then the id). The server decides at quote time.",
+      "kinds": [
+        "percent"
+      ],
+      "kindsNote": "Percent only in v1 (a fixed amount comes later).",
+      "discountableLines": [
+        "base",
+        "distance",
+        "time",
+        "stops",
+        "waiting",
+        "stop_waiting",
+        "surge",
+        "minimum_adjust",
+        "maximum_adjust",
+        "fixed_route"
+      ],
+      "discountableNote": "The percent and the min fare are taken of the ride part only: the sum of these fare lines. Never on tips (rider_raise), fees (pickup_fee, app_fee, cancel_fee, reservation_fee), extras, airport, debts (outstanding_fee) or rounding.",
+      "rounding": "half_up_once_minor_units",
+      "roundingNote": "amount = min(cap, floor((ridePart × percent + 50) / 100), ridePart) in minor units: the lines are summed first, then ONE half-up rounding."
+    },
+    "quote": "POST /quotes takes optional QuoteRequest.voucherCode. Each Quote may carry appliedDiscount (the ONE discount: source, id, amount, percentOff, cap, paidBy movera), betterOfferHint (true only when the applied voucher saves less than an enrolled promotion would) and voucherStatus (only when a code was sent: applied, or why not; the best promotion then applies). Quote.total stays the full price; the app shows the new price total - appliedDiscount.amount with the full price crossed out. Typing or removing a code fetches a NEW quote (new quoteIds); an earlier quote is never changed.",
+    "voucherWins": "Owner 2026-12-08 (decisions :294): a voucher the rider typed always wins unless the rider removes it. When it saves less than an enrolled promotion, the rider sees one line (texts.betterOfferHint); removing the code gives a new quote with the best promotion.",
+    "paidBy": "movera",
+    "driver": "Movera pays: the driver earns the full fare and is credited the discount as one movera_credit earnings entry at completion (Lane B job 1 ledger, DriverCredit); the rider pays cash = fare - discount in the car (Rule D: pay in car only). The driver sees \"Collect X. Movera credits you Y.\"",
+    "receipt": "The rider receipt shows the full price, the discount line (fare line code discount, paidBy movera) and what was paid; full price - discount = paid.",
+    "priceLock": "An accepted (booked) quote keeps its discount: the hold stores the percent, the cap and the amount. If the fare changes on the way, the SAME percent and cap are applied again to the new ride part (never the promotion's current numbers). A booked ride is judged at its pickup time: the promotion must be running then; the discount is locked at booking.",
+    "counting": "Held at booking, counted at completion, released on cancel, when the quote expires before a booking or when the booking never became a trip. The budget counts the discount really paid. A promotion or voucher pauses itself (pausedReason budget) when paid + held reaches its budget and runs again when a release frees room. Budget, a rider's rides and a voucher's uses are taken under one row lock: two parallel bookings never both take the last place.",
+    "fraud": {
+      "required": [
+        "capMinor",
+        "ridesPerRider",
+        "budgetMinor"
+      ],
+      "requiredNote": "Required on every promotion and voucher (vouchers also maxUsesTotal and maxUsesPerRider): a save without them is 400 fraud_limits_required.",
+      "everyoneNeedsBudget": "A promotion for everyone without a budget is blocked: 400 everyone_needs_budget.",
+      "refused": [
+        "shared_phone",
+        "shared_account",
+        "shared_device"
+      ],
+      "refusedNote": "At completion the discount is refused (released, not credited) when the rider and the driver share a phone number, an account (the same Apple / Google identity or e-mail) or a device.",
+      "minDistance": "minDistanceMeters: no discount on a quoted route shorter than this (voucherStatus min_distance for a code)."
+    },
+    "enrolment": "A rider is enrolled when first qualifying while the promotion runs (everyone, a member of its group, or picked) and stays enrolled until it ends or the rides per rider are used, even after leaving the group. With maxRiders full a qualifying rider waits; waiting riders enter in the order they first matched (group member-since) on Recount. Only enrolled riders get the discount and see the cards.",
+    "look": {
+      "bandColour": "#000000",
+      "tagColour": "#2563EB",
+      "textContrastMin": 4.5,
+      "note": "Per promotion (form step 6), band default BLACK, price tag default BLUE #2563EB (owner decisions :232-233); the text colour is black or white, whichever gives at least 4.5:1, computed in admin and in the app."
+    },
+    "designs": "Step 8 Home: \"Show on Home\" on/off and each design on/off; a design stores ONLY the media id of the Home cards upload (pictures / videos, 3-language description; the HOMECARDS job owns the upload, resize, re-encode and location strip). No own upload. The Home card takes the Plan-ahead slot only while a promotion is on for that rider.",
+    "texts": {
+      "betterOfferHint": {
+        "en": "Remove the code to use a better offer",
+        "sv": "Ta bort koden för att få ett bättre erbjudande",
+        "fr": "Retirez le code pour profiter d'une meilleure offre"
+      },
+      "ended": {
+        "en": "This offer has ended",
+        "sv": "Erbjudandet har tagit slut",
+        "fr": "Cette offre est terminée"
+      }
+    },
+    "voucherStatus": [
+      "applied",
+      "unknown",
+      "expired",
+      "paused",
+      "used_up",
+      "other_country",
+      "ride_type",
+      "min_fare",
+      "min_distance",
+      "nothing_to_discount"
+    ],
+    "vouchers": {
+      "codePattern": "^[A-Z0-9-]{4,24}$",
+      "unique": "Codes are stored upper case and unique regardless of case (typed in any case); a taken code is 409 conflict voucher_code_taken.",
+      "note": "A voucher has the promotion rules (percent, cap, min fare, ride types, min distance, dates in zone local time) plus maxUsesTotal, maxUsesPerRider and a budget; redeemed at quote, held at booking, counted at completion, released on cancel."
+    },
+    "dates": "Start and end are typed in the zone's local time (YYYY-MM-DDTHH:mm, with the zone's IANA time zone) and stored with the instant they mean (summer / winter time included); start included, end excluded.",
+    "roles": {
+      "draft": "riders.promotions",
+      "senior": "riders.promotions.start",
+      "look": "riders.promotions.look"
+    },
+    "rolesNote": "Marketing (riders.promotions) makes groups, drafts and vouchers; a senior admin (riders.promotions.start) starts, pauses, ends, changes the budget and may choose everyone; the category editor (riders.promotions.look) sets non-default colours. super has all. Every save, start, pause, end and budget change is audited (promotion.create, promotion.start, promotion.pause, promotion.end, promotion.budget, voucher.create).",
+    "admin": "Admin Riders › Promotions: form steps 1-8 (name and rider text, who, discount, limits, dates, look, code, Home) + Review with the worst-case cost (budget, and maxRiders × ridesPerRider × cap); start needs name and rider text in sv, en and fr (400 three_languages_required). Results per promotion: riders reached / waiting, rides, discount paid, held, budget left, card views / taps per design. Finance: \"Promotion cost\" per promotion and voucher (GET /admin/promotions/cost). The on/off setting is one switch for the country chosen in the top selector (\"Waits for the accountant\").",
+    "rider": "GET /promotions/mine: only promotions the rider is enrolled in, running now, with rides left; home = the best one with Show on Home and its enabled designs (media ids), or null. Old app versions ignore the new quote fields.",
+    "deletion": "A rider's enrolments, typed codes and open holds are deleted with the account (an open hold is released first); a counted discount stays as a money record with its amount and the rider id cleared.",
+    "reasons": [
+      "fraud_limits_required",
+      "everyone_needs_budget",
+      "percent_invalid",
+      "limits_invalid",
+      "group_required",
+      "riders_required",
+      "name_required",
+      "colour_invalid",
+      "design_media_id_only",
+      "promotion_dates_invalid",
+      "three_languages_required",
+      "budget_used",
+      "promotion_ended",
+      "promotion_changed",
+      "promotion_not_found",
+      "promotion_role",
+      "voucher_code_invalid",
+      "voucher_code_taken",
+      "promotions_setting_invalid"
+    ],
+    "server": "Server migration 0166 (new tables only: promotions, promotion_designs, promotion_enrolments, vouchers, voucher_redemptions, promotion_holds); src/promotions/*. Built unmounted on fixtures; wired into POST /quotes, booking and completion after Lane B job 1 and Lane C job 1 merge."
   }
 }

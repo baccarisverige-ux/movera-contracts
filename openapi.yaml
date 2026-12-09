@@ -1,11 +1,11 @@
-# Movera API v0.18.205 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.213 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.205
+  version: 0.18.213
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.205 in this folder; this file must agree with them.
+    v0.18.213 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.205
+  version: 0.18.213
   source: contract.json
 paths:
   /auth/otp/request:
@@ -24442,6 +24442,463 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /admin/promotions:
+    post:
+      operationId: adminCreatePromotion
+      summary: Create a promotion (draft)
+      description: 'v0.18.213 (contract.json#promotions): Admin Riders › Promotions: form steps 1-8 (name and rider text,
+        who, discount, limits, dates, look, code, Home) + Review with the worst-case cost (budget, and maxRiders × ridesPerRider
+        × cap); start needs name and rider text in sv, en and fr (400 three_languages_required). Results per promotion: riders
+        reached / waiting, rides, discount paid, held, budget left, card views / taps per design. Finance: "Promotion cost"
+        per promotion and voucher (GET /admin/promotions/cost). The on/off setting is one switch for the country chosen in
+        the top selector ("Waits for the accountant"). Marketing (riders.promotions) makes groups, drafts and vouchers; a
+        senior admin (riders.promotions.start) starts, pauses, ends, changes the budget and may choose everyone; the category
+        editor (riders.promotions.look) sets non-default colours. super has all. Every save, start, pause, end and budget
+        change is audited (promotion.create, promotion.start, promotion.pause, promotion.end, promotion.budget, voucher.create).'
+      tags:
+      - Admin · Promotions
+      x-actor:
+      - admin
+      x-permission: riders.promotions
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromotionCreate'
+      responses:
+        '201':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Promotion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/promotions/{promotionId}/start:
+    post:
+      operationId: adminPromotionStart
+      summary: Start (or run again) a promotion
+      description: 'v0.18.213 (contract.json#promotions): Marketing (riders.promotions) makes groups, drafts and vouchers;
+        a senior admin (riders.promotions.start) starts, pauses, ends, changes the budget and may choose everyone; the category
+        editor (riders.promotions.look) sets non-default colours. super has all. Every save, start, pause, end and budget
+        change is audited (promotion.create, promotion.start, promotion.pause, promotion.end, promotion.budget, voucher.create).'
+      tags:
+      - Admin · Promotions
+      x-actor:
+      - admin
+      x-permission: riders.promotions.start
+      parameters:
+      - name: promotionId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromotionVersionCommand'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Promotion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/promotions/{promotionId}/pause:
+    post:
+      operationId: adminPromotionPause
+      summary: Pause a running promotion
+      description: 'v0.18.213 (contract.json#promotions): Marketing (riders.promotions) makes groups, drafts and vouchers;
+        a senior admin (riders.promotions.start) starts, pauses, ends, changes the budget and may choose everyone; the category
+        editor (riders.promotions.look) sets non-default colours. super has all. Every save, start, pause, end and budget
+        change is audited (promotion.create, promotion.start, promotion.pause, promotion.end, promotion.budget, voucher.create).'
+      tags:
+      - Admin · Promotions
+      x-actor:
+      - admin
+      x-permission: riders.promotions.start
+      parameters:
+      - name: promotionId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromotionVersionCommand'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Promotion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/promotions/{promotionId}/end:
+    post:
+      operationId: adminPromotionEnd
+      summary: End a promotion for good
+      description: 'v0.18.213 (contract.json#promotions): Marketing (riders.promotions) makes groups, drafts and vouchers;
+        a senior admin (riders.promotions.start) starts, pauses, ends, changes the budget and may choose everyone; the category
+        editor (riders.promotions.look) sets non-default colours. super has all. Every save, start, pause, end and budget
+        change is audited (promotion.create, promotion.start, promotion.pause, promotion.end, promotion.budget, voucher.create).'
+      tags:
+      - Admin · Promotions
+      x-actor:
+      - admin
+      x-permission: riders.promotions.start
+      parameters:
+      - name: promotionId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromotionVersionCommand'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Promotion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/promotions/{promotionId}/budget:
+    put:
+      operationId: adminPromotionBudget
+      summary: Change a promotion's total budget
+      description: 'v0.18.213 (contract.json#promotions): Held at booking, counted at completion, released on cancel, when
+        the quote expires before a booking or when the booking never became a trip. The budget counts the discount really
+        paid. A promotion or voucher pauses itself (pausedReason budget) when paid + held reaches its budget and runs again
+        when a release frees room. Budget, a rider''s rides and a voucher''s uses are taken under one row lock: two parallel
+        bookings never both take the last place.'
+      tags:
+      - Admin · Promotions
+      x-actor:
+      - admin
+      x-permission: riders.promotions.start
+      parameters:
+      - name: promotionId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromotionBudgetCommand'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Promotion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/promotions/{promotionId}/results:
+    get:
+      operationId: adminPromotionResults
+      summary: Results of a promotion
+      description: 'v0.18.213 (contract.json#promotions): Admin Riders › Promotions: form steps 1-8 (name and rider text,
+        who, discount, limits, dates, look, code, Home) + Review with the worst-case cost (budget, and maxRiders × ridesPerRider
+        × cap); start needs name and rider text in sv, en and fr (400 three_languages_required). Results per promotion: riders
+        reached / waiting, rides, discount paid, held, budget left, card views / taps per design. Finance: "Promotion cost"
+        per promotion and voucher (GET /admin/promotions/cost). The on/off setting is one switch for the country chosen in
+        the top selector ("Waits for the accountant").'
+      tags:
+      - Admin · Promotions
+      x-actor:
+      - admin
+      x-permission: riders.read
+      x-read-only: true
+      parameters:
+      - name: promotionId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PromotionResults'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/promotions/cost:
+    get:
+      operationId: adminPromotionCost
+      summary: Promotion cost per promotion and voucher
+      description: 'v0.18.213 (contract.json#promotions): Movera pays: the driver earns the full fare and is credited the
+        discount as one movera_credit earnings entry at completion (Lane B job 1 ledger, DriverCredit); the rider pays cash
+        = fare - discount in the car (Rule D: pay in car only). The driver sees "Collect X. Movera credits you Y."'
+      tags:
+      - Admin · Promotions
+      x-actor:
+      - admin
+      x-permission: finance.read
+      x-read-only: true
+      parameters:
+      - name: from
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Timestamp'
+      - name: to
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Timestamp'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PromotionCostReport'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/vouchers:
+    post:
+      operationId: adminCreateVoucher
+      summary: Create a voucher code
+      description: 'v0.18.213 (contract.json#promotions): A voucher has the promotion rules (percent, cap, min fare, ride
+        types, min distance, dates in zone local time) plus maxUsesTotal, maxUsesPerRider and a budget; redeemed at quote,
+        held at booking, counted at completion, released on cancel. Codes are stored upper case and unique regardless of case
+        (typed in any case); a taken code is 409 conflict voucher_code_taken.'
+      tags:
+      - Admin · Promotions
+      x-actor:
+      - admin
+      x-permission: riders.promotions
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoucherCreate'
+      responses:
+        '201':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Voucher'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /promotions/mine:
+    get:
+      operationId: riderMyPromotions
+      summary: The rider's own promotions and the Home card
+      description: 'v0.18.213 (contract.json#promotions): GET /promotions/mine: only promotions the rider is enrolled in,
+        running now, with rides left; home = the best one with Show on Home and its enabled designs (media ids), or null.
+        Old app versions ignore the new quote fields.'
+      tags:
+      - Rider · Booking
+      x-actor:
+      - rider
+      x-read-only: true
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiderPromotions'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
 components:
   securitySchemes:
     bearerAuth:
@@ -26657,6 +27114,31 @@ components:
             line of that row is replaced by a small grey pill with busyLabel.text in the app language (fallback en); everything
             else of the row unchanged (colour, price, tap, select, book). ''available'', ''unknown'', absent, a booked ride,
             or busyLabel.on false -> as before v0.18.200.'
+        appliedDiscount:
+          description: 'v0.18.213 (contract.json#promotions): absent or null: no discount.'
+          oneOf:
+          - $ref: '#/components/schemas/AppliedDiscount'
+          - type: 'null'
+        betterOfferHint:
+          type: boolean
+          description: 'v0.18.213 (contract.json#promotions): Owner 2026-12-08 (decisions :294): a voucher the rider typed
+            always wins unless the rider removes it. When it saves less than an enrolled promotion, the rider sees one line
+            (texts.betterOfferHint); removing the code gives a new quote with the best promotion. Text: contract.json#promotions.texts.betterOfferHint.'
+        voucherStatus:
+          type: string
+          enum:
+          - applied
+          - unknown
+          - expired
+          - paused
+          - used_up
+          - other_country
+          - ride_type
+          - min_fare
+          - min_distance
+          - nothing_to_discount
+          description: 'v0.18.213 (contract.json#promotions): only when QuoteRequest.voucherCode was sent: applied, or why
+            the code did not apply (the best promotion applies instead).'
     RouteQuote:
       type: object
       description: 'Price for a route change after request; apply with PATCH /trips/{tripId}. Priced from the booking (owner
@@ -30908,6 +31390,8 @@ components:
               description: 'A plain sign-out keeps the phone''s Face ID (false: a sign-out revokes it, the v0.18.195 rule).'
               default: true
           additionalProperties: false
+        promotions:
+          $ref: '#/components/schemas/PromotionsSetting'
       x-server-only: true
     FeeRule:
       type: object
@@ -34380,6 +34864,8 @@ components:
       - safety.edit
       - riders.block
       - riders.promotions
+      - riders.promotions.start
+      - riders.promotions.look
       - drivers.activate
       - drivers.bonuses
       - documents.approve
@@ -34419,6 +34905,8 @@ components:
         - safety.edit
         - riders.block
         - riders.promotions
+        - riders.promotions.start
+        - riders.promotions.look
         - drivers.activate
         - drivers.bonuses
         - drivers.broadcast
@@ -35836,8 +36324,13 @@ components:
             v0.18.93 reasons: driver_away_from_pickup (409, the driver''s no-show while the waiting clock is stopped), invalid_auto_arrive_distance
             (400, contract.json#autoArrive.settings.validation). v0.18.108 reason: not_at_stop (409 invalid_transition, the
             driver''s stop tap or back tap farther than allowed from the stop; contract.json#autoArrive.stops.tap / back).
-            v0.18.205 reason: invalid_guest_name (400 invalid_request, contract.json#guestBooking). v0.18.109 reason: fleet_other_country
-            (409 conflict, the driver''s country is not the fleet''s; contract.json#driverOnboarding.fleetInvitations.oneCountry).
+            v0.18.205 reason: invalid_guest_name (400 invalid_request, contract.json#guestBooking). v0.18.213 reasons (contract.json#promotions):
+            fraud_limits_required, everyone_needs_budget, percent_invalid, limits_invalid, group_required, riders_required,
+            name_required, colour_invalid, design_media_id_only, promotion_dates_invalid, three_languages_required, budget_used,
+            promotion_ended, promotion_changed, promotion_not_found, promotion_role, voucher_code_invalid, voucher_code_taken,
+            promotions_setting_invalid (400 invalid_request; voucher_code_taken, budget_used, promotion_ended 409 conflict;
+            promotion_changed 409 version_mismatch; promotion_role 403 forbidden; promotion_not_found 404). v0.18.109 reason:
+            fleet_other_country (409 conflict, the driver''s country is not the fleet''s; contract.json#driverOnboarding.fleetInvitations.oneCountry).
             v0.18.174 (contract.json#priceChangeAsk): price_changed_ask (409 conflict, POST /trips and POST /trips/{tripId}/reschedule
             with agreedQuoteId): 409 conflict: the fresh price is higher than the agreed one and the rider has not accepted
             it; ask with the fresh quote''s price, then send again with priceAccepted true.'
@@ -36476,6 +36969,13 @@ components:
           - $ref: '#/components/schemas/Id'
           description: 'v0.6.0: one of the zone''s fixed routes; for a route of the quoted category the fixed_route line replaces
             the ride part, otherwise the category is priced normally.'
+        voucherCode:
+          description: 'v0.18.213 (contract.json#promotions): a voucher code the rider typed (any case). Codes are stored
+            upper case and unique regardless of case (typed in any case); a taken code is 409 conflict voucher_code_taken.'
+          oneOf:
+          - type: string
+            maxLength: 40
+          - type: 'null'
     QuoteWarning:
       type: object
       description: 'v0.18.30 (contract.json#smallFixes.samePoint, owner Q9): a warning only; the quote can still be booked.'
@@ -49811,4 +50311,804 @@ components:
             - $ref: '#/components/schemas/PickupEtaLive'
             - $ref: '#/components/schemas/PickupEtaEstimate'
           description: One entry per category of the zone.
+      additionalProperties: false
+    AppliedDiscount:
+      type: object
+      description: 'v0.18.213 (contract.json#promotions): the ONE discount of this quote (never stacked). POST /quotes takes
+        optional QuoteRequest.voucherCode. Each Quote may carry appliedDiscount (the ONE discount: source, id, amount, percentOff,
+        cap, paidBy movera), betterOfferHint (true only when the applied voucher saves less than an enrolled promotion would)
+        and voucherStatus (only when a code was sent: applied, or why not; the best promotion then applies). Quote.total stays
+        the full price; the app shows the new price total - appliedDiscount.amount with the full price crossed out. Typing
+        or removing a code fetches a NEW quote (new quoteIds); an earlier quote is never changed.'
+      required:
+      - source
+      - id
+      - amount
+      - percentOff
+      - paidBy
+      properties:
+        source:
+          type: string
+          enum:
+          - voucher
+          - promotion
+          - invite
+          description: A typed voucher that applies always wins. Otherwise the biggest saving wins, then the one ending soonest,
+            then the oldest (then the id). The server decides at quote time.
+        id:
+          $ref: '#/components/schemas/Id'
+        amount:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: 'The discount: amount = min(cap, floor((ridePart × percent + 50) / 100), ridePart) in minor units:
+            the lines are summed first, then ONE half-up rounding. The percent and the min fare are taken of the ride part
+            only: the sum of these fare lines. Never on tips (rider_raise), fees (pickup_fee, app_fee, cancel_fee, reservation_fee),
+            extras, airport, debts (outstanding_fee) or rounding.'
+        percentOff:
+          type: integer
+          minimum: 1
+          maximum: 100
+        cap:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: The cap per ride it was computed with (kept by the price lock).
+        paidBy:
+          type: string
+          enum:
+          - movera
+          description: 'Movera pays: the driver earns the full fare and is credited the discount as one movera_credit earnings
+            entry at completion (Lane B job 1 ledger, DriverCredit); the rider pays cash = fare - discount in the car (Rule
+            D: pay in car only). The driver sees "Collect X. Movera credits you Y."'
+      additionalProperties: false
+    PromotionsSetting:
+      type: object
+      description: 'v0.18.213 (contract.json#promotions): CountryRules.promotions { enabled } is ONE normal setting saved
+        in each country''s settings document (the country standard of country_rules, chosen with the admin top country selector;
+        a zone''s own value is ignored). Default false in every country document (configDefaults.promotions). Off = exactly
+        today: no discount, no betterOfferHint, no voucherStatus, no enrolment. Save check: { enabled: boolean } only, else
+        400 promotions_setting_invalid.'
+      required:
+      - enabled
+      properties:
+        enabled:
+          type: boolean
+          description: Off by default in every country document.
+          default: false
+      additionalProperties: false
+    PromotionDesignInput:
+      type: object
+      description: 'v0.18.213 (contract.json#promotions): Step 8 Home: "Show on Home" on/off and each design on/off; a design
+        stores ONLY the media id of the Home cards upload (pictures / videos, 3-language description; the HOMECARDS job owns
+        the upload, resize, re-encode and location strip). No own upload. The Home card takes the Plan-ahead slot only while
+        a promotion is on for that rider.'
+      required:
+      - mediaId
+      properties:
+        mediaId:
+          type: string
+          pattern: ^[A-Za-z0-9_-]{1,64}$
+          description: The media id of a Home cards upload; nothing else (no URL, no file).
+        enabled:
+          type: boolean
+          default: true
+        descriptions:
+          type: object
+          properties:
+            sv:
+              type: string
+              maxLength: 200
+            en:
+              type: string
+              maxLength: 200
+            fr:
+              type: string
+              maxLength: 200
+          additionalProperties: false
+      additionalProperties: false
+    PromotionCreate:
+      type: object
+      description: 'v0.18.213 (contract.json#promotions): Required on every promotion and voucher (vouchers also maxUsesTotal
+        and maxUsesPerRider): a save without them is 400 fraud_limits_required. A promotion for everyone without a budget
+        is blocked: 400 everyone_needs_budget. Marketing (riders.promotions) makes groups, drafts and vouchers; a senior admin
+        (riders.promotions.start) starts, pauses, ends, changes the budget and may choose everyone; the category editor (riders.promotions.look)
+        sets non-default colours. super has all. Every save, start, pause, end and budget change is audited (promotion.create,
+        promotion.start, promotion.pause, promotion.end, promotion.budget, voucher.create).'
+      required:
+      - country
+      - currency
+      - timeZone
+      - names
+      - audience
+      - percentOff
+      - capMinor
+      - ridesPerRider
+      - budgetMinor
+      - startsLocal
+      - endsLocal
+      properties:
+        country:
+          type: string
+          pattern: ^[A-Z]{2}$
+        zoneIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          description: Empty = the whole country.
+        currency:
+          $ref: '#/components/schemas/CurrencyCode'
+        timeZone:
+          type: string
+          description: The zone's IANA time zone.
+        names:
+          type: object
+          properties:
+            sv:
+              type: string
+              maxLength: 200
+            en:
+              type: string
+              maxLength: 200
+            fr:
+              type: string
+              maxLength: 200
+          additionalProperties: false
+        texts:
+          type: object
+          properties:
+            sv:
+              type: string
+              maxLength: 200
+            en:
+              type: string
+              maxLength: 200
+            fr:
+              type: string
+              maxLength: 200
+          additionalProperties: false
+        audience:
+          type: string
+          enum:
+          - everyone
+          - group
+          - picked
+        groupId:
+          $ref: '#/components/schemas/Id'
+        pickedRiderIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+        percentOff:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: Percent only in v1 (a fixed amount comes later).
+        capMinor:
+          type: integer
+          minimum: 1
+          description: Max discount per ride (required). Minor units of the promotion's currency.
+        minFareMinor:
+          type: integer
+          minimum: 0
+          description: Min ride part.
+        categoryIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryId'
+          description: Empty = every ride type.
+        ridesPerRider:
+          type: integer
+          minimum: 1
+          description: Required.
+        budgetMinor:
+          type: integer
+          minimum: 1
+          description: Total budget (required). Minor units of the promotion's currency.
+        maxRiders:
+          type: integer
+          minimum: 1
+        minDistanceMeters:
+          type: integer
+          minimum: 0
+          description: 'minDistanceMeters: no discount on a quoted route shorter than this (voucherStatus min_distance for
+            a code).'
+        startsLocal:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+          description: Start and end are typed in the zone's local time (YYYY-MM-DDTHH:mm, with the zone's IANA time zone)
+            and stored with the instant they mean (summer / winter time included); start included, end excluded.
+        endsLocal:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+        bandColour:
+          type: string
+          pattern: ^#[0-9A-Fa-f]{6}$
+          description: 'Per promotion (form step 6), band default BLACK, price tag default BLUE #2563EB (owner decisions :232-233);
+            the text colour is black or white, whichever gives at least 4.5:1, computed in admin and in the app.'
+          default: '#000000'
+        tagColour:
+          type: string
+          pattern: ^#[0-9A-Fa-f]{6}$
+          default: '#2563EB'
+        showOnHome:
+          type: boolean
+          default: false
+        designs:
+          type: array
+          items:
+            $ref: '#/components/schemas/PromotionDesignInput'
+          maxItems: 10
+      additionalProperties: false
+    Promotion:
+      type: object
+      description: 'v0.18.213 (contract.json#promotions): Held at booking, counted at completion, released on cancel, when
+        the quote expires before a booking or when the booking never became a trip. The budget counts the discount really
+        paid. A promotion or voucher pauses itself (pausedReason budget) when paid + held reaches its budget and runs again
+        when a release frees room. Budget, a rider''s rides and a voucher''s uses are taken under one row lock: two parallel
+        bookings never both take the last place.'
+      required:
+      - promotionId
+      - status
+      - version
+      - country
+      - currency
+      - audience
+      - percentOff
+      - capMinor
+      - ridesPerRider
+      - budgetMinor
+      - startsAt
+      - endsAt
+      - bandColour
+      - tagColour
+      properties:
+        promotionId:
+          $ref: '#/components/schemas/Id'
+        status:
+          type: string
+          enum:
+          - draft
+          - running
+          - paused
+          - ended
+        pausedReason:
+          oneOf:
+          - type: string
+            enum:
+            - admin
+            - budget
+          - type: 'null'
+        version:
+          type: integer
+          minimum: 1
+        startsAt:
+          $ref: '#/components/schemas/Timestamp'
+        endsAt:
+          $ref: '#/components/schemas/Timestamp'
+        paid:
+          $ref: '#/components/schemas/Money'
+        held:
+          $ref: '#/components/schemas/Money'
+        createdBy:
+          $ref: '#/components/schemas/Id'
+        createdAt:
+          $ref: '#/components/schemas/Timestamp'
+        country:
+          type: string
+          pattern: ^[A-Z]{2}$
+        zoneIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          description: Empty = the whole country.
+        currency:
+          $ref: '#/components/schemas/CurrencyCode'
+        timeZone:
+          type: string
+          description: The zone's IANA time zone.
+        names:
+          type: object
+          properties:
+            sv:
+              type: string
+              maxLength: 200
+            en:
+              type: string
+              maxLength: 200
+            fr:
+              type: string
+              maxLength: 200
+          additionalProperties: false
+        texts:
+          type: object
+          properties:
+            sv:
+              type: string
+              maxLength: 200
+            en:
+              type: string
+              maxLength: 200
+            fr:
+              type: string
+              maxLength: 200
+          additionalProperties: false
+        audience:
+          type: string
+          enum:
+          - everyone
+          - group
+          - picked
+        groupId:
+          $ref: '#/components/schemas/Id'
+        pickedRiderIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+        percentOff:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: Percent only in v1 (a fixed amount comes later).
+        capMinor:
+          type: integer
+          minimum: 1
+          description: Max discount per ride (required). Minor units of the promotion's currency.
+        minFareMinor:
+          type: integer
+          minimum: 0
+          description: Min ride part.
+        categoryIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryId'
+          description: Empty = every ride type.
+        ridesPerRider:
+          type: integer
+          minimum: 1
+          description: Required.
+        budgetMinor:
+          type: integer
+          minimum: 1
+          description: Total budget (required). Minor units of the promotion's currency.
+        maxRiders:
+          type: integer
+          minimum: 1
+        minDistanceMeters:
+          type: integer
+          minimum: 0
+          description: 'minDistanceMeters: no discount on a quoted route shorter than this (voucherStatus min_distance for
+            a code).'
+        startsLocal:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+          description: Start and end are typed in the zone's local time (YYYY-MM-DDTHH:mm, with the zone's IANA time zone)
+            and stored with the instant they mean (summer / winter time included); start included, end excluded.
+        endsLocal:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+        bandColour:
+          type: string
+          pattern: ^#[0-9A-Fa-f]{6}$
+          description: 'Per promotion (form step 6), band default BLACK, price tag default BLUE #2563EB (owner decisions :232-233);
+            the text colour is black or white, whichever gives at least 4.5:1, computed in admin and in the app.'
+          default: '#000000'
+        tagColour:
+          type: string
+          pattern: ^#[0-9A-Fa-f]{6}$
+          default: '#2563EB'
+        showOnHome:
+          type: boolean
+          default: false
+        designs:
+          type: array
+          items:
+            $ref: '#/components/schemas/PromotionDesignInput'
+          maxItems: 10
+      additionalProperties: false
+    PromotionVersionCommand:
+      type: object
+      required:
+      - expectedVersion
+      properties:
+        expectedVersion:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+    PromotionBudgetCommand:
+      type: object
+      required:
+      - expectedVersion
+      - budgetMinor
+      properties:
+        expectedVersion:
+          type: integer
+          minimum: 1
+        budgetMinor:
+          type: integer
+          minimum: 1
+      additionalProperties: false
+    PromotionResults:
+      type: object
+      description: 'v0.18.213 (contract.json#promotions): Admin Riders › Promotions: form steps 1-8 (name and rider text,
+        who, discount, limits, dates, look, code, Home) + Review with the worst-case cost (budget, and maxRiders × ridesPerRider
+        × cap); start needs name and rider text in sv, en and fr (400 three_languages_required). Results per promotion: riders
+        reached / waiting, rides, discount paid, held, budget left, card views / taps per design. Finance: "Promotion cost"
+        per promotion and voucher (GET /admin/promotions/cost). The on/off setting is one switch for the country chosen in
+        the top selector ("Waits for the accountant").'
+      required:
+      - promotionId
+      - status
+      - ridersReached
+      - ridersWaiting
+      - rides
+      - discountPaid
+      - held
+      - budgetLeft
+      - designs
+      properties:
+        promotionId:
+          $ref: '#/components/schemas/Id'
+        status:
+          type: string
+          enum:
+          - draft
+          - running
+          - paused
+          - ended
+        pausedReason:
+          oneOf:
+          - type: string
+            enum:
+            - admin
+            - budget
+          - type: 'null'
+        ridersReached:
+          type: integer
+          minimum: 0
+        ridersWaiting:
+          type: integer
+          minimum: 0
+        rides:
+          type: integer
+          minimum: 0
+        discountPaid:
+          $ref: '#/components/schemas/Money'
+        held:
+          $ref: '#/components/schemas/Money'
+        budgetLeft:
+          $ref: '#/components/schemas/Money'
+        designs:
+          type: array
+          items:
+            type: object
+            required:
+            - designId
+            - mediaId
+            - enabled
+            - views
+            - taps
+            properties:
+              designId:
+                $ref: '#/components/schemas/Id'
+              mediaId:
+                type: string
+              enabled:
+                type: boolean
+              views:
+                type: integer
+                minimum: 0
+              taps:
+                type: integer
+                minimum: 0
+            additionalProperties: false
+      additionalProperties: false
+    PromotionCostReport:
+      type: object
+      description: 'v0.18.213 (contract.json#promotions): Movera''s Promotion cost: counted discounts settled in [from, to).'
+      required:
+      - rows
+      properties:
+        rows:
+          type: array
+          items:
+            type: object
+            required:
+            - sourceType
+            - sourceId
+            - currency
+            - rides
+            - discount
+            properties:
+              sourceType:
+                type: string
+                enum:
+                - promotion
+                - voucher
+              sourceId:
+                $ref: '#/components/schemas/Id'
+              currency:
+                $ref: '#/components/schemas/CurrencyCode'
+              rides:
+                type: integer
+                minimum: 0
+              discount:
+                $ref: '#/components/schemas/Money'
+            additionalProperties: false
+      additionalProperties: false
+    VoucherCreate:
+      type: object
+      description: 'v0.18.213 (contract.json#promotions): A voucher has the promotion rules (percent, cap, min fare, ride
+        types, min distance, dates in zone local time) plus maxUsesTotal, maxUsesPerRider and a budget; redeemed at quote,
+        held at booking, counted at completion, released on cancel.'
+      required:
+      - code
+      - country
+      - currency
+      - timeZone
+      - percentOff
+      - capMinor
+      - maxUsesTotal
+      - maxUsesPerRider
+      - budgetMinor
+      - startsLocal
+      - endsLocal
+      properties:
+        code:
+          type: string
+          maxLength: 40
+          description: Codes are stored upper case and unique regardless of case (typed in any case); a taken code is 409
+            conflict voucher_code_taken.
+        country:
+          type: string
+          pattern: ^[A-Z]{2}$
+        currency:
+          $ref: '#/components/schemas/CurrencyCode'
+        timeZone:
+          type: string
+        promotionId:
+          $ref: '#/components/schemas/Id'
+        percentOff:
+          type: integer
+          minimum: 1
+          maximum: 100
+        capMinor:
+          type: integer
+          minimum: 1
+          description: Required. Minor units of the promotion's currency.
+        minFareMinor:
+          type: integer
+          minimum: 0
+        categoryIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryId'
+        maxUsesTotal:
+          type: integer
+          minimum: 1
+          description: Required.
+        maxUsesPerRider:
+          type: integer
+          minimum: 1
+          description: Required.
+        budgetMinor:
+          type: integer
+          minimum: 1
+          description: Required. Minor units of the promotion's currency.
+        minDistanceMeters:
+          type: integer
+          minimum: 0
+        startsLocal:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+        endsLocal:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+      additionalProperties: false
+    Voucher:
+      type: object
+      description: 'v0.18.213 (contract.json#promotions): A voucher has the promotion rules (percent, cap, min fare, ride
+        types, min distance, dates in zone local time) plus maxUsesTotal, maxUsesPerRider and a budget; redeemed at quote,
+        held at booking, counted at completion, released on cancel.'
+      required:
+      - voucherId
+      - code
+      - status
+      - country
+      - currency
+      - percentOff
+      - capMinor
+      - maxUsesTotal
+      - maxUsesPerRider
+      - budgetMinor
+      properties:
+        voucherId:
+          $ref: '#/components/schemas/Id'
+        code:
+          type: string
+          pattern: ^[A-Z0-9-]{4,24}$
+        status:
+          type: string
+          enum:
+          - running
+          - paused
+          - ended
+        paid:
+          $ref: '#/components/schemas/Money'
+        held:
+          $ref: '#/components/schemas/Money'
+        version:
+          type: integer
+          minimum: 1
+        country:
+          type: string
+          pattern: ^[A-Z]{2}$
+        currency:
+          $ref: '#/components/schemas/CurrencyCode'
+        timeZone:
+          type: string
+        promotionId:
+          $ref: '#/components/schemas/Id'
+        percentOff:
+          type: integer
+          minimum: 1
+          maximum: 100
+        capMinor:
+          type: integer
+          minimum: 1
+          description: Required. Minor units of the promotion's currency.
+        minFareMinor:
+          type: integer
+          minimum: 0
+        categoryIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryId'
+        maxUsesTotal:
+          type: integer
+          minimum: 1
+          description: Required.
+        maxUsesPerRider:
+          type: integer
+          minimum: 1
+          description: Required.
+        budgetMinor:
+          type: integer
+          minimum: 1
+          description: Required. Minor units of the promotion's currency.
+        minDistanceMeters:
+          type: integer
+          minimum: 0
+        startsLocal:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+        endsLocal:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+      additionalProperties: false
+    RiderPromotion:
+      type: object
+      required:
+      - promotionId
+      - names
+      - percentOff
+      - cap
+      - minFare
+      - categoryIds
+      - ridesLeft
+      - endsAt
+      - look
+      properties:
+        promotionId:
+          $ref: '#/components/schemas/Id'
+        names:
+          type: object
+          properties:
+            sv:
+              type: string
+              maxLength: 200
+            en:
+              type: string
+              maxLength: 200
+            fr:
+              type: string
+              maxLength: 200
+          additionalProperties: false
+        texts:
+          type: object
+          properties:
+            sv:
+              type: string
+              maxLength: 200
+            en:
+              type: string
+              maxLength: 200
+            fr:
+              type: string
+              maxLength: 200
+          additionalProperties: false
+        percentOff:
+          type: integer
+          minimum: 1
+          maximum: 100
+        cap:
+          $ref: '#/components/schemas/Money'
+        minFare:
+          $ref: '#/components/schemas/Money'
+        categoryIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryId'
+        ridesLeft:
+          type: integer
+          minimum: 1
+        endsAt:
+          $ref: '#/components/schemas/Timestamp'
+        look:
+          type: object
+          description: 'Per promotion (form step 6), band default BLACK, price tag default BLUE #2563EB (owner decisions :232-233);
+            the text colour is black or white, whichever gives at least 4.5:1, computed in admin and in the app.'
+          required:
+          - bandColour
+          - tagColour
+          properties:
+            bandColour:
+              type: string
+              pattern: ^#[0-9A-Fa-f]{6}$
+            tagColour:
+              type: string
+              pattern: ^#[0-9A-Fa-f]{6}$
+          additionalProperties: false
+      additionalProperties: false
+    RiderPromotions:
+      type: object
+      description: 'v0.18.213 (contract.json#promotions): GET /promotions/mine: only promotions the rider is enrolled in,
+        running now, with rides left; home = the best one with Show on Home and its enabled designs (media ids), or null.
+        Old app versions ignore the new quote fields. A rider is enrolled when first qualifying while the promotion runs (everyone,
+        a member of its group, or picked) and stays enrolled until it ends or the rides per rider are used, even after leaving
+        the group. With maxRiders full a qualifying rider waits; waiting riders enter in the order they first matched (group
+        member-since) on Recount. Only enrolled riders get the discount and see the cards.'
+      required:
+      - promotions
+      - home
+      properties:
+        promotions:
+          type: array
+          items:
+            $ref: '#/components/schemas/RiderPromotion'
+        home:
+          oneOf:
+          - type: object
+            required:
+            - promotionId
+            - designs
+            properties:
+              promotionId:
+                $ref: '#/components/schemas/Id'
+              designs:
+                type: array
+                items:
+                  type: object
+                  required:
+                  - designId
+                  - mediaId
+                  properties:
+                    designId:
+                      $ref: '#/components/schemas/Id'
+                    mediaId:
+                      type: string
+                    descriptions:
+                      type: object
+                      properties:
+                        sv:
+                          type: string
+                          maxLength: 200
+                        en:
+                          type: string
+                          maxLength: 200
+                        fr:
+                          type: string
+                          maxLength: 200
+                      additionalProperties: false
+                  additionalProperties: false
+            additionalProperties: false
+          - type: 'null'
       additionalProperties: false
