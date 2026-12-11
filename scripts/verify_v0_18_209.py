@@ -133,6 +133,7 @@ def taximeter(t):
 _tx = fx['taximeter']
 assert {'before_boarding_expected', 'after_boarding_final', 'wallet_first', 'weekly_cap_lowered', 'route_change_new_fare', 'setting_off_absent', 'weekly_cap_left_zero_stays_full_collect', 'discount_removed_at_boarding_stays_full_collect'} <= {t['name'] for t in _tx}
 assert 'earlierFee' in S['Taximeter']['properties'] and '{fee}' in TT['earlierFee']['sv'] and 'NOT part of the taximeter' in TX['earlierFee'] and 'waiting charged at boarding' in TX['routeChange']
+assert TT['rekeyDone']['sv'] == 'Nytt pris inslaget' and 'texts.rekeyDone' in TX['routeChange']
 assert 'Once shown it stays to the end' in TX['field'] and TT['noMoveraPart']['sv'] == 'Ingen Movera-del på den här resan.' and 'keyedPrice' in S['Taximeter']['properties'] and 'keyedPrice' in TX['routeChange']
 for t in _tx:
     got = taximeter(t)
