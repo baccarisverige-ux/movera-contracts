@@ -119,16 +119,16 @@ assert S['CompletePreview']['properties']['taximeter']['allOf'] == [{'$ref': '#/
 tl = CR['properties']['taximeterLine']
 assert tl['required'] == ['enabled'] and tl['additionalProperties'] is False and tl['properties']['enabled']['default'] is False
 def taximeter(t):
-    if not t['settingOn']: return None
+    # Shown only when the setting was on at accept AND the fare had a Movera discount then; once shown it stays (moveraPart 0 allowed).
+    if not t['settingOn'] or t.get('discountAtAccept', t['discount']) <= 0: return None
     if t['boarded']:
-        if not t['storedCredit']: return None
-        mp = max(0, min(t['storedCredit'], t['total'] - t['wallet']))
+        mp = max(0, min(t['storedCredit'] or 0, t['total'] - t['wallet']))
     else:
-        if t['discount'] <= 0: return None
         mp = max(0, min(t['discount'], t['commission'], t['total'] - t['wallet']))
     return {'fixedPrice': t['total'], 'collectFromRider': t['total'] - t['wallet'] - mp, 'moveraPart': mp, 'final': t['boarded']}
 _tx = fx['taximeter']
-assert {'before_boarding_expected', 'after_boarding_final', 'wallet_first', 'weekly_cap_lowered', 'route_change_new_fare', 'setting_off_absent'} <= {t['name'] for t in _tx}
+assert {'before_boarding_expected', 'after_boarding_final', 'wallet_first', 'weekly_cap_lowered', 'route_change_new_fare', 'setting_off_absent', 'weekly_cap_left_zero_stays_full_collect', 'discount_removed_at_boarding_stays_full_collect'} <= {t['name'] for t in _tx}
+assert 'Once shown it stays to the end' in TX['field'] and TT['noMoveraPart']['sv'] == 'Ingen Movera-del på den här resan.' and 'keyedPrice' in S['Taximeter']['properties'] and 'keyedPrice' in TX['routeChange']
 for t in _tx:
     got = taximeter(t)
     assert got == t['expect'], (t['name'], got)
