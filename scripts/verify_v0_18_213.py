@@ -272,3 +272,14 @@ _tail = "They'll join this one when A ends or their rides on A are used."
 assert all(_WT[k].endswith(_tail) for k in ('many', 'one', 'all')) and _WT['one'].startswith('1 rider is') and _WT['all'].startswith('All riders shared')
 assert _tail in _O['heldRiders'] and _tail in _P['/admin/promotions/{promotionId}/held-riders']['get']['description']
 print('verify_v0_18_213: warning wording ok')
+# Rebuilt on rider groups 0.18.210 (#249): heldByPromotions on the single-group read; ruleKeys.promotions_used source; inUse writes.
+_RG = _c['riderGroups']
+_G = _S['RiderGroupDetail']
+assert 'heldByPromotions' in _G['required'] and 'heldByPromotions' not in _S['RiderGroup']['properties']
+assert _G['properties']['heldByPromotions']['items']['required'] == ['promotionId', 'name', 'riders'] and _G['properties']['heldByPromotions']['items']['properties']['riders']['minimum'] == 1
+assert 'riderIds' not in _G['properties']['heldByPromotions']['items']['properties'], 'counts only, never rider ids'
+assert _P['/admin/rider-groups/{groupId}']['get']['responses']['200']['content']['application/json']['schema'] == {'$ref': '#/components/schemas/RiderGroupDetail'}
+assert _P['/admin/rider-groups']['get']['responses']['200']['content']['application/json']['schema'] == {'$ref': '#/components/schemas/RiderGroupList'}
+assert 'promotion_holds in state counted' in _RG['ruleKeys']['promotions_used']['source'] and 'rider_group_uses (active true)' in _RG['inUse']
+assert 'They\'ll join when {name} ends.' in _c['promotions']['onePerRider']['groupHeldByPromotions']['note']
+print('verify_v0_18_213: rider groups hook (heldByPromotions, promotions_used, inUse) ok')
