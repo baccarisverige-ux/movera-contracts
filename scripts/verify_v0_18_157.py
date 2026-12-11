@@ -31,7 +31,7 @@ assert p['properties']['enabled']['default'] is True and p['properties']['dailyC
 md = open('CONTRACT.md', encoding='utf-8').read(); ch = open('CHANGELOG.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v0.18.157') or '\nv0.18.157 (SMS sign-in for every country;' in md + ch, 'CONTRACT.md note'  # v0.18.162: the note moved to CHANGELOG.md word for word
 assert '\nv0.18.150 (L20 stream backup;' not in md and '\nv0.18.150 (L20 stream backup;' in ch, 'v0.18.150 note moved'
-assert c['configDocs']['keptKeys']['country_rules'][-1] == 'smsSignInOtherCountries', 'kept key'
+assert 'smsSignInOtherCountries' in c['configDocs']['keptKeys']['country_rules'], 'kept key'  # v0.18.208: mapCars is appended after it
 g = oc['guards']
 assert d['perCodeDailyCap'] == 10 and d['perMinuteCap'] == 30 and d['blockedCallingCodes'] == [], 'guard defaults'
 for k in ('perCodeDailyCap', 'perMinuteCap', 'blockedCallingCodes', 'alerts', 'deviceCheck'):
