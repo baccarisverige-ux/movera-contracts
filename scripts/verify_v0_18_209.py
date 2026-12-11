@@ -21,6 +21,11 @@ for k, v in W['defaults'].items():
     r = W['ranges'][k]
     assert v['currency'] == cur[k] and r['minMinor'] == 0 and r['minMinor'] <= v['amountMinor'] <= r['maxMinor'], k
 assert c['configDefaults']['moveraCredit']['weeklyCapPerDriver'] == W['defaults']
+# Owner-confirmed 2026-12-11: SE 1 000 kr, FR 100 EUR, TN 100 DT per driver per week, range 0-10x; over the cap the rider pays the difference.
+assert {k: v['amountMinor'] for k, v in W['defaults'].items()} == {'SE': 100000, 'FR': 10000, 'TN': 100000}
+assert all(W['ranges'][k]['maxMinor'] == 10 * W['defaults'][k]['amountMinor'] for k in cur)
+assert 'Owner-confirmed 2026-12-11' in W['defaultsNote'] and 'to be confirmed' not in W['defaultsNote']
+assert 'the rider pays the difference' in W['apply'] and 'The driver never pays it' in W['apply']
 P = M['pairs']
 assert (P['default'], P['min'], P['max']) == (5, 2, 50) and c['configDefaults']['moveraCredit']['pairTripsPerWeek'] == 5
 assert 'no name, phone or position' in P['report'] and 'does not block' in P['report']

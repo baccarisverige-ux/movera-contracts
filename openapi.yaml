@@ -31168,9 +31168,9 @@ components:
                 the rest of the Movera discount is not given on that trip: the discount line paidBy movera is lowered to the
                 credit, so the rider pays the difference in the car; the driver app shows it in CompletePreview (cashDue,
                 moveraCredit) and the rider''s trip view shows the price before the trip is completed. The driver never pays
-                it. Defaults SE 100000 SEK minor, FR 10000 EUR minor, TN 100000 TND minor; ranges SE 0-1000000, FR 0-100000,
-                TN 0-1000000 (minor units). Builder defaults (1 000 kr, 100 €, 100 DT per driver per week); the owner gave
-                no number with D6, so they are to be confirmed. Out of range: PUT /admin/config/country_rules answers 400
+                it (owner-confirmed 2026-12-11). Defaults SE 100000 SEK minor, FR 10000 EUR minor, TN 100000 TND minor; ranges
+                SE 0-1000000, FR 0-100000, TN 0-1000000 (minor units). Owner-confirmed 2026-12-11: 1 000 kr, 100 €, 100 DT
+                per driver per week, range 0 to 10x the default. Out of range: PUT /admin/config/country_rules answers 400
                 invalid_document; a stored value out of range reads as the default. 400 invalid_request reason invalid_credit_cap:
                 a weeklyCapPerDriver in another currency than the country''s, or out of ranges.'
               oneOf:
@@ -35242,7 +35242,7 @@ components:
             − used this week), never below 0, then the D4 order applies at the paid end. Over the cap the rest of the Movera
             discount is not given on that trip: the discount line paidBy movera is lowered to the credit, so the rider pays
             the difference in the car; the driver app shows it in CompletePreview (cashDue, moveraCredit) and the rider''s
-            trip view shows the price before the trip is completed. The driver never pays it.'
+            trip view shows the price before the trip is completed. The driver never pays it (owner-confirmed 2026-12-11).'
       additionalProperties: false
     RouteRequest:
       type: object

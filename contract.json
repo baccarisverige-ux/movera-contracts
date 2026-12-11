@@ -14126,7 +14126,7 @@
       "setting": "CountryRules.moveraCredit.weeklyCapPerDriver (Money in the country currency, country standard only; null = no cap; 0 = no Movera credit at all): the most Movera credits one driver in one week.",
       "week": "The payout week (payouts.weekStartsOn monday): Monday 00:00 to the next Monday 00:00 in the local time of the driver's first zone (his country's time zone without a zone).",
       "counts": "Used this week = Σ the credits fixed on his trips that started this week (completed or still running; a cancelled trip frees its amount; a reversal does not free it).",
-      "apply": "When a trip starts, its credit is fixed as min(the discount, weeklyCapPerDriver − used this week), never below 0, then the D4 order applies at the paid end. Over the cap the rest of the Movera discount is not given on that trip: the discount line paidBy movera is lowered to the credit, so the rider pays the difference in the car; the driver app shows it in CompletePreview (cashDue, moveraCredit) and the rider's trip view shows the price before the trip is completed. The driver never pays it.",
+      "apply": "When a trip starts, its credit is fixed as min(the discount, weeklyCapPerDriver − used this week), never below 0, then the D4 order applies at the paid end. Over the cap the rest of the Movera discount is not given on that trip: the discount line paidBy movera is lowered to the credit, so the rider pays the difference in the car; the driver app shows it in CompletePreview (cashDue, moveraCredit) and the rider's trip view shows the price before the trip is completed. The driver never pays it (owner-confirmed 2026-12-11).",
       "defaults": {
         "SE": {
           "amountMinor": 100000,
@@ -14155,7 +14155,7 @@
           "maxMinor": 1000000
         }
       },
-      "defaultsNote": "Builder defaults (1 000 kr, 100 €, 100 DT per driver per week); the owner gave no number with D6, so they are to be confirmed. Out of range: PUT /admin/config/country_rules answers 400 invalid_document; a stored value out of range reads as the default.",
+      "defaultsNote": "Owner-confirmed 2026-12-11: 1 000 kr, 100 €, 100 DT per driver per week, range 0 to 10x the default. Out of range: PUT /admin/config/country_rules answers 400 invalid_document; a stored value out of range reads as the default.",
       "error": "400 invalid_request reason invalid_credit_cap: a weeklyCapPerDriver in another currency than the country's, or out of ranges."
     },
     "pairs": {
