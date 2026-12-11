@@ -112,3 +112,78 @@ print('verify_v0_18_213: promotions ok')
 # Owner D4 / D6 (restack on v0.18.209): promotions use the wallet-first order and the weekly cap.
 assert 'WALLET is used FIRST' in c['promotions']['walletFirst'] and 'weeklyCapPerDriver' in c['promotions']['walletFirst'] and 'WALLET is used FIRST' in c['moveraCredit']['order']
 print('verify_v0_18_213: wallet first + weekly cap ok')
+# Wiring (server PR #388, 2026-12-11): list / read / edit, card library + public picture, GET /rider/promotions/active,
+# Promotion / PromotionResults as served, switch and booking refusals, vouchers kept OFF (owner D3 / D7).
+import re as _re
+_c = json.load(open('contract.json'))
+_W = _c['promotions']['wiring']
+_sp = yaml.safe_load(open('openapi.yaml'))
+_S, _P = _sp['components']['schemas'], _sp['paths']
+for _k in ('setting', 'quote', 'fareLine', 'booking', 'counting', 'edit', 'actions', 'list', 'cards', 'cardFile', 'active', 'results', 'open', 'vouchersLaunch'):
+    assert isinstance(_W[_k], str) and _W[_k], _k
+assert 'promotions_need_movera_credit' in _W['setting'] and 'promotions_off' in _W['setting'] and 'voucher_invalid' in _W['setting']
+assert 'AFTER launch' in _W['vouchersLaunch'] and 'fixed wallet credit only' in _W['vouchersLaunch'] and 'v0.18.213 only' in _W['vouchersLaunch']
+assert 'wallet first' in _W['counting'] and 'BEFORE the Movera credit is fixed' in _W['counting']
+for _r in ('promotions_need_movera_credit', 'discount_not_available', 'promotion_locked_field', 'card_required', 'promotions_off', 'card_image_bad_type',
+           'card_image_wrong_size', 'card_image_too_big', 'card_alt_required', 'card_name_required', 'card_not_found'):
+    assert _r in _c['promotions']['reasons'] and _r in _c['errors']['reason'], _r
+_AP = _c['adminPermissions']
+for _perm in ('riders.promotions.start', 'riders.promotions.look'):
+    assert _perm in _AP['values'] and _perm in _AP['groups']['act'], _perm
+_ROUTES = {
+    ('get', '/admin/promotions'): 'riders.read', ('get', '/admin/promotions/{promotionId}'): 'riders.read',
+    ('post', '/admin/promotions'): 'riders.promotions', ('put', '/admin/promotions/{promotionId}'): 'riders.promotions',
+    ('post', '/admin/promotions/{promotionId}/start'): None, ('post', '/admin/promotions/{promotionId}/pause'): None,
+    ('post', '/admin/promotions/{promotionId}/end'): None, ('put', '/admin/promotions/{promotionId}/budget'): None,
+    ('get', '/admin/promotions/{promotionId}/results'): 'riders.read', ('get', '/admin/promotions/cost'): 'finance.read',
+    ('get', '/admin/vouchers'): 'riders.read', ('post', '/admin/vouchers'): 'riders.promotions',
+    ('get', '/admin/promotions/cards'): 'riders.read', ('post', '/admin/promotions/cards'): 'riders.promotions',
+    ('put', '/admin/promotions/cards/{cardId}'): 'riders.promotions',
+}
+for (_m, _p), _perm in _ROUTES.items():
+    _o = _P[_p][_m]
+    assert _o['x-actor'] == ['admin'] and _o.get('x-permission') == _perm, (_m, _p, _o.get('x-permission'))
+assert 'promotion_role' in _P['/admin/promotions/{promotionId}/start']['post']['description']
+assert 'multipart/form-data' in _P['/admin/promotions/cards']['post']['requestBody']['content']
+_cf = _P['/promotions/cards/{cardId}/{file}']['get']
+assert _cf['security'] == [] and _cf.get('x-public') is True and '401' not in _cf['responses']
+assert _cf['responses']['200']['headers']['Cache-Control']['schema']['enum'] == ['public, max-age=31536000, immutable']
+assert _P['/rider/promotions/active']['get']['x-actor'] == ['rider'] and _P['/promotions/mine']['get']['x-actor'] == ['rider']
+assert 'discount_not_available' in _P['/trips']['post']['description']
+assert sum(1 for _p in _P if _p.endswith('/vouchers/redeem')) == 1 and _P['/rider/vouchers/redeem']['post']['x-actor'] == ['rider']
+assert _P['/admin/promotions']['post']['requestBody']['content']['application/json']['schema'] == {'$ref': '#/components/schemas/PromotionInput'}
+assert 'cardId' in _S['PromotionCreate']['properties'] and 'capMinor' not in _S['Promotion']['properties'] and _S['Promotion']['properties']['cap'] == {'$ref': '#/components/schemas/Money'}
+def _ok(v, sc):
+    if '$ref' in sc: return _ok(v, _S[sc['$ref'].split('/')[-1]])
+    if 'allOf' in sc and not all(_ok(v, x) for x in sc['allOf']): return False
+    if 'oneOf' in sc: return sum(_ok(v, x) for x in sc['oneOf']) == 1
+    t = sc.get('type')
+    if t == 'integer' and (isinstance(v, bool) or not isinstance(v, int)): return False
+    if t == 'number' and (isinstance(v, bool) or not isinstance(v, (int, float))): return False
+    if t in {'object': 1, 'array': 1, 'string': 1, 'boolean': 1, 'null': 1} and not isinstance(v, {'object': dict, 'array': list, 'string': str, 'boolean': bool, 'null': type(None)}[t]): return False
+    if 'enum' in sc and v not in sc['enum']: return False
+    if 'minimum' in sc and v < sc['minimum']: return False
+    if 'maximum' in sc and v > sc['maximum']: return False
+    if t == 'string' and ('minLength' in sc and len(v) < sc['minLength'] or 'maxLength' in sc and len(v) > sc['maxLength']): return False
+    if t == 'string' and 'pattern' in sc and not _re.search(sc['pattern'], v): return False
+    if t == 'array':
+        return ('maxItems' not in sc or len(v) <= sc['maxItems']) and all(_ok(x, sc['items']) for x in v)
+    if t == 'object':
+        pr = sc.get('properties', {})
+        if any(k not in v for k in sc.get('required', [])): return False
+        if sc.get('additionalProperties') is False and any(k not in pr for k in v): return False
+        return all(_ok(x, pr[k]) for k, x in v.items() if k in pr)
+    return True
+_fx = json.load(open('fixtures/promotions.json'))['wiring']
+_n = 0
+for _name, _case in _fx.items():
+    if _name == 'note': continue
+    _sch = {'$ref': '#/components/schemas/' + _case['schema']}
+    for _v in _case['valid']:
+        assert _ok(_v, _sch), (_name, 'valid rejected'); _n += 1
+    for _r in _case['rejected']:
+        assert not _ok(_r['value'], _sch), (_name, 'should be rejected: ' + _r['why']); _n += 1
+_fl = _fx['tripFareLines']
+assert sum(l['amount']['amountMinor'] for l in _fl['valid'] if l.get('paidBy') != 'movera') == _fl['total']['amountMinor'], 'the discount line is a memo line outside the total'
+assert _fx['activePromotion']['valid'][1] == {'promotion': None}
+print('verify_v0_18_213: wiring ok (%d fixture values)' % _n)
