@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # v0.18.218 (old position of a still phone; owner "A: stay visible up to 30 min"): GeoFix.resentAt (optional),
-# CountryRules.staleFixMaxMinutes (5-60, default 30), LiveDriver.oldPosition / positionAgeSeconds, the rule and its
+# CountryRules.staleFixMaxMinutes (5-60, default 20; owner changed 30 to 20), LiveDriver.oldPosition / positionAgeSeconds, the rule and its
 # cases (contract.json#staleFix, fixtures/stale_fix.json, openapi part 2210). Fails on main, passes here.
 import json, yaml
 c = json.load(open('contract.json'))
 assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 218), 'version 0.18.218 or later'
 F = c['staleFix']
-assert F['since'] == '0.18.218' and F['defaultMinutes'] == 30 and F['rangeMinutes'] == [5, 60]
+assert F['since'] == '0.18.218' and F['defaultMinutes'] == 20 and F['rangeMinutes'] == [5, 60]
 assert F['freshSeconds'] == 300 and F['receivedWithinSeconds'] == c['liveDrivers']['staleAfterSeconds'] == 120
 assert F['resentAheadSeconds'] == 60 and F['resentMaxAgeSeconds'] == 600
 for k in ('note', 'field', 'rule', 'moving', 'backwardCompatible', 'setting', 'server', 'unchanged', 'admin', 'driverApp', 'riderApp'):
     assert isinstance(F[k], str) and F[k], k
-assert len(F['where']) == 4 and c['configDefaults']['staleFixMaxMinutes'] == 30
+assert len(F['where']) == 4 and c['configDefaults']['staleFixMaxMinutes'] == 20
 assert 'staleFixMaxMinutes' not in c['configDocs']['keptKeys']['country_rules'], 'owned by the admin country rules screen, not a kept key'
 
 # The cases agree with the rule (a reference implementation of contract.json#staleFix.rule).
@@ -36,7 +36,7 @@ G = S['GeoFix']
 assert G['properties']['resentAt']['format'] == 'date-time' and 'resentAt' not in G['required'], 'resentAt is optional'
 assert G['required'] == ['lat', 'lng', 'accuracy', 'measuredAt'], 'the required fields of a fix are unchanged'
 p = S['CountryRules']['properties']['staleFixMaxMinutes']
-assert (p['type'], p['minimum'], p['maximum'], p['default']) == ('integer', 5, 60, 30) and 'staleFixMaxMinutes' not in S['CountryRules']['required']
+assert (p['type'], p['minimum'], p['maximum'], p['default']) == ('integer', 5, 60, 20) and 'staleFixMaxMinutes' not in S['CountryRules']['required']
 L = S['LiveDriver']
 assert L['properties']['oldPosition']['type'] == 'boolean' and L['properties']['positionAgeSeconds'] == {**L['properties']['positionAgeSeconds'], 'type': 'integer', 'minimum': 0}
 assert 'oldPosition' not in L['required'] and 'positionAgeSeconds' not in L['required']

@@ -4421,7 +4421,7 @@
       "newAccountCellsPerHour": 15,
       "newAccountHours": 24
     },
-    "staleFixMaxMinutes": 30
+    "staleFixMaxMinutes": 20
   },
   "realtime": {
     "envelope": [
@@ -14054,7 +14054,7 @@
   },
   "staleFix": {
     "since": "0.18.218",
-    "note": "v0.18.218 (old position of a still phone; owner decision \"A: stay visible up to 30 min\" after the Fable investigation of drivers who look online and get no offers; Rule 0; X-Api-Version stays `0.5`; additive, optional; server migration needed (driver_locations.resent_at, stale_until); openapi part 2210; follows v0.18.208 (0.18.209 to 0.18.217 are reserved for open drafts)): a driver app in the background on a phone that does not move gets no new position from the phone, so it sends its last one again with its real measured time. Until now a position measured more than 300 s ago did not count for the rider's nearby cars or for dispatch, while the driver stayed online (going offline is decided by the time the server received the last position): online, and no offers. Now the app marks such a send with resentAt, and a marked position of a car that stands still counts for up to CountryRules.staleFixMaxMinutes (default 30).",
+    "note": "v0.18.218 (old position of a still phone; owner decision \"A: stay visible up to 30 min\" after the Fable investigation of drivers who look online and get no offers; Rule 0; X-Api-Version stays `0.5`; additive, optional; server migration needed (driver_locations.resent_at, stale_until); openapi part 2210; follows v0.18.208 (0.18.209 to 0.18.217 are reserved for open drafts)): a driver app in the background on a phone that does not move gets no new position from the phone, so it sends its last one again with its real measured time. Until now a position measured more than 300 s ago did not count for the rider's nearby cars or for dispatch, while the driver stayed online (going offline is decided by the time the server received the last position): online, and no offers. Now the app marks such a send with resentAt, and a marked position of a car that stands still counts for up to CountryRules.staleFixMaxMinutes (default 20; the owner set 20 after choosing the fix, range 5 to 60).",
     "field": "GeoFix.resentAt (optional timestamp, driver location only): the phone's clock when it sent a position again because the phone gave no newer one. measuredAt stays the real GPS time of that position and never changes; lat, lng, accuracy, heading, speedMps and moving are sent as they were measured. A newly measured position is sent without resentAt.",
     "rule": "A stored driver position counts for every decision that depends on WHERE the driver is when (a) it was measured in the last freshSeconds (300; unchanged), OR (b) all of: it was sent with resentAt, its moving is not true, the server received it in the last receivedWithinSeconds (120 = liveDrivers.staleAfterSeconds), and it was measured in the last staleFixMaxMinutes of the country. The distance and the pickup time are worked out from that last known point.",
     "where": [
@@ -14065,8 +14065,8 @@
     ],
     "moving": "A position whose moving is true never uses (b): a driver who was driving when the phone stopped giving positions keeps the 300 s rule (the car is no longer where the position says).",
     "backwardCompatible": "A driver app that does not send resentAt behaves exactly as before: only (a) applies, and a position measured more than 10 minutes ago is not stored.",
-    "setting": "CountryRules.staleFixMaxMinutes (optional whole number, 5 to 60, default 30; country standard, standard-<CC>): how long a re-sent position of a car that stands still counts. Missing or out of range reads as 30. The country is the driver's own (Driver.country); a driver without one uses the default. A value outside 5 to 60 is refused at save: 400 invalid_request, reason invalid_document. A lower value takes effect with each driver's next send (at most about receivedWithinSeconds later).",
-    "defaultMinutes": 30,
+    "setting": "CountryRules.staleFixMaxMinutes (optional whole number, 5 to 60, default 20; country standard, standard-<CC>): how long a re-sent position of a car that stands still counts. Missing or out of range reads as 20. The country is the driver's own (Driver.country); a driver without one uses the default 20. A value outside 5 to 60 is refused at save: 400 invalid_request, reason invalid_document. A lower value takes effect with each driver's next send (at most about receivedWithinSeconds later).",
+    "defaultMinutes": 20,
     "rangeMinutes": [
       5,
       60

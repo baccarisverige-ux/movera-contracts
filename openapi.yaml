@@ -31071,17 +31071,17 @@ components:
           minimum: 5
           maximum: 60
           description: 'v0.18.218 (contract.json#staleFix): CountryRules.staleFixMaxMinutes (optional whole number, 5 to 60,
-            default 30; country standard, standard-<CC>): how long a re-sent position of a car that stands still counts. Missing
-            or out of range reads as 30. The country is the driver''s own (Driver.country); a driver without one uses the
-            default. A value outside 5 to 60 is refused at save: 400 invalid_request, reason invalid_document. A lower value
-            takes effect with each driver''s next send (at most about receivedWithinSeconds later). A stored driver position
-            counts for every decision that depends on WHERE the driver is when (a) it was measured in the last freshSeconds
+            default 20; country standard, standard-<CC>): how long a re-sent position of a car that stands still counts. Missing
+            or out of range reads as 20. The country is the driver''s own (Driver.country); a driver without one uses the
+            default 20. A value outside 5 to 60 is refused at save: 400 invalid_request, reason invalid_document. A lower
+            value takes effect with each driver''s next send (at most about receivedWithinSeconds later). A stored driver
+            position counts for every decision that depends on WHERE the driver is when (a) it was measured in the last freshSeconds
             (300; unchanged), OR (b) all of: it was sent with resentAt, its moving is not true, the server received it in
             the last receivedWithinSeconds (120 = liveDrivers.staleAfterSeconds), and it was measured in the last staleFixMaxMinutes
             of the country. The distance and the pickup time are worked out from that last known point. A position whose moving
             is true never uses (b): a driver who was driving when the phone stopped giving positions keeps the 300 s rule
             (the car is no longer where the position says).'
-          default: 30
+          default: 20
       x-server-only: true
     FeeRule:
       type: object

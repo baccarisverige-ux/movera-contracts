@@ -9,7 +9,7 @@
       "receivedAgeSeconds": 5,
       "resent": false,
       "moving": false,
-      "staleFixMaxMinutes": 30,
+      "staleFixMaxMinutes": 20,
       "counts": true
     },
     {
@@ -18,7 +18,7 @@
       "receivedAgeSeconds": 5,
       "resent": false,
       "moving": false,
-      "staleFixMaxMinutes": 30,
+      "staleFixMaxMinutes": 20,
       "counts": false
     },
     {
@@ -27,25 +27,25 @@
       "receivedAgeSeconds": 5,
       "resent": true,
       "moving": false,
-      "staleFixMaxMinutes": 30,
+      "staleFixMaxMinutes": 20,
       "counts": true
     },
     {
-      "name": "re-sent, still, 29 min 59 s",
-      "measuredAgeSeconds": 1799,
+      "name": "re-sent, still, 19 min 59 s",
+      "measuredAgeSeconds": 1199,
       "receivedAgeSeconds": 5,
       "resent": true,
       "moving": false,
-      "staleFixMaxMinutes": 30,
+      "staleFixMaxMinutes": 20,
       "counts": true
     },
     {
-      "name": "re-sent, still, 30 min: over",
-      "measuredAgeSeconds": 1800,
+      "name": "re-sent, still, 20 min: over",
+      "measuredAgeSeconds": 1200,
       "receivedAgeSeconds": 5,
       "resent": true,
       "moving": false,
-      "staleFixMaxMinutes": 30,
+      "staleFixMaxMinutes": 20,
       "counts": false
     },
     {
@@ -54,7 +54,7 @@
       "receivedAgeSeconds": 5,
       "resent": true,
       "moving": true,
-      "staleFixMaxMinutes": 30,
+      "staleFixMaxMinutes": 20,
       "counts": false
     },
     {
@@ -63,7 +63,7 @@
       "receivedAgeSeconds": 5,
       "resent": true,
       "moving": true,
-      "staleFixMaxMinutes": 30,
+      "staleFixMaxMinutes": 20,
       "counts": true
     },
     {
@@ -72,7 +72,7 @@
       "receivedAgeSeconds": 121,
       "resent": true,
       "moving": false,
-      "staleFixMaxMinutes": 30,
+      "staleFixMaxMinutes": 20,
       "counts": false
     },
     {
