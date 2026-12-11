@@ -153,3 +153,7 @@ md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.208 (map cars on roads' in md + open('CHANGELOG.md', encoding='utf-8').read()
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('verify_v0_18_208: map cars on roads ok')
+# Server note @616c01d: Restore / Undo last publish of country_rules keeps the live mapCars.
+assert 'v0.18.208 (mapCars.restore): CountryRules.mapCars' in c['pricingHistory']['restoreKeeps'] and 'pricingHistory.restoreKeeps' in M['restore']
+assert 'Restore keeps mapCars' in spec['paths']['/admin/config/{doc}/restore']['post']['description']
+print('verify_v0_18_208: restore keeps mapCars ok')

@@ -12613,8 +12613,11 @@ paths:
         (the switch for paying a rider fee with Stripe in the app) is kept the same way. v0.18.157 (smsSignIn.otherCountries.setting):
         CountryRules.smsSignInOtherCountries (SMS sign-in for numbers from other countries, super admins only) is kept the
         same way, so a Restore by any admin never changes it; a save without an admin role (Restore, the seed) may not change
-        it either. v0.18.139 (driverPayRequest): Restore keeps driverPayRequest (pricingHistory.restoreKeeps). v0.18.136 (stripeFees):
-        Restore keeps riderFeeStripe (pricingHistory.restoreKeeps).'
+        it either. v0.18.208 (mapCars.restore): CountryRules.mapCars (cars on roads: the kill switch, the engines, the Google
+        caps and the read limits) is kept the same way: a Restore or Undo last publish of country_rules keeps the mapCars
+        that is live now. v0.18.139 (driverPayRequest): Restore keeps driverPayRequest (pricingHistory.restoreKeeps). v0.18.136
+        (stripeFees): Restore keeps riderFeeStripe (pricingHistory.restoreKeeps). v0.18.208 (contract.json#mapCars): Restore
+        keeps mapCars (pricingHistory.restoreKeeps).'
       tags:
       - Admin · Config
       x-actor:

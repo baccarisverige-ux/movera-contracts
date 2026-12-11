@@ -78,3 +78,4 @@ op("get", "/admin/maps/cars-on-roads", "adminGetMapCarsOnRoads", "Cars on roads:
 op("put", "/admin/maps/cars-on-roads", "adminPutMapCarsOnRoads", "Cars on roads: replace the country's mapCars settings", ["admin"], "Admin · Config",
    params=[_CQ], body="MapCarsSettings", ok=(200, "MapCarsStatus"), mutation=True, permission="settings.publish",
    desc=_V208 + _MC["admin"]["put"] + " " + _MC["validation"] + " " + _MC["kept"])
+PATHS["/admin/config/{doc}/restore"]["post"]["description"] += " " + _V208 + "Restore keeps mapCars (pricingHistory.restoreKeeps)."
