@@ -46,6 +46,7 @@ def amount(o, q):
     b = disc_base(q['fareLines'])
     if b < o.get('minFareMinor', 0) or q['distanceMeters'] < o.get('minDistanceMeters', 0): return None
     a = min(o['capMinor'], pct(b, o['percentOff']), b)
+    if 'commissionMinor' in q: a = min(a, q['commissionMinor'])  # owner 2026-12-11: never above Movera's commission
     return a if a > 0 else None
 def pick(case):
     q = case['quote']
@@ -187,3 +188,12 @@ _fl = _fx['tripFareLines']
 assert sum(l['amount']['amountMinor'] for l in _fl['valid'] if l.get('paidBy') != 'movera') == _fl['total']['amountMinor'], 'the discount line is a memo line outside the total'
 assert _fx['activePromotion']['valid'][1] == {'promotion': None}
 print('verify_v0_18_213: wiring ok (%d fixture values)' % _n)
+# Owner money rule 2026-12-11: discount = min(percent x ride part, capMinor (required, > 0), Movera's commission).
+_E = _c['promotions']['engine']
+assert 'never pays from its own pocket' in _E['neverOwnPocket'] and 'A ride with no commission gets no discount' in _E['neverOwnPocket']
+assert 'capMinor' in _S['PromotionCreate']['required'] and _S['PromotionCreate']['properties']['capMinor']['minimum'] == 1
+assert 'never pays from its own pocket' in _S['AppliedDiscount']['description'] and "Movera's commission" in _S['PromotionCreate']['properties']['capMinor']['description']
+_cr = {q['name']: q for q in json.load(open('fixtures/promotions.json'))['quotes'] if q['name'].startswith('commission_rule_')}
+assert len(_cr) == 4 and _cr['commission_rule_small_fare_capped_at_commission']['expect']['appliedDiscount']['amountMinor'] == _cr['commission_rule_small_fare_capped_at_commission']['quote']['commissionMinor']
+assert _cr['commission_rule_no_commission_no_discount']['expect']['appliedDiscount'] is None
+print('verify_v0_18_213: commission rule ok')
