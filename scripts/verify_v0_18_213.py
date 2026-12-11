@@ -260,9 +260,15 @@ print('verify_v0_18_213: one promotion per rider, final form (no refusal, handov
 # Builder notes 2026-12-11 (owner decision): slot closes when ALL rides are used; oldest then promotionId; waiting blocks the next; heldBy = OLDER promotions only.
 assert 'used ALL his rides per rider' in _O['rule'] and 'paid ends; held ones do not count' in _O['rule']
 assert 'OR when the rider has used ALL his rides' in _O['handover'] and 'created first, then promotionId' in _O['handover'] and 'does NOT try the next promotion' in _O['handover']
-assert 'OLDER not-ended promotions' in _O['heldRiders'] and 'never has an entry with riders 0' in _O['heldRiders'] and "owner's call" in _O['warningText']
+assert 'OLDER not-ended promotions' in _O['heldRiders'] and 'never has an entry with riders 0' in _O['heldRiders']
 assert 'waiting list' in _c['promotions']['enrolment']
 assert {'handover_rides_used', 'waiting_blocks_the_next'} <= {c['name'] for c in _ov['cases']}
 for _v in _ov['heldRiders']['valid']:
     assert all(h['riders'] == 'all' or h['riders'] >= 1 for h in _v['heldBy'])
 print('verify_v0_18_213: rides-used handover, waiting list, older heldBy ok')
+# Supervisor decision 2026-12-11: the admin warning wording (admin #445).
+_WT = _O['warningText']
+_tail = "They'll join this one when A ends or their rides on A are used."
+assert all(_WT[k].endswith(_tail) for k in ('many', 'one', 'all')) and _WT['one'].startswith('1 rider is') and _WT['all'].startswith('All riders shared')
+assert _tail in _O['heldRiders'] and _tail in _P['/admin/promotions/{promotionId}/held-riders']['get']['description']
+print('verify_v0_18_213: warning wording ok')
