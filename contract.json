@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.218",
+  "version": "0.18.219",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -4421,7 +4421,8 @@
       "newAccountCellsPerHour": 15,
       "newAccountHours": 24
     },
-    "staleFixMaxMinutes": 20
+    "staleFixMaxMinutes": 20,
+    "oldPositionSeconds": 8
   },
   "realtime": {
     "envelope": [
@@ -14081,5 +14082,24 @@
     "driverApp": "When the phone gives no newer position at the regular send, send the last one unchanged with resentAt = now (the phone's clock, UTC). Never change measuredAt. Stop adding resentAt as soon as a newly measured position is sent. Nothing is shown to the driver; no new text.",
     "riderApp": "No change: the nearby cars and the pickup time simply include these cars.",
     "cases": "fixtures/stale_fix.json"
+  },
+  "oldPositionOffers": {
+    "since": "0.18.219",
+    "note": "v0.18.219 (offers to a driver with an old position; owner chose both A and B after v0.18.218; Rule 0; X-Api-Version stays `0.5`; additive, optional; no migration; openapi part 2220; follows v0.18.218): since v0.18.218 a parked car whose phone only re-sends its last position still gets offers. Its driver may be asleep or away from the phone, and an Exclusive offer nobody answers holds the ride while it passes from driver to driver. So such a driver is asked later than a driver with a fresh position at a similar distance, and his Exclusive offer runs out sooner.",
+    "oldPosition": "A driver has an old position when his stored position counts only by the re-send rule of contract.json#staleFix.rule (b): it was measured more than staleFix.freshSeconds (300) ago. A driver on a trip (asked from his drop-off) is never one.",
+    "timeout": "(A) An automatic Exclusive offer to a driver with an old position expires after DispatchDocument.exclusive.oldPositionSeconds, or after exclusive.seconds when that is shorter; never after the search ends. Offer.expiresAt carries it, so the driver app needs no change, and the search goes on to the next driver at that moment. Radar offers, the airport queue's offers and offers an admin sends (assign, radar group, radar zone) keep their own seconds.",
+    "setting": "DispatchDocument.exclusive.oldPositionSeconds (optional whole number, 5 to 30, default 8; per zone, exclusive only): missing or out of range reads as 8. A value outside 5 to 30 is refused at save: 400 invalid_request, reason invalid_document. Not a kept key: the admin's Dispatch page owns it.",
+    "defaultSeconds": 8,
+    "rangeSeconds": [
+      5,
+      30
+    ],
+    "ranking": "(B) After the drivers are ranked (rankDrivers: score, then km, then id), every driver with an old position is moved down until he stands after each driver with a fresh position who may take the trip and whose pickup distance is at most his own plus similarKm; the order of the others does not change, and old-position drivers keep their order among themselves. With no such fresh driver he keeps his place. It is the order of Exclusive offers and of who is shown a Radar round; it never removes a driver.",
+    "similarKm": 0.5,
+    "unchanged": "Who is a candidate (v0.18.218), the offer's distance and pickup time (the last known point), the missed-offer count toward going offline, and every admin tool are unchanged.",
+    "admin": "Dispatch › the Exclusive rules of a zone: 'Seconds to answer for a driver with an old position' (exclusive.oldPositionSeconds). No setting for the ranking.",
+    "driverApp": "No change: the offer card counts down to Offer.expiresAt as today.",
+    "riderApp": "No change.",
+    "cases": "fixtures/old_position_offers.json"
   }
 }
