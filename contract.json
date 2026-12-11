@@ -14102,9 +14102,9 @@
     "payoutLine": "payouts.lines gains movera_credit: Σ movera_credit entries of the payout (signed; a reversal is negative). The payout amount = … + movera_credit. A week with only credits gives a positive payout.",
     "texts": {
       "line": {
-        "sv": "Kredit från Movera (rabatt)",
-        "en": "Credit from Movera (discount)",
-        "fr": "Crédit de Movera (remise)"
+        "sv": "Movera-kampanj",
+        "en": "Movera promotion",
+        "fr": "Promotion Movera"
       },
       "promotionCost": {
         "sv": "Kampanjkostnad (Movera betalar)",
@@ -14112,9 +14112,24 @@
         "fr": "Coût des promotions (Movera paie)"
       },
       "driverCollect": {
-        "sv": "Ta betalt {cash}. Movera krediterar dig {credit}.",
-        "en": "Collect {cash}. Movera credits you {credit}.",
-        "fr": "Encaissez {cash}. Movera vous crédite {credit}."
+        "sv": "Ta betalt {cash}. Movera betalar {credit} av priset åt resenären.",
+        "en": "Collect {cash}. Movera pays {credit} of the fare for the rider.",
+        "fr": "Encaissez {cash}. Movera paie {credit} du prix pour le passager."
+      },
+      "ledgerLine": {
+        "sv": "Kampanj betald av Movera för resenärens räkning, del av priset för resa {trip}",
+        "en": "Promotion paid by Movera on behalf of the rider, part of the fare for trip {trip}",
+        "fr": "Promotion payée par Movera pour le compte du passager, partie du prix de la course {trip}"
+      },
+      "receiptFare": {
+        "sv": "Pris inkl. moms",
+        "en": "Fare incl. VAT",
+        "fr": "Prix TTC"
+      },
+      "receiptPaidToDriver": {
+        "sv": "Betalt till föraren",
+        "en": "Paid to driver",
+        "fr": "Payé au chauffeur"
       }
     },
     "earnings": "GET /driver/earnings: EarningsPeriod.moveraCredit (optional Money) = Σ movera_credit entries of the period; net includes it.",
@@ -14166,6 +14181,7 @@
       "report": "GET /admin/finance/credit-pairs?country=XX[&from&to][&minTrips] (finance.read, country in the admin's scope) answers CreditPairPage { country, from, to, threshold, items: [{ riderId, driverId, trips, creditTrips, credit, weeksOver, firstAt, lastAt }], nextCursor }: every rider-driver pair with at least threshold (minTrips, default pairTripsPerWeek) completed trips together in one payout week of the period, most trips first. Default period: the last 4 payout weeks; at most 26 weeks (400 invalid_request reason invalid_period). Account ids, counts and Money only: no name, phone or position. Counts all completed trips of the pair, with or without a credit (creditTrips and credit say how much Movera paid). The report only shows; it does not block a trip or a credit (the weekly cap does).",
       "csv": "No CSV in this version."
     },
-    "later": "v0.18.214 (later, not built here): owner D3/D7 — vouchers come after launch and are a fixed wallet credit only (an amount put on the rider wallet; never a percentage, never a fare line, never a Movera credit to the driver). They then pay as the wallet part, first in the D4 order."
+    "later": "v0.18.214 (later, not built here): owner D3/D7 — vouchers come after launch and are a fixed wallet credit only (an amount put on the rider wallet; never a percentage, never a fare line, never a Movera credit to the driver). They then pay as the wallet part, first in the D4 order.",
+    "labels": "v0.18.209 tax labels (promotions batch 1, research 2026-12-11): the driver's VAT base is the FULL fare; the commission is on the full fare. Movera's part is always labelled as texts.ledgerLine (\"Promotion paid by Movera on behalf of the rider, part of the fare for trip X\"; short form texts.line \"Movera promotion\"), never as a bonus, a gift or driver pay: no screen, export or entry text uses the word bonus for it. The receipt is in the driver's name and shows three rows: texts.receiptFare = the full fare incl. VAT, texts.line = −moveraCredit, texts.receiptPaidToDriver = cashDue (+ the wallet part on its own row as today) (example: Fare 200 incl. VAT · Movera promotion −50 · Paid to driver 150). The VAT on the receipt is computed on the full fare. The earlier wording \"Credit from Movera (discount)\" / \"Movera credits you\" is replaced by these texts everywhere."
   }
 }

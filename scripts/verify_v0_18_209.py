@@ -78,6 +78,13 @@ for t in pr['trips']:
     a['trips'] += t['count']; a['creditTrips'] += t['credits']; a['weeksOver'] += t['count'] >= pr['threshold']
 got = sorted(({'riderId': r, 'driverId': d, **a} for (r, d), a in agg.items() if a['weeksOver']), key=lambda x: -x['trips'])
 assert got == pr['expect'], got
+# Tax labels (promotions batch 1): Movera's part is a promotion paid on behalf of the rider, part of the fare; never a bonus.
+T = M['texts']
+for k in ('line', 'ledgerLine', 'receiptFare', 'receiptPaidToDriver', 'driverCollect', 'promotionCost'):
+    assert set(T[k]) == {'sv', 'en', 'fr'}, k
+assert T['ledgerLine']['en'] == 'Promotion paid by Movera on behalf of the rider, part of the fare for trip {trip}'
+assert all('{trip}' in v for v in T['ledgerLine'].values()) and all('{cash}' in v and '{credit}' in v for v in T['driverCollect'].values())
+assert 'bonus' not in json.dumps(T).lower() and 'FULL fare' in M['labels'] and "driver's name" in M['labels']
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.209 (pay-in-car Movera credit ledger' in md + open('CHANGELOG.md', encoding='utf-8').read()
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
