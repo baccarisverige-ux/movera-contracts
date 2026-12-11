@@ -14304,6 +14304,7 @@
       "voucher_expired",
       "promotions_setting_invalid"
     ],
-    "server": "Server migration 0166 (new tables only: promotions, promotion_designs, promotion_enrolments, vouchers, voucher_redemptions, promotion_holds); src/promotions/*. Built unmounted on fixtures; wired into POST /quotes, booking, board and completion after Lane B job 1 and Lane C job 1 merge. Groups: membership now only; a group promotion marks its group in use (rider_group_uses, 409 group_in_use) and asks a recount on start."
+    "server": "Server migration 0166 (new tables only: promotions, promotion_designs, promotion_enrolments, vouchers, voucher_redemptions, promotion_holds); src/promotions/*. Built unmounted on fixtures; wired into POST /quotes, booking, board and completion after Lane B job 1 and Lane C job 1 merge. Groups: membership now only; a group promotion marks its group in use (rider_group_uses, 409 group_in_use) and asks a recount on start.",
+    "walletFirst": "Owner D4 (2026-12-11, contract.json#moveraCredit.order): when a promotion discount and the wallet together exceed the fare, the WALLET is used FIRST: wallet part = min(wallet, total), then the Movera credit = min(the promotion discount fixed at start, total - wallet part), then cash. The part of the discount that no longer fits is not credited and not kept. The weekly cap per driver (CountryRules.moveraCredit.weeklyCapPerDriver) applies to promotion discounts: over it the discount on that ride is lowered and the rider pays the difference, never the driver."
   }
 }

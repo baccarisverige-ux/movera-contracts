@@ -109,3 +109,6 @@ md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and 'v0.18.213 (rider promotions' in md and 'betterOfferHint' not in md.split('\nv0.18.205')[0]
 assert [p['name'] for p in paths['/admin/vouchers']['get']['parameters'][:4]] == ['country', 'status', 'cursor', 'limit'] and S['VoucherPage']['required'] == ['items', 'nextCursor']
 print('verify_v0_18_213: promotions ok')
+# Owner D4 / D6 (restack on v0.18.209): promotions use the wallet-first order and the weekly cap.
+assert 'WALLET is used FIRST' in c['promotions']['walletFirst'] and 'weeklyCapPerDriver' in c['promotions']['walletFirst'] and 'WALLET is used FIRST' in c['moveraCredit']['order']
+print('verify_v0_18_213: wallet first + weekly cap ok')
