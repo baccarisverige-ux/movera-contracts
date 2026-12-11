@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.219",
+  "version": "0.18.220",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -1406,7 +1406,9 @@
         "realtime.oneStream",
         "realtime.oneStreamFallback",
         "appUpdate.minVersion",
-        "appUpdate.storeUrls"
+        "appUpdate.storeUrls",
+        "offers.autoOffline.silentExcludeSeconds",
+        "offers.autoOffline.silentPushSeconds"
       ],
       "driverAppConfigNote": "v0.18.130 (SCS guard re-check follow-up, owner Q-SCS-1 \"Keep values, save rest (Rec.)\"): the driver document keeps realtime.oneStream (driverOneStream, v0.18.122) when a save leaves out realtime, so the one-live-connection switch never falls back to off by a save from another screen. offers.autoOffline is not listed: every admin save of the driver document starts from the server document and writes offers whole from the Dispatch page that owns it. Publish and Restore are unchanged (Restore names a removed kept key in removeKeys, as for the other documents). v0.18.150 (driverOneStreamFallback): the driver document also keeps realtime.oneStreamFallback (the two backup numbers under the switch) when a save leaves it out, the same way.",
       "removeKeys": "ConfigDraftUpdate.removeKeys (optional, array of dotted paths): each must be a kept key of that document, else 400 invalid_request, reason unknown_kept_key, details [\"key:<path>\"], nothing saved. A named key that the sent document carries is saved as sent (removeKeys only stops the keep).",
@@ -4422,7 +4424,9 @@
       "newAccountHours": 24
     },
     "staleFixMaxMinutes": 20,
-    "oldPositionSeconds": 8
+    "oldPositionSeconds": 8,
+    "silentExcludeSeconds": 35,
+    "silentPushSeconds": 75
   },
   "realtime": {
     "envelope": [
@@ -14101,5 +14105,47 @@
     "driverApp": "No change: the offer card counts down to Offer.expiresAt as today.",
     "riderApp": "No change.",
     "cases": "fixtures/old_position_offers.json"
+  },
+  "silentWhileOnline": {
+    "since": "0.18.220",
+    "note": "v0.18.220 (silent while online; owner-approved job after v0.18.218 / v0.18.219; Rule 0; X-Api-Version stays `0.5`; additive, optional; server migration needed (driver_locations.silent_after, silent_push_due, silent_push_at); openapi part 2230; follows v0.18.219): a driver who closes the app while online stops sending positions, but stays online until the no-position rule sets him offline after noFixMinutes (default 5). Until now he stayed in dispatch and on the rider's map for 120 s of that. Now he is left out after silentExcludeSeconds, told once by a push after silentPushSeconds, and set offline after noFixMinutes as before.",
+    "silent": "A driver is silent when the server received no position from him for silentExcludeSeconds (the server's clock; the last position's received time). A phone that keeps sending, also a re-sent position (v0.18.218), is never silent.",
+    "exclude": "A silent driver does not count where the place matters: GET /rider/nearby-vehicles, the dispatch candidates and the free-driver count, Quote.pickupEtaSeconds / the upgrade offer / GET /rider/pickup-eta, and the admin offers and pickers (the same places as contract.json#staleFix.where). It is decided when each of them is read, nothing is stored on the driver, and it ends with the next position the server receives (a tunnel: the driver is back at once). He stays online; Driver.onlineStatus does not change. In contract.json#staleFix.rule (b), 'the server received it in the last receivedWithinSeconds' now reads 'the driver is not silent'; 120 s stays the longest value.",
+    "push": "One push to a silent driver who is still online (not on a trip): sent by a server job when no position was received for silentPushSeconds, once per silence (a new position ends the silence; a later silence may push again). Push only, never a bell notice (not in GET /notifications); not sent once the no-position rule has set him offline (he then gets the set_offline notice as before) and not after the moment that rule would. Title and body in the driver's language by the one notice-language rule.",
+    "pushKind": "still_online",
+    "pushDeepLink": "movera-driver://home",
+    "pushText": {
+      "title": {
+        "sv": "Du är fortfarande online",
+        "fr": "Vous êtes toujours en ligne",
+        "en": "You're still online"
+      },
+      "body": {
+        "sv": "Öppna Movera för att fortsätta få resor",
+        "fr": "Ouvrez Movera pour continuer à recevoir des courses",
+        "en": "Open Movera to keep getting rides"
+      }
+    },
+    "jobEverySeconds": 15,
+    "settings": "DriverAppConfig.offers.autoOffline.silentExcludeSeconds (optional whole number, 20 to 120, default 35) and DriverAppConfig.offers.autoOffline.silentPushSeconds (optional whole number, 40 to 300, default 75), per zone beside noFixMinutes. Missing or out of range reads as the default. silentPushSeconds must be greater than silentExcludeSeconds. A value outside its range, or a push time not after the exclude time, is refused at save: 400 invalid_request, reason invalid_document. The zone is the one the no-position rule uses (the last position's zone, else the driver's first home zone). autoOffline.on false does not switch these off (they set nobody offline). Both are kept keys of driver_app_config (contract.json#configDocs.keptKeys).",
+    "settingRanges": {
+      "silentExcludeSeconds": {
+        "min": 20,
+        "max": 120,
+        "default": 35
+      },
+      "silentPushSeconds": {
+        "min": 40,
+        "max": 300,
+        "default": 75
+      }
+    },
+    "offline": "Unchanged: DriverAppConfig.offers.autoOffline.noFixMinutes (default configDefaults.noFixMinutesBeforeOffline = 5; 0 = never) sets him offline with the set_offline bell + push notice (contract.json#driverHome.setOffline).",
+    "oldApps": "Nothing depends on the driver app's version: an older app that goes silent is left out, pushed and set offline the same way; an app that keeps sending is never silent.",
+    "unchanged": "The admin live map's stale flag (liveDrivers.staleAfterSeconds 120), the trip ETA freshness, a driver on a trip (the driver-silent alarm of contract v0.7.0 covers him) and going online are unchanged.",
+    "admin": "Dispatch › the driver app's Auto offline card, beside 'no position for … minutes': 'Leave out of offers after … seconds without a position' (silentExcludeSeconds) and 'Remind by push after … seconds' (silentPushSeconds), each with its help text.",
+    "driverApp": "No change needed now: the push opens the app's Home (the existing deep link); an opened app sends positions again and the driver is back at once. Android keep-alive and the iPhone wake-up are later steps.",
+    "riderApp": "No change.",
+    "cases": "fixtures/silent_while_online.json"
   }
 }
