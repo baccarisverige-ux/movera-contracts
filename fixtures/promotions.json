@@ -1,0 +1,312 @@
+{
+  "note": "v0.18.213 DRAFT (contract.json#promotions): automatic quote cases (one applied discount, tie-break, fees, limits, rounding, switch), a locked trip whose fare changed on the way, a promotion paused by its budget, the per-country switch, and wallet voucher redeem cases. scripts/verify_v0_18_213.py replays them.",
+  "quotes": [
+    {
+      "name": "best_promotion",
+      "quote": {
+        "categoryId": "standard",
+        "distanceMeters": 5000,
+        "fareLines": [
+          {
+            "code": "base",
+            "amountMinor": 20000
+          }
+        ]
+      },
+      "promotions": [
+        {
+          "id": "prm_a",
+          "percentOff": 10,
+          "capMinor": 5000,
+          "endsAt": "2026-12-31T00:00:00Z",
+          "createdAt": "2026-11-01T00:00:00Z"
+        },
+        {
+          "id": "prm_b",
+          "percentOff": 25,
+          "capMinor": 3000,
+          "endsAt": "2026-12-31T00:00:00Z",
+          "createdAt": "2026-11-01T00:00:00Z"
+        }
+      ],
+      "expect": {
+        "appliedDiscount": {
+          "source": "promotion",
+          "id": "prm_b",
+          "amountMinor": 3000
+        }
+      }
+    },
+    {
+      "name": "switch_off_country",
+      "enabled": false,
+      "country": "SE",
+      "quote": {
+        "categoryId": "standard",
+        "distanceMeters": 5000,
+        "fareLines": [
+          {
+            "code": "base",
+            "amountMinor": 20000
+          }
+        ]
+      },
+      "promotions": [
+        {
+          "id": "prm_a",
+          "percentOff": 10,
+          "capMinor": 10000,
+          "endsAt": "2026-12-31T00:00:00Z",
+          "createdAt": "2026-11-01T00:00:00Z"
+        }
+      ],
+      "expect": {
+        "appliedDiscount": null
+      }
+    },
+    {
+      "name": "tie_soonest_then_oldest",
+      "quote": {
+        "categoryId": "standard",
+        "distanceMeters": 5000,
+        "fareLines": [
+          {
+            "code": "base",
+            "amountMinor": 10000
+          }
+        ]
+      },
+      "promotions": [
+        {
+          "id": "prm_late",
+          "percentOff": 20,
+          "capMinor": 5000,
+          "endsAt": "2026-12-30T00:00:00Z",
+          "createdAt": "2026-11-01T00:00:00Z"
+        },
+        {
+          "id": "prm_new",
+          "percentOff": 20,
+          "capMinor": 5000,
+          "endsAt": "2026-12-20T00:00:00Z",
+          "createdAt": "2026-11-10T00:00:00Z"
+        },
+        {
+          "id": "prm_old",
+          "percentOff": 20,
+          "capMinor": 5000,
+          "endsAt": "2026-12-20T00:00:00Z",
+          "createdAt": "2026-11-02T00:00:00Z"
+        }
+      ],
+      "expect": {
+        "appliedDiscount": {
+          "source": "promotion",
+          "id": "prm_old",
+          "amountMinor": 2000
+        }
+      }
+    },
+    {
+      "name": "never_on_fees",
+      "quote": {
+        "categoryId": "standard",
+        "distanceMeters": 5000,
+        "fareLines": [
+          {
+            "code": "base",
+            "amountMinor": 10000
+          },
+          {
+            "code": "pickup_fee",
+            "amountMinor": 2000
+          },
+          {
+            "code": "rider_raise",
+            "amountMinor": 3000
+          },
+          {
+            "code": "app_fee",
+            "amountMinor": 500
+          },
+          {
+            "code": "surge",
+            "amountMinor": 2000
+          }
+        ]
+      },
+      "promotions": [
+        {
+          "id": "prm_a",
+          "percentOff": 10,
+          "capMinor": 10000,
+          "endsAt": "2026-12-31T00:00:00Z",
+          "createdAt": "2026-11-01T00:00:00Z"
+        }
+      ],
+      "expect": {
+        "appliedDiscount": {
+          "source": "promotion",
+          "id": "prm_a",
+          "amountMinor": 1200
+        }
+      }
+    },
+    {
+      "name": "min_fare_and_distance",
+      "quote": {
+        "categoryId": "standard",
+        "distanceMeters": 900,
+        "fareLines": [
+          {
+            "code": "base",
+            "amountMinor": 7999
+          }
+        ]
+      },
+      "promotions": [
+        {
+          "id": "prm_minfare",
+          "percentOff": 50,
+          "capMinor": 3000,
+          "endsAt": "2026-12-31T00:00:00Z",
+          "createdAt": "2026-11-01T00:00:00Z",
+          "minFareMinor": 8000
+        },
+        {
+          "id": "prm_mindist",
+          "percentOff": 50,
+          "capMinor": 3000,
+          "endsAt": "2026-12-31T00:00:00Z",
+          "createdAt": "2026-11-01T00:00:00Z",
+          "minDistanceMeters": 1000
+        }
+      ],
+      "expect": {
+        "appliedDiscount": null
+      }
+    },
+    {
+      "name": "rounding_half_up_once",
+      "quote": {
+        "categoryId": "standard",
+        "distanceMeters": 5000,
+        "fareLines": [
+          {
+            "code": "base",
+            "amountMinor": 1255
+          }
+        ]
+      },
+      "promotions": [
+        {
+          "id": "prm_a",
+          "percentOff": 10,
+          "capMinor": 10000,
+          "endsAt": "2026-12-31T00:00:00Z",
+          "createdAt": "2026-11-01T00:00:00Z"
+        }
+      ],
+      "expect": {
+        "appliedDiscount": {
+          "source": "promotion",
+          "id": "prm_a",
+          "amountMinor": 126
+        }
+      }
+    }
+  ],
+  "lockedTrip": {
+    "note": "Booked at 20 % cap 3000 on a ride part of 10000 (discount 2000); the admin later changed the promotion; the fare became 25000 on the way: the SAME 20 % and cap apply.",
+    "lock": {
+      "percentOff": 20,
+      "capMinor": 3000,
+      "amountMinor": 2000
+    },
+    "promotionNow": {
+      "percentOff": 5,
+      "capMinor": 100
+    },
+    "changedBaseMinor": 25000,
+    "expectCountedMinor": 3000
+  },
+  "pausedPromotion": {
+    "note": "Two parallel bookings of 500 took the last of a 1000 budget: paused (pausedReason budget); a third booking is refused (budget).",
+    "budgetMinor": 1000,
+    "paidMinor": 0,
+    "heldMinor": 1000,
+    "status": "paused",
+    "pausedReason": "budget"
+  },
+  "perCountrySwitch": {
+    "SE": false,
+    "FR": true
+  },
+  "voucherRedeem": {
+    "note": "One voucher: amountMinor 5000 SEK, maxUsesTotal 2, budgetMinor 10000. Steps in order; each answer is the redeem result or the error reason.",
+    "voucher": {
+      "code": "GIFT-50",
+      "amountMinor": 5000,
+      "currency": "SEK",
+      "maxUsesTotal": 2,
+      "budgetMinor": 10000,
+      "endsAt": "2026-12-31T00:00:00Z"
+    },
+    "steps": [
+      {
+        "rider": "a",
+        "code": " gift-50 ",
+        "at": "2026-12-15T12:00:00Z",
+        "expect": {
+          "creditedMinor": 5000,
+          "alreadyRedeemed": false,
+          "balanceMinor": 5000
+        }
+      },
+      {
+        "rider": "a",
+        "code": "GIFT-50",
+        "at": "2026-12-15T12:01:00Z",
+        "expect": {
+          "creditedMinor": 5000,
+          "alreadyRedeemed": true,
+          "balanceMinor": 5000
+        }
+      },
+      {
+        "rider": "b",
+        "code": "GIFT-50",
+        "at": "2026-12-15T12:02:00Z",
+        "expect": {
+          "creditedMinor": 5000,
+          "alreadyRedeemed": false,
+          "balanceMinor": 5000
+        }
+      },
+      {
+        "rider": "c",
+        "code": "GIFT-50",
+        "at": "2026-12-15T12:03:00Z",
+        "expect": {
+          "error": "voucher_used"
+        }
+      },
+      {
+        "rider": "c",
+        "code": "NOPE-0000",
+        "at": "2026-12-15T12:03:00Z",
+        "expect": {
+          "error": "voucher_invalid"
+        }
+      },
+      {
+        "rider": "d",
+        "code": "GIFT-50",
+        "at": "2026-12-31T00:00:00Z",
+        "expect": {
+          "error": "voucher_expired"
+        }
+      }
+    ]
+  }
+}
