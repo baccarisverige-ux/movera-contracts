@@ -85,6 +85,18 @@ for k in ('line', 'ledgerLine', 'receiptFare', 'receiptPaidToDriver', 'driverCol
 assert T['ledgerLine']['en'] == 'Promotion paid by Movera on behalf of the rider, part of the fare for trip {trip}'
 assert all('{trip}' in v for v in T['ledgerLine'].values()) and all('{cash}' in v and '{credit}' in v for v in T['driverCollect'].values())
 assert 'bonus' not in json.dumps(T).lower() and 'FULL fare' in M['labels'] and "driver's name" in M['labels']
+# Owner 2026-12-11 (settlement): the credit is netted against the commission in the cash settlement only; never extra income.
+assert 'ends with the full fare less the commission' in M['settlement'] and 'NOT added to net' in M['earnings'] and 'does NOT add' in M['dac7']
+assert 'are NOT added' in c['driverIncomeYear']['money']['netEarnings']
+# Owner 2026-12-11 (commissionCap): the credit of a ride is never above Movera's commission on it; Movera's net commission >= 0.
+assert 'never pays from its pocket' in M['commissionCap'] and 'min(60, 40) = 40' in M['settlement']
+_fx = json.load(open('fixtures/movera_credit.json'))['commissionCap']
+assert len(_fx) >= 3
+for t in _fx:
+    mc = max(0, min(t['discount'], t['commission']))
+    cash = t['total'] - mc
+    got = {'moveraCredit': mc, 'cashDue': cash, 'settlement': mc - t['commission'], 'driverEndsWith': cash + mc - t['commission'], 'moveraNetCommission': t['commission'] - mc}
+    assert got == t['expect'] and got['moveraNetCommission'] >= 0 and got['driverEndsWith'] == t['total'] - t['commission'], t['name']
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.209 (pay-in-car Movera credit ledger' in md + open('CHANGELOG.md', encoding='utf-8').read()
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
