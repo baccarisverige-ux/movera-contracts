@@ -226,16 +226,23 @@ def _replay(case):
         for r in ps[st['promotion']].get('riders', []):
             if slot.get(r) is None: slot[r] = st['promotion']  # enrolled only when no other promotion holds him
     else:
-        ps[st['promotion']]['status'] = 'ended'
-        for r in [r for r, h in slot.items() if h == st['promotion']]:
+        if st['kind'] == 'end':
+            ps[st['promotion']]['status'] = 'ended'
+            movers = [r for r, h in slot.items() if h == st['promotion']]
+        else:  # paid_end that uses the rider's last ride: only he moves, the promotion keeps running
+            assert st['kind'] == 'paid_end' and slot.get(st['rider']) == st['promotion']
+            movers = [st['rider']]
+        for r in movers:
             slot[r] = None
-            for p in sorted(ps.values(), key=lambda p: p['createdAt']):
-                if _wants(p, r):
-                    if p.get('maxRiders') is not None and sum(1 for h in slot.values() if h == p['id']) >= p['maxRiders']:
-                        waiting[r] = p['id']
-                    else:
-                        slot[r] = p['id']
-                    break
+            for p in sorted(ps.values(), key=lambda p: (p['createdAt'], p['id'])):
+                if p['id'] == st['promotion'] or not _wants(p, r):
+                    continue  # never back to the promotion he leaves (ended, or no rides left in it)
+                if p.get('maxRiders') is not None and sum(1 for h in slot.values() if h == p['id']) >= p['maxRiders']:
+                    waiting[r] = p['id']  # waits on ITS list, does not try the next one
+                else:
+                    slot[r] = p['id']
+                break
+    case['_status'] = {k: v['status'] for k, v in ps.items()}
     return slot, waiting
 for _case in _ov['cases']:
     _slot, _wait = _replay(_case)
@@ -245,6 +252,17 @@ for _case in _ov['cases']:
     for _r, _h in _case['expect'].get('quoteDiscountFrom', {}).items():
         assert _slot[_r] == _h, _case['name']
     assert len(set(_slot.keys())) == len(_slot), 'never two open slots'
+    for _pid, _s in _case['expect'].get('promotionStatus', {}).items():
+        assert _case['_status'][_pid] == _s, (_case['name'], _pid)
 assert {c['name'] for c in _ov['cases']} >= {'hold_second_started_but_not_applied', 'handover_on_admin_end', 'handover_skips_paused', 'handover_not_in_audience'}
 assert 'keeps the discount' in _c['promotions']['counting'] and 'never shows the full fare in between' in _c['promotions']['counting']
 print('verify_v0_18_213: one promotion per rider, final form (no refusal, handover, held-riders) ok')
+# Builder notes 2026-12-11 (owner decision): slot closes when ALL rides are used; oldest then promotionId; waiting blocks the next; heldBy = OLDER promotions only.
+assert 'used ALL his rides per rider' in _O['rule'] and 'paid ends; held ones do not count' in _O['rule']
+assert 'OR when the rider has used ALL his rides' in _O['handover'] and 'created first, then promotionId' in _O['handover'] and 'does NOT try the next promotion' in _O['handover']
+assert 'OLDER not-ended promotions' in _O['heldRiders'] and 'never has an entry with riders 0' in _O['heldRiders'] and "owner's call" in _O['warningText']
+assert 'waiting list' in _c['promotions']['enrolment']
+assert {'handover_rides_used', 'waiting_blocks_the_next'} <= {c['name'] for c in _ov['cases']}
+for _v in _ov['heldRiders']['valid']:
+    assert all(h['riders'] == 'all' or h['riders'] >= 1 for h in _v['heldBy'])
+print('verify_v0_18_213: rides-used handover, waiting list, older heldBy ok')
