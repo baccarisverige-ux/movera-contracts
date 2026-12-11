@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+# v0.18.209 (pay-in-car Movera credit ledger, Lane B job 1; rebuilt on v0.18.208 in promotions batch 0) and the owner
+# decisions D4 (wallet first when discount + wallet exceed the fare), D6 (weekly Movera-credit cap per driver,
+# CountryRules.moveraCredit.weeklyCapPerDriver, and the admin report of rider-driver pairs, GET /admin/finance/credit-pairs),
+# D3/D7 noted for v0.18.214 (contract.json#moveraCredit, fixtures/movera_credit.json, openapi part 2230). Fails on main.
+import json, yaml
+from collections import defaultdict
+c = json.load(open('contract.json'))
+assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 209), 'version 0.18.209 or later'
+M = c['moveraCredit']
+assert M['since'] == '0.18.209' and M['switch']['default'] is False and c['configDefaults']['moveraCredit']['enabled'] is False, 'ships OFF'
+assert 'movera_credit' in M['earningsKinds'] and 'movera_credit' in c['payouts']['lines']
+assert 'mapCars' in c and c['configDocs']['keptKeys']['country_rules'][-1] == 'mapCars', 'map cars (v0.18.208) stays in'
+# D4: wallet first, and later sources (v0.18.214) follow the same order.
+assert 'WALLET is used FIRST' in M['order'] and 'v0.18.214' in M['order'] and 'min(stored credit, fare − wallet part)' in M['fixedAtStart']
+# D6: weekly cap per driver, default and range per country.
+W = M['weeklyCap']
+cur = {'SE': 'SEK', 'FR': 'EUR', 'TN': 'TND'}
+assert set(W['defaults']) == set(W['ranges']) == set(cur)
+for k, v in W['defaults'].items():
+    r = W['ranges'][k]
+    assert v['currency'] == cur[k] and r['minMinor'] == 0 and r['minMinor'] <= v['amountMinor'] <= r['maxMinor'], k
+assert c['configDefaults']['moveraCredit']['weeklyCapPerDriver'] == W['defaults']
+P = M['pairs']
+assert (P['default'], P['min'], P['max']) == (5, 2, 50) and c['configDefaults']['moveraCredit']['pairTripsPerWeek'] == 5
+assert 'no name, phone or position' in P['report'] and 'does not block' in P['report']
+for r in ('invalid_credit_cap', 'invalid_period'):
+    assert r in c['errors']['reason'], r
+# D3/D7: vouchers after launch, fixed wallet credit only, noted for 214, not built.
+assert 'v0.18.214' in M['later'] and 'fixed wallet credit only' in M['later'] and 'after launch' in M['later']
+assert 'voucher' not in json.dumps(c['configDefaults']).lower(), 'no voucher setting built here'
+
+spec = yaml.safe_load(open('openapi.yaml'))
+S = spec['components']['schemas']
+CR = S['CountryRules']['properties']['moveraCredit']
+assert CR['required'] == ['enabled'] and CR['additionalProperties'] is False
+assert {x.get('$ref', x.get('type')) for x in CR['properties']['weeklyCapPerDriver']['oneOf']} == {'#/components/schemas/Money', 'null'}
+pt = CR['properties']['pairTripsPerWeek']
+assert (pt['minimum'], pt['maximum'], pt['default']) == (2, 50, 5)
+assert S['FareLine']['properties']['paidBy']['enum'] == ['movera', 'rider']
+assert 'WALLET is used FIRST' in S['CompletePreview']['properties']['moveraCredit']['description']
+op = spec['paths']['/admin/finance/credit-pairs']['get']
+assert op['x-permission'] == 'finance.read' and op['responses']['200']['content']['application/json']['schema'] == {'$ref': '#/components/schemas/CreditPairPage'}
+row = S['CreditPairRow']
+assert row['additionalProperties'] is False and not {'name', 'phone', 'firstName', 'lat', 'lng', 'location'} & set(row['properties'])
+assert '/admin/maps/cars-on-roads' in spec['paths'] and 'trail' in S['NearbyVehicle']['properties'], 'map cars stays in'
+
+# Reference: the paid-end money (D4 order) and the weekly cap (D6), against the fixture.
+def paid_end(total, wallet, credit, switch_on=True, method='cash'):
+    if method != 'cash': return {'walletPart': 0, 'moveraCredit': 0, 'cashDue': 0}  # card / wallet trips: nothing in the car, never a credit
+    if not switch_on: credit = 0
+    wp = min(wallet, total)
+    mc = min(credit, total - wp)
+    return {'walletPart': wp, 'moveraCredit': mc, 'cashDue': total - wp - mc}
+def fixed_credit(cap, used, discount):
+    return discount if cap is None else max(0, min(discount, cap - used))
+fx = json.load(open('fixtures/movera_credit.json'))
+for t in fx['trips']:
+    disc = -sum(l['amount']['amountMinor'] for l in t['fareLines'] if l['code'] == 'discount' and l.get('paidBy') == 'movera')
+    got = paid_end(t['total'], t['wallet'], disc, t['switchOn'], t['paymentMethod'])
+    assert (got['cashDue'], got['moveraCredit']) == (t['expect']['cashDue'], t['expect']['moveraCredit']), t['name']
+    assert t['paymentMethod'] != 'cash' or got['cashDue'] + got['moveraCredit'] + got['walletPart'] == t['total'], t['name']
+for t in fx['walletFirst']:
+    assert paid_end(t['total'], t['wallet'], t['credit']) == t['expect'], t['name']
+assert any(t['wallet'] + t['credit'] > t['total'] for t in fx['walletFirst'])
+for t in fx['weeklyCap']:
+    mc = fixed_credit(t['cap'], t['weekUsed'], t['discount'])
+    assert mc == t['expect']['moveraCredit'] == t['expect']['discountPaidByMovera'], t['name']
+pr = fx['pairs']
+agg = defaultdict(lambda: {'trips': 0, 'creditTrips': 0, 'weeksOver': 0})
+for t in pr['trips']:
+    a = agg[(t['riderId'], t['driverId'])]
+    a['trips'] += t['count']; a['creditTrips'] += t['credits']; a['weeksOver'] += t['count'] >= pr['threshold']
+got = sorted(({'riderId': r, 'driverId': d, **a} for (r, d), a in agg.items() if a['weeksOver']), key=lambda x: -x['trips'])
+assert got == pr['expect'], got
+md = open('CONTRACT.md', encoding='utf-8').read()
+assert md.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.209 (pay-in-car Movera credit ledger' in md + open('CHANGELOG.md', encoding='utf-8').read()
+assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
+print('verify_v0_18_209: movera credit, D4 wallet first, D6 weekly cap + pairs ok')

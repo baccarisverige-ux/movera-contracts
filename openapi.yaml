@@ -24570,6 +24570,69 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /admin/finance/credit-pairs:
+    get:
+      operationId: adminGetCreditPairs
+      summary: Rider-driver pairs that ride together too often
+      description: 'v0.18.209 (contract.json#moveraCredit, owner D4 / D6): GET /admin/finance/credit-pairs?country=XX[&from&to][&minTrips]
+        (finance.read, country in the admin''s scope) answers CreditPairPage { country, from, to, threshold, items: [{ riderId,
+        driverId, trips, creditTrips, credit, weeksOver, firstAt, lastAt }], nextCursor }: every rider-driver pair with at
+        least threshold (minTrips, default pairTripsPerWeek) completed trips together in one payout week of the period, most
+        trips first. Default period: the last 4 payout weeks; at most 26 weeks (400 invalid_request reason invalid_period).
+        Account ids, counts and Money only: no name, phone or position. Counts all completed trips of the pair, with or without
+        a credit (creditTrips and credit say how much Movera paid). The report only shows; it does not block a trip or a credit
+        (the weekly cap does).'
+      tags:
+      - Admin · Finance
+      x-actor:
+      - admin
+      x-permission: finance.read
+      x-read-only: true
+      parameters:
+      - name: country
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/CountryCode'
+        description: The country (in the admin's scope).
+      - $ref: '#/components/parameters/From'
+      - $ref: '#/components/parameters/To'
+      - name: minTrips
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 2
+          maximum: 50
+          description: Threshold; default CountryRules.moveraCredit.pairTripsPerWeek.
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreditPairPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
 components:
   securitySchemes:
     bearerAuth:
@@ -31080,7 +31143,11 @@ components:
           type: object
           description: 'v0.18.209 (contract.json#moveraCredit): settings key money.moveraCredit.enabled. CountryRules.moveraCredit.enabled
             of the country standard (country_rules ?country=); a zone''s own value is ignored. Stays OFF in a country until
-            the owner''s accountant answers there (what goes in the taximeter, VAT on a Movera-paid discount; Rules plan/REMINDERS.md).'
+            the owner''s accountant answers there (what goes in the taximeter, VAT on a Movera-paid discount; Rules plan/REMINDERS.md).
+            v0.18.209 (contract.json#moveraCredit, owner D4 / D6): CountryRules.moveraCredit.weeklyCapPerDriver (Money in
+            the country currency, country standard only; null = no cap; 0 = no Movera credit at all): the most Movera credits
+            one driver in one week. CountryRules.moveraCredit.pairTripsPerWeek (integer, default 5, range 2-50): a rider and
+            a driver who finish this many trips together or more in one payout week are a pair that rides together too often.'
           required:
           - enabled
           properties:
@@ -31090,6 +31157,33 @@ components:
                 the car never depends on it. OFF: a trip never gets a credit entry, the rider pays and the driver collects
                 the full fare (today''s behaviour exactly), and a discount line paidBy movera is ignored for money.'
               default: false
+            weeklyCapPerDriver:
+              description: 'v0.18.209 (contract.json#moveraCredit, owner D4 / D6): CountryRules.moveraCredit.weeklyCapPerDriver
+                (Money in the country currency, country standard only; null = no cap; 0 = no Movera credit at all): the most
+                Movera credits one driver in one week. The payout week (payouts.weekStartsOn monday): Monday 00:00 to the
+                next Monday 00:00 in the local time of the driver''s first zone (his country''s time zone without a zone).
+                Used this week = Σ the credits fixed on his trips that started this week (completed or still running; a cancelled
+                trip frees its amount; a reversal does not free it). When a trip starts, its credit is fixed as min(the discount,
+                weeklyCapPerDriver − used this week), never below 0, then the D4 order applies at the paid end. Over the cap
+                the rest of the Movera discount is not given on that trip: the discount line paidBy movera is lowered to the
+                credit, so the rider pays the difference in the car; the driver app shows it in CompletePreview (cashDue,
+                moveraCredit) and the rider''s trip view shows the price before the trip is completed. The driver never pays
+                it. Defaults SE 100000 SEK minor, FR 10000 EUR minor, TN 100000 TND minor; ranges SE 0-1000000, FR 0-100000,
+                TN 0-1000000 (minor units). Builder defaults (1 000 kr, 100 €, 100 DT per driver per week); the owner gave
+                no number with D6, so they are to be confirmed. Out of range: PUT /admin/config/country_rules answers 400
+                invalid_document; a stored value out of range reads as the default. 400 invalid_request reason invalid_credit_cap:
+                a weeklyCapPerDriver in another currency than the country''s, or out of ranges.'
+              oneOf:
+              - $ref: '#/components/schemas/Money'
+              - type: 'null'
+            pairTripsPerWeek:
+              type: integer
+              minimum: 2
+              maximum: 50
+              description: 'v0.18.209 (contract.json#moveraCredit, owner D4 / D6): CountryRules.moveraCredit.pairTripsPerWeek
+                (integer, default 5, range 2-50): a rider and a driver who finish this many trips together or more in one
+                payout week are a pair that rides together too often.'
+              default: 5
           additionalProperties: false
       x-server-only: true
     FeeRule:
@@ -35138,7 +35232,17 @@ components:
             currency) is fixed and stored on the trip when the trip starts (trips.movera_credit_minor), with the switch as
             it is then; a later promotion change or switch change does not move it. A route change makes a new fare version
             and a new amount, which is shown in the driver app (CompletePreview) before the trip can be completed. At the
-            paid end the credit is min(stored credit, fare − wallet part): the cash to collect is never below 0.'
+            paid end the credit is min(stored credit, fare − wallet part): the cash to collect is never below 0. v0.18.209
+            (contract.json#moveraCredit, owner D4 / D6): v0.18.209 owner decision D4 (wallet first): when the discount and
+            the wallet part together are more than the fare, the WALLET is used FIRST. Order at the paid end of a pay-in-car
+            trip: 1. the wallet part = min(wallet balance, total); 2. the Movera credit = min(stored credit, total − wallet
+            part); 3. cashDue = total − wallet part − credit (never below 0). The part of the discount that no longer fits
+            is not credited and is not kept for later. Every later discount source (promotions, badge discounts, vouchers;
+            v0.18.214) uses this same order. When a trip starts, its credit is fixed as min(the discount, weeklyCapPerDriver
+            − used this week), never below 0, then the D4 order applies at the paid end. Over the cap the rest of the Movera
+            discount is not given on that trip: the discount line paidBy movera is lowered to the credit, so the rider pays
+            the difference in the car; the driver app shows it in CompletePreview (cashDue, moveraCredit) and the rider''s
+            trip view shows the price before the trip is completed. The driver never pays it.'
       additionalProperties: false
     RouteRequest:
       type: object
@@ -36076,6 +36180,8 @@ components:
             (400 invalid_request, PUT /admin/maps/cars-on-roads, contract.json#mapCars.admin), country_rules_not_published
             (409 conflict, the same PUT when the country has no published country_rules), too_many_requests (429 rate_limited
             on GET /rider/nearby-vehicles over CountryRules.mapCars.perSessionPerMinute / perAddressPerMinute, contract.json#mapCars.limits).
+            v0.18.209 reasons: invalid_credit_cap (400 invalid_request, CountryRules.moveraCredit.weeklyCapPerDriver, contract.json#moveraCredit.weeklyCap),
+            invalid_period (400 invalid_request, GET /admin/finance/credit-pairs over 26 weeks or from after to, contract.json#moveraCredit.pairs).
             v0.18.109 reason: fleet_other_country (409 conflict, the driver''s country is not the fleet''s; contract.json#driverOnboarding.fleetInvitations.oneCountry).
             v0.18.174 (contract.json#priceChangeAsk): price_changed_ask (409 conflict, POST /trips and POST /trips/{tripId}/reschedule
             with agreedQuoteId): 409 conflict: the fresh price is higher than the agreed one and the rider has not accepted
@@ -50427,3 +50533,76 @@ components:
         The movera_credit entry is written in the SAME database transaction as the trip''s paid end (complete, the rider''s
         early end, the driver''s end on board, admin complete); at most one positive credit per trip (unique per trip; a retried
         completion writes nothing more); a rolled-back completion leaves none.'
+    CreditPairRow:
+      type: object
+      description: 'v0.18.209 (contract.json#moveraCredit, owner D4 / D6): one rider-driver pair; ids, counts and Money only.'
+      required:
+      - riderId
+      - driverId
+      - trips
+      - creditTrips
+      - credit
+      - weeksOver
+      - firstAt
+      - lastAt
+      properties:
+        riderId:
+          $ref: '#/components/schemas/Id'
+        driverId:
+          $ref: '#/components/schemas/Id'
+        trips:
+          type: integer
+          minimum: 0
+          description: Completed trips of the pair in the period.
+        creditTrips:
+          type: integer
+          minimum: 0
+          description: Of them, trips with a Movera credit.
+        credit:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: Σ movera_credit entries of those trips (signed; reversals included).
+        weeksOver:
+          type: integer
+          minimum: 1
+          description: Payout weeks of the period with at least threshold trips together.
+        firstAt:
+          $ref: '#/components/schemas/Timestamp'
+        lastAt:
+          $ref: '#/components/schemas/Timestamp'
+      additionalProperties: false
+    CreditPairPage:
+      type: object
+      description: 'v0.18.209 (contract.json#moveraCredit, owner D4 / D6): GET /admin/finance/credit-pairs?country=XX[&from&to][&minTrips]
+        (finance.read, country in the admin''s scope) answers CreditPairPage { country, from, to, threshold, items: [{ riderId,
+        driverId, trips, creditTrips, credit, weeksOver, firstAt, lastAt }], nextCursor }: every rider-driver pair with at
+        least threshold (minTrips, default pairTripsPerWeek) completed trips together in one payout week of the period, most
+        trips first. Default period: the last 4 payout weeks; at most 26 weeks (400 invalid_request reason invalid_period).
+        Account ids, counts and Money only: no name, phone or position. Counts all completed trips of the pair, with or without
+        a credit (creditTrips and credit say how much Movera paid). The report only shows; it does not block a trip or a credit
+        (the weekly cap does).'
+      required:
+      - country
+      - from
+      - to
+      - threshold
+      - items
+      properties:
+        country:
+          $ref: '#/components/schemas/CountryCode'
+        from:
+          $ref: '#/components/schemas/Timestamp'
+        to:
+          $ref: '#/components/schemas/Timestamp'
+        threshold:
+          type: integer
+          minimum: 2
+          maximum: 50
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CreditPairRow'
+        nextCursor:
+          type: string
+          maxLength: 512
+      additionalProperties: false
