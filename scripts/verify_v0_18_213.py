@@ -197,51 +197,54 @@ _cr = {q['name']: q for q in json.load(open('fixtures/promotions.json'))['quotes
 assert len(_cr) == 4 and _cr['commission_rule_small_fare_capped_at_commission']['expect']['appliedDiscount']['amountMinor'] == _cr['commission_rule_small_fare_capped_at_commission']['quote']['commissionMinor']
 assert _cr['commission_rule_no_commission_no_discount']['expect']['appliedDiscount'] is None
 print('verify_v0_18_213: commission rule ok')
-# Owner hard rule 2026-12-11: one promotion per rider per country; 409 promotion_overlap with details blocks.
+# Owner 2026-12-11 FINAL form of promotions.onePerRider: nothing refused for shared riders, one open slot per rider,
+# handover to the oldest running promotion whose audience has him when his promotion ends, held-riders warning.
 _O = _c['promotions']['onePerRider']
-assert 'NEVER be in two promotions' in _O['rule'] and 'promotion_rider_slots' in _O['slots'] and _O['maxRidersListed'] == 20
-assert 'promotion_overlap' in _c['promotions']['reasons'] and 'promotion_overlap' in _c['errors']['reason']
-assert 'promotion_overlap' in _P['/admin/promotions/{promotionId}/start']['post']['description'] and '409' in _P['/admin/promotions/{promotionId}/start']['post']['responses']
-for _p, _m in (('/admin/promotions', 'post'), ('/admin/promotions/{promotionId}', 'put')):  # owner 2026-12-11 third answer: drafts may be saved
-    assert 'promotion_overlap' not in _P[_p][_m]['description'] and 'never refused' in _P[_p][_m]['description'], (_p, _m)
-assert 'promotion_overlap' not in _P['/admin/promotions/{promotionId}/pause']['post']['description']
-_DET = _re.compile(r'^(promotion:[A-Za-z0-9_-]+|name:[A-Za-z0-9_-]+:.+|riders:[A-Za-z0-9_-]+:(\d+|all)|rider:[A-Za-z0-9_-]+:[A-Za-z0-9_-]+)$')
-def _blocks(det):
-    out, cur = [], None
-    for x in det:
-        assert _DET.match(x), x
-        kind, pid = x.split(':')[0], x.split(':')[1]
-        if kind == 'promotion': cur = {'id': pid, 'lines': [x]}; out.append(cur); continue
-        assert cur and pid == cur['id'], x
-        cur['lines'].append(x)
-    for b in out:
-        k = [l.split(':')[0] for l in b['lines']]
-        assert k[:3] == ['promotion', 'name', 'riders'] and set(k[3:]) <= {'rider'} and len(k) - 3 <= _O['maxRidersListed'], k
-        if b['lines'][2].endswith(':all'): assert len(k) == 3
-    return out
+assert 'never in two promotions' in _O['rule'] and 'promotion_rider_slots' in _O['rule'] and 'NOTHING IS REFUSED' in _O['noRefusal'] and _O['datesNotLooked'] is True
+assert (_O['handoverInTransaction'], _O['sweepMinutes'], _O['sweepJob'], _O['maxRidersListed']) == (500, 5, 'sweep_promotions', 20)
+assert 'nothing is refused there either' in _O['groupSide'] and 'ridersHeldByAnotherPromotion' in _O['groupSide']
+assert 'promotion_overlap' not in _c['promotions']['reasons'] and 'promotion_overlap' not in _c['errors']['reason']
+assert 'promotion_overlap' not in json.dumps(_sp), 'no promotion_overlap anywhere in openapi'
+for _p, _m in (('/admin/promotions', 'post'), ('/admin/promotions/{promotionId}', 'put'), ('/admin/promotions/{promotionId}/start', 'post')):
+    assert 'NOTHING IS REFUSED' in _P[_p][_m]['description'], (_p, _m)
+_hr = _P['/admin/promotions/{promotionId}/held-riders']['get']
+assert _hr['x-actor'] == ['admin'] and _hr['x-permission'] == 'riders.read' and _hr['responses']['200']['content']['application/json']['schema'] == {'$ref': '#/components/schemas/HeldRiders'}
 _ov = json.load(open('fixtures/promotions.json'))['onePerRider']
-for _name in ('refusal', 'everyone', 'twoOthers', 'laterDates'):
-    _r = _ov[_name]
-    assert _r['status'] == 409 and _r['body']['code'] == 'conflict' and _r['body']['reason'] == 'promotion_overlap'
-    _blocks(_r['body']['details'])
-assert _ov['refusal']['body']['details'] == ["promotion:prm_A", "name:prm_A:Alpha", "riders:prm_A:1", "rider:prm_A:rdr_7"]
-assert len(_blocks(_ov['twoOthers']['body']['details'])) == 2
+for _v in _ov['heldRiders']['valid']:
+    assert _ok(_v, {'$ref': '#/components/schemas/HeldRiders'}), _v
+for _r in _ov['heldRiders']['rejected']:
+    assert not _ok(_r['value'], {'$ref': '#/components/schemas/HeldRiders'}), _r['why']
+def _wants(p, rider):
+    return p['status'] == 'running' and (p['audience'] == 'everyone' or rider in p.get('riders', []))
+def _replay(case):
+    ps = {p['id']: dict(p) for p in case['promotions']}
+    slot = dict(case['slots'])
+    st = case['step']
+    waiting = {}
+    if st['kind'] == 'start':
+        ps[st['promotion']]['status'] = 'running'
+        for r in ps[st['promotion']].get('riders', []):
+            if slot.get(r) is None: slot[r] = st['promotion']  # enrolled only when no other promotion holds him
+    else:
+        ps[st['promotion']]['status'] = 'ended'
+        for r in [r for r, h in slot.items() if h == st['promotion']]:
+            slot[r] = None
+            for p in sorted(ps.values(), key=lambda p: p['createdAt']):
+                if _wants(p, r):
+                    if p.get('maxRiders') is not None and sum(1 for h in slot.values() if h == p['id']) >= p['maxRiders']:
+                        waiting[r] = p['id']
+                    else:
+                        slot[r] = p['id']
+                    break
+    return slot, waiting
+for _case in _ov['cases']:
+    _slot, _wait = _replay(_case)
+    for _r, _h in _case['expect']['slot'].items():
+        assert _slot.get(_r) == _h, (_case['name'], _r, _slot.get(_r))
+    assert _wait == _case['expect'].get('waitingOn', {}), (_case['name'], _wait)
+    for _r, _h in _case['expect'].get('quoteDiscountFrom', {}).items():
+        assert _slot[_r] == _h, _case['name']
+    assert len(set(_slot.keys())) == len(_slot), 'never two open slots'
+assert {c['name'] for c in _ov['cases']} >= {'hold_second_started_but_not_applied', 'handover_on_admin_end', 'handover_skips_paused', 'handover_not_in_audience'}
 assert 'keeps the discount' in _c['promotions']['counting'] and 'never shows the full fare in between' in _c['promotions']['counting']
-print('verify_v0_18_213: one promotion per rider + discount kept before boarding ok')
-# Owner 2026-12-11 stricter reading: dates are not looked at; a new promotion only after the current one ENDED; group side noted.
-assert _O['datesNotLooked'] is True and 'DATES ARE NOT LOOKED AT' in _O['admin'] and 'has ENDED' in _O['rule'] and 'no enrolment ahead' in _O['slots']
-assert 'end that promotion first' in _O['admin'] and 'ridersHeldByAnotherPromotion' in _O['groupSide'] and 'also for a ride booked' in _O['quote']
-_pr = json.dumps(_c['promotions'])
-assert 'dates overlap' not in _pr and 'enrol him ahead' not in _pr and 'riders AND dates' not in _pr
-_ld = _ov['laterDates']
-assert _ld['attempt']['startsAt'] > _ld['held']['endsAt'] and _ld['held']['status'] != 'ended' and _ld['status'] == 409
-assert set(_ld['attempt']['riders']) & set(_ld['held']['riders']) and _ov['afterEnd']['heldStatus'] == 'ended' and _ov['afterEnd']['status'] == 200
-assert 'DATES ARE NOT LOOKED AT' in _P['/admin/promotions/{promotionId}/start']['post']['description']
-print('verify_v0_18_213: one promotion per rider, stricter reading ok')
-
-# Owner 2026-12-11 third answer: drafts may be saved, only the start is refused; the draft keeps its version.
-assert _O['draftsMaySave'] is True and _O['refusedOn'] == ['POST /admin/promotions/{promotionId}/start'] and 'the draft stays saved' in _O['admin']
-assert 'POST /admin/promotions/{promotionId}/start only' in _c['errors']['reason']
-assert _ld['draftSave']['status'] == 201 and _ld['attempt']['action'] == 'start' and _ld['afterRefusal'] == {'promotionStatus': 'draft', 'version': _ld['draftSave']['version']}
-assert _ov['afterEnd']['operation'].endswith('/start') and _ov['afterEnd']['promotionStatus'] == 'running'
-print('verify_v0_18_213: drafts may be saved, only start refused ok')
+print('verify_v0_18_213: one promotion per rider, final form (no refusal, handover, held-riders) ok')
