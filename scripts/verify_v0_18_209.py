@@ -101,3 +101,10 @@ md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.209 (pay-in-car Movera credit ledger' in md + open('CHANGELOG.md', encoding='utf-8').read()
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('verify_v0_18_209: movera credit, D4 wallet first, D6 weekly cap + pairs ok')
+# 2026-12-11: the map cars fixture (v0.18.208) uses obviously fake car keys, so secret scanners (gitleaks generic-api-key)
+# do not flag the synced contract copy in the apps.
+import re as _re
+_keys = [x['key'] for a in json.load(open('fixtures/map_cars.json'))['answers']['valid'] + [r['answer'] for r in json.load(open('fixtures/map_cars.json'))['answers']['rejected']] for x in a['items']]
+assert _keys and all(_re.fullmatch(r'car_demo_\d{3}', k) for k in _keys), _keys
+print('verify_v0_18_209: map cars fixture keys are fake ok')
+
