@@ -122,7 +122,8 @@ _CAP["description"] += " " + _VW + C["promotions"]["engine"]["adminFormText"] + 
 # Owner hard rule 2026-12-11: one promotion per rider per country (contract.json#promotions.onePerRider).
 _OPR = C["promotions"]["onePerRider"]
 _OPRD = _VW + _OPR["rule"] + " " + _OPR["admin"] + " " + _OPR["details"]
-for _p, _m in (("/admin/promotions", "post"), ("/admin/promotions/{promotionId}", "put"), ("/admin/promotions/{promotionId}/start", "post")):
-    PATHS[_p][_m]["description"] += " " + _OPRD
+PATHS["/admin/promotions/{promotionId}/start"]["post"]["description"] += " " + _OPRD
+for _p, _m in (("/admin/promotions", "post"), ("/admin/promotions/{promotionId}", "put")):
+    PATHS[_p][_m]["description"] += " " + _VW + "a draft enrols nobody and takes no slot, so this save is never refused because its riders are in another promotion; only the start is (contract.json#promotions.onePerRider)."
 S["AppliedDiscount"]["description"] += " " + _VW + _OPR["quote"]
 S["ActivePromotionAnswer"]["description"] += " " + _VW + _OPR["quote"]

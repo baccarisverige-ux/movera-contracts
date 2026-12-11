@@ -1184,7 +1184,7 @@
     }
   },
   "onePerRider": {
-    "note": "contract.json#promotions.onePerRider: the 409 promotion_overlap details, one block per other promotion; at most 20 rider lines per promotion. Dates are not looked at (owner 2026-12-11, stricter reading): laterDates is refused although the dates do not overlap; afterEnd starts.",
+    "note": "contract.json#promotions.onePerRider: the 409 promotion_overlap of POST /admin/promotions/{promotionId}/start (the only refused operation: drafts may always be saved), one details block per other promotion; at most 20 rider lines per promotion. Dates are not looked at (owner 2026-12-11): laterDates saves a draft for later, non-overlapping dates (201), its start is refused while prm_A runs (409, the draft stays at the same version), and afterEnd starts it once prm_A has ended (200).",
     "refusal": {
       "status": 409,
       "body": {
@@ -1248,7 +1248,7 @@
       }
     },
     "laterDates": {
-      "why": "prm_L starts 2027-01-10, after prm_A ends 2026-12-31; rdr_7 is held by prm_A (running), so prm_L is refused: dates are not looked at",
+      "why": "prm_L (dates 2027-01-10..31, after prm_A ends 2026-12-31) shares rdr_7 with running prm_A: the draft is saved, the start is refused, the draft keeps its version",
       "held": {
         "promotionId": "prm_A",
         "status": "running",
@@ -1266,7 +1266,8 @@
         "riders": [
           "rdr_7",
           "rdr_8"
-        ]
+        ],
+        "expectedVersion": 1
       },
       "status": 409,
       "body": {
@@ -1278,12 +1279,24 @@
           "riders:prm_A:1",
           "rider:prm_A:rdr_7"
         ]
+      },
+      "draftSave": {
+        "operation": "POST /admin/promotions",
+        "status": 201,
+        "promotionStatus": "draft",
+        "version": 1
+      },
+      "afterRefusal": {
+        "promotionStatus": "draft",
+        "version": 1
       }
     },
     "afterEnd": {
-      "why": "the same start once prm_A has ENDED: the slot is closed, prm_L starts",
+      "why": "the same start (expectedVersion 1) once prm_A has ENDED: the slot is closed, prm_L starts",
+      "operation": "POST /admin/promotions/{promotionId}/start",
       "heldStatus": "ended",
-      "status": 200
+      "status": 200,
+      "promotionStatus": "running"
     }
   }
 }

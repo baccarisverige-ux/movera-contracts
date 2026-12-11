@@ -201,8 +201,9 @@ print('verify_v0_18_213: commission rule ok')
 _O = _c['promotions']['onePerRider']
 assert 'NEVER be in two promotions' in _O['rule'] and 'promotion_rider_slots' in _O['slots'] and _O['maxRidersListed'] == 20
 assert 'promotion_overlap' in _c['promotions']['reasons'] and 'promotion_overlap' in _c['errors']['reason']
-for _p, _m in (('/admin/promotions', 'post'), ('/admin/promotions/{promotionId}', 'put'), ('/admin/promotions/{promotionId}/start', 'post')):
-    assert 'promotion_overlap' in _P[_p][_m]['description'] and '409' in _P[_p][_m]['responses'], (_p, _m)
+assert 'promotion_overlap' in _P['/admin/promotions/{promotionId}/start']['post']['description'] and '409' in _P['/admin/promotions/{promotionId}/start']['post']['responses']
+for _p, _m in (('/admin/promotions', 'post'), ('/admin/promotions/{promotionId}', 'put')):  # owner 2026-12-11 third answer: drafts may be saved
+    assert 'promotion_overlap' not in _P[_p][_m]['description'] and 'never refused' in _P[_p][_m]['description'], (_p, _m)
 assert 'promotion_overlap' not in _P['/admin/promotions/{promotionId}/pause']['post']['description']
 _DET = _re.compile(r'^(promotion:[A-Za-z0-9_-]+|name:[A-Za-z0-9_-]+:.+|riders:[A-Za-z0-9_-]+:(\d+|all)|rider:[A-Za-z0-9_-]+:[A-Za-z0-9_-]+)$')
 def _blocks(det):
@@ -235,6 +236,12 @@ assert 'dates overlap' not in _pr and 'enrol him ahead' not in _pr and 'riders A
 _ld = _ov['laterDates']
 assert _ld['attempt']['startsAt'] > _ld['held']['endsAt'] and _ld['held']['status'] != 'ended' and _ld['status'] == 409
 assert set(_ld['attempt']['riders']) & set(_ld['held']['riders']) and _ov['afterEnd']['heldStatus'] == 'ended' and _ov['afterEnd']['status'] == 200
-for _p, _m in (('/admin/promotions', 'post'), ('/admin/promotions/{promotionId}', 'put'), ('/admin/promotions/{promotionId}/start', 'post')):
-    assert 'DATES ARE NOT LOOKED AT' in _P[_p][_m]['description'], (_p, _m)
+assert 'DATES ARE NOT LOOKED AT' in _P['/admin/promotions/{promotionId}/start']['post']['description']
 print('verify_v0_18_213: one promotion per rider, stricter reading ok')
+
+# Owner 2026-12-11 third answer: drafts may be saved, only the start is refused; the draft keeps its version.
+assert _O['draftsMaySave'] is True and _O['refusedOn'] == ['POST /admin/promotions/{promotionId}/start'] and 'the draft stays saved' in _O['admin']
+assert 'POST /admin/promotions/{promotionId}/start only' in _c['errors']['reason']
+assert _ld['draftSave']['status'] == 201 and _ld['attempt']['action'] == 'start' and _ld['afterRefusal'] == {'promotionStatus': 'draft', 'version': _ld['draftSave']['version']}
+assert _ov['afterEnd']['operation'].endswith('/start') and _ov['afterEnd']['promotionStatus'] == 'running'
+print('verify_v0_18_213: drafts may be saved, only start refused ok')
