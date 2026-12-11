@@ -197,3 +197,33 @@ _cr = {q['name']: q for q in json.load(open('fixtures/promotions.json'))['quotes
 assert len(_cr) == 4 and _cr['commission_rule_small_fare_capped_at_commission']['expect']['appliedDiscount']['amountMinor'] == _cr['commission_rule_small_fare_capped_at_commission']['quote']['commissionMinor']
 assert _cr['commission_rule_no_commission_no_discount']['expect']['appliedDiscount'] is None
 print('verify_v0_18_213: commission rule ok')
+# Owner hard rule 2026-12-11: one promotion per rider per country; 409 promotion_overlap with details blocks.
+_O = _c['promotions']['onePerRider']
+assert 'NEVER be in two promotions' in _O['rule'] and 'promotion_rider_slots' in _O['slots'] and _O['maxRidersListed'] == 20
+assert 'promotion_overlap' in _c['promotions']['reasons'] and 'promotion_overlap' in _c['errors']['reason']
+for _p, _m in (('/admin/promotions', 'post'), ('/admin/promotions/{promotionId}', 'put'), ('/admin/promotions/{promotionId}/start', 'post')):
+    assert 'promotion_overlap' in _P[_p][_m]['description'] and '409' in _P[_p][_m]['responses'], (_p, _m)
+assert 'promotion_overlap' not in _P['/admin/promotions/{promotionId}/pause']['post']['description']
+_DET = _re.compile(r'^(promotion:[A-Za-z0-9_-]+|name:[A-Za-z0-9_-]+:.+|riders:[A-Za-z0-9_-]+:(\d+|all)|rider:[A-Za-z0-9_-]+:[A-Za-z0-9_-]+)$')
+def _blocks(det):
+    out, cur = [], None
+    for x in det:
+        assert _DET.match(x), x
+        kind, pid = x.split(':')[0], x.split(':')[1]
+        if kind == 'promotion': cur = {'id': pid, 'lines': [x]}; out.append(cur); continue
+        assert cur and pid == cur['id'], x
+        cur['lines'].append(x)
+    for b in out:
+        k = [l.split(':')[0] for l in b['lines']]
+        assert k[:3] == ['promotion', 'name', 'riders'] and set(k[3:]) <= {'rider'} and len(k) - 3 <= _O['maxRidersListed'], k
+        if b['lines'][2].endswith(':all'): assert len(k) == 3
+    return out
+_ov = json.load(open('fixtures/promotions.json'))['onePerRider']
+for _name in ('refusal', 'everyone', 'twoOthers'):
+    _r = _ov[_name]
+    assert _r['status'] == 409 and _r['body']['code'] == 'conflict' and _r['body']['reason'] == 'promotion_overlap'
+    _blocks(_r['body']['details'])
+assert _ov['refusal']['body']['details'] == ["promotion:prm_A", "name:prm_A:Alpha", "riders:prm_A:1", "rider:prm_A:rdr_7"]
+assert len(_blocks(_ov['twoOthers']['body']['details'])) == 2
+assert 'keeps the discount' in _c['promotions']['counting'] and 'never shows the full fare in between' in _c['promotions']['counting']
+print('verify_v0_18_213: one promotion per rider + discount kept before boarding ok')
