@@ -281,5 +281,8 @@ assert 'riderIds' not in _G['properties']['heldByPromotions']['items']['properti
 assert _P['/admin/rider-groups/{groupId}']['get']['responses']['200']['content']['application/json']['schema'] == {'$ref': '#/components/schemas/RiderGroupDetail'}
 assert _P['/admin/rider-groups']['get']['responses']['200']['content']['application/json']['schema'] == {'$ref': '#/components/schemas/RiderGroupList'}
 assert 'promotion_holds in state counted' in _RG['ruleKeys']['promotions_used']['source'] and 'rider_group_uses (active true)' in _RG['inUse']
-assert 'They\'ll join when {name} ends.' in _c['promotions']['onePerRider']['groupHeldByPromotions']['note']
+_GN = _c['promotions']['onePerRider']['groupHeldByPromotions']
+assert "They'll join when {name} ends." not in _GN['note'] and _GN['wording'] == {'many': 'warningText.many', 'one': 'warningText.one'}
+for _k in ('many', 'one'):  # the group line = the promotion warning with A = {name}
+    assert _O['warningText'][_k].replace('X riders', '{riders} riders').replace('promotion A', 'promotion {name}').replace('when A ends', 'when {name} ends').replace('rides on A', 'rides on {name}') in _GN['note'], _k
 print('verify_v0_18_213: rider groups hook (heldByPromotions, promotions_used, inUse) ok')
