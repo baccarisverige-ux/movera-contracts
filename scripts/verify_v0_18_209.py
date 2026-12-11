@@ -97,6 +97,65 @@ for t in _fx:
     cash = t['total'] - mc
     got = {'moveraCredit': mc, 'cashDue': cash, 'settlement': mc - t['commission'], 'driverEndsWith': cash + mc - t['commission'], 'moveraNetCommission': t['commission'] - mc}
     assert got == t['expect'] and got['moveraNetCommission'] >= 0 and got['driverEndsWith'] == t['total'] - t['commission'], t['name']
+# Owner 2026-12-11 (taximeter, Fable build order A): the full fare as a fixed price, the split rider + "faktura/kredit Movera".
+TX = M['taximeter']
+assert 'FULL fare goes in the taximeter as a fixed price' in TX['owner'] and 'Never use the taximeter' in TX['owner']
+assert c['configDefaults']['moveraCredit']['taximeterLine'] == {'enabled': False}, 'taximeter line ships OFF'
+assert 'taximeter_needs_credit' in TX['setting']['needsCredit'] and 'taximeter_needs_credit' in c['errors']['reason']
+assert 'driver view only' in TX['field'] and 'byte-identical' in TX['setting']['off']
+assert TX['invariant'].startswith('collectFromRider + moveraPart + walletPart = fixedPrice')
+TT = TX['texts']
+assert TT['taximeterFixed']['sv'] == 'Taxameter: {fare} (fast pris)' and TT['collectFromRider']['sv'] == 'Ta betalt av resenären: {cash}'
+assert TT['moveraPart']['sv'] == 'Faktura/kredit Movera: {credit}' and TT['neverDiscountButton']['sv'] == 'Använd aldrig taxameterns rabattknapp.'
+assert TT['rekey']['sv'] == 'Priset har ändrats. Nytt fast pris i taxametern: {fare}.' and TT['lockedAtStart']['sv'] == 'Beloppet låses när resan startar.'
+for k, v in TT.items():
+    assert set(v) == {'sv', 'en', 'fr'}, k
+    for ph in ('{fare}', '{cash}', '{credit}'):
+        assert len({ph in x for x in v.values()}) == 1, (k, ph)
+tm = S['Taximeter']
+assert tm['required'] == ['fixedPrice', 'collectFromRider', 'moveraPart', 'final'] and tm['additionalProperties'] is False
+assert S['TripProjection']['properties']['taximeter']['allOf'] == [{'$ref': '#/components/schemas/Taximeter'}]
+assert S['CompletePreview']['properties']['taximeter']['allOf'] == [{'$ref': '#/components/schemas/Taximeter'}]
+tl = CR['properties']['taximeterLine']
+assert tl['required'] == ['enabled'] and tl['additionalProperties'] is False and tl['properties']['enabled']['default'] is False
+def taximeter(t):
+    if not t['settingOn']: return None
+    if t['boarded']:
+        if not t['storedCredit']: return None
+        mp = max(0, min(t['storedCredit'], t['total'] - t['wallet']))
+    else:
+        if t['discount'] <= 0: return None
+        mp = max(0, min(t['discount'], t['commission'], t['total'] - t['wallet']))
+    return {'fixedPrice': t['total'], 'collectFromRider': t['total'] - t['wallet'] - mp, 'moveraPart': mp, 'final': t['boarded']}
+_tx = fx['taximeter']
+assert {'before_boarding_expected', 'after_boarding_final', 'wallet_first', 'weekly_cap_lowered', 'route_change_new_fare', 'setting_off_absent'} <= {t['name'] for t in _tx}
+for t in _tx:
+    got = taximeter(t)
+    assert got == t['expect'], (t['name'], got)
+    assert got is None or (got['collectFromRider'] + got['moveraPart'] + min(t['wallet'], t['total']) == got['fixedPrice'] and got['collectFromRider'] >= 0), t['name']
+# Owner 2026-12-11 (receipt number): per country and year, at every paid end, never reused, gap-free.
+import re
+RN = M['receiptNumber']
+assert 'gap-free' in RN['owner'] and 'every trip' in RN['owner'] and 'no gap' in RN['gapFree']
+pat = re.compile(RN['pattern'])
+assert all(pat.fullmatch(x) for x in fx['receiptNumber']['valid']) and not any(pat.fullmatch(x) for x in fx['receiptNumber']['invalid'])
+for k in ('Receipt', 'TripFinish', 'PayoutMoveraPart'):
+    assert S[k]['properties']['receiptNumber']['pattern'] == RN['pattern'] and 'receiptNumber' not in S[k].get('required', []), k
+for sq in fx['receiptNumber']['sequence']:
+    n, got = 0, {}
+    for t in sq['paidEnds']:
+        if t in sq['rolledBack']: continue
+        n += 1; got[t] = f"{sq['country']}-{sq['year']}-{n:06d}"
+    assert got == sq['expect'], sq
+# Payout.moveraParts: one row per movera_credit entry, signed, sums to the movera_credit line; driver and admin views.
+pp = fx['payoutParts']
+line = next(l['amountMinor'] for l in pp['lines'] if l['code'] == 'movera_credit')
+assert sum(r['amount']['amountMinor'] for r in pp['moveraParts']) == line and any(r['amount']['amountMinor'] < 0 for r in pp['moveraParts'])
+assert [r['endedAt'] for r in pp['moveraParts']] == sorted(r['endedAt'] for r in pp['moveraParts'])
+assert S['Payout']['properties']['moveraParts']['items'] == {'$ref': '#/components/schemas/PayoutMoveraPart'}
+assert S['PayoutMoveraPart']['required'] == ['tripId', 'endedAt', 'amount'] and S['PayoutMoveraPart']['additionalProperties'] is False
+assert 'GET /driver/payouts' in M['payoutParts']['rule'] and 'formula guard' in M['payoutParts']['csv']
+print('verify_v0_18_209: taximeter line, receipt number, payout Movera parts ok')
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.209 (pay-in-car Movera credit ledger' in md + open('CHANGELOG.md', encoding='utf-8').read()
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
