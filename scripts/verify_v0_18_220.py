@@ -12,7 +12,7 @@ assert R == {'silentExcludeSeconds': {'min': 20, 'max': 120, 'default': 35}, 'si
 assert c['configDefaults']['silentExcludeSeconds'] == 35 and c['configDefaults']['silentPushSeconds'] == 75
 assert c['configDefaults']['noFixMinutesBeforeOffline'] == 5, 'the offline rule is unchanged'
 assert W['pushDeepLink'] == c['driverHome']['setOffline']['deepLink'], 'the existing deep link'
-for k in ('note', 'silent', 'exclude', 'push', 'settings', 'offline', 'oldApps', 'unchanged', 'admin', 'driverApp', 'riderApp'):
+for k in ('note', 'silent', 'exclude', 'liveMap', 'push', 'settings', 'offline', 'oldApps', 'unchanged', 'admin', 'driverApp', 'riderApp'):
     assert isinstance(W[k], str) and W[k], k
 for part in ('title', 'body'):
     assert set(W['pushText'][part]) == {'sv', 'fr', 'en'} and all(W['pushText'][part].values()), part
@@ -44,6 +44,8 @@ for k, r in R.items():
     assert k not in AO.get('required', []), k
 assert 'noFixMinutes' in AO['properties']
 assert 'silentExcludeSeconds' in spec['paths']['/rider/nearby-vehicles']['get']['description']
+assert 'silentExcludeSeconds' in spec['components']['schemas']['LiveDriver']['properties']['stale']['description'], 'the live map stale flag follows the setting'
+assert 'stale flag' not in W['unchanged']
 sample = json.load(open('fixtures/config/driver_app_config.json'))
 assert 'silentExcludeSeconds' not in sample['offers']['autoOffline'], 'the sample document is unchanged (missing = the defaults)'
 

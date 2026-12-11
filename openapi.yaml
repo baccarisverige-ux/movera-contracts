@@ -35651,7 +35651,11 @@ components:
           $ref: '#/components/schemas/Timestamp'
         stale:
           type: boolean
-          description: No fix for more than staleAfterSeconds (120 s).
+          description: 'No fix for more than staleAfterSeconds (120 s). v0.18.220 (contract.json#silentWhileOnline): GET /admin/live/drivers:
+            LiveDriver.stale is true exactly when the driver is silent (or has no position), by the same silentExcludeSeconds
+            of his zone, so the admin live map never shows a driver as live who is left out of offers (owner, after the first
+            draft). It was: no position received for liveDrivers.staleAfterSeconds (120). LiveDriverList.staleAfterSeconds
+            stays in the answer as the longest value (120); the flag, not that number, is what the map reads.'
         activeTripId:
           $ref: '#/components/schemas/Id'
         tripStatus:
