@@ -125,14 +125,19 @@ def taximeter(t):
         mp = max(0, min(t['storedCredit'] or 0, t['total'] - t['wallet']))
     else:
         mp = max(0, min(t['discount'], t['commission'], t['total'] - t['wallet']))
-    return {'fixedPrice': t['total'], 'collectFromRider': t['total'] - t['wallet'] - mp, 'moveraPart': mp, 'final': t['boarded']}
+    fee = t.get('earlierFee', 0)
+    cash = t['total'] - t['wallet'] - mp
+    fee_cash = min(fee, cash)
+    out = {'fixedPrice': t['total'] - fee, 'collectFromRider': cash - fee_cash, 'moveraPart': mp, 'final': t['boarded']}
+    return {**out, 'earlierFee': fee_cash} if fee_cash > 0 else out
 _tx = fx['taximeter']
 assert {'before_boarding_expected', 'after_boarding_final', 'wallet_first', 'weekly_cap_lowered', 'route_change_new_fare', 'setting_off_absent', 'weekly_cap_left_zero_stays_full_collect', 'discount_removed_at_boarding_stays_full_collect'} <= {t['name'] for t in _tx}
+assert 'earlierFee' in S['Taximeter']['properties'] and '{fee}' in TT['earlierFee']['sv'] and 'NOT part of the taximeter' in TX['earlierFee'] and 'waiting charged at boarding' in TX['routeChange']
 assert 'Once shown it stays to the end' in TX['field'] and TT['noMoveraPart']['sv'] == 'Ingen Movera-del på den här resan.' and 'keyedPrice' in S['Taximeter']['properties'] and 'keyedPrice' in TX['routeChange']
 for t in _tx:
     got = taximeter(t)
     assert got == t['expect'], (t['name'], got)
-    assert got is None or (got['collectFromRider'] + got['moveraPart'] + min(t['wallet'], t['total']) == got['fixedPrice'] and got['collectFromRider'] >= 0), t['name']
+    assert got is None or (got['collectFromRider'] + got.get('earlierFee', 0) + got['moveraPart'] + min(t['wallet'], t['total']) == got['fixedPrice'] + t.get('earlierFee', 0) and got['collectFromRider'] >= 0), t['name']
 # Owner 2026-12-11 (receipt number): per country and year, at every paid end, never reused, gap-free.
 import re
 RN = M['receiptNumber']
