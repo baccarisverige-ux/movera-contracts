@@ -219,7 +219,7 @@ def _blocks(det):
         if b['lines'][2].endswith(':all'): assert len(k) == 3
     return out
 _ov = json.load(open('fixtures/promotions.json'))['onePerRider']
-for _name in ('refusal', 'everyone', 'twoOthers'):
+for _name in ('refusal', 'everyone', 'twoOthers', 'laterDates'):
     _r = _ov[_name]
     assert _r['status'] == 409 and _r['body']['code'] == 'conflict' and _r['body']['reason'] == 'promotion_overlap'
     _blocks(_r['body']['details'])
@@ -227,3 +227,14 @@ assert _ov['refusal']['body']['details'] == ["promotion:prm_A", "name:prm_A:Alph
 assert len(_blocks(_ov['twoOthers']['body']['details'])) == 2
 assert 'keeps the discount' in _c['promotions']['counting'] and 'never shows the full fare in between' in _c['promotions']['counting']
 print('verify_v0_18_213: one promotion per rider + discount kept before boarding ok')
+# Owner 2026-12-11 stricter reading: dates are not looked at; a new promotion only after the current one ENDED; group side noted.
+assert _O['datesNotLooked'] is True and 'DATES ARE NOT LOOKED AT' in _O['admin'] and 'has ENDED' in _O['rule'] and 'no enrolment ahead' in _O['slots']
+assert 'end that promotion first' in _O['admin'] and 'ridersHeldByAnotherPromotion' in _O['groupSide'] and 'also for a ride booked' in _O['quote']
+_pr = json.dumps(_c['promotions'])
+assert 'dates overlap' not in _pr and 'enrol him ahead' not in _pr and 'riders AND dates' not in _pr
+_ld = _ov['laterDates']
+assert _ld['attempt']['startsAt'] > _ld['held']['endsAt'] and _ld['held']['status'] != 'ended' and _ld['status'] == 409
+assert set(_ld['attempt']['riders']) & set(_ld['held']['riders']) and _ov['afterEnd']['heldStatus'] == 'ended' and _ov['afterEnd']['status'] == 200
+for _p, _m in (('/admin/promotions', 'post'), ('/admin/promotions/{promotionId}', 'put'), ('/admin/promotions/{promotionId}/start', 'post')):
+    assert 'DATES ARE NOT LOOKED AT' in _P[_p][_m]['description'], (_p, _m)
+print('verify_v0_18_213: one promotion per rider, stricter reading ok')
