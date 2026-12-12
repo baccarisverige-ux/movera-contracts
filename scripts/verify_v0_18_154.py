@@ -30,7 +30,7 @@ d = c['configDefaults']['appUpdate']
 assert d['minVersion'] == {'android': None, 'ios': None} and d['storeUrls'] == {'android': None, 'ios': None}, 'default off'
 kk = c['configDocs']['keptKeys']
 assert kk['rider_app_config'] == ['appUpdate.minVersion', 'appUpdate.storeUrls'], 'rider kept keys'
-assert kk['driver_app_config'] == ['realtime.oneStream', 'realtime.oneStreamFallback', 'appUpdate.minVersion', 'appUpdate.storeUrls'], 'driver kept keys (realtime.oneStreamFallback: v0.18.150, launch restack)'
+assert kk['driver_app_config'][:4] == ['realtime.oneStream', 'realtime.oneStreamFallback', 'appUpdate.minVersion', 'appUpdate.storeUrls'], 'driver kept keys (realtime.oneStreamFallback: v0.18.150, launch restack)'  # v0.18.220: the two silence settings are appended after them
 assert kk['appUpdateNote'].startswith('v0.18.154 ('), 'kept keys note'
 assert c['errors']['codes'][-1] == 'upgrade_required' and c['errors']['codes'].count('upgrade_required') == 1, 'error code'
 assert 'HTTP 426' in c['errors']['upgradeRequired'], 'error code status'
