@@ -1,11 +1,11 @@
-# Movera API v0.18.213 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.218 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.213
+  version: 0.18.218
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.213 in this folder; this file must agree with them.
+    v0.18.218 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.213
+  version: 0.18.218
   source: contract.json
 paths:
   /auth/otp/request:
@@ -1562,7 +1562,13 @@ paths:
         answer 200 with items [] and the same shape. The app draws no car and asks again after refreshSeconds. lat / lng missing,
         not a number, out of range: 400 as today. Cache-Control: private, no-store on every answer of GET /rider/nearby-vehicles.
         Until a zone has its road file, its cars are shown with the plain blur and without heading (the phone''s heading is
-        no longer sent). The app keeps the car''s last rotation, or none.'
+        no longer sent). The app keeps the car''s last rotation, or none. v0.18.218 (contract.json#staleFix): A stored driver
+        position counts for every decision that depends on WHERE the driver is when (a) it was measured in the last freshSeconds
+        (300; unchanged), OR (b) all of: it was sent with resentAt, its moving is not true, the server received it in the
+        last receivedWithinSeconds (120 = liveDrivers.staleAfterSeconds), and it was measured in the last staleFixMaxMinutes
+        of the country. The distance and the pickup time are worked out from that last known point. A position whose moving
+        is true never uses (b): a driver who was driving when the phone stopped giving positions keeps the 300 s rule (the
+        car is no longer where the position says).'
       tags:
       - Rider · Booking
       x-actor:
@@ -2891,7 +2897,14 @@ paths:
         as standing time for long_stop, unless the fix said the car was moving (onTrip.rideCheck.detection.long_stop). The
         Idempotency-Key header is checked as on every mutation (missing or not 16-128 characters: 400) but is never stored:
         a repeat with the same key runs again; it is never replayed and never 409, also with another body. A resent batch
-        is safe: a fix that is not new writes no location event and the trip trace keeps one row per fix time.'
+        is safe: a fix that is not new writes no location event and the trip trace keeps one row per fix time. v0.18.218 (contract.json#staleFix):
+        POST /driver/location: a fix with resentAt and moving not true is stored while measuredAt is at most max(10, staleFixMaxMinutes)
+        minutes old (without resentAt: 10 minutes, unchanged); older is not stored (it does not count in accepted), so the
+        driver is then set offline by the unchanged no-position rule (configDefaults.noFixMinutesBeforeOffline). resentAt
+        is used only when it is not before measuredAt, not more than resentAheadSeconds after the server''s time and not more
+        than resentMaxAgeSeconds before it; otherwise the fix is handled as if it had no resentAt (never refused for that).
+        A newer measured position replaces the stored one and clears the mark. A driver app that does not send resentAt behaves
+        exactly as before: only (a) applies, and a position measured more than 10 minutes ago is not stored.'
       tags:
       - Driver · Session
       x-actor:
@@ -11684,7 +11697,10 @@ paths:
         ''Could not load, retrying'' (sv ''Kunde inte laddas, försöker igen'', fr ''Chargement impossible, nouvel essai''),
         never 0. Calls for the country the admin left are cancelled when the country changes. v0.17.2 (contract.json#adminListFilters):
         zoneId, zoneIds and country narrow the list inside those zones; an unknown query key → 400 invalid_request (reason
-        unknown_filter).'
+        unknown_filter). v0.18.218 (contract.json#staleFix): GET /admin/live/drivers: LiveDriver.positionAgeSeconds (the server''s
+        time minus location.measuredAt, whole seconds, with every position) and LiveDriver.oldPosition (true when that is
+        more than freshSeconds). The live map shows ''Old position · measured X min ago'' on such a driver. location.resentAt
+        is present when the stored position was a re-send.'
       tags:
       - Admin · Dispatch
       x-actor:
@@ -26971,6 +26987,18 @@ components:
             for hysteresisSeconds. Drives the offer limits while driving.'
         measuredAt:
           $ref: '#/components/schemas/Timestamp'
+        resentAt:
+          type: string
+          format: date-time
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,9})?Z$
+          examples:
+          - '2026-12-11T10:15:00Z'
+          description: 'v0.18.218 (contract.json#staleFix): GeoFix.resentAt (optional timestamp, driver location only): the
+            phone''s clock when it sent a position again because the phone gave no newer one. measuredAt stays the real GPS
+            time of that position and never changes; lat, lng, accuracy, heading, speedMps and moving are sent as they were
+            measured. A newly measured position is sent without resentAt. When the phone gives no newer position at the regular
+            send, send the last one unchanged with resentAt = now (the phone''s clock, UTC). Never change measuredAt. Stop
+            adding resentAt as soon as a newly measured position is sent. Nothing is shown to the driver; no new text.'
     TripStatus:
       type: string
       enum:
@@ -32851,6 +32879,22 @@ components:
           additionalProperties: false
         mapCars:
           $ref: '#/components/schemas/MapCarsSettings'
+        staleFixMaxMinutes:
+          type: integer
+          minimum: 5
+          maximum: 60
+          description: 'v0.18.218 (contract.json#staleFix): CountryRules.staleFixMaxMinutes (optional whole number, 5 to 60,
+            default 20; country standard, standard-<CC>): how long a re-sent position of a car that stands still counts. Missing
+            or out of range reads as 20. The country is the driver''s own (Driver.country); a driver without one uses the
+            default 20. A value outside 5 to 60 is refused at save: 400 invalid_request, reason invalid_document. A lower
+            value takes effect with each driver''s next send (at most about receivedWithinSeconds later). A stored driver
+            position counts for every decision that depends on WHERE the driver is when (a) it was measured in the last freshSeconds
+            (300; unchanged), OR (b) all of: it was sent with resentAt, its moving is not true, the server received it in
+            the last receivedWithinSeconds (120 = liveDrivers.staleAfterSeconds), and it was measured in the last staleFixMaxMinutes
+            of the country. The distance and the pickup time are worked out from that last known point. A position whose moving
+            is true never uses (b): a driver who was driving when the phone stopped giving positions keeps the 300 s rule
+            (the car is no longer where the position says).'
+          default: 20
         moveraCredit:
           type: object
           description: 'v0.18.209 (contract.json#moveraCredit): settings key money.moveraCredit.enabled. CountryRules.moveraCredit.enabled
@@ -37462,6 +37506,18 @@ components:
           description: 'v0.18.65 §86: on a trip with next-trip offers stopped. No setting (the on-trip offer rules stay CountryRules.onTripOffers
             and DispatchDocument.bookedNext). The admin driver view and the live drivers list carry nextTripsOff; Admin ›
             Live shows an on-trip driver with it as ''Next trips off'' (sv ''Nästa resor av'', fr ''Courses suivantes désactivées'').'
+        positionAgeSeconds:
+          type: integer
+          minimum: 0
+          description: 'v0.18.218 (contract.json#staleFix): The server''s time minus location.measuredAt, whole seconds; present
+            with location.'
+        oldPosition:
+          type: boolean
+          description: 'v0.18.218 (contract.json#staleFix): true when positionAgeSeconds is more than 300: the map shows ''Old
+            position · measured X min ago''. GET /admin/live/drivers: LiveDriver.positionAgeSeconds (the server''s time minus
+            location.measuredAt, whole seconds, with every position) and LiveDriver.oldPosition (true when that is more than
+            freshSeconds). The live map shows ''Old position · measured X min ago'' on such a driver. location.resentAt is
+            present when the stored position was a re-send.'
     ZoneRidersOnline:
       type: object
       description: 'v0.18.4 (G3-R4): G3-R4 (owner ''Real numbers only''): riders online per zone = distinct riders who in
@@ -37935,11 +37991,13 @@ components:
             (contract.json#promotions.wiring). v0.18.210 reasons (contract.json#riderGroups.errors): filter_not_allowed, invalid_group_rule,
             group_too_broad (400), group_not_found (404), built_in_group, group_in_use, group_archived (409), preview_rate_limited
             (429). v0.18.209 reason: taximeter_needs_credit (400 invalid_request, CountryRules.moveraCredit.taximeterLine.enabled
-            true while moveraCredit.enabled is not true, contract.json#moveraCredit.taximeter.setting). v0.18.109 reason:
-            fleet_other_country (409 conflict, the driver''s country is not the fleet''s; contract.json#driverOnboarding.fleetInvitations.oneCountry).
-            v0.18.174 (contract.json#priceChangeAsk): price_changed_ask (409 conflict, POST /trips and POST /trips/{tripId}/reschedule
-            with agreedQuoteId): 409 conflict: the fresh price is higher than the agreed one and the rider has not accepted
-            it; ask with the fresh quote''s price, then send again with priceAccepted true.'
+            true while moveraCredit.enabled is not true, contract.json#moveraCredit.taximeter.setting). v0.18.218: CountryRules.staleFixMaxMinutes
+            outside 5 to 60 or not a whole number is invalid_document (400 invalid_request, contract.json#staleFix.setting);
+            no new reason. v0.18.109 reason: fleet_other_country (409 conflict, the driver''s country is not the fleet''s;
+            contract.json#driverOnboarding.fleetInvitations.oneCountry). v0.18.174 (contract.json#priceChangeAsk): price_changed_ask
+            (409 conflict, POST /trips and POST /trips/{tripId}/reschedule with agreedQuoteId): 409 conflict: the fresh price
+            is higher than the agreed one and the rider has not accepted it; ask with the fresh quote''s price, then send
+            again with priceAccepted true.'
         details:
           type: array
           items:
