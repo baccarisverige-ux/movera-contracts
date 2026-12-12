@@ -216,7 +216,7 @@ assert mc['in'] == 'header' and mc['name'] == 'X-Movera-Client' and mc['required
 
 # Owner 2026-12-05 answers: bulk / all need their own permission; single sends stay on support.reply.
 AP = c['adminPermissions']
-assert 'drivers.broadcast' in AP['values'] and 'drivers.broadcast' in AP['groups']['act'] and len(AP['values']) == 35
+assert 'drivers.broadcast' in AP['values'] and 'drivers.broadcast' in AP['groups']['act'] and len(AP['values']) >= 35  # v0.18.213: later versions may add permissions (riders.promotions.start / .look)
 assert ms['permission'] == 'support.reply' and ms['bulkPermission'] == 'drivers.broadcast'
 assert P['/admin/drivers/messages']['post']['x-permission'] == 'drivers.broadcast'
 assert P['/admin/drivers/messages/{sendId}']['get']['x-permission'] == 'drivers.broadcast'
