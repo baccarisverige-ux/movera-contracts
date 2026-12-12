@@ -69,7 +69,7 @@ p = S['TripProjection']['properties']['guestName']
 def okname(v): return isinstance(v, str) and p['minLength'] <= len(v) <= p['maxLength']
 assert okname('Ali Omar') and not okname('')
 md = open('CONTRACT.md', encoding='utf-8').read()
-assert md.startswith('# Movera shared contract v' + c['version']) and 'v0.18.205 (guest booking' in md + open('CHANGELOG.md', encoding='utf-8').read()
+assert md.startswith('# Movera shared contract v' + c['version']) and 'v0.18.205 (guest booking' in md + open('CHANGELOG.md', encoding='utf-8').read()  # v0.18.213: the v0.18.205 note moved to CHANGELOG.md
 print('verify_v0_18_205: guest booking ok')
 # Fable review of #240: DriverReservation.guestName only once accepted, as riderFirstName.
 RG = G['reservationGate']
