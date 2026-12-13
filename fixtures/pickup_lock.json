@@ -1,0 +1,443 @@
+{
+  "note": "v0.18.222 (contract.json#pickupLock): POST /quotes with lockFromQuoteId. root = the quote the rider first saw (pickup, zone, airport membership, money, expiry, the radius of its pricing document). Each case: the request (the new pickup, the zone and airport membership the server finds for it, the time, the fresh price the server would give) and whether the economy quote is locked. Locked: the root's total and expiresAt, no routePolyline, priceLock.meters = the haversine distance (R = 6371008.8 m) from the ROOT's pickup. Not locked: priced as today (freshTotalMinor), never an error. scripts/verify_v0_18_222.py replays them.",
+  "root": {
+    "quoteId": "q_root",
+    "riderId": "rdr_1",
+    "categoryId": "economy",
+    "kind": "now",
+    "scheduledAt": null,
+    "pickup": {
+      "lat": 59.33,
+      "lng": 18.06
+    },
+    "dropoff": {
+      "lat": 59.35,
+      "lng": 18.08
+    },
+    "stops": [],
+    "fixedRouteId": null,
+    "zoneId": "z_sthlm",
+    "pickupInAirportZone": false,
+    "used": false,
+    "expiresAt": "2026-12-13T10:05:00Z",
+    "pricingPickupLockMeters": 300,
+    "total": {
+      "amountMinor": 24500,
+      "currency": "SEK"
+    },
+    "tripSeconds": 900,
+    "tripMeters": 5200,
+    "routeSource": "google"
+  },
+  "cases": [
+    {
+      "name": "within_150m_same_area",
+      "request": {
+        "pickup": {
+          "lat": 59.331349,
+          "lng": 18.06
+        },
+        "dropoff": {
+          "lat": 59.35,
+          "lng": 18.08
+        },
+        "stops": [],
+        "kind": "now",
+        "categoryIds": [
+          "economy"
+        ],
+        "lockFromQuoteId": "q_root",
+        "riderId": "rdr_1",
+        "at": "2026-12-13T10:02:00Z",
+        "zoneId": "z_sthlm",
+        "zoneOpen": true,
+        "pickupInAirportZone": false,
+        "freshTotalMinor": 25100
+      },
+      "expect": {
+        "locked": true,
+        "meters": 150,
+        "totalMinor": 24500,
+        "expiresAt": "2026-12-13T10:05:00Z",
+        "routePolyline": false,
+        "tripSeconds": 900
+      }
+    },
+    {
+      "name": "exactly_same_pin",
+      "request": {
+        "pickup": {
+          "lat": 59.33,
+          "lng": 18.06
+        },
+        "dropoff": {
+          "lat": 59.35,
+          "lng": 18.08
+        },
+        "stops": [],
+        "kind": "now",
+        "categoryIds": [
+          "economy"
+        ],
+        "lockFromQuoteId": "q_root",
+        "riderId": "rdr_1",
+        "at": "2026-12-13T10:02:00Z",
+        "zoneId": "z_sthlm",
+        "zoneOpen": true,
+        "pickupInAirportZone": false,
+        "freshTotalMinor": 25100
+      },
+      "expect": {
+        "locked": true,
+        "meters": 0,
+        "totalMinor": 24500,
+        "expiresAt": "2026-12-13T10:05:00Z",
+        "routePolyline": false,
+        "tripSeconds": 900
+      }
+    },
+    {
+      "name": "lower_fresh_price_keeps_root",
+      "request": {
+        "pickup": {
+          "lat": 59.330899,
+          "lng": 18.06
+        },
+        "dropoff": {
+          "lat": 59.35,
+          "lng": 18.08
+        },
+        "stops": [],
+        "kind": "now",
+        "categoryIds": [
+          "economy"
+        ],
+        "lockFromQuoteId": "q_root",
+        "riderId": "rdr_1",
+        "at": "2026-12-13T10:02:00Z",
+        "zoneId": "z_sthlm",
+        "zoneOpen": true,
+        "pickupInAirportZone": false,
+        "freshTotalMinor": 23900
+      },
+      "expect": {
+        "locked": true,
+        "meters": 100,
+        "totalMinor": 24500,
+        "expiresAt": "2026-12-13T10:05:00Z",
+        "routePolyline": false,
+        "tripSeconds": 900
+      }
+    },
+    {
+      "name": "beyond_radius_320m",
+      "request": {
+        "pickup": {
+          "lat": 59.332878,
+          "lng": 18.06
+        },
+        "dropoff": {
+          "lat": 59.35,
+          "lng": 18.08
+        },
+        "stops": [],
+        "kind": "now",
+        "categoryIds": [
+          "economy"
+        ],
+        "lockFromQuoteId": "q_root",
+        "riderId": "rdr_1",
+        "at": "2026-12-13T10:02:00Z",
+        "zoneId": "z_sthlm",
+        "zoneOpen": true,
+        "pickupInAirportZone": false,
+        "freshTotalMinor": 25100
+      },
+      "expect": {
+        "locked": false,
+        "why": "distance",
+        "totalMinor": 25100
+      }
+    },
+    {
+      "name": "other_zone_at_120m",
+      "request": {
+        "pickup": {
+          "lat": 59.331079,
+          "lng": 18.06
+        },
+        "dropoff": {
+          "lat": 59.35,
+          "lng": 18.08
+        },
+        "stops": [],
+        "kind": "now",
+        "categoryIds": [
+          "economy"
+        ],
+        "lockFromQuoteId": "q_root",
+        "riderId": "rdr_1",
+        "at": "2026-12-13T10:02:00Z",
+        "zoneId": "z_solna",
+        "zoneOpen": true,
+        "pickupInAirportZone": false,
+        "freshTotalMinor": 25100
+      },
+      "expect": {
+        "locked": false,
+        "why": "zone",
+        "totalMinor": 25100
+      }
+    },
+    {
+      "name": "zone_closed",
+      "request": {
+        "pickup": {
+          "lat": 59.331079,
+          "lng": 18.06
+        },
+        "dropoff": {
+          "lat": 59.35,
+          "lng": 18.08
+        },
+        "stops": [],
+        "kind": "now",
+        "categoryIds": [
+          "economy"
+        ],
+        "lockFromQuoteId": "q_root",
+        "riderId": "rdr_1",
+        "at": "2026-12-13T10:02:00Z",
+        "zoneId": "z_sthlm",
+        "zoneOpen": false,
+        "pickupInAirportZone": false,
+        "freshTotalMinor": 25100
+      },
+      "expect": {
+        "locked": false,
+        "why": "zone",
+        "today": "403 forbidden reason service_not_available (zones.notHere), as for any quote whose pickup lies in no open zone"
+      }
+    },
+    {
+      "name": "into_airport_zone_at_200m",
+      "request": {
+        "pickup": {
+          "lat": 59.331799,
+          "lng": 18.06
+        },
+        "dropoff": {
+          "lat": 59.35,
+          "lng": 18.08
+        },
+        "stops": [],
+        "kind": "now",
+        "categoryIds": [
+          "economy"
+        ],
+        "lockFromQuoteId": "q_root",
+        "riderId": "rdr_1",
+        "at": "2026-12-13T10:02:00Z",
+        "zoneId": "z_sthlm",
+        "zoneOpen": true,
+        "pickupInAirportZone": true,
+        "freshTotalMinor": 25100
+      },
+      "expect": {
+        "locked": false,
+        "why": "airport",
+        "totalMinor": 25100
+      }
+    },
+    {
+      "name": "root_expired",
+      "request": {
+        "pickup": {
+          "lat": 59.33045,
+          "lng": 18.06
+        },
+        "dropoff": {
+          "lat": 59.35,
+          "lng": 18.08
+        },
+        "stops": [],
+        "kind": "now",
+        "categoryIds": [
+          "economy"
+        ],
+        "lockFromQuoteId": "q_root",
+        "riderId": "rdr_1",
+        "at": "2026-12-13T10:05:00Z",
+        "zoneId": "z_sthlm",
+        "zoneOpen": true,
+        "pickupInAirportZone": false,
+        "freshTotalMinor": 25100
+      },
+      "expect": {
+        "locked": false,
+        "why": "root",
+        "totalMinor": 25100
+      }
+    },
+    {
+      "name": "root_used",
+      "request": {
+        "pickup": {
+          "lat": 59.33045,
+          "lng": 18.06
+        },
+        "dropoff": {
+          "lat": 59.35,
+          "lng": 18.08
+        },
+        "stops": [],
+        "kind": "now",
+        "categoryIds": [
+          "economy"
+        ],
+        "lockFromQuoteId": "q_root",
+        "riderId": "rdr_1",
+        "at": "2026-12-13T10:02:00Z",
+        "zoneId": "z_sthlm",
+        "zoneOpen": true,
+        "pickupInAirportZone": false,
+        "freshTotalMinor": 25100
+      },
+      "expect": {
+        "locked": false,
+        "why": "root",
+        "totalMinor": 25100
+      },
+      "rootUsed": true
+    },
+    {
+      "name": "other_riders_root",
+      "request": {
+        "pickup": {
+          "lat": 59.33045,
+          "lng": 18.06
+        },
+        "dropoff": {
+          "lat": 59.35,
+          "lng": 18.08
+        },
+        "stops": [],
+        "kind": "now",
+        "categoryIds": [
+          "economy"
+        ],
+        "lockFromQuoteId": "q_root",
+        "riderId": "rdr_2",
+        "at": "2026-12-13T10:02:00Z",
+        "zoneId": "z_sthlm",
+        "zoneOpen": true,
+        "pickupInAirportZone": false,
+        "freshTotalMinor": 25100
+      },
+      "expect": {
+        "locked": false,
+        "why": "root",
+        "totalMinor": 25100
+      }
+    },
+    {
+      "name": "dropoff_changed",
+      "request": {
+        "pickup": {
+          "lat": 59.33045,
+          "lng": 18.06
+        },
+        "dropoff": {
+          "lat": 59.36,
+          "lng": 18.08
+        },
+        "stops": [],
+        "kind": "now",
+        "categoryIds": [
+          "economy"
+        ],
+        "lockFromQuoteId": "q_root",
+        "riderId": "rdr_1",
+        "at": "2026-12-13T10:02:00Z",
+        "zoneId": "z_sthlm",
+        "zoneOpen": true,
+        "pickupInAirportZone": false,
+        "freshTotalMinor": 25100
+      },
+      "expect": {
+        "locked": false,
+        "why": "route",
+        "totalMinor": 25100
+      }
+    },
+    {
+      "name": "lock_off_meters_0",
+      "request": {
+        "pickup": {
+          "lat": 59.33,
+          "lng": 18.06
+        },
+        "dropoff": {
+          "lat": 59.35,
+          "lng": 18.08
+        },
+        "stops": [],
+        "kind": "now",
+        "categoryIds": [
+          "economy"
+        ],
+        "lockFromQuoteId": "q_root",
+        "riderId": "rdr_1",
+        "at": "2026-12-13T10:02:00Z",
+        "zoneId": "z_sthlm",
+        "zoneOpen": true,
+        "pickupInAirportZone": false,
+        "freshTotalMinor": 25100
+      },
+      "expect": {
+        "locked": false,
+        "why": "off",
+        "totalMinor": 25100
+      },
+      "pricingPickupLockMeters": 0
+    },
+    {
+      "name": "chain_measured_from_root",
+      "request": {
+        "pickup": {
+          "lat": 59.334047,
+          "lng": 18.06
+        },
+        "dropoff": {
+          "lat": 59.35,
+          "lng": 18.08
+        },
+        "stops": [],
+        "kind": "now",
+        "categoryIds": [
+          "economy"
+        ],
+        "lockFromQuoteId": "q_locked1",
+        "riderId": "rdr_1",
+        "at": "2026-12-13T10:02:00Z",
+        "zoneId": "z_sthlm",
+        "zoneOpen": true,
+        "pickupInAirportZone": false,
+        "freshTotalMinor": 25100
+      },
+      "expect": {
+        "locked": false,
+        "why": "distance",
+        "totalMinor": 25100
+      },
+      "chain": {
+        "quoteId": "q_locked1",
+        "rootQuoteId": "q_root",
+        "pickup": {
+          "lat": 59.332248,
+          "lng": 18.06
+        }
+      }
+    }
+  ]
+}

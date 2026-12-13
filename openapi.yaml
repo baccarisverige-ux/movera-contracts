@@ -1,11 +1,11 @@
-# Movera API v0.18.221 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.222 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.221
+  version: 0.18.222
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.221 in this folder; this file must agree with them.
+    v0.18.222 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.221
+  version: 0.18.222
   source: contract.json
 paths:
   /auth/otp/request:
@@ -698,7 +698,12 @@ paths:
         it with the fare (it is in cashDue / TripFinish.cashToCollect), it is not in his driverEarnings (it is owed to Movera,
         moneyBase.commission takes it out) and the wallet gets a WalletEntry kind debt_paid (+debt) that brings that balance
         back to 0. So the debt is paid once: a second trip (a booked ride, another server copy) paid later reads 0. A trip
-        that ends without payment (cancel, no-show) takes no debt.'
+        that ends without payment (cancel, no-show) takes no debt. v0.18.222 (contract.json#pickupLock): QuoteRequest.lockFromQuoteId
+        (optional Id): the quote whose price the rider saw before moving the pin. The app sends it with the new pickup and
+        categoryIds = [that quote''s category]; dropoff, stops, kind, scheduledAt and the extras unchanged. The server MAY
+        skip routing when every requested category is locked (the price area and the distance are position tests). An answer
+        with any unlocked category routes as today. Either implementation satisfies this contract. A quote is valid for 300
+        seconds from the server time it was made (Quote.expiresAt) and books at most one trip (single use).'
       tags:
       - Rider · Booking
       x-actor:
@@ -832,7 +837,20 @@ paths:
         account deletion, config, content, legal and every read. v0.18.213 (contract.json#promotions.wiring): v0.18.213 wiring
         (server movera-server#388, claude/promotions-wire-s, 2026-12-11): POST /trips answers 409 conflict reason discount_not_available
         when the quote''s discount can no longer be held (promotion paused or ended, budget or the rider''s rides used, a
-        switch went off, not pay-in-car). The app asks for new quotes.'
+        switch went off, not pay-in-car). The app asks for new quotes. v0.18.222 (contract.json#pickupLock): POST /trips books
+        the quote only when categoryId, kind, pickup, dropoff and every stop (same order) and the extras are the quote''s
+        exactly: places compare equal when both latitude and longitude differ by less than 1e-7 degrees (samePlace). Anything
+        else is 400 invalid_request reason quote_mismatch ("The ride does not match its price. Ask for a new one."). A pin
+        moved on the confirm sheet is booked with a new quote (a locked one within pickupLock). POST /trips checks, in order:
+        quote_not_found, quote_used, quote_expired, quote_mismatch, then priceChangeAsk and the booking rules. Reasons: quote_not_found
+        = 404 not_found: no such quote, a quote of another rider, or an upgrade price (it belongs to its searching trip).;
+        quote_used = 409 conflict: the quote already booked a trip.; quote_expired = 409 conflict: the quote is past its expiresAt;
+        ask a new one.; quote_mismatch = 400 invalid_request: the ride does not match its price (exactMatch); also an agreed
+        quote of another rider, category or kind (priceChangeAsk.agreedQuote). POST /trips is unchanged and strict (quoteRules.exactMatch):
+        the rider books the LOCKED quote, whose pickup is the new pin. The trip stores that quote''s money and figures as
+        for any quote. A locked trip has no stored Google route (no route_polyline), like an estimate quote: the offer, the
+        trip view and the booked-ride card draw as they already do without it (offerRouteLine.driver, riderTripRouteLine,
+        reservationRouteLine.driver), and the drop-off leg is routed once at boarding as for an estimate quote (googleRoadLines.navigation).'
   /trips/{tripId}:
     get:
       operationId: getTrip
@@ -28578,7 +28596,8 @@ components:
             app does not ask it for a line the quote already gave. Select ride and the search screen (Finding drivers) draw
             the decoded Quote.routePolyline as the trip line and hide the "Approximate route" badge. Without it (estimate,
             an older server, an empty or broken line) they keep the straight line through the stops and the badge (fallback).
-            The waiting-for-driver and on-trip maps are unchanged.'
+            The waiting-for-driver and on-trip maps are unchanged. v0.18.222 (contract.json#pickupLock): absent on a locked
+            quote (priceLock): its route was measured from the old pickup.'
         pickupEtaSeconds:
           type:
           - integer
@@ -28611,6 +28630,22 @@ components:
           oneOf:
           - $ref: '#/components/schemas/AppliedDiscount'
           - type: 'null'
+        priceLock:
+          allOf:
+          - $ref: '#/components/schemas/PriceLock'
+          description: 'v0.18.222 (contract.json#pickupLock): present only when the price was kept. a) the root quote is this
+            rider''s, not used and not expired (quoteRules.lifetime); b) the request has the root''s category (in categoryIds),
+            kind, scheduledAt, dropoff, stops (same order) and extras (fixedRouteId) exactly (samePlace as in quoteRules.exactMatch);
+            c) the straight-line (haversine) distance in metres between the root''s pickup and the new pickup is at most meters,
+            read from the pricing document that priced the root (its version in its scope); d) the SAME PRICE AREA (priceArea):
+            the open zone that contains the new pickup is the root''s zone, and whether the new pickup lies in an airport
+            zone is the same as for the root''s pickup. Decided from the pickup position alone, no routing call: (1) zone:
+            zoneAt(new pickup) = the root''s zoneId and that zone is open. Surge is per zone (no cells), so the same zone
+            means the same surge, the same pricing document, the same rider pickup fee (by category and kind) and the same
+            promotion eligibility. (2) airport: pickupInAirportZone of the new pickup = the root''s (the only pickup-position
+            fee today; its amount is in the zone''s pricing document). A fixed route is chosen by fixedRouteId between admin-named
+            places, not by the pin, so (b) covers it. Rule for later: any new price that depends on the pickup position joins
+            this list in the version that adds it.'
     RouteQuote:
       type: object
       description: 'Price for a route change after request; apply with PATCH /trips/{tripId}. Priced from the booking (owner
@@ -35728,6 +35763,26 @@ components:
             (the admin may have raised it since the quote). The older samePointWarnMeters warning (v0.18.30) still applies
             above the limit. Off by default (owner Q9).'
           default: 0
+        pickupLock:
+          type: object
+          description: 'v0.18.222 (contract.json#pickupLock): PricingDocument.pickupLock { meters }: integer 0-1000, default
+            300 (configDefaults.pickupLock). Per country = the country standard of the pricing document; a zone''s own pricing
+            document may override it like every pricing value. Saved and published with the pricing document (PUT /admin/config/pricing
+            + publish, settings.publish, the existing config.publish audit), with history and Undo / Restore; not in pricingHistory.restoreKeeps.
+            meters 0 = off: every quote is priced exactly as before v0.18.222 (lockFromQuoteId is read but nothing is locked).
+            Admin: Pricing, shown next to Dispatch › Booking "Pickup move after accept" (booking.maxPickupMoveMeters, the
+            move AFTER booking, a separate setting). Admin: the Pricing setting "Pin move before booking: price kept within
+            X m" (0-1000, default 300, 0 = off), next to the after-booking pickup move setting.'
+          required:
+          - meters
+          properties:
+            meters:
+              type: integer
+              minimum: 0
+              maximum: 1000
+              description: 'v0.18.222 (contract.json#pickupLock): 0 to 1000, default 300; 0 = off (today exactly).'
+              default: 300
+          additionalProperties: false
       x-server-only: true
     DispatchModeRules:
       type: object
@@ -38073,7 +38128,9 @@ components:
             (429). v0.18.209 reason: taximeter_needs_credit (400 invalid_request, CountryRules.moveraCredit.taximeterLine.enabled
             true while moveraCredit.enabled is not true, contract.json#moveraCredit.taximeter.setting). v0.18.218: CountryRules.staleFixMaxMinutes
             outside 5 to 60 or not a whole number is invalid_document (400 invalid_request, contract.json#staleFix.setting);
-            no new reason. v0.18.109 reason: fleet_other_country (409 conflict, the driver''s country is not the fleet''s;
+            no new reason. v0.18.222 reasons written down (contract.json#pickupLock.quoteRules.reasons, behaviour unchanged):
+            quote_not_found (404 not_found), quote_used (409 conflict), quote_expired (409 conflict), quote_mismatch (400
+            invalid_request). v0.18.109 reason: fleet_other_country (409 conflict, the driver''s country is not the fleet''s;
             contract.json#driverOnboarding.fleetInvitations.oneCountry). v0.18.174 (contract.json#priceChangeAsk): price_changed_ask
             (409 conflict, POST /trips and POST /trips/{tripId}/reschedule with agreedQuoteId): 409 conflict: the fresh price
             is higher than the agreed one and the rider has not accepted it; ask with the fresh quote''s price, then send
@@ -38713,6 +38770,17 @@ components:
           - $ref: '#/components/schemas/Id'
           description: 'v0.6.0: one of the zone''s fixed routes; for a route of the quoted category the fixed_route line replaces
             the ride part, otherwise the category is priced normally.'
+        lockFromQuoteId:
+          allOf:
+          - $ref: '#/components/schemas/Id'
+          description: 'v0.18.222 (contract.json#pickupLock): QuoteRequest.lockFromQuoteId (optional Id): the quote whose
+            price the rider saw before moving the pin. The app sends it with the new pickup and categoryIds = [that quote''s
+            category]; dropoff, stops, kind, scheduledAt and the extras unchanged. The ROOT of the lock is lockFromQuoteId
+            itself, or, when that quote was itself locked, its priceLock.rootQuoteId. The distance is always measured from
+            the ROOT''s pickup, so a rider cannot walk away from it in steps. Any condition not met, meters 0, or a lockFromQuoteId
+            that is unknown, of another rider, used or expired: the quote is priced exactly as today with no priceLock. The
+            lock is never a refusal and never an error. Categories other than the root''s in the same request are priced as
+            today.'
     QuoteWarning:
       type: object
       description: 'v0.18.30 (contract.json#smallFixes.samePoint, owner Q9): a warning only; the quote can still be booked.'
@@ -54626,4 +54694,33 @@ components:
             ends or their rides on {name} are used." Counts only, never rider ids. GET /admin/rider-groups/{groupId} only
             (RiderGroupDetail.heldByPromotions: always present there, [] when the group is no promotion''s audience or no
             member is held); the list GET does not include it.'
+      additionalProperties: false
+    PriceLock:
+      type: object
+      description: 'v0.18.222 (contract.json#pickupLock): When a-d all hold, the quote of the root''s category is LOCKED:
+        a new quote row (new quoteId) with the new pickup and the root''s money and route figures: fareLines, total, surgeMultiplier,
+        surge, appliedDiscount, tripSeconds, tripMeters and routeSource are the root''s; pickupAt the root''s (booked ride).
+        expiresAt is the ROOT''s expiresAt (no extension). routePolyline is NOT sent: it was measured from the old pickup
+        (the apps already draw without it, googleRouteLine.rider). tripSeconds and tripMeters are the root''s, measured from
+        the old pickup. pickupEtaSeconds, availability and walletDebt are worked out for the new pickup as for every quote
+        (no routing). It carries Quote.priceLock { rootQuoteId, meters (the distance from the root''s pickup, whole metres),
+        maxMeters }. Owner 2026-12-13 "keeps the same price": inside the radius and the same price area the root''s price
+        is kept even when a fresh price would be lower; no fresh price is worked out for the locked category.'
+      required:
+      - rootQuoteId
+      - meters
+      - maxMeters
+      properties:
+        rootQuoteId:
+          $ref: '#/components/schemas/Id'
+        meters:
+          type: integer
+          minimum: 0
+          maximum: 1000
+          description: Straight-line distance from the root quote's pickup, whole metres.
+        maxMeters:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          description: The radius that applied (the root's pricing document).
       additionalProperties: false
