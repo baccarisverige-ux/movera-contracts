@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.221",
+  "version": "0.18.223",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -10153,7 +10153,47 @@
         "5000": "5.000 DT"
       }
     },
-    "resultLinesNoPercent": "v0.18.89 (owner 2026-11-14 ~05:17 UTC, Rules decisions/session-2026-11-06.md:1278: \"write only how much in amour driver get and how much movera get in amount dont write any fucking pourcentage\" — \"Movera gets = commission + app fee as one amount\"): every money RESULT line shows amounts only, never a % — the payout card (\"Driver gets 1 000,00 kr\" / \"Movera gets 150,00 kr\"), the trip money (driver trip details, waybill, finished screen; admin trip page and money pop-up), the offer card (\"you get\" = Offer.driverTotal) and the admin commission card example and calculator result (\"Driver gets …\" / \"Movera gets …\", Movera gets = commission + app fee as one amount). A % appears only in the admin's SETTING input fields (commission %, app fee %, step %), where the admin types it."
+    "resultLinesNoPercent": "v0.18.89 (owner 2026-11-14 ~05:17 UTC, Rules decisions/session-2026-11-06.md:1278: \"write only how much in amour driver get and how much movera get in amount dont write any fucking pourcentage\" — \"Movera gets = commission + app fee as one amount\"): every money RESULT line shows amounts only, never a % — the payout card (\"Driver gets 1 000,00 kr\" / \"Movera gets 150,00 kr\"), the trip money (driver trip details, waybill, finished screen; admin trip page and money pop-up), the offer card (\"you get\" = Offer.driverTotal) and the admin commission card example and calculator result (\"Driver gets …\" / \"Movera gets …\", Movera gets = commission + app fee as one amount). A % appears only in the admin's SETTING input fields (commission %, app fee %, step %), where the admin types it.",
+    "confirmButton": {
+      "since": "0.18.223",
+      "note": "v0.18.223 (owner decision 2026-12-13, Rules decisions/session-2026-12-08-answers.md: the price on the confirm button shows whole amounts without \",00\": \"231 kr\"; amounts with öre keep them; supervisor order for rider #793; additive, text only; no server or wire change; follows v0.18.221, 0.18.222 is the stopped pickup-lock draft): ONE named exception to wholeAmounts (v0.18.89), which stays the rule everywhere else.",
+      "where": "The rider app's confirm button only: the price on the Confirm / Book button of the confirm sheet (Choose your ride, rider #793). Nowhere else: the category rows, the receipt, history, the wallet, push, SMS, e-mail and every other screen and server text keep wholeAmounts (\"35,00 kr\").",
+      "rule": "On that button an SEK or EUR amount whose minor part is 0 is written without the decimals: 23100 SEK -> \"231 kr\", 800 EUR -> \"8 €\". An amount with a minor part keeps the currency's decimals exactly as moneyDisplay.formats: 12675 SEK -> \"126,75 kr\", 741 EUR -> \"7,41 €\". The format follows the currency, not the language (moneyDisplay.rule), so sv, en and fr show the same amount text.",
+      "currencies": [
+        "SEK",
+        "EUR"
+      ],
+      "tnd": "TND is not changed: it always shows 3 decimals (\"5.000 DT\"), also on the button, because \"5 DT\" next to \"5.000 DT\" could be misread (the dot is the decimal sign). Open for the owner if TND should follow.",
+      "thousands": "Thousands grouping is not changed by this version: moneyDisplay.formats gives SEK and EUR no thousands separator today, so 123450 SEK is \"1234,50 kr\" on the button and everywhere. The owner's example \"1 234,50 kr\" groups thousands with a space; that is a separate, app-wide change (it would touch every screen and text) and is open for the owner.",
+      "appWide": "Not app-wide in this version: wholeAmounts is the owner's explicit standing rule of 2026-11-14 (\"whole amounts keep their decimals: 35,00 kr\"); dropping \",00\" everywhere would reverse it and needs the owner's own words. Proposal for the owner: keep it to the confirm button (a short, glanceable price), or extend it to the price shown on Choose your ride rows too so the row and the button match. Until then, the row shows \"231,00 kr\" and the button \"231 kr\".",
+      "negative": "A negative amount (a refund) never appears on the confirm button; the rule is not defined for one.",
+      "examples": {
+        "SEK": {
+          "23100": "231 kr",
+          "3500": "35 kr",
+          "12675": "126,75 kr",
+          "123450": "1234,50 kr",
+          "100": "1 kr",
+          "1": "0,01 kr"
+        },
+        "EUR": {
+          "800": "8 €",
+          "741": "7,41 €",
+          "2500": "25 €",
+          "2550": "25,50 €"
+        },
+        "TND": {
+          "5000": "5.000 DT",
+          "12350": "12.350 DT"
+        }
+      },
+      "languages": {
+        "sv": "231 kr",
+        "en": "231 kr",
+        "fr": "231 kr"
+      },
+      "server": "No server change: amounts stay integer minor units on the wire; the rider app formats the button. No admin, driver or server text changes."
+    }
   },
   "paymentRead": {
     "note": "v0.18.61 §83 (owner 2026-11-11 'Finance permission'): GET /payments/{paymentId} is shared by the rider and the admin.",

@@ -1,0 +1,357 @@
+{
+  "note": "v0.18.223 (contract.json#moneyDisplay.confirmButton): the same amount on the rider confirm button and in three other places. Only confirmButton drops \",00\" of a whole SEK or EUR amount; every other place keeps wholeAmounts (v0.18.89); TND is unchanged everywhere. The text is the same in sv, en and fr (the format follows the currency). scripts/verify_v0_18_223.py replays them.",
+  "cases": [
+    {
+      "amount": {
+        "amountMinor": 23100,
+        "currency": "SEK"
+      },
+      "place": "confirmButton",
+      "text": "231 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 23100,
+        "currency": "SEK"
+      },
+      "place": "categoryRow",
+      "text": "231,00 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 23100,
+        "currency": "SEK"
+      },
+      "place": "receipt",
+      "text": "231,00 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 23100,
+        "currency": "SEK"
+      },
+      "place": "push",
+      "text": "231,00 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 3500,
+        "currency": "SEK"
+      },
+      "place": "confirmButton",
+      "text": "35 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 3500,
+        "currency": "SEK"
+      },
+      "place": "categoryRow",
+      "text": "35,00 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 3500,
+        "currency": "SEK"
+      },
+      "place": "receipt",
+      "text": "35,00 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 3500,
+        "currency": "SEK"
+      },
+      "place": "push",
+      "text": "35,00 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 12675,
+        "currency": "SEK"
+      },
+      "place": "confirmButton",
+      "text": "126,75 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 12675,
+        "currency": "SEK"
+      },
+      "place": "categoryRow",
+      "text": "126,75 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 12675,
+        "currency": "SEK"
+      },
+      "place": "receipt",
+      "text": "126,75 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 12675,
+        "currency": "SEK"
+      },
+      "place": "push",
+      "text": "126,75 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 123450,
+        "currency": "SEK"
+      },
+      "place": "confirmButton",
+      "text": "1234,50 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 123450,
+        "currency": "SEK"
+      },
+      "place": "categoryRow",
+      "text": "1234,50 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 123450,
+        "currency": "SEK"
+      },
+      "place": "receipt",
+      "text": "1234,50 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 123450,
+        "currency": "SEK"
+      },
+      "place": "push",
+      "text": "1234,50 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 100,
+        "currency": "SEK"
+      },
+      "place": "confirmButton",
+      "text": "1 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 100,
+        "currency": "SEK"
+      },
+      "place": "categoryRow",
+      "text": "1,00 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 100,
+        "currency": "SEK"
+      },
+      "place": "receipt",
+      "text": "1,00 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 100,
+        "currency": "SEK"
+      },
+      "place": "push",
+      "text": "1,00 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 1,
+        "currency": "SEK"
+      },
+      "place": "confirmButton",
+      "text": "0,01 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 1,
+        "currency": "SEK"
+      },
+      "place": "categoryRow",
+      "text": "0,01 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 1,
+        "currency": "SEK"
+      },
+      "place": "receipt",
+      "text": "0,01 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 1,
+        "currency": "SEK"
+      },
+      "place": "push",
+      "text": "0,01 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 800,
+        "currency": "EUR"
+      },
+      "place": "confirmButton",
+      "text": "8 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 800,
+        "currency": "EUR"
+      },
+      "place": "categoryRow",
+      "text": "8,00 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 800,
+        "currency": "EUR"
+      },
+      "place": "receipt",
+      "text": "8,00 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 800,
+        "currency": "EUR"
+      },
+      "place": "push",
+      "text": "8,00 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 741,
+        "currency": "EUR"
+      },
+      "place": "confirmButton",
+      "text": "7,41 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 741,
+        "currency": "EUR"
+      },
+      "place": "categoryRow",
+      "text": "7,41 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 741,
+        "currency": "EUR"
+      },
+      "place": "receipt",
+      "text": "7,41 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 741,
+        "currency": "EUR"
+      },
+      "place": "push",
+      "text": "7,41 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 2500,
+        "currency": "EUR"
+      },
+      "place": "confirmButton",
+      "text": "25 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 2500,
+        "currency": "EUR"
+      },
+      "place": "categoryRow",
+      "text": "25,00 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 2500,
+        "currency": "EUR"
+      },
+      "place": "receipt",
+      "text": "25,00 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 2500,
+        "currency": "EUR"
+      },
+      "place": "push",
+      "text": "25,00 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 5000,
+        "currency": "TND"
+      },
+      "place": "confirmButton",
+      "text": "5.000 DT"
+    },
+    {
+      "amount": {
+        "amountMinor": 5000,
+        "currency": "TND"
+      },
+      "place": "categoryRow",
+      "text": "5.000 DT"
+    },
+    {
+      "amount": {
+        "amountMinor": 5000,
+        "currency": "TND"
+      },
+      "place": "receipt",
+      "text": "5.000 DT"
+    },
+    {
+      "amount": {
+        "amountMinor": 5000,
+        "currency": "TND"
+      },
+      "place": "push",
+      "text": "5.000 DT"
+    },
+    {
+      "amount": {
+        "amountMinor": 1250000,
+        "currency": "TND"
+      },
+      "place": "confirmButton",
+      "text": "1 250.000 DT"
+    },
+    {
+      "amount": {
+        "amountMinor": 1250000,
+        "currency": "TND"
+      },
+      "place": "categoryRow",
+      "text": "1 250.000 DT"
+    },
+    {
+      "amount": {
+        "amountMinor": 1250000,
+        "currency": "TND"
+      },
+      "place": "receipt",
+      "text": "1 250.000 DT"
+    },
+    {
+      "amount": {
+        "amountMinor": 1250000,
+        "currency": "TND"
+      },
+      "place": "push",
+      "text": "1 250.000 DT"
+    }
+  ]
+}
