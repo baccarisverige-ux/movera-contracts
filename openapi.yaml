@@ -699,11 +699,15 @@ paths:
         moneyBase.commission takes it out) and the wallet gets a WalletEntry kind debt_paid (+debt) that brings that balance
         back to 0. So the debt is paid once: a second trip (a booked ride, another server copy) paid later reads 0. A trip
         that ends without payment (cancel, no-show) takes no debt. v0.18.222 (contract.json#pickupLock): QuoteRequest.lockFromQuoteId
-        (optional Id): the quote whose price the rider saw before moving the pin. The app sends it with the new pickup and
-        categoryIds = [that quote''s category]; dropoff, stops, kind, scheduledAt and the extras unchanged. The server MAY
-        skip routing when every requested category is locked (the price area and the distance are position tests). An answer
-        with any unlocked category routes as today. Either implementation satisfies this contract. A quote is valid for 300
-        seconds from the server time it was made (Quote.expiresAt) and books at most one trip (single use).'
+        (optional Id): a quote whose price the rider saw before moving the pin (any quote of that answer). The app sends it
+        with the new pickup; dropoff, stops, kind, scheduledAt and the extras unchanged. POST /quotes then prices the new
+        pickup exactly as today, with the routing call every pin move already costs; the lock only chooses the money, per
+        category. POST /quotes with lockFromQuoteId always prices the new pickup as today (one routing call, the cost every
+        pin move has today); the lock adds no call and saves none. Any condition a-d not met, meters 0, or a lockFromQuoteId
+        that is unknown, of another rider, used or expired: the quote is priced exactly as today with no priceLock. The lock
+        is never a refusal and never an error. Every check on the new pickup that a fresh quote makes (zone open, minimum
+        trip, maximum stops, the booking window) answers with its own reason as today. A quote is valid for 300 seconds from
+        the server time it was made (Quote.expiresAt) and books at most one trip (single use).'
       tags:
       - Rider · Booking
       x-actor:
@@ -847,10 +851,9 @@ paths:
         quote_used = 409 conflict: the quote already booked a trip.; quote_expired = 409 conflict: the quote is past its expiresAt;
         ask a new one.; quote_mismatch = 400 invalid_request: the ride does not match its price (exactMatch); also an agreed
         quote of another rider, category or kind (priceChangeAsk.agreedQuote). POST /trips is unchanged and strict (quoteRules.exactMatch):
-        the rider books the LOCKED quote, whose pickup is the new pin. The trip stores that quote''s money and figures as
-        for any quote. A locked trip has no stored Google route (no route_polyline), like an estimate quote: the offer, the
-        trip view and the booked-ride card draw as they already do without it (offerRouteLine.driver, riderTripRouteLine,
-        reservationRouteLine.driver), and the drop-off leg is routed once at boarding as for an estimate quote (googleRoadLines.navigation).'
+        the rider books the quote of the new pin (kept or lowered), whose pickup is the new pin. The root is not marked used
+        by a lock. priceChangeAsk: booking sends agreedQuoteId = the quote whose price the rider last saw; a kept quote has
+        the same total (no rise), a lowered one is a drop (booked silently).'
   /trips/{tripId}:
     get:
       operationId: getTrip
@@ -28596,8 +28599,7 @@ components:
             app does not ask it for a line the quote already gave. Select ride and the search screen (Finding drivers) draw
             the decoded Quote.routePolyline as the trip line and hide the "Approximate route" badge. Without it (estimate,
             an older server, an empty or broken line) they keep the straight line through the stops and the badge (fallback).
-            The waiting-for-driver and on-trip maps are unchanged. v0.18.222 (contract.json#pickupLock): absent on a locked
-            quote (priceLock): its route was measured from the old pickup.'
+            The waiting-for-driver and on-trip maps are unchanged.'
         pickupEtaSeconds:
           type:
           - integer
@@ -28633,8 +28635,8 @@ components:
         priceLock:
           allOf:
           - $ref: '#/components/schemas/PriceLock'
-          description: 'v0.18.222 (contract.json#pickupLock): present only when the price was kept. a) the root quote is this
-            rider''s, not used and not expired (quoteRules.lifetime); b) the request has the root''s category (in categoryIds),
+          description: 'v0.18.222 (contract.json#pickupLock): present only on a category where the lock conditions held. a)
+            the root quotes are this rider''s, not used and not expired (quoteRules.lifetime); b) the request has the root''s
             kind, scheduledAt, dropoff, stops (same order) and extras (fixedRouteId) exactly (samePlace as in quoteRules.exactMatch);
             c) the straight-line (haversine) distance in metres between the root''s pickup and the new pickup is at most meters,
             read from the pricing document that priced the root (its version in its scope); d) the SAME PRICE AREA (priceArea):
@@ -28645,7 +28647,11 @@ components:
             promotion eligibility. (2) airport: pickupInAirportZone of the new pickup = the root''s (the only pickup-position
             fee today; its amount is in the zone''s pricing document). A fixed route is chosen by fixedRouteId between admin-named
             places, not by the pin, so (b) covers it. Rule for later: any new price that depends on the pickup position joins
-            this list in the version that adds it.'
+            this list in the version that adds it. Compared after the promotion discount, so a fresh price that is lower only
+            because a promotion now applies (one promotion per rider, contract.json#promotions.onePerRider) is lowered and
+            given, with the fresh quote''s own discount: never the root''s lines with a fresh discount. A kept price whose
+            root discount came from a promotion that has ended or is used up still meets 409 discount_not_available at POST
+            /trips as today (contract.json#promotions.wiring.booking); the app then asks again.'
     RouteQuote:
       type: object
       description: 'Price for a route change after request; apply with PATCH /trips/{tripId}. Priced from the booking (owner
@@ -38773,14 +38779,17 @@ components:
         lockFromQuoteId:
           allOf:
           - $ref: '#/components/schemas/Id'
-          description: 'v0.18.222 (contract.json#pickupLock): QuoteRequest.lockFromQuoteId (optional Id): the quote whose
-            price the rider saw before moving the pin. The app sends it with the new pickup and categoryIds = [that quote''s
-            category]; dropoff, stops, kind, scheduledAt and the extras unchanged. The ROOT of the lock is lockFromQuoteId
-            itself, or, when that quote was itself locked, its priceLock.rootQuoteId. The distance is always measured from
-            the ROOT''s pickup, so a rider cannot walk away from it in steps. Any condition not met, meters 0, or a lockFromQuoteId
-            that is unknown, of another rider, used or expired: the quote is priced exactly as today with no priceLock. The
-            lock is never a refusal and never an error. Categories other than the root''s in the same request are priced as
-            today.'
+          description: 'v0.18.222 (contract.json#pickupLock): QuoteRequest.lockFromQuoteId (optional Id): a quote whose price
+            the rider saw before moving the pin (any quote of that answer). The app sends it with the new pickup; dropoff,
+            stops, kind, scheduledAt and the extras unchanged. POST /quotes then prices the new pickup exactly as today, with
+            the routing call every pin move already costs; the lock only chooses the money, per category. The ROOT is the
+            answer the rider was first priced with: the quotes one POST /quotes answer made together (its batch), found from
+            lockFromQuoteId, or, when that quote was itself locked, from its priceLock.rootQuoteId. The distance is always
+            measured from the ROOT''s pickup and the root''s expiry always applies, so a rider cannot walk the pin away in
+            steps. Any condition a-d not met, meters 0, or a lockFromQuoteId that is unknown, of another rider, used or expired:
+            the quote is priced exactly as today with no priceLock. The lock is never a refusal and never an error. Every
+            check on the new pickup that a fresh quote makes (zone open, minimum trip, maximum stops, the booking window)
+            answers with its own reason as today.'
     QuoteWarning:
       type: object
       description: 'v0.18.30 (contract.json#smallFixes.samePoint, owner Q9): a warning only; the quote can still be booked.'
@@ -54697,19 +54706,20 @@ components:
       additionalProperties: false
     PriceLock:
       type: object
-      description: 'v0.18.222 (contract.json#pickupLock): When a-d all hold, the quote of the root''s category is LOCKED:
-        a new quote row (new quoteId) with the new pickup and the root''s money and route figures: fareLines, total, surgeMultiplier,
-        surge, appliedDiscount, tripSeconds, tripMeters and routeSource are the root''s; pickupAt the root''s (booked ride).
-        expiresAt is the ROOT''s expiresAt (no extension). routePolyline is NOT sent: it was measured from the old pickup
-        (the apps already draw without it, googleRouteLine.rider). tripSeconds and tripMeters are the root''s, measured from
-        the old pickup. pickupEtaSeconds, availability and walletDebt are worked out for the new pickup as for every quote
-        (no routing). It carries Quote.priceLock { rootQuoteId, meters (the distance from the root''s pickup, whole metres),
-        maxMeters }. Owner 2026-12-13 "keeps the same price": inside the radius and the same price area the root''s price
-        is kept even when a fresh price would be lower; no fresh price is worked out for the locked category.'
+      description: 'v0.18.222 (contract.json#pickupLock): Quote.priceLock { rootQuoteId, meters (the distance from the root''s
+        pickup, whole metres), maxMeters, result: kept | lowered } is present only on a category where a-d held. Absent =
+        priced as today. When a-d hold, for EACH category of the fresh answer that the root answer also had, the server compares
+        what the rider pays: riderPays = total - appliedDiscount.amount (0 without a discount; total is the full price, contract.json#promotions;
+        the wallet is not part of a quote). root riderPays <= fresh riderPays (a tie included) -> result kept; fresh lower
+        -> result lowered. A category the root did not have (enabled since, or not asked then) is priced fresh with no priceLock;
+        a category disabled since is absent, as in every fresh answer. Owner 2026-12-13 "Lower price but 300 m circle" (replaces
+        "keeps the same price"): inside the radius and the same price area the rider pays the lower of the root price and
+        the fresh price, per category; a higher fresh price is never charged.'
       required:
       - rootQuoteId
       - meters
       - maxMeters
+      - result
       properties:
         rootQuoteId:
           $ref: '#/components/schemas/Id'
@@ -54723,4 +54733,18 @@ components:
           minimum: 1
           maximum: 1000
           description: The radius that applied (the root's pricing document).
+        result:
+          type: string
+          enum:
+          - kept
+          - lowered
+          description: 'kept: result kept: the quote carries ALL of the root category''s money: fareLines, total, appliedDiscount,
+            surgeMultiplier, surge, the driver''s earnings, its pricing document version and its extras. Its expiresAt is
+            the ROOT''s (no extension). The route fields are the FRESH ones (tripSeconds, tripMeters, routeSource, routePolyline
+            from the new pickup), and pickupEtaSeconds, availability and walletDebt are worked out for the new pickup. So
+            the fare lines of a kept price describe the root''s distance and time, not the fresh route: that is the lock.
+            Surge and prices are frozen with the root for its lifetime (at most 300 s): a surge or price change in between
+            does not move a kept price. lowered: result lowered: the quote is the FRESH quote exactly as priced (its lines,
+            total, discount, surge, route and its own expiresAt of 300 s from now), never a mix of two quotes'' lines. The
+            rider is shown the lower price.'
       additionalProperties: false
