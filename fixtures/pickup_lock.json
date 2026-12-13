@@ -755,5 +755,99 @@
         }
       }
     ]
+  },
+  "radius": {
+    "note": "pickupLock.radius: the radius for a lock and what the admin is served. zone = the stored pickupLock of the pricing document that priced the root (null = no key, or no own document); standard = the stored value of its country standard at the root's time (null = no key).",
+    "cases": [
+      {
+        "name": "zone_own_value",
+        "zone": {
+          "meters": 150
+        },
+        "standard": {
+          "meters": 0
+        },
+        "meters": 150,
+        "source": "own"
+      },
+      {
+        "name": "zone_without_key_country_off",
+        "zone": null,
+        "standard": {
+          "meters": 0
+        },
+        "meters": 0,
+        "source": "standard"
+      },
+      {
+        "name": "zone_without_key_country_150",
+        "zone": null,
+        "standard": {
+          "meters": 150
+        },
+        "meters": 150,
+        "source": "standard"
+      },
+      {
+        "name": "neither_default_300",
+        "zone": null,
+        "standard": null,
+        "meters": 300,
+        "source": "default"
+      },
+      {
+        "name": "standard_itself_own",
+        "scope": "standard",
+        "zone": null,
+        "standard": {
+          "meters": 200
+        },
+        "meters": 200,
+        "source": "own"
+      },
+      {
+        "name": "standard_itself_default",
+        "scope": "standard",
+        "zone": null,
+        "standard": null,
+        "meters": 300,
+        "source": "default"
+      },
+      {
+        "name": "use_standard_removes_zone_key",
+        "zone": {
+          "meters": 500
+        },
+        "standard": {
+          "meters": 0
+        },
+        "save": {
+          "removeKeys": [
+            "pickupLock"
+          ]
+        },
+        "zoneAfter": null,
+        "meters": 0,
+        "source": "standard"
+      },
+      {
+        "name": "put_with_source_drops_it",
+        "zone": null,
+        "standard": {
+          "meters": 150
+        },
+        "save": {
+          "pickupLock": {
+            "meters": 250,
+            "source": "standard"
+          }
+        },
+        "zoneAfter": {
+          "meters": 250
+        },
+        "meters": 250,
+        "source": "own"
+      }
+    ]
   }
 }

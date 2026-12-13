@@ -28638,20 +28638,21 @@ components:
           description: 'v0.18.222 (contract.json#pickupLock): present only on a category where the lock conditions held. a)
             the root quotes are this rider''s, not used and not expired (quoteRules.lifetime); b) the request has the root''s
             kind, scheduledAt, dropoff, stops (same order) and extras (fixedRouteId) exactly (samePlace as in quoteRules.exactMatch);
-            c) the straight-line (haversine) distance in metres between the root''s pickup and the new pickup is at most meters,
-            read from the pricing document that priced the root (its version in its scope); d) the SAME PRICE AREA (priceArea):
-            the open zone that contains the new pickup is the root''s zone, and whether the new pickup lies in an airport
-            zone is the same as for the root''s pickup. Decided from the pickup position alone, no routing call: (1) zone:
-            zoneAt(new pickup) = the root''s zoneId and that zone is open. Surge is per zone (no cells), so the same zone
-            means the same surge, the same pricing document, the same rider pickup fee (by category and kind) and the same
-            promotion eligibility. (2) airport: pickupInAirportZone of the new pickup = the root''s (the only pickup-position
-            fee today; its amount is in the zone''s pricing document). A fixed route is chosen by fixedRouteId between admin-named
-            places, not by the pin, so (b) covers it. Rule for later: any new price that depends on the pickup position joins
-            this list in the version that adds it. Compared after the promotion discount, so a fresh price that is lower only
-            because a promotion now applies (one promotion per rider, contract.json#promotions.onePerRider) is lowered and
-            given, with the fresh quote''s own discount: never the root''s lines with a fresh discount. A kept price whose
-            root discount came from a promotion that has ended or is used up still meets 409 discount_not_available at POST
-            /trips as today (contract.json#promotions.wiring.booking); the app then asks again.'
+            c) the straight-line (haversine) distance in metres between the root''s pickup and the new pickup is at most the
+            RADIUS resolved for the root (radius.rule: the pricing document that priced the root, else its country standard,
+            else 300, at the root quote''s time); d) the SAME PRICE AREA (priceArea): the open zone that contains the new
+            pickup is the root''s zone, and whether the new pickup lies in an airport zone is the same as for the root''s
+            pickup. Decided from the pickup position alone, no routing call: (1) zone: zoneAt(new pickup) = the root''s zoneId
+            and that zone is open. Surge is per zone (no cells), so the same zone means the same surge, the same pricing document,
+            the same rider pickup fee (by category and kind) and the same promotion eligibility. (2) airport: pickupInAirportZone
+            of the new pickup = the root''s (the only pickup-position fee today; its amount is in the zone''s pricing document).
+            A fixed route is chosen by fixedRouteId between admin-named places, not by the pin, so (b) covers it. Rule for
+            later: any new price that depends on the pickup position joins this list in the version that adds it. Compared
+            after the promotion discount, so a fresh price that is lower only because a promotion now applies (one promotion
+            per rider, contract.json#promotions.onePerRider) is lowered and given, with the fresh quote''s own discount: never
+            the root''s lines with a fresh discount. A kept price whose root discount came from a promotion that has ended
+            or is used up still meets 409 discount_not_available at POST /trips as today (contract.json#promotions.wiring.booking);
+            the app then asks again.'
     RouteQuote:
       type: object
       description: 'Price for a route change after request; apply with PATCH /trips/{tripId}. Priced from the booking (owner
@@ -35773,19 +35774,29 @@ components:
           type: object
           description: 'v0.18.222 (contract.json#pickupLock): PricingDocument.pickupLock { meters }: integer 0-1000, default
             300 (configDefaults.pickupLock). Per country = the country standard of the pricing document; a zone''s own pricing
-            document may override it like every pricing value. Saved and published with the pricing document (PUT /admin/config/pricing
-            + publish, settings.publish, the existing config.publish audit), with history and Undo / Restore; not in pricingHistory.restoreKeeps.
-            meters 0 = off: every quote is priced exactly as before v0.18.222 (lockFromQuoteId is read but nothing is locked).
-            Admin: Pricing, "Pin move before booking: price never higher within X m", shown next to Dispatch › Booking "Pickup
-            move after accept" (booking.maxPickupMoveMeters, the move AFTER booking, a separate setting). Default 300: the
-            rule is ON in every country as soon as the server and the apps that carry this version ship (an admin sets 0 to
-            switch it off per country or zone); the owner chose 300. Admin: the Pricing setting "Pin move before booking:
-            price never higher within X m" (0-1000, default 300, 0 = off), next to the after-booking pickup move setting.
-            From v0.18.222 the server ALWAYS returns pickupLock in the pricing document it serves to the admin (GET /admin/config/pricing,
-            draft and live, every scope), filled with the default { meters: 300 } when the stored document has none. The admin
-            panel edits the setting only when that key is present and never sends it otherwise, so an older server is never
-            sent a key its schema could refuse. A save that leaves the key out writes nothing for it (configDocs.keptKeys.pricing:
-            a stored value is kept; with none stored, none is written and the default still applies).'
+            document may set its own (pickupLock.radius: the one per-key fallback of the pricing document). Saved and published
+            with the pricing document (PUT /admin/config/pricing + publish, settings.publish, the existing config.publish
+            audit), with history and Undo / Restore; not in pricingHistory.restoreKeeps. meters 0 = off: every quote is priced
+            exactly as before v0.18.222 (lockFromQuoteId is read but nothing is locked). Admin: Pricing, "Pin move before
+            booking: price never higher within X m", shown next to Dispatch › Booking "Pickup move after accept" (booking.maxPickupMoveMeters,
+            the move AFTER booking, a separate setting). Default 300: the rule is ON in every country as soon as the server
+            and the apps that carry this version ship (an admin sets 0 to switch it off per country or zone); the owner chose
+            300. The radius used for a lock = resolved from the pricing document that priced the ROOT, at the ROOT quote''s
+            time: its own stored pickupLock.meters; else the stored pickupLock.meters of its country''s STANDARD pricing document
+            live at that time; else the default 300 (configDefaults.pickupLock). A zone document saved before v0.18.222 has
+            no key and so follows its country. The server may store the resolved value with the root quote. "Use country standard"
+            on a zone = PUT /admin/config/pricing?zoneId=… without pickupLock and with removeKeys ["pickupLock"] (configDocs.keptKeys.removeKeys);
+            the zone then follows its country again. A save that just leaves the key out keeps the zone''s stored value (keptKeys.pricing).
+            Admin: the Pricing setting "Pin move before booking: price never higher within X m" (0-1000, default 300, 0 =
+            off), next to the after-booking pickup move setting. From v0.18.222 the server ALWAYS returns pickupLock { meters,
+            source } in the pricing document it serves to the admin (GET /admin/config/pricing, draft and live, every scope):
+            meters = the value radius.rule resolves for that document, source = own (the document stores it) | standard (a
+            zone document without it, its country standard stores it) | default (neither stores it, 300). On the country standard
+            itself source is own or default. source is served only: never stored, and a PUT that carries it has it dropped
+            before the document is saved (never refused for it, never stored). The admin panel edits the setting only when
+            pickupLock is present and never sends it otherwise, so an older server is never sent a key its schema could refuse.
+            A save that leaves the key out writes nothing for it (configDocs.keptKeys.pricing: a stored value is kept; with
+            none stored, none is written and the fallback still applies).'
           required:
           - meters
           properties:
@@ -35795,6 +35806,15 @@ components:
               maximum: 1000
               description: 'v0.18.222 (contract.json#pickupLock): 0 to 1000, default 300; 0 = off (today exactly).'
               default: 300
+            source:
+              type: string
+              enum:
+              - own
+              - standard
+              - default
+              description: 'v0.18.222 (contract.json#pickupLock): served on GET /admin/config/pricing only: own | standard
+                | default (pickupLock.adminRead); never stored, dropped from a PUT.'
+              readOnly: true
           additionalProperties: false
       x-server-only: true
     DispatchModeRules:

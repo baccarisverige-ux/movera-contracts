@@ -114,3 +114,24 @@ for case in fx['adminRead']['cases']:
     served = stored if stored is not None else {'meters': P['meterRange']['default']}
     assert served == case['served'], case['name']
 print('verify_v0_18_222: admin always served pickupLock, kept on a save without it ok')
+# Owner-side decision 2026-12-13: the radius falls back per key (own -> country standard -> 300), at the root's time;
+# the admin is served pickupLock.source (own | standard | default), never stored, dropped from a PUT.
+Rd = P['radius']
+assert Rd['order'] == ['own', 'standard', 'default'] and "at the ROOT quote's time" in Rd['rule'] and 'removeKeys ["pickupLock"]' in Rd['useStandard']
+assert 'radius.rule' in P['conditions'][2] and 'source' in P['adminRead'] and 'dropped before the document is saved' in P['adminRead']
+src = S['PricingDocument']['properties']['pickupLock']['properties']['source']
+assert src['enum'] == ['own', 'standard', 'default'] and src.get('readOnly') is True and 'source' not in S['PricingDocument']['properties']['pickupLock']['required']
+def resolve(zone, standard, scope='zone'):
+    own = standard if scope == 'standard' else zone
+    if own is not None: return own['meters'], 'own'
+    if scope == 'zone' and standard is not None: return standard['meters'], 'standard'
+    return P['meterRange']['default'], 'default'
+for case in fx['radius']['cases']:
+    zone = case['zone']
+    if 'save' in case:
+        sv = case['save']
+        if 'removeKeys' in sv and 'pickupLock' in sv['removeKeys']: zone = None
+        elif 'pickupLock' in sv: zone = {k: v for k, v in sv['pickupLock'].items() if k != 'source'}  # source dropped, never stored
+        assert zone == case['zoneAfter'], case['name']
+    assert resolve(zone, case['standard'], case.get('scope', 'zone')) == (case['meters'], case['source']), case['name']
+print('verify_v0_18_222: radius fallback own -> standard -> default, source served only ok')

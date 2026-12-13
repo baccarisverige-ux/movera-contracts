@@ -18,7 +18,8 @@ S["PriceLock"] = obj(OrderedDict([
 S["Quote"]["properties"]["priceLock"] = {"allOf": [ref("PriceLock")], "description": _V222 + "present only on a category where the lock conditions held. " + " ".join(_PL["conditions"]) + " " + _PL["priceArea"] + " " + _PL["promotion"]}
 S["PricingDocument"]["properties"]["pickupLock"] = obj(OrderedDict([
     ("meters", {**i(_V222 + f"{_RG['min']} to {_RG['max']}, default {_RG['default']}; 0 = off (today exactly).", minimum=_RG["min"], maximum=_RG["max"]), "default": _RG["default"]}),
-]), ["meters"], _V222 + _PL["setting"] + " " + _PL["admin"] + " " + _PL["adminRead"], addl=False)
+    ("source", {**s(_V222 + "served on GET /admin/config/pricing only: own | standard | default (pickupLock.adminRead); never stored, dropped from a PUT.", enum=_PL["radius"]["order"]), "readOnly": True}),
+]), ["meters"], _V222 + _PL["setting"] + " " + _PL["radius"]["rule"] + " " + _PL["radius"]["useStandard"] + " " + _PL["admin"] + " " + _PL["adminRead"], addl=False)
 _QO = PATHS["/quotes"]["post"]
 _QO["description"] = (_QO.get("description", "") + " " + _V222 + _PL["request"] + " " + _PL["routing"] + " " + _PL["notLocked"] + " " + _QR["lifetime"]).strip()
 _TO = PATHS["/trips"]["post"]
