@@ -135,3 +135,6 @@ for case in fx['radius']['cases']:
         assert zone == case['zoneAfter'], case['name']
     assert resolve(zone, case['standard'], case.get('scope', 'zone')) == (case['meters'], case['source']), case['name']
 print('verify_v0_18_222: radius fallback own -> standard -> default, source served only ok')
+# Server builder + merge session 2026-12-13: Restore of a version without pickupLock removes it (then the fallback applies).
+assert 'a Restore of a version without it removes it' in P['setting'] and P['radius']['restore'] in c['configDocs']['keptKeys']['pricingNote']
+print('verify_v0_18_222: restore removes a key the old version lacks ok')

@@ -35781,7 +35781,9 @@ components:
             booking: price never higher within X m", shown next to Dispatch › Booking "Pickup move after accept" (booking.maxPickupMoveMeters,
             the move AFTER booking, a separate setting). Default 300: the rule is ON in every country as soon as the server
             and the apps that carry this version ship (an admin sets 0 to switch it off per country or zone); the owner chose
-            300. The radius used for a lock = resolved from the pricing document that priced the ROOT, at the ROOT quote''s
+            300. pickupLock is a kept key for whole-document saves, but a Restore of a version without it removes it (the
+            old state comes back exactly; no stored value then reads through the fallback: country standard''s value, else
+            300). The radius used for a lock = resolved from the pricing document that priced the ROOT, at the ROOT quote''s
             time: its own stored pickupLock.meters; else the stored pickupLock.meters of its country''s STANDARD pricing document
             live at that time; else the default 300 (configDefaults.pickupLock). A zone document saved before v0.18.222 has
             no key and so follows its country. The server may store the resolved value with the root quote. "Use country standard"
