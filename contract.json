@@ -1402,6 +1402,9 @@
         "radar.reaskAfterSeconds",
         "exclusive.reaskAfterSeconds"
       ],
+      "pricing": [
+        "pickupLock"
+      ],
       "rider_app_config": [
         "appUpdate.minVersion",
         "appUpdate.storeUrls"
@@ -15099,6 +15102,7 @@
         "quote_mismatch": "400 invalid_request: the ride does not match its price (exactMatch); also an agreed quote of another rider, category or kind (priceChangeAsk.agreedQuote)."
       },
       "order": "POST /trips checks, in order: quote_not_found, quote_used, quote_expired, quote_mismatch, then priceChangeAsk and the booking rules."
-    }
+    },
+    "adminRead": "From v0.18.222 the server ALWAYS returns pickupLock in the pricing document it serves to the admin (GET /admin/config/pricing, draft and live, every scope), filled with the default { meters: 300 } when the stored document has none. The admin panel edits the setting only when that key is present and never sends it otherwise, so an older server is never sent a key its schema could refuse. A save that leaves the key out writes nothing for it (configDocs.keptKeys.pricing: a stored value is kept; with none stored, none is written and the default still applies)."
   }
 }

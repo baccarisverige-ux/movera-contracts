@@ -103,3 +103,14 @@ print('verify_v0_18_222: pickup lock (kept / lowered) + quote rules ok')
 assert 'price never higher within X m' in P['admin'] and 'price never higher within X m' in P['setting'] and 'price kept within' not in json.dumps(P)
 assert 'never outlives 300 s' in P['kept'] and '409 quote_expired' in P['kept'] and 'ON in every country' in P['setting']
 print('verify_v0_18_222: admin label + expiry sentence + default on ok')
+# Admin builder: the server always serves pickupLock to the admin (default 300 when never saved); a save without it writes nothing.
+assert 'ALWAYS returns pickupLock' in P['adminRead'] and 'never sends it otherwise' in P['adminRead'] and 'pickupLock' in c['configDocs']['keptKeys']['pricing']
+assert 'ALWAYS returns pickupLock' in S['PricingDocument']['properties']['pickupLock']['description']
+for case in fx['adminRead']['cases']:
+    stored = case['stored']
+    if 'save' in case:
+        stored = case['save'] if case['save'] is not None else stored  # kept key: a save without it leaves the stored value
+        assert stored == case['storedAfter'], case['name']
+    served = stored if stored is not None else {'meters': P['meterRange']['default']}
+    assert served == case['served'], case['name']
+print('verify_v0_18_222: admin always served pickupLock, kept on a save without it ok')

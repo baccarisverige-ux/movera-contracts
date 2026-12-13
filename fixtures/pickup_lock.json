@@ -699,5 +699,61 @@
         }
       }
     }
-  ]
+  ],
+  "adminRead": {
+    "note": "pickupLock.adminRead: what GET /admin/config/pricing serves and what a save writes. stored = the key in the stored pricing document (null = absent); save = the key in the saved body (null = left out).",
+    "cases": [
+      {
+        "name": "never_saved_served_default",
+        "stored": null,
+        "served": {
+          "meters": 300
+        }
+      },
+      {
+        "name": "saved_off_served_as_stored",
+        "stored": {
+          "meters": 0
+        },
+        "served": {
+          "meters": 0
+        }
+      },
+      {
+        "name": "save_without_key_keeps_stored",
+        "stored": {
+          "meters": 0
+        },
+        "save": null,
+        "storedAfter": {
+          "meters": 0
+        },
+        "served": {
+          "meters": 0
+        }
+      },
+      {
+        "name": "save_without_key_writes_nothing",
+        "stored": null,
+        "save": null,
+        "storedAfter": null,
+        "served": {
+          "meters": 300
+        }
+      },
+      {
+        "name": "save_with_key_stores_it",
+        "stored": null,
+        "save": {
+          "meters": 150
+        },
+        "storedAfter": {
+          "meters": 150
+        },
+        "served": {
+          "meters": 150
+        }
+      }
+    ]
+  }
 }

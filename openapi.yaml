@@ -35780,7 +35780,12 @@ components:
             move after accept" (booking.maxPickupMoveMeters, the move AFTER booking, a separate setting). Default 300: the
             rule is ON in every country as soon as the server and the apps that carry this version ship (an admin sets 0 to
             switch it off per country or zone); the owner chose 300. Admin: the Pricing setting "Pin move before booking:
-            price never higher within X m" (0-1000, default 300, 0 = off), next to the after-booking pickup move setting.'
+            price never higher within X m" (0-1000, default 300, 0 = off), next to the after-booking pickup move setting.
+            From v0.18.222 the server ALWAYS returns pickupLock in the pricing document it serves to the admin (GET /admin/config/pricing,
+            draft and live, every scope), filled with the default { meters: 300 } when the stored document has none. The admin
+            panel edits the setting only when that key is present and never sends it otherwise, so an older server is never
+            sent a key its schema could refuse. A save that leaves the key out writes nothing for it (configDocs.keptKeys.pricing:
+            a stored value is kept; with none stored, none is written and the default still applies).'
           required:
           - meters
           properties:
