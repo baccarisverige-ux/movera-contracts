@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.220",
+  "version": "0.18.221",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -13578,7 +13578,10 @@
         "Network error: connection",
         "Network error: tls",
         "Network error: server",
-        "Network error: other"
+        "Network error: other",
+        "Network errors held in background: 1-9",
+        "Network errors held in background: 10-99",
+        "Network errors held in background: 100+"
       ],
       "exceptionType": "an identifier ([A-Za-z_$][\\w$.<>]{0,80}), else Error",
       "frames": "filename, abs_path, function, module, package (query and fragment cut; else [frame]), lineno, colno, in_app; at most 60 frames; never vars, context_line, pre_context or post_context; file names and line numbers are never redacted",
@@ -13647,7 +13650,30 @@
       "event": "One Sentry message event, message = the kind's fixed text (allow.messages), level warning, with ONE breadcrumb category http { method, status_code (when there was an answer), url as the route template of the existing allowlist (no host, query or fragment, ids as :x) } sent just before it. Never the full URL, ids, query parameters, headers, request or response bodies, or the error text.",
       "rateLimit": "Client side, per app run: at most 1 event per kind per 5 minutes and at most 10 network-error events per hour; everything over the limit is dropped (not queued).",
       "sendsOnly": "Only while Sentry is started for that app AND the switch answered netErrors true; the answer off or netErrors false stops it at once.",
-      "permission": "v0.18.203 (owner 2026-12-05): changing \"Send network errors\" is super only. PUT /admin/sentry/settings with a netErrors value that differs from the stored one answers 403 forbidden reason super_only for any other role (settings.publish alone is not enough), and nothing in that request is saved (apps and keepDays in the same body neither); a netErrors value equal to the stored one is accepted (no change). The app switches (apps) and keepDays keep settings.publish. The admin panel shows the switch disabled for any role but super and, under it, the texts.adminSentryNetErrorsHelp text."
+      "permission": "v0.18.203 (owner 2026-12-05): changing \"Send network errors\" is super only. PUT /admin/sentry/settings with a netErrors value that differs from the stored one answers 403 forbidden reason super_only for any other role (settings.publish alone is not enough), and nothing in that request is saved (apps and keepDays in the same body neither); a netErrors value equal to the stored one is accepted (no change). The app switches (apps) and keepDays keep settings.publish. The admin panel shows the switch disabled for any role but super and, under it, the texts.adminSentryNetErrorsHelp text.",
+      "held": {
+        "since": "0.18.221",
+        "note": "v0.18.221 (NETERR-HELD; review 2026-12-12 of driver PR Movera-driver-app#754 @0af2628, the locked-iPhone 401 storm; Sentry MOVERA-DRIVER-1: 63 events from one phone; Rule 0; X-Api-Version stays `0.5`; additive; no migration): network failures with no answer while the app is not on screen are held and summarised, not sent one by one. iOS cuts or suspends a backgrounded app's sockets: that is expected, not a fault.",
+        "scope": "Applies to the DRIVER app now (lib/core/logging/sentry_extras.dart, sentry_allow.dart). The rider app MAY adopt the same rule later with the same texts; no rider change is required by this version. The admin panel is a web app and is not affected.",
+        "holdKinds": [
+          "connection",
+          "timeout"
+        ],
+        "rule": "A handled network failure with NO answer (kind connection or timeout, netErrors.kindRule) that happens while the app is not on screen (Flutter lifecycle not resumed; no binding or no state yet counts as on screen) is NOT sent as an event: it is counted (\"held\"), and the app keeps the method and route template of the last held call. Failures WITH an answer (kind server, HTTP 5xx) and the other kinds (tls, other), and every failure while the app is on screen, are sent exactly as before (event, rateLimit).",
+        "summary": "When the app is next on screen (resume), or right before the next network-error event the app sends while on screen, it sends ONE Sentry message event for all held failures: message = the bucket's fixed text (messages), level warning, with ONE breadcrumb category http { method, url as the route template of the last held call } and no status_code (there was no answer). Then the count starts again from 0. Nothing else is added to the event (no count, no age, no ids).",
+        "messages": {
+          "1-9": "Network errors held in background: 1-9",
+          "10-99": "Network errors held in background: 10-99",
+          "100+": "Network errors held in background: 100+"
+        },
+        "buckets": "count 1-9 -> \"1-9\", 10-99 -> \"10-99\", 100 or more -> \"100+\". A count of 0 sends nothing.",
+        "rateLimit": "The summary counts inside netErrors.rateLimit with its own kind \"held\": at most 1 summary per 5 minutes, and it is one of the at most 10 network-error events per hour. Over the limit the summary is NOT dropped: the count keeps growing and is sent at the next chance (next resume or next network-error event in front) when the limit allows. This is the one exception to \"everything over the limit is dropped\".",
+        "bugLog": "The exact count and the age (ms since the first held failure) go only to the app's own bug log (net.error result=held_background count ms), never to Sentry.",
+        "sendsOnly": "The same as netErrors.sendsOnly: only while Sentry is started for the app and the switch answered netErrors true. With the switch off nothing is held or sent (the bug log still records).",
+        "server": "The server relay keeps a Sentry issue title only when it is an allow.messages text (sentry.allow.relay). movera-server keeps its own copy of that list (src/telemetry/sentryAllow.ts ALLOWED_MESSAGES), so it must add the three texts; until then the admin Sentry tab shows these issues as \"[message removed]\" (nothing unsafe is shown). No other server change.",
+        "admin": "No admin change: the panel shows the titles the server relays; its own allowlist (sentryAllow.ts) only covers the panel's own events.",
+        "rider": "No rider change now. If the rider app adopts the rule, its sentry_allow.dart must carry the same three texts."
+      }
     },
     "dsnCheck": "Release workflows (rider and driver ios-testflight.yml, every Android or web release workflow that passes SENTRY_DSN, the admin production build with VITE_SENTRY_DSN) trim the secret (spaces, tabs and line breaks) and FAIL the build unless it matches ^https://[0-9a-f]{32}@o[0-9]+\\.ingest\\.(de\\.)?sentry\\.io/[0-9]+$ ; an empty DSN fails a release build. Non-release builds (pull-request and test builds) may leave it empty; a non-empty one must still match. The DSN is never printed.",
     "texts": {

@@ -107,7 +107,7 @@ for p, m in (('/admin/promotions', 'post'), ('/admin/promotions/{promotionId}/st
     assert m in paths[p], (p, m)
 assert paths['/promotions/mine']['get']['x-actor'] == ['rider'] and paths['/rider/vouchers/redeem']['post']['x-actor'] == ['rider']
 md = open('CONTRACT.md', encoding='utf-8').read()
-assert md.startswith('# Movera shared contract v' + c['version']) and 'v0.18.213 (rider promotions' in md and 'betterOfferHint' not in md.split('\nv0.18.205')[0]
+assert md.startswith('# Movera shared contract v' + c['version']) and 'v0.18.213 (rider promotions' in md + open('CHANGELOG.md', encoding='utf-8').read() and 'betterOfferHint' not in md.split('\nv0.18.205')[0]  # v0.18.221: the v0.18.213 note moved to CHANGELOG.md
 assert [p['name'] for p in paths['/admin/vouchers']['get']['parameters'][:4]] == ['country', 'status', 'cursor', 'limit'] and S['VoucherPage']['required'] == ['items', 'nextCursor']
 print('verify_v0_18_213: promotions ok')
 # Owner D4 / D6 (restack on v0.18.209): promotions use the wallet-first order and the weekly cap.
