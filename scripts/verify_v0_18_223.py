@@ -11,7 +11,8 @@ assert B['since'] == '0.18.223' and B['currencies'] == ['SEK', 'EUR']
 for k in ('note', 'where', 'rule', 'tnd', 'thousands', 'appWide', 'negative', 'server'):
     assert isinstance(B[k], str) and B[k], k
 assert 'owner 2026-11-14' in md['wholeAmounts'] and md['examplesWhole'] == {'SEK': {'3500': '35,00 kr'}, 'EUR': {'800': '8,00 €'}, 'TND': {'5000': '5.000 DT'}}, 'wholeAmounts unchanged'
-assert 'confirm button only' in B['where'] and 'Nowhere else' in B['where'] and 'Not app-wide' in B['appWide'] and 'open for the owner' in B['thousands']
+assert 'confirm button only' in B['where'] and 'Nowhere else' in B['where'] and 'Not app-wide' in B['appWide'] and 'exactly as every other place' in B['thousands']
+assert md['formats']['SEK']['thousandsSeparator'] == md['formats']['EUR']['thousandsSeparator'] == md['formats']['TND']['thousandsSeparator'] == ' ' and 'already' in md['thousandsNote']
 assert set(B['languages']) == {'sv', 'en', 'fr'} and len(set(B['languages'].values())) == 1
 def fmt(minor, cur, place):
     f = md['formats'][cur]; d = f['decimals']
@@ -31,7 +32,8 @@ for case in fx['cases']:
     assert fmt(a['amountMinor'], a['currency'], case['place']) == case['text'], case
     if case['place'] != 'confirmButton' and a['currency'] in ('SEK', 'EUR'):
         assert case['text'].endswith(('kr', '€')) and md['formats'][a['currency']]['decimalSign'] in case['text'], 'wholeAmounts elsewhere'
-assert places == {'confirmButton', 'categoryRow', 'receipt', 'push'} and len(fx['cases']) >= 40
+assert places == {'confirmButton', 'categoryRow', 'receipt', 'push'} and len(fx['cases']) >= 60
+assert any(x['text'] == '1 234,50 kr' for x in fx['cases']) and any(x['text'] == '1 234 kr' and x['place'] == 'confirmButton' for x in fx['cases'])
 mdt = open('CONTRACT.md', encoding='utf-8').read()
 assert mdt.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.223 (whole amounts on the confirm button' in mdt + open('CHANGELOG.md', encoding='utf-8').read()
 assert mdt.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'

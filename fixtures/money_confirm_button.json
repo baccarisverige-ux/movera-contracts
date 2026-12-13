@@ -1,5 +1,5 @@
 {
-  "note": "v0.18.223 (contract.json#moneyDisplay.confirmButton): the same amount on the rider confirm button and in three other places. Only confirmButton drops \",00\" of a whole SEK or EUR amount; every other place keeps wholeAmounts (v0.18.89); TND is unchanged everywhere. The text is the same in sv, en and fr (the format follows the currency). scripts/verify_v0_18_223.py replays them.",
+  "note": "v0.18.223 (contract.json#moneyDisplay.confirmButton): the same amount on the rider confirm button and in three other places. Only confirmButton drops \",00\" of a whole SEK or EUR amount; every other place keeps wholeAmounts (v0.18.89); TND is unchanged everywhere; thousands are grouped with a space everywhere (moneyDisplay.thousandsNote). The text is the same in sv, en and fr. scripts/verify_v0_18_223.py replays them.",
   "cases": [
     {
       "amount": {
@@ -103,7 +103,7 @@
         "currency": "SEK"
       },
       "place": "confirmButton",
-      "text": "1234,50 kr"
+      "text": "1 234,50 kr"
     },
     {
       "amount": {
@@ -111,7 +111,7 @@
         "currency": "SEK"
       },
       "place": "categoryRow",
-      "text": "1234,50 kr"
+      "text": "1 234,50 kr"
     },
     {
       "amount": {
@@ -119,7 +119,7 @@
         "currency": "SEK"
       },
       "place": "receipt",
-      "text": "1234,50 kr"
+      "text": "1 234,50 kr"
     },
     {
       "amount": {
@@ -127,7 +127,103 @@
         "currency": "SEK"
       },
       "place": "push",
-      "text": "1234,50 kr"
+      "text": "1 234,50 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 123400,
+        "currency": "SEK"
+      },
+      "place": "confirmButton",
+      "text": "1 234 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 123400,
+        "currency": "SEK"
+      },
+      "place": "categoryRow",
+      "text": "1 234,00 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 123400,
+        "currency": "SEK"
+      },
+      "place": "receipt",
+      "text": "1 234,00 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 123400,
+        "currency": "SEK"
+      },
+      "place": "push",
+      "text": "1 234,00 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 100000,
+        "currency": "SEK"
+      },
+      "place": "confirmButton",
+      "text": "1 000 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 100000,
+        "currency": "SEK"
+      },
+      "place": "categoryRow",
+      "text": "1 000,00 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 100000,
+        "currency": "SEK"
+      },
+      "place": "receipt",
+      "text": "1 000,00 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 100000,
+        "currency": "SEK"
+      },
+      "place": "push",
+      "text": "1 000,00 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 12345600,
+        "currency": "SEK"
+      },
+      "place": "confirmButton",
+      "text": "123 456 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 12345600,
+        "currency": "SEK"
+      },
+      "place": "categoryRow",
+      "text": "123 456,00 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 12345600,
+        "currency": "SEK"
+      },
+      "place": "receipt",
+      "text": "123 456,00 kr"
+    },
+    {
+      "amount": {
+        "amountMinor": 12345600,
+        "currency": "SEK"
+      },
+      "place": "push",
+      "text": "123 456,00 kr"
     },
     {
       "amount": {
@@ -291,6 +387,70 @@
     },
     {
       "amount": {
+        "amountMinor": 250000,
+        "currency": "EUR"
+      },
+      "place": "confirmButton",
+      "text": "2 500 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 250000,
+        "currency": "EUR"
+      },
+      "place": "categoryRow",
+      "text": "2 500,00 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 250000,
+        "currency": "EUR"
+      },
+      "place": "receipt",
+      "text": "2 500,00 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 250000,
+        "currency": "EUR"
+      },
+      "place": "push",
+      "text": "2 500,00 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 123456,
+        "currency": "EUR"
+      },
+      "place": "confirmButton",
+      "text": "1 234,56 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 123456,
+        "currency": "EUR"
+      },
+      "place": "categoryRow",
+      "text": "1 234,56 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 123456,
+        "currency": "EUR"
+      },
+      "place": "receipt",
+      "text": "1 234,56 €"
+    },
+    {
+      "amount": {
+        "amountMinor": 123456,
+        "currency": "EUR"
+      },
+      "place": "push",
+      "text": "1 234,56 €"
+    },
+    {
+      "amount": {
         "amountMinor": 5000,
         "currency": "TND"
       },
@@ -320,6 +480,38 @@
       },
       "place": "push",
       "text": "5.000 DT"
+    },
+    {
+      "amount": {
+        "amountMinor": 12350,
+        "currency": "TND"
+      },
+      "place": "confirmButton",
+      "text": "12.350 DT"
+    },
+    {
+      "amount": {
+        "amountMinor": 12350,
+        "currency": "TND"
+      },
+      "place": "categoryRow",
+      "text": "12.350 DT"
+    },
+    {
+      "amount": {
+        "amountMinor": 12350,
+        "currency": "TND"
+      },
+      "place": "receipt",
+      "text": "12.350 DT"
+    },
+    {
+      "amount": {
+        "amountMinor": 12350,
+        "currency": "TND"
+      },
+      "place": "push",
+      "text": "12.350 DT"
     },
     {
       "amount": {
