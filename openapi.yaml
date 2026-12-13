@@ -35776,9 +35776,11 @@ components:
             document may override it like every pricing value. Saved and published with the pricing document (PUT /admin/config/pricing
             + publish, settings.publish, the existing config.publish audit), with history and Undo / Restore; not in pricingHistory.restoreKeeps.
             meters 0 = off: every quote is priced exactly as before v0.18.222 (lockFromQuoteId is read but nothing is locked).
-            Admin: Pricing, shown next to Dispatch › Booking "Pickup move after accept" (booking.maxPickupMoveMeters, the
-            move AFTER booking, a separate setting). Admin: the Pricing setting "Pin move before booking: price kept within
-            X m" (0-1000, default 300, 0 = off), next to the after-booking pickup move setting.'
+            Admin: Pricing, "Pin move before booking: price never higher within X m", shown next to Dispatch › Booking "Pickup
+            move after accept" (booking.maxPickupMoveMeters, the move AFTER booking, a separate setting). Default 300: the
+            rule is ON in every country as soon as the server and the apps that carry this version ship (an admin sets 0 to
+            switch it off per country or zone); the owner chose 300. Admin: the Pricing setting "Pin move before booking:
+            price never higher within X m" (0-1000, default 300, 0 = off), next to the after-booking pickup move setting.'
           required:
           - meters
           properties:
@@ -54744,7 +54746,9 @@ components:
             from the new pickup), and pickupEtaSeconds, availability and walletDebt are worked out for the new pickup. So
             the fare lines of a kept price describe the root''s distance and time, not the fresh route: that is the lock.
             Surge and prices are frozen with the root for its lifetime (at most 300 s): a surge or price change in between
-            does not move a kept price. lowered: result lowered: the quote is the FRESH quote exactly as priced (its lines,
-            total, discount, surge, route and its own expiresAt of 300 s from now), never a mix of two quotes'' lines. The
-            rider is shown the lower price.'
+            does not move a kept price. Because a kept quote expires with its root, a booking that meets 409 quote_expired
+            is answered by a new POST /quotes whose root is no longer usable (expired): a fresh price, which the app shows
+            before Confirm. So the lock never outlives 300 s from the first price. lowered: result lowered: the quote is the
+            FRESH quote exactly as priced (its lines, total, discount, surge, route and its own expiresAt of 300 s from now),
+            never a mix of two quotes'' lines. The rider is shown the lower price.'
       additionalProperties: false

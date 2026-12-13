@@ -99,3 +99,7 @@ md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.222 (pickup lock' in md + open('CHANGELOG.md', encoding='utf-8').read()
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('verify_v0_18_222: pickup lock (kept / lowered) + quote rules ok')
+# Fable GO on ac7b2bb, two edits: the admin label follows lower-of-two; the lock never outlives the root's 300 s; default ON.
+assert 'price never higher within X m' in P['admin'] and 'price never higher within X m' in P['setting'] and 'price kept within' not in json.dumps(P)
+assert 'never outlives 300 s' in P['kept'] and '409 quote_expired' in P['kept'] and 'ON in every country' in P['setting']
+print('verify_v0_18_222: admin label + expiry sentence + default on ok')
