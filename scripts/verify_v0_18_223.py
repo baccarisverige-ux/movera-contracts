@@ -19,7 +19,7 @@ assert 'NOT blocked' in CP['debt'] and 'Link kept ON' in CP['riderApp'] and 'DEF
 assert 'pay in car is the default until a card is added' in CP['riderApp']
 assert 'Movera pays the Stripe fee' in CP['payout'] and 'heldBalance' in CP['payout']
 assert 'TEST' in CP['note'] and 'test keys only' in CP['testMode']
-assert set(CP['errors']) == {'card_payments_cash_only', 'payment_declined', 'payout_onboarding_unavailable'}
+assert set(CP['errors']) >= {'card_payments_cash_only', 'payment_declined', 'payout_onboarding_unavailable'}
 d = yaml.safe_load(open('openapi.yaml'))
 S, P = d['components']['schemas'], d['paths']
 cs = S['CardPaymentsSettings']['properties']
@@ -43,4 +43,31 @@ for h in fx['holds']: assert hold(h['price'], h['holdPercent']) == h['hold'], h
 for x in fx['captures']: assert capture(x['hold'], x['final']) == (x['capture'], x['extraCharge'], x['released']), x
 for x in fx['served']: assert served(x['country'], x['on'], x['adminMethods'], x['serverTakes']) == x['available'], x
 for x in fx['riderDefault']: assert rider_default(x['applePayOnPhone'], x['savedCards']) == x['default'], x
+# Fable review (rebased on 0.18.222): 3DS, 402 reasons, status, saved cards, debts, refunds, payout.
+assert c['version'] == '0.18.223' or tuple(map(int, c['version'].split('.'))) > (0, 18, 223)
+assert 'payment_action_required' in CP['hold'] and 'paymentIntentId' in CP['hold'] and 'clientSecret' in CP['hold'] and '30 minutes' in CP['hold']
+assert 'same rider' in CP['hold'] and 'ride_fare' in CP['hold'] and 'covers the holdAmount' in CP['hold']
+assert set(CP['errors']) >= {'payment_action_required', 'payment_declined', 'payment_method_required', 'card_not_found', 'paid_by_card_transfer'}
+assert 'HTTP 402' in CP['errorsHttp'] and 'ErrorCode conflict' in CP['errorsHttp'] and 'reason only' in CP['errorsHttp']
+assert 'authorized while the card is held' in CP['status'] and 'trips.card_state' in CP['status'] and 'server-only' in CP['status']
+assert 'paymentStatus held' not in json.dumps(CP)
+assert '1 h, 24 h and 72 h' in CP['debt'] and 'next CARD ride' in CP['debt'] and 'LATER' in CP['debt'] and 'maxRiderDebt' in CP['debtNoBlock']
+assert 'Take from driver' in CP['refunds'] and 'Never a Stripe transfer reversal' in CP['refunds'] and 'drivers.owes' in CP['refunds']
+assert 'paid_by_card_transfer' in CP['payout'] and 'OLDER periods' in CP['payout']
+assert 'REPLACED by v0.18.223, see cardPayments.replaces' in c['bookLater']['card']
+for path, m in [('/rider/cards/setup-intent', 'post'), ('/rider/cards', 'post'), ('/rider/cards', 'get'), ('/rider/cards/{paymentMethodId}', 'delete'), ('/rider/card-debts', 'get')]:
+    assert m in P[path], (path, m)
+    assert P[path][m]['x-actor'] == ['rider'], path
+assert '402' in P['/trips']['post']['responses']
+assert S['CardDebt']['properties']['status']['enum'] == ['open', 'next_payment']
+for n in ('SavedCard', 'SavedCardList', 'CardSetupIntent', 'SaveCardRequest', 'CardDebtList'):
+    assert n in S, n
+def adopt(x):
+    ok = x['riderMatches'] and x['purpose'] == 'ride_fare' and x['state'] == 'requires_capture' and x['amount'] >= x['holdAmount']
+    return 'adopted' if ok else 'payment_declined'
+for x in fx['adoptHold']: assert adopt(x) == x['result'], x
+assert fx['debtRetryHours'] == [1, 24, 72]
+for card in fx['savedCards']['list']['cards']: assert set(card) == set(S['SavedCard']['required'])
+for d in fx['cardDebts']['debts']: assert set(d) == set(S['CardDebt']['required']) and d['status'] in ('open', 'next_payment')
+assert {r['reason'] for r in fx['savedCards']['bookingRefusals']} == {'payment_method_required', 'card_not_found'}
 print('v0.18.223 card payments: OK')
