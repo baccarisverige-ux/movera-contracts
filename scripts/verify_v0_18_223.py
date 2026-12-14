@@ -82,4 +82,7 @@ for d in fx['cardDebts']['debts']: assert set(d) == set(S['CardDebt']['required'
 assert {r['reason'] for r in fx['savedCards']['bookingRefusals']} == {'payment_method_required', 'card_not_found'}
 assert set(fx['savedCards']['setupIntent']) == set(S['CardSetupIntent']['required']) and fx['savedCards']['saveRequest']['consent'] is True
 assert fx['savedCards']['limits'] == {'setupPerRiderPerHour': 5, 'setupPerIpPerHour': 20, 'maxCards': 10}
+assert CP['settledFunds'].startswith('Drivers are paid only from settled funds.') and 'hold_reason unsettled' in CP['settledFunds'] and '7 days assumed' in CP['settledFunds']
+assert CP['disputeHold'].startswith('While a card ride has an open dispute') and 'never taken twice' in CP['disputeHold']
+assert 'settled funds' in S['DriverPayoutAccount']['description'] and 'hold_reason dispute' in S['DriverPayoutAccount']['description']
 print('v0.18.223 card payments: OK')
