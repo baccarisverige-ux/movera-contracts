@@ -45,7 +45,17 @@ for x in fx['served']: assert served(x['country'], x['on'], x['adminMethods'], x
 for x in fx['riderDefault']: assert rider_default(x['applePayOnPhone'], x['savedCards']) == x['default'], x
 # Fable review (rebased on 0.18.222): 3DS, 402 reasons, status, saved cards, debts, refunds, payout.
 assert c['version'] == '0.18.223' or tuple(map(int, c['version'].split('.'))) > (0, 18, 223)
-assert 'payment_action_required' in CP['hold'] and 'paymentIntentId' in CP['hold'] and 'clientSecret' in CP['hold'] and '30 minutes' in CP['hold']
+assert 'payment_action_required' in CP['hold'] and 'paymentIntentId' in CP['hold'] and 'never the client secret' in CP['hold'] and '30 minutes' in CP['hold']
+assert 'GET /rider/cards/intents/{paymentIntentId}' in CP['hold'] and 'setup_future_usage off_session' in CP['hold'] and 'capture_before (5 days' in CP['hold']
+assert 'ONE new hold is placed about 1 day before pickup' in CP['hold'] and CP['statementDescriptor'] == 'MOVERA RIDE'
+assert CP['consentText'] == 'By saving this card you allow Movera to charge it for the final price of your rides and for any amount you still owe after a ride, also when you are not in the app.'
+assert 'consent: true' in CP['savedCards'] and 'card_in_use' in CP['savedCards'] and 'card_setup_rate_limited (5 per rider per hour, 20 per IP' in CP['savedCards'] and 'card_limit_reached' in CP['savedCards']
+assert set(CP['errors']) >= {'card_in_use', 'card_setup_rate_limited', 'card_limit_reached'}
+assert 'lost dispute' in CP['disputes'] and 'won dispute takes nothing' in CP['disputes'] and 'payment_failed' in CP['disputes']
+assert '/webhooks/stripe-connect' in CP['connectWebhook'] and 'OWN secret' in CP['connectWebhook']
+assert 'post' in P['/webhooks/stripe-connect'] and 'get' in P['/rider/cards/intents/{paymentIntentId}']
+assert S['CardSetupIntent']['required'] == ['setupIntentId', 'clientSecret', 'customerId', 'customerSessionClientSecret', 'publishableKey', 'consentText']
+assert S['SaveCardRequest']['required'] == ['paymentMethodId', 'consent']
 assert 'same rider' in CP['hold'] and 'ride_fare' in CP['hold'] and 'covers the holdAmount' in CP['hold']
 assert set(CP['errors']) >= {'payment_action_required', 'payment_declined', 'payment_method_required', 'card_not_found', 'paid_by_card_transfer'}
 assert 'HTTP 402' in CP['errorsHttp'] and 'ErrorCode conflict' in CP['errorsHttp'] and 'reason only' in CP['errorsHttp']
@@ -70,4 +80,6 @@ assert fx['debtRetryHours'] == [1, 24, 72]
 for card in fx['savedCards']['list']['cards']: assert set(card) == set(S['SavedCard']['required'])
 for d in fx['cardDebts']['debts']: assert set(d) == set(S['CardDebt']['required']) and d['status'] in ('open', 'next_payment')
 assert {r['reason'] for r in fx['savedCards']['bookingRefusals']} == {'payment_method_required', 'card_not_found'}
+assert set(fx['savedCards']['setupIntent']) == set(S['CardSetupIntent']['required']) and fx['savedCards']['saveRequest']['consent'] is True
+assert fx['savedCards']['limits'] == {'setupPerRiderPerHour': 5, 'setupPerIpPerHour': 20, 'maxCards': 10}
 print('v0.18.223 card payments: OK')
