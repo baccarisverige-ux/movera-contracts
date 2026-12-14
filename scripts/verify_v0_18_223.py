@@ -88,7 +88,7 @@ assert CP['disputeHold'].startswith('While a card ride has an open dispute') and
 assert 'settled funds' in S['DriverPayoutAccount']['description'] and 'hold_reason dispute' in S['DriverPayoutAccount']['description']
 assert CP['routeChangeHold'].startswith('Route change on a card ride (owner 2026-12-14)') and 'trip_card_holds' in CP['routeChangeHold'] and 'oldest first' in CP['routeChangeHold']
 assert 'payExtraInCar' not in CP and 'paying that part in the car' not in CP['routeChangeHold']
-assert 'If refused, the rider must use another card or Apple Pay; otherwise the change is not made.' in CP['routeChangeHold']
+assert 'If refused, the rider must use another card, Apple Pay or Google Pay; otherwise the change is not made.' in CP['routeChangeHold']
 assert 'after booking, a ride can NEVER switch to pay in car (cash) from card/Apple Pay/Google Pay. A pay-in-car ride CAN switch to card/Apple Pay/Google Pay, and non-cash methods can switch between each other; the new method gets its hold first, and if it is refused the ride keeps its old method.' in CP['methodLocked']
 assert 'google_pay' in c['paymentMethods'] and 'google_pay' in c['zonePaymentMethods']['values'] and 'Android only' in CP['googlePay']
 for _n in ('PaymentMethod', 'ZonePaymentMethod', 'TipMethod'):
@@ -108,4 +108,5 @@ assert 'reason payment_method_locked' in CP['methodLocked']
 _bk = c['finish']['paymentMethods']['booking']
 assert 'stays unavailable' not in _bk and 'payment_method_locked' in _bk and 'google_pay in a zone where the admin turned it off → 400 invalid_request, reason payment_method_off' in _bk
 assert c['finish']['paymentMethods']['bookingBefore223'].startswith('Replaced in v0.18.223 (kept, Rule 21): ')
+assert 'wallet balance IS allowed to switch to pay in car' in CP['methodLocked'] and 'wallet balance IS allowed to switch to pay in car' in c['finish']['paymentMethods']['booking']
 print('v0.18.223 card payments: OK')
