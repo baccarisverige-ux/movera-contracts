@@ -27,6 +27,7 @@ assert cs['on']['default'] is False and cs['holdPercent']['default'] == 20 and (
 for n in ('RiderAppConfig', 'DriverAppConfig'):
     assert S[n]['properties']['cardPayments']['allOf'][0]['$ref'].endswith('/CardPaymentsSettings'), n
 assert S['DriverPayoutAccount']['properties']['status']['enum'] == ['none', 'pending', 'active']
+assert 'REPLACED by v0.18.223, see cardPayments.replaces' in c['bookLater']['card']
 assert 'HELD at booking' in P['/trips']['post']['description'] and 'rider_debt_above_max' in P['/trips']['post']['description']
 assert 'get' in P['/driver/payout-account'] and 'post' in P['/driver/payout-account/onboarding-link']
 
