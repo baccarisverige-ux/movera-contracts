@@ -26610,7 +26610,7 @@ paths:
           $ref: '#/components/responses/Unavailable'
   /rider/cards/{paymentMethodId}:
     delete:
-      operationId: deleteRiderCard
+      operationId: removeRiderCard
       summary: Remove a saved card (the row is kept)
       description: 'v0.18.223 (contract.json#cardPayments): Rider only. POST /rider/cards/setup-intent → { setupIntentId,
         clientSecret, customerId, ephemeralKey } for Stripe''s PaymentSheet (setup mode, Link ON); POST /rider/cards { paymentMethodId:

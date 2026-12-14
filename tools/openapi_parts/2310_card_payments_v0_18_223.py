@@ -61,7 +61,7 @@ op("post", "/rider/cards", "saveRiderCard", "Save a confirmed card", ["rider"], 
    body="SaveCardRequest", ok=(201, "SavedCard"), mutation=True, desc=_V223 + _CP["savedCards"])
 op("get", "/rider/cards", "listRiderCards", "The rider's saved cards", ["rider"], "Rider · Payments",
    ok=(200, "SavedCardList"), read_only=True, desc=_V223 + _CP["savedCards"])
-op("delete", "/rider/cards/{paymentMethodId}", "deleteRiderCard", "Remove a saved card (the row is kept)", ["rider"], "Rider · Payments",
+op("delete", "/rider/cards/{paymentMethodId}", "removeRiderCard", "Remove a saved card (the row is kept)", ["rider"], "Rider · Payments",
    params=[{"name": "paymentMethodId", "in": "path", "required": True, "schema": s(minLength=1, maxLength=255), "description": "Stripe PaymentMethod id (pm_...)."}], ok=(204, None), mutation=True, desc=_V223 + _CP["savedCards"])
 op("get", "/rider/card-debts", "listRiderCardDebts", "The rider's open card debts", ["rider"], "Rider · Payments",
    ok=(200, "CardDebtList"), read_only=True, desc=_V223 + _CP["cardDebts"] + " " + _CP["debtNoBlock"])
