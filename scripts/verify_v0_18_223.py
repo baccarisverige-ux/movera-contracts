@@ -89,10 +89,13 @@ assert 'settled funds' in S['DriverPayoutAccount']['description'] and 'hold_reas
 assert CP['routeChangeHold'].startswith('Route change on a card ride (owner 2026-12-14)') and 'trip_card_holds' in CP['routeChangeHold'] and 'oldest first' in CP['routeChangeHold']
 assert 'payExtraInCar' not in CP and 'paying that part in the car' not in CP['routeChangeHold']
 assert 'If refused, the rider must use another card or Apple Pay; otherwise the change is not made.' in CP['routeChangeHold']
-assert 'can never switch to pay in car' in CP['methodLocked'] and 'can never switch to card/Apple Pay' in CP['methodLocked']
+assert 'after booking, a ride can NEVER switch to pay in car (cash) from card/Apple Pay/Google Pay. A pay-in-car ride CAN switch to card/Apple Pay/Google Pay, and non-cash methods can switch between each other; the new method gets its hold first, and if it is refused the ride keeps its old method.' in CP['methodLocked']
+assert 'google_pay' in c['paymentMethods'] and 'google_pay' in c['zonePaymentMethods']['values'] and 'Android only' in CP['googlePay']
+for _n in ('PaymentMethod', 'ZonePaymentMethod', 'TipMethod'):
+    _e = S[_n]['enum']; assert _e.index('google_pay') == _e.index('apple_pay') + 1, _n
 _pt = P['/trips/{tripId}']['patch']
 assert '402' in _pt['responses'] and 'EXTRA hold' in _pt['description']
-assert 'payExtraInCar' not in S['UpdateTripRequest']['properties'] and 'can never switch' in _pt['description']
+assert 'payExtraInCar' not in S['UpdateTripRequest']['properties'] and 'can NEVER switch to pay in car' in _pt['description']
 def extra_hold(new_price, pct, held): return max(0, -(-new_price * (100 + pct) // 100) - held)
 assert extra_hold(15000, 20, 12000) == 6000 and extra_hold(9000, 20, 12000) == 0
 def capture_across(holds, final):
