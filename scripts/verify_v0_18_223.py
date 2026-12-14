@@ -104,4 +104,8 @@ def capture_across(holds, final):
         take = min(h, final); out.append(take); final -= take
     return out, final
 assert capture_across([12000, 6000], 15000) == ([12000, 3000], 0) and capture_across([12000], 13000) == ([12000], 1000)
+assert 'reason payment_method_locked' in CP['methodLocked']
+_bk = c['finish']['paymentMethods']['booking']
+assert 'stays unavailable' not in _bk and 'payment_method_locked' in _bk and 'google_pay in a zone where the admin turned it off → 400 invalid_request, reason payment_method_off' in _bk
+assert c['finish']['paymentMethods']['bookingBefore223'].startswith('Replaced in v0.18.223 (kept, Rule 21): ')
 print('v0.18.223 card payments: OK')
