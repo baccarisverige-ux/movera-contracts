@@ -22,7 +22,7 @@ assert 'exactly as priced' in P['lowered'] and 'never a mix' in P['lowered'] and
 assert 'lower of the root price and the fresh price' in P['lowerPrice'] and 'never charged' in P['lowerPrice']
 assert 'discount_not_available' in P['promotion'] and 'never the root\'s lines with a fresh discount' in P['promotion']
 assert 'one routing call' in P['routing'] and 'MAY skip' not in json.dumps(P), 'the fresh price is always worked out'
-assert 'never a refusal' in P['notLocked'] and 'unchanged and strict' in P['booking'] and 'not marked used' in P['booking']
+assert 'never a refusal' in P['notLocked'] and 'circle.booking' in P['booking'] and 'not marked used' in P['booking']
 assert 'not affected' in P['driver'] and 'no RiderAppConfig change' in P['riderApp']
 Q = P['quoteRules']
 assert '300 seconds' in Q['lifetime'] and 'single use' in Q['lifetime'] and '1e-7' in Q['exactMatch']
@@ -100,7 +100,7 @@ assert md.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.2
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('verify_v0_18_222: pickup lock (kept / lowered) + quote rules ok')
 # Fable GO on ac7b2bb, two edits: the admin label follows lower-of-two; the lock never outlives the root's 300 s; default ON.
-assert 'price never higher within X m' in P['admin'] and 'price never higher within X m' in P['setting'] and 'price kept within' not in json.dumps(P)
+assert 'Set pickup circle: price kept, no new lookup within X m' in P['admin'] and 'Set pickup circle: price kept, no new lookup within X m' in P['setting'] and 'price kept within' not in json.dumps(P)
 assert 'never outlives 300 s' in P['kept'] and '409 quote_expired' in P['kept'] and 'ON in every country' in P['setting']
 print('verify_v0_18_222: admin label + expiry sentence + default on ok')
 # Admin builder: the server always serves pickupLock to the admin (default 300 when never saved); a save without it writes nothing.
@@ -138,3 +138,38 @@ print('verify_v0_18_222: radius fallback own -> standard -> default, source serv
 # Server builder + merge session 2026-12-13: Restore of a version without pickupLock removes it (then the fallback applies).
 assert 'a Restore of a version without it removes it' in P['setting'] and P['radius']['restore'] in c['configDocs']['keptKeys']['pricingNote']
 print('verify_v0_18_222: restore removes a key the old version lacks ok')
+# Owner order 2026-12-14 (PICKUP-CIRCLE-300): a circle on Set pickup; inside it no quote, no Google call, the price kept;
+# POST /trips books the same quote at a pin moved within its circle in the same price area; else quote_mismatch + details.
+Ci = P['circle']
+assert Ci['since'] == '0.18.222' and 'It only make a call after 300 meters' in Ci['order']
+for k in ('note', 'quoteField', 'riderApp', 'booking', 'money', 'expiry', 'driver', 'admin'):
+    assert isinstance(Ci[k], str) and Ci[k], k
+assert 'no POST /quotes, no reverse geocode' in Ci['riderApp'] and 'visible circle' in Ci['riderApp'] and 'new centre' in Ci['riderApp']
+assert 'never more' in Ci['booking'] and 'Trip.pickup = the request' in Ci['booking'] and 'ROOT pickup' in Ci['booking']
+assert 'final pin' in P['driver'] and 'not affected' in P['driver']
+qf = S['Quote']['properties']['pickupLockMeters']
+assert (qf['type'], qf['minimum'], qf['maximum']) == ('integer', 0, 1000) and 'pickupLockMeters' not in S['Quote']['required']
+assert 'pickupLock:distance' in c['errors']['reason'] and 'pickupLock.circle' in Pa['/trips']['post']['description']
+cf = fx['circle']
+qq = cf['quote']
+def circle_booking(case):
+    meters = case.get('pickupLockMeters', qq['pickupLockMeters'])
+    if same(qq['pickup'], case['pin']): return {'booking': 'booked'}
+    if meters == 0: return {'booking': 'quote_mismatch', 'details': ['pickupLock:off']}
+    if hav(qq['pickup'], case['pin']) > meters: return {'booking': 'quote_mismatch', 'details': ['pickupLock:distance']}
+    if case['zoneId'] != qq['zoneId']: return {'booking': 'quote_mismatch', 'details': ['pickupLock:zone']}
+    if case['pickupInAirportZone'] != qq['pickupInAirportZone']: return {'booking': 'quote_mismatch', 'details': ['pickupLock:airport']}
+    return {'booking': 'booked'}
+def circle_app(case):
+    meters = case.get('pickupLockMeters', qq['pickupLockMeters'])
+    inside = meters > 0 and hav(qq['pickup'], case['pin']) <= meters
+    return {'quoteCalls': 0 if inside else 1, 'geocodeCalls': 0 if inside else 1}
+for case in cf['cases']:
+    got = circle_booking(case)
+    for k, v in got.items():
+        assert case['expect'][k] == v, (case['name'], k, v)
+    if got['booking'] == 'booked':
+        assert case['expect']['totalMinor'] == qq['totalMinor'] and case['expect']['tripPickup'] == 'pin', case['name']
+    assert circle_app(case) == case['app'], case['name']
+assert {'inside_100m_booked_same_price', 'outside_400m_quote_mismatch', 'inside_other_zone_quote_mismatch', 'inside_into_airport_quote_mismatch', 'meters_0_off_quote_mismatch'} <= {x['name'] for x in cf['cases']}
+print('verify_v0_18_222: set pickup circle (no call inside, same quote booked at the final pin) ok')
