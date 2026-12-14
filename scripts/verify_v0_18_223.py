@@ -10,8 +10,11 @@ assert CP['since'] == '0.18.223'
 assert CP['defaults'] == {'on': False, 'holdPercent': 20, 'holdPercentMin': 0, 'holdPercentMax': 100}
 assert c['configDefaults']['cardPayments'] == {'on': False, 'holdPercent': 20}
 assert CP['cashOnlyCountries'] == ['TN']
-for k in ('note', 'zoneSwitch', 'served', 'hold', 'capture', 'debt', 'riderApp', 'driverApp', 'payout', 'refunds', 'testMode'):
+for k in ('replaces', 'debtNoBlock', 'note', 'zoneSwitch', 'served', 'hold', 'capture', 'debt', 'riderApp', 'driverApp', 'payout', 'refunds', 'testMode'):
     assert isinstance(CP[k], str) and CP[k], k
+assert 'HELD at booking' in CP['replaces'] and 'NOT captured' in CP['replaces'] and 'Q4' in CP['replaces']
+assert 'rider_debt_above_max' in CP['debtNoBlock'] and 'never blocks booking' in CP['debtNoBlock']
+assert 'Dispatch \u203a Rides & stops' in CP['zoneSwitch'] and 'country standard' not in CP['zoneSwitch'] and 'confirm' in CP['zoneSwitch']
 assert 'NOT blocked' in CP['debt'] and 'Link kept ON' in CP['riderApp'] and 'DEFAULT' in CP['riderApp']
 assert 'pay in car is the default until a card is added' in CP['riderApp']
 assert 'Movera pays the Stripe fee' in CP['payout'] and 'heldBalance' in CP['payout']
@@ -24,6 +27,7 @@ assert cs['on']['default'] is False and cs['holdPercent']['default'] == 20 and (
 for n in ('RiderAppConfig', 'DriverAppConfig'):
     assert S[n]['properties']['cardPayments']['allOf'][0]['$ref'].endswith('/CardPaymentsSettings'), n
 assert S['DriverPayoutAccount']['properties']['status']['enum'] == ['none', 'pending', 'active']
+assert 'HELD at booking' in P['/trips']['post']['description'] and 'rider_debt_above_max' in P['/trips']['post']['description']
 assert 'get' in P['/driver/payout-account'] and 'post' in P['/driver/payout-account/onboarding-link']
 
 # Reference rules (what the server and apps must do).
