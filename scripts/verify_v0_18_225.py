@@ -20,6 +20,7 @@ assert 'Order when several apply: carried, then fromLastWeek, then settled' in D
 assert 'Idempotency-Key required' in D['adminAdjust'] and 'finance.edit' in D['adminAdjust'] and 'driver.payout_adjustment' in D['adminAdjust'] and 'NEXT payout' in D['adminAdjust']
 for r in ('reason_required', 'invalid_amount', 'unknown_currency', 'trip_not_found', 'driver_not_found', 'zone_out_of_scope'):
     assert r in D['adminAdjust'], r
+assert 'Kortbetalning bestriden' in D['adjustments'] and 'Card payment disputed' in D['adjustments'] and 'Paiement par carte contest' in D['adjustments']
 assert 'payout_not_found' in D['weekRead'] and 'YYYY-MM-DDTHH:MM' in D['payoutDueLocal']
 
 spec = yaml.safe_load(open('openapi.yaml'))
