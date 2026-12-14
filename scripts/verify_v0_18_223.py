@@ -51,7 +51,8 @@ assert 'ONE new hold is placed about 1 day before pickup' in CP['hold'] and CP['
 assert CP['consentText'] == 'By saving this card you allow Movera to charge it for the final price of your rides and for any amount you still owe after a ride, also when you are not in the app.'
 assert 'consent: true' in CP['savedCards'] and 'card_in_use' in CP['savedCards'] and 'card_setup_rate_limited (5 per rider per hour, 20 per IP' in CP['savedCards'] and 'card_limit_reached' in CP['savedCards']
 assert set(CP['errors']) >= {'card_in_use', 'card_setup_rate_limited', 'card_limit_reached'}
-assert 'lost dispute' in CP['disputes'] and 'won dispute takes nothing' in CP['disputes'] and 'payment_failed' in CP['disputes']
+assert CP['disputes'].startswith('Disputes follow disputeHold') and 'keeps the held share' in CP['disputes'] and 'never the same money twice' in CP['disputes'] and 'won dispute takes nothing' in CP['disputes'] and 'payment_failed' in CP['disputes']
+assert 'claws the driver' not in CP['disputes']
 assert '/webhooks/stripe-connect' in CP['connectWebhook'] and 'OWN secret' in CP['connectWebhook']
 assert 'post' in P['/webhooks/stripe-connect'] and 'get' in P['/rider/cards/intents/{paymentIntentId}']
 assert S['CardSetupIntent']['required'] == ['setupIntentId', 'clientSecret', 'customerId', 'customerSessionClientSecret', 'publishableKey', 'consentText']
