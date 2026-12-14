@@ -51,7 +51,7 @@ assert 'ONE new hold is placed about 1 day before pickup' in CP['hold'] and CP['
 assert CP['consentText'] == 'By saving this card you allow Movera to charge it for the final price of your rides and for any amount you still owe after a ride, also when you are not in the app.'
 assert 'consent: true' in CP['savedCards'] and 'card_in_use' in CP['savedCards'] and 'card_setup_rate_limited (5 per rider per hour, 20 per IP' in CP['savedCards'] and 'card_limit_reached' in CP['savedCards']
 assert set(CP['errors']) >= {'card_in_use', 'card_setup_rate_limited', 'card_limit_reached'}
-assert CP['disputes'].startswith('Disputes follow disputeHold') and 'keeps the held share' in CP['disputes'] and 'never the same money twice' in CP['disputes'] and 'won dispute takes nothing' in CP['disputes'] and 'payment_failed' in CP['disputes']
+assert CP['disputes'].startswith('Disputes follow disputeHold') and 'Movera keeps only that amount' in CP['disputes'] and 'won dispute takes nothing' in CP['disputes'] and 'payment_failed' in CP['disputes']
 assert 'claws the driver' not in CP['disputes']
 assert '/webhooks/stripe-connect' in CP['connectWebhook'] and 'OWN secret' in CP['connectWebhook']
 assert 'post' in P['/webhooks/stripe-connect'] and 'get' in P['/rider/cards/intents/{paymentIntentId}']
@@ -109,4 +109,9 @@ _bk = c['finish']['paymentMethods']['booking']
 assert 'stays unavailable' not in _bk and 'payment_method_locked' in _bk and 'google_pay in a zone where the admin turned it off → 400 invalid_request, reason payment_method_off' in _bk
 assert c['finish']['paymentMethods']['bookingBefore223'].startswith('Replaced in v0.18.223 (kept, Rule 21): ')
 assert 'wallet balance IS allowed to switch to pay in car' in CP['methodLocked'] and 'wallet balance IS allowed to switch to pay in car' in c['finish']['paymentMethods']['booking']
+assert CP['switchMethod'].startswith('After booking and during the ride the rider may change how the ride is paid') and 'trip_ended' in CP['switchMethod'] and 'payment_method_locked' in CP['switchMethod']
+assert 'driver loses ONLY his share of that amount' in CP['disputes'] and 'card_dispute_lost' in CP['disputes'] and 'claws back only the part above it' not in CP['disputes']
+assert CP['disputesBeforeLostRule'].startswith('Replaced in v0.18.223 (kept, Rule 21): ')
+assert 'cardPayments.switchMethod' in S['UpdateTripRequest']['properties']['paymentMethod']['description'] and 'trip_ended' in _pt['responses']['409']['description'] and 'switch' in _pt['responses']['402']['description']
+assert 30 * 80 // 100 == 24  # lost dispute: disputed x earnings / fare
 print('v0.18.223 card payments: OK')
