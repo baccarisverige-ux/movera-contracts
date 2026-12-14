@@ -86,4 +86,19 @@ assert fx['savedCards']['limits'] == {'setupPerRiderPerHour': 5, 'setupPerIpPerH
 assert CP['settledFunds'].startswith('Drivers are paid only from settled funds.') and 'hold_reason unsettled' in CP['settledFunds'] and '7 days assumed' in CP['settledFunds']
 assert CP['disputeHold'].startswith('While a card ride has an open dispute') and 'never taken twice' in CP['disputeHold']
 assert 'settled funds' in S['DriverPayoutAccount']['description'] and 'hold_reason dispute' in S['DriverPayoutAccount']['description']
+assert CP['routeChangeHold'].startswith('Route change on a card ride (owner 2026-12-14)') and 'trip_card_holds' in CP['routeChangeHold'] and 'oldest first' in CP['routeChangeHold']
+assert 'payExtraInCar: true' in CP['payExtraInCar'] and 'never a card debt' in CP['payExtraInCar']
+_pt = P['/trips/{tripId}']['patch']
+assert '402' in _pt['responses'] and 'EXTRA hold' in _pt['description']
+assert S['UpdateTripRequest']['properties']['payExtraInCar']['type'] == 'boolean' and S['UpdateTripRequest']['properties']['payExtraInCar']['default'] is False
+def extra_hold(new_price, pct, held): return max(0, -(-new_price * (100 + pct) // 100) - held)
+assert extra_hold(15000, 20, 12000) == 6000 and extra_hold(9000, 20, 12000) == 0
+def capture_across(holds, final):
+    out = []
+    for h in holds:
+        take = min(h, final); out.append(take); final -= take
+    return out, final
+assert capture_across([12000, 6000], 15000) == ([12000, 3000], 0) and capture_across([12000], 13000) == ([12000], 1000)
+def cash_to_collect(final, covered): return max(0, final - covered)
+assert cash_to_collect(15000, 12000) == 3000
 print('v0.18.223 card payments: OK')
