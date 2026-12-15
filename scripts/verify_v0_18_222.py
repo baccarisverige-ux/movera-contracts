@@ -144,7 +144,8 @@ Ci = P['circle']
 assert Ci['since'] == '0.18.222' and 'It only make a call after 300 meters' in Ci['order']
 for k in ('note', 'quoteField', 'riderApp', 'booking', 'money', 'expiry', 'driver', 'admin'):
     assert isinstance(Ci[k], str) and Ci[k], k
-assert 'no POST /quotes, no reverse geocode' in Ci['riderApp'] and 'visible circle' in Ci['riderApp'] and 'new centre' in Ci['riderApp']
+assert 'no POST /quotes, no reverse geocode' in Ci['riderApp'] and 'visible circle' in Ci['riderApp'] and 'new centre' in Ci['riderAppBefore']
+assert 'centre does not move' in Ci['riderApp'] and 'stays around the first pickup point' in Ci['note'] and 'new circle' in Ci['noteBefore']  # owner 2026-12-14 final
 assert 'never more' in Ci['booking'] and 'Trip.pickup = the request' in Ci['booking'] and 'ROOT pickup' in Ci['booking']
 assert 'final pin' in P['driver'] and 'not affected' in P['driver']
 qf = S['Quote']['properties']['pickupLockMeters']
