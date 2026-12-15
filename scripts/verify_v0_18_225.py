@@ -30,7 +30,7 @@ P = S['Payout']
 for f in ('breakdown', 'adjustments', 'payoutDueLocal', 'paidAt'):
     assert f in P['properties'] and f not in P['required'], 'Payout.' + f + ' optional'
 B = S['PayoutBreakdown']
-assert list(B['properties']) == ['rides', 'tips', 'ridesAndTips', 'other', 'cashReceived', 'debt', 'moveraGets'] and B['additionalProperties'] is False
+assert list(B['properties']) == ['rides', 'tips', 'ridesAndTips', 'other', 'cashReceived', 'debt', 'moveraGets', 'held'] and B['additionalProperties'] is False
 assert B['required'] == ['rides', 'tips', 'ridesAndTips', 'cashReceived', 'moveraGets']
 assert S['PayoutDebt']['required'] == ['amount', 'state'] and sorted(S['PayoutDebt']['properties']['state']['enum']) == ['carried', 'fromLastWeek', 'settled']
 A = S['PayoutAdjustment']
