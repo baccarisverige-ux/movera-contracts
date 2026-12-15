@@ -114,4 +114,37 @@ assert 'driver loses ONLY his share of that amount' in CP['disputes'] and 'card_
 assert CP['disputesBeforeLostRule'].startswith('Replaced in v0.18.223 (kept, Rule 21): ')
 assert 'cardPayments.switchMethod' in S['UpdateTripRequest']['properties']['paymentMethod']['description'] and 'trip_ended' in _pt['responses']['409']['description'] and 'switch' in _pt['responses']['402']['description']
 assert 30 * 80 // 100 == 24  # lost dispute: disputed x earnings / fare
+# Fable 2 payment review (2026-12-14, same version): business profile, en/sv/fr texts, dispute hold (old text kept), M5 shapes.
+_bp = CP['businessProfile']
+assert 'card, Apple Pay or Google Pay ONLY' in _bp and 'never pay in car' in _bp and 'never the wallet' in _bp and 'business_profile_card_only' in _bp
+assert 'business_profile_card_only' in CP['errors'] and CP['errors']['business_profile_card_only'].startswith('400 invalid_request')
+_rp = S['CreateTripRequest']['properties']['rideProfile']
+assert _rp['enum'] == ['personal', 'business'] and _rp['default'] == 'personal' and 'rideProfile' not in S['CreateTripRequest'].get('required', [])
+assert 'business_profile_card_only' in P['/trips']['post']['responses']['400']['description']
+_L = {'en', 'sv', 'fr'}
+assert set(CP['consentTexts']) == _L and all(CP['consentTexts'][k].strip() for k in _L)
+assert CP['consentTexts']['en'] == CP['consentText'], 'consentTexts.en = consentText'
+assert 'consentTexts' in CP['consentTextLanguage'] and 'consentTexts' in S['CardSetupIntent']['properties']['consentText']['description']
+for _r in ('payment_declined', 'payment_action_required', 'payment_method_locked', 'card_in_use', 'business_profile_card_only', 'payment_switch_limit'):
+    assert _r in CP['errorTexts'], _r
+for _r, _t in CP['errorTexts'].items():
+    assert set(_t) == _L and all(_t[k].strip() for k in _L), _r
+    assert 'car' not in _t['en'].lower().replace('card', ''), ('no pay-in-car offer', _r)
+assert 'never the server' in CP['errorTextsRule'] and 'errorTexts' in S['Error']['description']
+assert 'driver loses ONLY his share' in CP['disputeHold'] and '24 kr' in CP['disputeHold']
+assert CP['disputeHoldBefore'].startswith('Replaced in v0.18.223 (Fable 2 B2; kept, Rule 21): While a card ride has an open dispute')
+assert CP['disputeHoldBefore'] != CP['disputeHold']
+assert CP['refundsBefore'].startswith('Replaced in v0.18.223 (Fable 2 M1; kept, Rule 21): ')
+# M5: the server answers must equal these shapes (contract side fixed here).
+def _shape(n, req):
+    assert S[n]['required'] == req and list(S[n]['properties']) == req and S[n].get('additionalProperties') is False, n
+_shape('SavedCard', ['paymentMethodId', 'brand', 'last4', 'expMonth', 'expYear', 'createdAt'])
+_shape('CardPaymentIntentSecret', ['paymentIntentId', 'clientSecret', 'status'])
+_shape('CardDebt', ['amount', 'tripId', 'status', 'createdAt', 'nextRetryAt'])
+assert '201' in P['/rider/cards']['post']['responses'] and '200' not in P['/rider/cards']['post']['responses']
+assert '204' in P['/rider/cards/{paymentMethodId}']['delete']['responses'] and '200' not in P['/rider/cards/{paymentMethodId}']['delete']['responses']
+assert 'get' in P['/admin/payments/card'] and 'post' in P['/admin/payments/card-alerts/{alertKey}/close']
+assert S['CardMoneyOverview']['required'] == ['debts', 'disputes', 'heldShares', 'transfers', 'accounts', 'alerts']
+assert S['TripProjection']['properties']['cardPayment']['allOf'][0]['$ref'].endswith('/CardPaymentState')
+assert 'payment_switch_limit' in CP['errors'] and '3 times' in CP['switchLimit'] and 'payout_country_not_supported' in CP['errors']
 print('v0.18.223 card payments: OK')
