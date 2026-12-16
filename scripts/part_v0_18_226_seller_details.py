@@ -105,3 +105,24 @@ t = open('CONTRACT.md', encoding='utf-8').read()
 assert t.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.226 P1b (SELLER-DETAILS' in t
 assert t.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('v0.18.226 seller details: ok')
+
+# Step 2B: the invoice data, its settings and the receipt additions.
+IV = SD['invoice']
+for k in ('note', 'snapshot', 'seller', 'number', 'vat', 'lineTypesNote', 'promotion', 'creditNotes', 'routes', 'settings', 'export'):
+    assert isinstance(IV[k], str) and IV[k], k
+assert IV['reasons'] == ['no_invoice_for_trip', 'invoice_vat_rules_missing', 'invoice_seller_vat_unknown', 'not_trip_driver', 'country_unknown', 'reason_required', 'version_mismatch']
+assert 'tip' in IV['lineTypes'] and 'cancel' in IV['lineTypes'] and 'no_show' in IV['lineTypes'] and 'discount' not in IV['lineTypes'] and 'cancel_fee' not in IV['lineTypes']
+assert 'without gaps' in IV['number'] and 'rounded half away from zero' in IV['vat'] and 'never rewritten' in IV['snapshot']
+assert 'RECEIPT ONLY' in IV['seller'] and 'OWNER of the seller fleet' in IV['routes'] and 'UNSET' in IV['settings']
+for k in ('title', 'download', 'creditNote', 'no_invoice_for_trip', 'invoice_vat_rules_missing', 'invoice_seller_vat_unknown'):
+    assert set(SD['texts']['invoice'][k]) == {'sv', 'fr', 'en'}, k
+assert 'fields226' in c['finish']['receipt']
+RP = S['Receipt']['properties']
+for f in ('startedAt', 'endedAt', 'durationSeconds', 'categoryLabel', 'vehicle', 'driver', 'payment'):
+    assert f in RP and f not in S['Receipt'].get('required', []), f
+assert list(S['InvoiceSettings']['properties']['lineRules']['properties']) == IV['lineTypes']
+assert S['RideInvoiceLine']['properties']['lineType']['enum'] == IV['lineTypes']
+for p, m, perm in (('/trips/{tripId}/invoice', 'get', None), ('/driver/trips/{tripId}/invoice', 'get', None), ('/admin/trips/{tripId}/invoice', 'get', 'trips.read'),
+                   ('/admin/invoice-settings/{country}', 'get', 'settings.read'), ('/admin/invoice-settings/{country}', 'put', 'settings.publish')):
+    assert Pa[p][m].get('x-permission') == perm, (p, m)
+print('v0.18.226 invoice data: ok')
