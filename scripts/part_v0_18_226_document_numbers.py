@@ -16,11 +16,12 @@ for t in sum(D['types'].values(), []):
     assert t in types, t
 for r in ('licence_number_required', 'invalid_licence_number', 'no_company'):
     assert r in D['licenceNumber'], r
-for r in ('org_number_confirm_required', 'plate_confirm_required', 'org_number_changed', 'plate_changed', 'CURRENT'):
+for r in ('org_number_confirm_required', 'plate_confirm_required', 'org_number_changed', 'plate_changed', 'CURRENT', 'org_number_missing', 'plate_missing', 'vehicle_not_found'):
     assert r in D['confirm'], r
-assert 'STAYS approved' in D['notConfirmedAgain'] and 'nothing is sent to the driver' in D['notConfirmedAgain']
+assert 'STAYS approved' in D['notConfirmedAgain'] and 'nothing is sent to the driver' in D['notConfirmedAgain'] and 'approved_before' in D['notConfirmedAgain'] and 'approved_before' in D['read']
+assert 'ON DELETE CASCADE' in D['erase'] and 'licence_number_updated_at' in D['erase']
 assert 'last 4 characters' in D['privacy'] and 'never in an error text or a log line' in D['privacy']
-for k in ('licence_number_missing', 'org_number_not_confirmed', 'plate_not_confirmed', 'NO number', 'At most 500'):
+for k in ('licence_number_missing', 'org_number_not_confirmed', 'plate_not_confirmed', 'NO number', 'At most 500', 'stale tick', 'licence_number_missing only', 'filtered in SQL'):
     assert k in D['todo'], k
 assert 'drivers.activate' in D['adminEdit'] and 'version_mismatch' in D['adminEdit'] and 'Rule 21' in D['adminEdit']
 assert 'never to a member' in D['read'] and 'zone_out_of_scope' in D['read']
@@ -36,7 +37,7 @@ assert set(R['properties']['confirm']['properties']) == {'orgNumber', 'plate'} a
 assert 'licenceNumber' in S['Fleet']['properties'] and 'licenceNumber' not in S['Fleet'].get('required', [])
 Ch = S['DocumentNumberCheck']
 assert Ch['required'] == ['documentId', 'documentType', 'documentStatus', 'field', 'state']
-assert Ch['properties']['state']['enum'] == ['confirmed', 'not_confirmed', 'missing'] and Ch['properties']['field']['enum'] == ['licenceNumber', 'orgNumber', 'plate']
+assert Ch['properties']['state']['enum'] == ['confirmed', 'not_confirmed', 'approved_before', 'missing'] and Ch['properties']['field']['enum'] == ['licenceNumber', 'orgNumber', 'plate']
 T = S['DocumentNumberTodo']
 assert T['properties']['kind']['enum'] == ['licence_number_missing', 'org_number_not_confirmed', 'plate_not_confirmed']
 assert not any(k in T['properties'] for k in ('value', 'orgNumber', 'plate', 'licenceNumber')), 'no number in the to-do list'
