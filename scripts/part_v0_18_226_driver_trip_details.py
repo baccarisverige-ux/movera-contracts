@@ -49,6 +49,9 @@ assert TP['planned'].endswith(" (for the trip's driver: masked as in driven).") 
 assert '/driver/trips' in Pa and 'summary' not in json.dumps(S['DriverTripHistoryItem'])
 
 assert 'moveraFeeShown' not in Su['properties']
+TPm = S['TripProjection']['properties']['moveraCommission']
+assert TPm['allOf'] == [{'$ref': '#/components/schemas/Money'}] and 'moveraCommission' not in S['TripProjection'].get('required', [])
+assert 'TripProjection.moveraCommission' in D['moveraCommission'] and 'falling back to moveraKeepsNow' in D['moveraCommission'] and 'moveraKeepsNow keeps its meaning' in D['moveraCommission']
 # Reference: Movera's commission on the owner's cases (fare, earlier fee, trip earnings -> commission, never negative).
 def commission(fare, debt, earnings): return max(0, fare - debt - earnings)
 assert commission(11000, 0, 8250) == 2750 and commission(10000, 0, 8000) == 2000 and commission(30000, 5000, 20000) == 5000
