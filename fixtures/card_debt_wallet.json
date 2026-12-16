@@ -50,16 +50,34 @@
       }
     },
     {
-      "id": "W1-capture-refused",
+      "id": "W1-capture-refused-full-charge-refused",
       "hold": 12000,
       "final": 10000,
-      "extraTry": null,
+      "extraTry": "declined",
       "captureRefused": true,
       "expect": {
         "captured": 0,
         "released": 0,
-        "extraTried": [],
+        "extraTried": [
+          10000
+        ],
         "debt": 10000,
+        "triesCounted": 0
+      }
+    },
+    {
+      "id": "W1-capture-refused-full-charge-paid",
+      "hold": 12000,
+      "final": 10000,
+      "extraTry": "paid",
+      "captureRefused": true,
+      "expect": {
+        "captured": 0,
+        "released": 0,
+        "extraTried": [
+          10000
+        ],
+        "debt": 0,
         "triesCounted": 0
       }
     }

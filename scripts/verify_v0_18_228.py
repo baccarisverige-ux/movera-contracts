@@ -25,6 +25,7 @@ assert '1 h, 24 h and 72 h' in CP['debtBefore0228'] and '1 h, 24 h and 72 h' not
 assert 'NOT blocked' in CP['debt'] and 'rider_debt_above_max' in CP['debtNoBlock'] and 'never blocks booking' in CP['debtNoBlock'] and 'maxRiderDebt' in CP['debtNoBlock']
 
 # Owner texts that must be in the rules.
+assert 'the whole due is that ONE off-session charge' in D['endOfRide']
 assert 'never a smaller' in D['endOfRide'] and 'NOT counted' in D['endOfRide'] and 'ride_extra:' in D['endOfRide']
 assert 'rider_card_debts' in D['ledger'] and 'never written into rider_wallets.balance_minor' in D['ledger']
 assert 'riderDebt' in D['noBlock'] and 'rider_debt_above_max' in D['noBlock'] and 'maxRiderDebt' in D['noBlock']
@@ -70,8 +71,8 @@ COUNTED = ('open', 'next_payment'); LISTED = ('open', 'next_payment', 'disputed'
 def v(x): return tuple(map(int, x.split('.'))) if x else None
 def end_of_ride(x):
     hold, final = x['hold'], x['final']
-    if x.get('captureRefused'):
-        return dict(captured=0, released=0, extraTried=[], debt=final, triesCounted=0)
+    if x.get('captureRefused'):  # the hold is gone / its capture refused: ONE off-session charge of the whole due
+        return dict(captured=0, released=0, extraTried=[final], debt=final if x['extraTry'] != 'paid' else 0, triesCounted=0)
     cap = min(hold, final); extra = max(0, final - hold)
     tried = [extra] if extra else []          # one try of the FULL rest, never a smaller amount
     debt = extra if extra and x['extraTry'] != 'paid' else 0
