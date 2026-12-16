@@ -146,4 +146,10 @@ for p, perm in (('/trips/{tripId}/invoice.pdf', None), ('/admin/trips/{tripId}/i
     g = Pa[p]['get']
     assert g.get('x-permission') == perm and 'application/pdf' in g['responses']['200']['content'] and '409' in g['responses'], p
 assert 'no number used' in IV['seller'] and 'NUMBER only' in PDF['headers'] and 'no-store' in PDF['headers']
+# 2E: the driver's ended-trip places (two new keys, the same words; same rule as driverTripDetails.places.mask).
+DP = c['finish']['receipt']['driverPlaces226']
+assert 'places226' not in c['driverTripHistory'] and 'same rule as driverTripDetails.places.mask' in DP and '3 decimals' in DP
+for _p, _m in (('/driver/trips', 'get'), ('/driver/trips/{tripId}/receipt', 'get')):
+    assert DP in Pa[_p][_m]['description'], _p
+assert DP in S['DriverTripHistoryItem']['description']
 print('v0.18.226 invoice data: ok')
