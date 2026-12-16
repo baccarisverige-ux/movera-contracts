@@ -82,7 +82,7 @@ assert 'vatNumber' not in S['LegalCompany']['properties']
 for name in ('Fleet', 'FleetCompany'):
     assert 'vatNumber' in S[name]['properties'] and 'vatNumber' not in S[name].get('required', []), name
 assert 'vatRegistered' in S['Fleet']['properties'] and 'vatRegistered' not in S['Fleet']['required']
-assert S['Fleet']['properties']['approvalBlockedReason']['enum'] == ['fleet_has_no_car', 'fleet_address_missing']
+assert S['Fleet']['properties']['approvalBlockedReason']['enum'] == ['fleet_has_no_car'] and 'addressMissing' in S['Fleet']['properties'] and 'addressMissing' not in S['Fleet']['required']
 assert S['FleetSellerCommand']['required'] == ['expectedVersion'] and S['FleetSellerCommand']['additionalProperties'] is False
 assert S['AdminFleetSellerCommand']['required'] == ['expectedVersion', 'reason']
 assert S['SellerDetailsHistory']['required'] == ['items']

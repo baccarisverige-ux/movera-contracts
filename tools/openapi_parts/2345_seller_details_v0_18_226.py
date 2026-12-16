@@ -10,8 +10,7 @@ for _n in ("Fleet", "FleetCompany"):
 _FP = S["Fleet"]["properties"]
 _FP["vatNumber"] = s(_V226 + "the fleet's VAT number, canonical; absent = none. " + _SD["fields"], minLength=2, maxLength=40)
 _FP["vatRegistered"] = b(_V226 + "true = VAT registered (with vatNumber), false = said not VAT registered, absent = not answered (never read as false). " + _SD["vatAnswer"])
-_FP["approvalBlockedReason"]["enum"].append("fleet_address_missing")
-_FP["approvalBlockedReason"]["description"] += " " + _V226 + _SD["approval"]
+_FP["addressMissing"] = b(_V226 + "true while Fleet.address is empty (admin and owner views); absent otherwise. " + _SD["approval"])
 S["FleetCompany"]["properties"]["vatNumber"] = s(_V226 + "optional. " + _SD["startCompany"], maxLength=40)
 _VATIN = {"oneOf": [s(maxLength=40), {"type": "null"}], "description": "null or \"\" removes it (" + _SD["vatAnswer"] + ")"}
 S["FleetSellerCommand"] = obj(OrderedDict([
