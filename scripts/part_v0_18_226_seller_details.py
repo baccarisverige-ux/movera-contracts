@@ -125,4 +125,5 @@ assert S['RideInvoiceLine']['properties']['lineType']['enum'] == IV['lineTypes']
 for p, m, perm in (('/trips/{tripId}/invoice', 'get', None), ('/driver/trips/{tripId}/invoice', 'get', None), ('/admin/trips/{tripId}/invoice', 'get', 'trips.read'),
                    ('/admin/invoice-settings/{country}', 'get', 'settings.read'), ('/admin/invoice-settings/{country}', 'put', 'settings.publish')):
     assert Pa[p][m].get('x-permission') == perm, (p, m)
+assert 'onBehalfOn' in S['InvoiceSettings']['required'] and 'default false' in IV['settings'] and 'OFF by default' in IV['settings']
 print('v0.18.226 invoice data: ok')
