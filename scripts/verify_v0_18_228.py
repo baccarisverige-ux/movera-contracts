@@ -61,6 +61,9 @@ assert 'tomorrow' not in json.dumps(D['texts']['tryFailed']) and 'Pay now' in D[
 assert {'tryFailed', 'tryStopped', 'tryNeedsYou', 'paid', 'paidByCredit', 'quoteLine', 'walletRow', 'payNow'} <= set(D['texts'])
 # Fable step-8 Q3: the rider's wallet history label of a card_debt_paid entry (Movera credit paid a card debt, W3).
 assert {'entryCardDebtPaid'} <= set(D['texts']), 'debtWallet.texts.entryCardDebtPaid missing'
+# Fable step-8: with no saved card the Wallet row shows this plain line instead of Pay now.
+assert 'payNowNoCard' in D['texts'], 'debtWallet.texts.payNowNoCard missing'
+assert D['texts']['payNowNoCard']['en'] == 'Add a card to pay this now. It is also taken with your next ride paid by card.'
 assert D['texts']['entryCardDebtPaid']['en'] == 'Paid with Movera credit: ride on {date}'
 assert all('{date}' in D['texts']['entryCardDebtPaid'][l] for l in ('en', 'sv', 'fr'))
 assert 'at most 5 DECLINED Pay now tries per rider in a rolling 24 hours' in D['payNow'] and '429 card_debt_too_many_tries' in D['payNow'] and 'before any Stripe call' in D['payNow']
