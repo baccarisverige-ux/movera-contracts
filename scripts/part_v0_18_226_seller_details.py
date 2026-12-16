@@ -19,7 +19,7 @@ assert 'drivers.viewSensitive' in SD['history'] and 'last 4' in SD['audit'] and 
 assert '0.18.226' in SD['reminder'] and 'OWNER only' in SD['reminder'] and 'blocks_online' in SD['reminder'] and 'due_soon' in SD['reminder']
 for gone in ('agent', 'Movera acts as AGENT', 'seller_is_fleet', '/driver/seller-details'):
     assert gone not in json.dumps(SD), gone
-REASONS = ['invalid_vat_number', 'vat_org_mismatch', 'vat_number_required', 'fleet_address_required', 'fleet_address_set', 'fleet_address_missing',
+REASONS = ['invalid_vat_number', 'vat_org_mismatch', 'vat_number_required', 'vat_number_without_registration', 'fleet_address_required', 'fleet_address_set', 'fleet_address_missing',
            'not_fleet_owner', 'reason_required', 'version_mismatch']
 assert SD['reasons'] == REASONS, SD['reasons']
 for r in REASONS:

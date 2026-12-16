@@ -9641,7 +9641,8 @@ paths:
         otherwise) shows an empty address at any status; Fleet.approvalBlockedReason keeps its one value fleet_has_no_car
         (v0.18.159), so an admin app reads the address block from addressMissing on a fleet that is not approved. A fleet
         ALREADY approved with an empty address is never blocked or put on hold by this: it gets the due_soon reminder and
-        the admin list filter only. VAT number and VAT answer are not needed for approval.'
+        the admin list filter only. VAT number and VAT answer are not needed for approval (an unanswered VAT question only
+        holds back the invoice, later).'
       tags:
       - Admin · People
       x-actor:
@@ -27450,9 +27451,10 @@ paths:
         An address that is empty after trimming -> 400 fleet_address_required. Name and org number are never changed here.
         A stale expectedVersion -> 409 version_mismatch with the Fleet in projection. Each saved change writes a history row
         (sellerDetails.history). vatRegistered true needs a vatNumber (in the same write or already stored), else 400 vat_number_required;
-        vatRegistered false removes a stored vatNumber; a vatNumber sent without vatRegistered sets vatRegistered true; vatNumber
-        null or "" with vatRegistered absent removes the number and leaves the answer unanswered (absent). Errors: invalid_vat_number,
-        vat_org_mismatch, vat_number_required, fleet_address_required, fleet_address_set, fleet_address_missing, not_fleet_owner,
+        vatRegistered false removes a stored vatNumber, and vatRegistered false sent WITH a non-empty vatNumber -> 400 vat_number_without_registration;
+        a vatNumber sent without vatRegistered sets vatRegistered true; vatNumber null or "" with vatRegistered absent removes
+        the number and leaves the answer unanswered (absent). Errors: invalid_vat_number, vat_org_mismatch, vat_number_required,
+        vat_number_without_registration, fleet_address_required, fleet_address_set, fleet_address_missing, not_fleet_owner,
         reason_required, version_mismatch (texts: contract.json#sellerDetails.texts.reasons). An org or VAT number is a legal
         identifier (for a Swedish sole trader the org number is his personnummer): it is never written to the server log,
         Sentry, a push or SMS text, an error message or an audit detail in full.'
@@ -27505,10 +27507,11 @@ paths:
         Fleet (admin view). Same checks as ownerWrite, but an admin may change a non-empty address; 400 reason_required. Audited
         (sellerDetails.audit). Admin writes are audited as fleet.seller_details, detail { reason, fields (the names that changed),
         vatNumberEnd? } where the VAT number is only its last 4 characters; the audit never holds a full VAT or org number
-        or an address. Errors: invalid_vat_number, vat_org_mismatch, vat_number_required, fleet_address_required, fleet_address_set,
-        fleet_address_missing, not_fleet_owner, reason_required, version_mismatch (texts: contract.json#sellerDetails.texts.reasons).
-        An org or VAT number is a legal identifier (for a Swedish sole trader the org number is his personnummer): it is never
-        written to the server log, Sentry, a push or SMS text, an error message or an audit detail in full.'
+        or an address. Errors: invalid_vat_number, vat_org_mismatch, vat_number_required, vat_number_without_registration,
+        fleet_address_required, fleet_address_set, fleet_address_missing, not_fleet_owner, reason_required, version_mismatch
+        (texts: contract.json#sellerDetails.texts.reasons). An org or VAT number is a legal identifier (for a Swedish sole
+        trader the org number is his personnummer): it is never written to the server log, Sentry, a push or SMS text, an
+        error message or an audit detail in full.'
       tags:
       - Admin · People
       x-actor:
@@ -30857,9 +30860,10 @@ components:
           type: boolean
           description: 'v0.18.226 (contract.json#sellerDetails): true = VAT registered (with vatNumber), false = said not
             VAT registered, absent = not answered (never read as false). vatRegistered true needs a vatNumber (in the same
-            write or already stored), else 400 vat_number_required; vatRegistered false removes a stored vatNumber; a vatNumber
-            sent without vatRegistered sets vatRegistered true; vatNumber null or "" with vatRegistered absent removes the
-            number and leaves the answer unanswered (absent).'
+            write or already stored), else 400 vat_number_required; vatRegistered false removes a stored vatNumber, and vatRegistered
+            false sent WITH a non-empty vatNumber -> 400 vat_number_without_registration; a vatNumber sent without vatRegistered
+            sets vatRegistered true; vatNumber null or "" with vatRegistered absent removes the number and leaves the answer
+            unanswered (absent).'
         addressMissing:
           type: boolean
           description: 'v0.18.226 (contract.json#sellerDetails): true while Fleet.address is empty (admin and owner views);
@@ -30870,7 +30874,8 @@ components:
             address at any status; Fleet.approvalBlockedReason keeps its one value fleet_has_no_car (v0.18.159), so an admin
             app reads the address block from addressMissing on a fleet that is not approved. A fleet ALREADY approved with
             an empty address is never blocked or put on hold by this: it gets the due_soon reminder and the admin list filter
-            only. VAT number and VAT answer are not needed for approval.'
+            only. VAT number and VAT answer are not needed for approval (an unanswered VAT question only holds back the invoice,
+            later).'
     FleetDriver:
       type: object
       required:
@@ -57499,9 +57504,9 @@ components:
             maxLength: 40
           - type: 'null'
           description: null or "" removes it (vatRegistered true needs a vatNumber (in the same write or already stored),
-            else 400 vat_number_required; vatRegistered false removes a stored vatNumber; a vatNumber sent without vatRegistered
-            sets vatRegistered true; vatNumber null or "" with vatRegistered absent removes the number and leaves the answer
-            unanswered (absent).)
+            else 400 vat_number_required; vatRegistered false removes a stored vatNumber, and vatRegistered false sent WITH
+            a non-empty vatNumber -> 400 vat_number_without_registration; a vatNumber sent without vatRegistered sets vatRegistered
+            true; vatNumber null or "" with vatRegistered absent removes the number and leaves the answer unanswered (absent).)
       additionalProperties: false
       minProperties: 2
     AdminFleetSellerCommand:
@@ -57529,9 +57534,9 @@ components:
             maxLength: 40
           - type: 'null'
           description: null or "" removes it (vatRegistered true needs a vatNumber (in the same write or already stored),
-            else 400 vat_number_required; vatRegistered false removes a stored vatNumber; a vatNumber sent without vatRegistered
-            sets vatRegistered true; vatNumber null or "" with vatRegistered absent removes the number and leaves the answer
-            unanswered (absent).)
+            else 400 vat_number_required; vatRegistered false removes a stored vatNumber, and vatRegistered false sent WITH
+            a non-empty vatNumber -> 400 vat_number_without_registration; a vatNumber sent without vatRegistered sets vatRegistered
+            true; vatNumber null or "" with vatRegistered absent removes the number and leaves the answer unanswered (absent).)
         reason:
           type: string
           maxLength: 500
