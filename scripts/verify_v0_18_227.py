@@ -75,3 +75,36 @@ assert _f2 in open('CHANGELOG.md', encoding='utf-8').read() and _f2 not in md
 assert '\nv0.18.224 (airport terminal pickup' in md and '\nv0.18.223 (CARD-APPLEPAY' in md
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('v0.18.227 P2 steps A (business all methods) + B (book max 6 days): ok')
+
+# P2b D-5 (owner 2026-12-15 pictures 9a-9g; 9g change rule owner 2026-12-16 option a): the Business work e-mail.
+# Fails before the P2b commit (no businessReceiptEmail), passes after.
+BRE = c['businessReceiptEmail']
+assert BRE['since'] == '0.18.227'
+_n = BRE['numbers']
+assert (_n['codeLength'], _n['expiresSeconds'], _n['resendAfterSeconds'], _n['maxWrongTries'], _n['sentPerHour'], _n['startsPerHour'], _n['maxLength']) == (6, 600, 60, 5, 3, 10, 200)
+assert 'for the rider AND for the address' in _n['note'] and 'carry over' in _n['note']
+for _r in ('otp_resend_too_soon', 'otp_too_many_attempts', 'change_too_many', 'invalid_email'):
+    assert _r in BRE['start'], _r
+for _r in ('invalid_email_challenge', 'invalid_otp_code', 'otp_expired', 'otp_too_many_attempts'):
+    assert _r in BRE['verify'], _r
+for _r in ('otp_expired', 'rate_limited'):
+    assert _r in c['errors']['codes'], 'only existing error codes'
+assert 'option a' in BRE['change'] and 'taps the verified row' in BRE['change'] and 'No DELETE route' in BRE['change']
+assert 'businessReceiptAddressForRider' in BRE['hook'] and 'pending code is never an address' in BRE['hook']
+assert 'never written to logs' in BRE['privacy'] and 'erasure' in BRE['privacy']
+assert BRE['apps']['driver'].startswith('Not affected')
+_tr = BRE['texts']['rider']
+assert len(_tr) == 20 and all(set(v) == {'en', 'sv', 'fr'} and all(v.values()) for v in _tr.values())
+assert _tr['workEmailAddHint']['en'] == 'Add work e-mail to get receipts' and _tr['workEmailTitle']['sv'] == 'Jobbmejl'
+assert BRE['texts']['admin']['workEmail'] == {'en': 'Work e-mail', 'fr': 'E-mail professionnel', 'sv': 'Jobbmejl'}
+_spec227b = yaml.safe_load(open('openapi.yaml'))
+_pp = _spec227b['paths']
+assert set(_pp['/rider/business-receipt-email']) == {'get'} and set(_pp['/admin/riders/{riderId}/business-receipt-email']) == {'get'}
+assert '202' in _pp['/rider/business-receipt-email/start']['post']['responses']
+assert _pp['/admin/riders/{riderId}/business-receipt-email']['get']['x-permission'] == 'riders.read'
+_ss = _spec227b['components']['schemas']
+assert _ss['WorkEmailStart']['properties']['delivery']['enum'] == ['sent', 'pending_provider']
+assert _ss['WorkEmailState']['required'] == ['verified', 'pending']
+assert '\nv0.18.227 (P2 payments' in md and 'businessReceiptEmail' in md.split('\nv0.18.227 (P2 payments', 1)[1].split('\n', 1)[0]
+assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
+print('v0.18.227 P2b D-5 (business work e-mail): ok')

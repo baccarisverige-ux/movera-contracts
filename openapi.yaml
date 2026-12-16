@@ -27445,6 +27445,208 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /rider/business-receipt-email:
+    get:
+      operationId: getRiderWorkEmail
+      summary: The rider's work e-mail for business receipts
+      description: 'v0.18.227 (contract.json#businessReceiptEmail): v0.18.227 (P2b payment screens D-5, owner 2026-12-15 pictures
+        9a-9g, Rules plan/PAYMENT-3-BUILDERS-2026-12-16.md row P2b): a Business rider''s WORK E-MAIL, the address the receipts
+        of his business rides go to. One per rider, proved with a 6-digit code sent to that address. Its own server tables
+        (migration 0195: rider_business_receipt_emails one row per rider { email, verified_at }, rider_business_receipt_email_challenges);
+        it is NOT the account e-mail (emailVerified) and changes nothing there. Additive; X-Api-Version stays 0.5. Rider app
+        and admin only; the driver app is not affected. GET /rider/business-receipt-email (rider): 200 { verified: { email,
+        verifiedAt } | null, pending: { challengeId, email, expiresAt, resendAt } | null }. verified = the address the receipts
+        go to now; pending = the newest code still open (not expired), so the app reopens on the code step after leaving the
+        screen. An older server answers 404: the apps hide the Receipts section (never an error).'
+      tags:
+      - Rider · Payments
+      x-actor:
+      - rider
+      x-read-only: true
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkEmailState'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /rider/business-receipt-email/start:
+    post:
+      operationId: startRiderWorkEmail
+      summary: Send a code to the work e-mail (also Resend and a new address)
+      description: 'v0.18.227 (contract.json#businessReceiptEmail): POST /rider/business-receipt-email/start (rider) { email
+        } (also Resend and a new address): 202 { challengeId, expiresAt, resendAt, delivery: ''sent'' | ''pending_provider''
+        }. The address is trimmed and lower-cased; a new code ends the rider''s open one. The e-mail (subject and text in
+        the rider''s language sv / fr / en, valid 10 minutes, the code itself never stored, only sha256(challengeId:code))
+        is sent after the limits; delivery is never ''sent'' unless the provider accepted it (emailVerified.delivery). Refusals:
+        400 invalid_request reason invalid_email (not an address or over 200 characters); 429 rate_limited reason otp_resend_too_soon
+        (Retry-After = the seconds left of the 60), otp_too_many_attempts (Retry-After = until the newest code that reached
+        5 wrong tries is an hour old) or change_too_many (Retry-After 3600). Nothing is stored or sent on a refusal. A code
+        has 6 digits and lasts 600 s (10 minutes). A new code for the same address only 60 s after the last one (otp_resend_too_soon).
+        At most 5 wrong tries; the wrong tries of the last hour carry over to a new code, so a rider at 5 gets no new code
+        until the newest code that reached 5 is an hour old (otp_too_many_attempts). Per hour, counted for the rider AND for
+        the address (sha256 of the lower-cased address) separately: at most 3 starts whose e-mail was sent (delivery ''sent'';
+        a ''pending_provider'' start does not use one of the 3, as emailVerified.delivery) and at most 10 starts of any kind
+        (429 change_too_many). The limits hold across server copies (per-rider and per-address database locks). The address
+        is at most 200 characters after trimming, lower-cased. Owner 2026-12-16 (option a): to change a VERIFIED work e-mail
+        the rider taps the verified row and the address field opens again (no Change button on the verified row, no new picture).
+        The old address stays verified, shown above the field, and the receipts keep going to it until the new one is verified;
+        going back without verifying changes nothing. ''Change'' under the code (picture 9f) goes back to the address as typed.
+        No DELETE route (the pictures show Change only). The address is never written to logs (apps and server); it travels
+        only in request and answer bodies. Codes are stored only as sha256. Typed addresses are kept only as long as the limits
+        need them: codes older than 24 hours are deleted at the next start, and after a verify the rider''s codes for OTHER
+        addresses older than one hour are deleted. Account erasure deletes both tables'' rows of the rider.'
+      tags:
+      - Rider · Payments
+      x-actor:
+      - rider
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkEmailStartCommand'
+      responses:
+        '202':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkEmailStart'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /rider/business-receipt-email/verify:
+    post:
+      operationId: verifyRiderWorkEmail
+      summary: Make the work e-mail the verified one with its code
+      description: 'v0.18.227 (contract.json#businessReceiptEmail): POST /rider/business-receipt-email/verify (rider) { challengeId,
+        code }: 200 { email, verifiedAt }; the address becomes the rider''s verified one, replacing the old one, and the code
+        is used up. Refusals: 400 invalid_request reason invalid_email_challenge (no such code, or another rider''s), invalid_otp_code
+        (wrong code: one wrong try more); 400 otp_expired (code older than 10 minutes); 429 rate_limited reason otp_too_many_attempts
+        (5 wrong tries: ask for a new code). The verified address is never changed by a refusal. Owner 2026-12-16 (option
+        a): to change a VERIFIED work e-mail the rider taps the verified row and the address field opens again (no Change
+        button on the verified row, no new picture). The old address stays verified, shown above the field, and the receipts
+        keep going to it until the new one is verified; going back without verifying changes nothing. ''Change'' under the
+        code (picture 9f) goes back to the address as typed. No DELETE route (the pictures show Change only).'
+      tags:
+      - Rider · Payments
+      x-actor:
+      - rider
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkEmailVerifyCommand'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerifiedWorkEmail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/riders/{riderId}/business-receipt-email:
+    get:
+      operationId: adminRiderWorkEmail
+      summary: A rider's work e-mail (read only)
+      description: 'v0.18.227 (contract.json#businessReceiptEmail): GET /admin/riders/{riderId}/business-receipt-email (riders.read;
+        zone scope): 200 { riderId, status: ''none'' | ''verified'', email: string | null, verifiedAt: timestamp | null, sensitiveMasked?:
+        true }. Read only. The address is masked like the rider''s own e-mail (sensitiveMasked true) unless the admin may
+        see sensitive rider data. Refusals: 404 not_found reason rider_not_found; 403 forbidden reason zone_out_of_scope.
+        The admin rider page shows one row ''Work e-mail'' with the address and Verified / Not verified; the row is hidden
+        when the route is missing (older server), forbidden or fails.'
+      tags:
+      - Admin · Riders
+      x-actor:
+      - admin
+      x-permission: riders.read
+      x-read-only: true
+      parameters:
+      - $ref: '#/components/parameters/RiderId'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminWorkEmail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
 components:
   securitySchemes:
     bearerAuth:
@@ -57308,4 +57510,157 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PayoutAdjustment'
+      additionalProperties: false
+    VerifiedWorkEmail:
+      type: object
+      description: 'v0.18.227 (contract.json#businessReceiptEmail): the address the business receipts go to now.'
+      required:
+      - email
+      - verifiedAt
+      properties:
+        email:
+          type: string
+          maxLength: 200
+          description: Trimmed and lower-cased by the server; at most 200 characters.
+        verifiedAt:
+          $ref: '#/components/schemas/Timestamp'
+      additionalProperties: false
+    PendingWorkEmail:
+      type: object
+      description: 'v0.18.227 (contract.json#businessReceiptEmail): the newest code still open.'
+      required:
+      - challengeId
+      - email
+      - expiresAt
+      - resendAt
+      properties:
+        challengeId:
+          $ref: '#/components/schemas/Id'
+        email:
+          type: string
+          maxLength: 200
+          description: Trimmed and lower-cased by the server; at most 200 characters.
+        expiresAt:
+          $ref: '#/components/schemas/Timestamp'
+        resendAt:
+          allOf:
+          - $ref: '#/components/schemas/Timestamp'
+          description: From this moment Resend works (60 s after the code was asked).
+      additionalProperties: false
+    WorkEmailState:
+      type: object
+      description: 'v0.18.227 (contract.json#businessReceiptEmail): GET /rider/business-receipt-email (rider): 200 { verified:
+        { email, verifiedAt } | null, pending: { challengeId, email, expiresAt, resendAt } | null }. verified = the address
+        the receipts go to now; pending = the newest code still open (not expired), so the app reopens on the code step after
+        leaving the screen. An older server answers 404: the apps hide the Receipts section (never an error).'
+      required:
+      - verified
+      - pending
+      properties:
+        verified:
+          oneOf:
+          - $ref: '#/components/schemas/VerifiedWorkEmail'
+          - type: 'null'
+        pending:
+          oneOf:
+          - $ref: '#/components/schemas/PendingWorkEmail'
+          - type: 'null'
+      additionalProperties: false
+    WorkEmailStartCommand:
+      type: object
+      description: 'v0.18.227 (contract.json#businessReceiptEmail): also Resend and a new address.'
+      required:
+      - email
+      properties:
+        email:
+          type: string
+          maxLength: 250
+          description: The typed address (trimmed and lower-cased by the server).
+      additionalProperties: false
+    WorkEmailStart:
+      type: object
+      description: 'v0.18.227 (contract.json#businessReceiptEmail): POST /rider/business-receipt-email/start (rider) { email
+        } (also Resend and a new address): 202 { challengeId, expiresAt, resendAt, delivery: ''sent'' | ''pending_provider''
+        }. The address is trimmed and lower-cased; a new code ends the rider''s open one. The e-mail (subject and text in
+        the rider''s language sv / fr / en, valid 10 minutes, the code itself never stored, only sha256(challengeId:code))
+        is sent after the limits; delivery is never ''sent'' unless the provider accepted it (emailVerified.delivery). Refusals:
+        400 invalid_request reason invalid_email (not an address or over 200 characters); 429 rate_limited reason otp_resend_too_soon
+        (Retry-After = the seconds left of the 60), otp_too_many_attempts (Retry-After = until the newest code that reached
+        5 wrong tries is an hour old) or change_too_many (Retry-After 3600). Nothing is stored or sent on a refusal.'
+      required:
+      - challengeId
+      - expiresAt
+      - resendAt
+      - delivery
+      properties:
+        challengeId:
+          $ref: '#/components/schemas/Id'
+        expiresAt:
+          allOf:
+          - $ref: '#/components/schemas/Timestamp'
+          description: 600 s after the start.
+        resendAt:
+          allOf:
+          - $ref: '#/components/schemas/Timestamp'
+          description: 60 s after the start.
+        delivery:
+          type: string
+          enum:
+          - sent
+          - pending_provider
+          description: Never 'sent' unless the e-mail provider accepted it (contract.json#emailVerified.delivery).
+      additionalProperties: false
+    WorkEmailVerifyCommand:
+      type: object
+      description: 'v0.18.227 (contract.json#businessReceiptEmail): POST /rider/business-receipt-email/verify (rider) { challengeId,
+        code }: 200 { email, verifiedAt }; the address becomes the rider''s verified one, replacing the old one, and the code
+        is used up. Refusals: 400 invalid_request reason invalid_email_challenge (no such code, or another rider''s), invalid_otp_code
+        (wrong code: one wrong try more); 400 otp_expired (code older than 10 minutes); 429 rate_limited reason otp_too_many_attempts
+        (5 wrong tries: ask for a new code). The verified address is never changed by a refusal.'
+      required:
+      - challengeId
+      - code
+      properties:
+        challengeId:
+          $ref: '#/components/schemas/Id'
+        code:
+          type: string
+          maxLength: 12
+          description: The 6 digits from the e-mail; anything else is a wrong try.
+      additionalProperties: false
+    AdminWorkEmail:
+      type: object
+      description: 'v0.18.227 (contract.json#businessReceiptEmail): GET /admin/riders/{riderId}/business-receipt-email (riders.read;
+        zone scope): 200 { riderId, status: ''none'' | ''verified'', email: string | null, verifiedAt: timestamp | null, sensitiveMasked?:
+        true }. Read only. The address is masked like the rider''s own e-mail (sensitiveMasked true) unless the admin may
+        see sensitive rider data. Refusals: 404 not_found reason rider_not_found; 403 forbidden reason zone_out_of_scope.
+        The admin rider page shows one row ''Work e-mail'' with the address and Verified / Not verified; the row is hidden
+        when the route is missing (older server), forbidden or fails.'
+      required:
+      - riderId
+      - status
+      - email
+      - verifiedAt
+      properties:
+        riderId:
+          $ref: '#/components/schemas/Id'
+        status:
+          type: string
+          enum:
+          - none
+          - verified
+        email:
+          oneOf:
+          - type: string
+            description: Masked like the rider's own e-mail unless the admin may see sensitive rider data.
+          - type: 'null'
+        verifiedAt:
+          oneOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+        sensitiveMasked:
+          type: boolean
+          enum:
+          - true
+          description: Present (true) when email is masked.
       additionalProperties: false

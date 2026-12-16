@@ -15417,5 +15417,148 @@
     "riderApp": "Search: a result inside an enabled airport (or of type airport) shows a plane icon and an 'Airport' tag; tapping it as pickup or destination (and Set pickup / Set location with the pin at an airport) opens the airport screen: map + draggable sheet (keeps the top 15% map), title '<name> (<code>)', Terminal | Airline switch (Terminal default, selected #3D72EE white text), a 3D wheel with a tick sound and a light haptic per row, an airline A-Z list with Popular and initials circles, a pop-up for airlines with several terminals; the Set location pin (black) snaps only to the points.",
     "seed": "fixtures/airport_pickup.json: ARN (Terminals 2 & 3, Terminal 4, Terminal 5), BMA (one point), CDG (1, 2A-2G, 3), ORY (1-4). Every coordinate and airline is UNCONFIRMED (confirmed false); all seeded airports start disabled; the admin edits and enables them.",
     "migration": "Additive: one new table airport_pickups (one row per airport, the document as JSON, version, enabled). A never-saved airport reads as the seed (version 0, disabled) on the admin side; PUT with expectedVersion 0 creates it. The trip keeps airportPointId / airportLabel inside its pickup / drop-off place (no new trip column)."
+  },
+  "businessReceiptEmail": {
+    "since": "0.18.227",
+    "note": "v0.18.227 (P2b payment screens D-5, owner 2026-12-15 pictures 9a-9g, Rules plan/PAYMENT-3-BUILDERS-2026-12-16.md row P2b): a Business rider's WORK E-MAIL, the address the receipts of his business rides go to. One per rider, proved with a 6-digit code sent to that address. Its own server tables (migration 0195: rider_business_receipt_emails one row per rider { email, verified_at }, rider_business_receipt_email_challenges); it is NOT the account e-mail (emailVerified) and changes nothing there. Additive; X-Api-Version stays 0.5. Rider app and admin only; the driver app is not affected.",
+    "numbers": {
+      "codeLength": 6,
+      "expiresSeconds": 600,
+      "resendAfterSeconds": 60,
+      "maxWrongTries": 5,
+      "sentPerHour": 3,
+      "startsPerHour": 10,
+      "maxLength": 200,
+      "note": "A code has 6 digits and lasts 600 s (10 minutes). A new code for the same address only 60 s after the last one (otp_resend_too_soon). At most 5 wrong tries; the wrong tries of the last hour carry over to a new code, so a rider at 5 gets no new code until the newest code that reached 5 is an hour old (otp_too_many_attempts). Per hour, counted for the rider AND for the address (sha256 of the lower-cased address) separately: at most 3 starts whose e-mail was sent (delivery 'sent'; a 'pending_provider' start does not use one of the 3, as emailVerified.delivery) and at most 10 starts of any kind (429 change_too_many). The limits hold across server copies (per-rider and per-address database locks). The address is at most 200 characters after trimming, lower-cased."
+    },
+    "read": "GET /rider/business-receipt-email (rider): 200 { verified: { email, verifiedAt } | null, pending: { challengeId, email, expiresAt, resendAt } | null }. verified = the address the receipts go to now; pending = the newest code still open (not expired), so the app reopens on the code step after leaving the screen. An older server answers 404: the apps hide the Receipts section (never an error).",
+    "start": "POST /rider/business-receipt-email/start (rider) { email } (also Resend and a new address): 202 { challengeId, expiresAt, resendAt, delivery: 'sent' | 'pending_provider' }. The address is trimmed and lower-cased; a new code ends the rider's open one. The e-mail (subject and text in the rider's language sv / fr / en, valid 10 minutes, the code itself never stored, only sha256(challengeId:code)) is sent after the limits; delivery is never 'sent' unless the provider accepted it (emailVerified.delivery). Refusals: 400 invalid_request reason invalid_email (not an address or over 200 characters); 429 rate_limited reason otp_resend_too_soon (Retry-After = the seconds left of the 60), otp_too_many_attempts (Retry-After = until the newest code that reached 5 wrong tries is an hour old) or change_too_many (Retry-After 3600). Nothing is stored or sent on a refusal.",
+    "verify": "POST /rider/business-receipt-email/verify (rider) { challengeId, code }: 200 { email, verifiedAt }; the address becomes the rider's verified one, replacing the old one, and the code is used up. Refusals: 400 invalid_request reason invalid_email_challenge (no such code, or another rider's), invalid_otp_code (wrong code: one wrong try more); 400 otp_expired (code older than 10 minutes); 429 rate_limited reason otp_too_many_attempts (5 wrong tries: ask for a new code). The verified address is never changed by a refusal.",
+    "change": "Owner 2026-12-16 (option a): to change a VERIFIED work e-mail the rider taps the verified row and the address field opens again (no Change button on the verified row, no new picture). The old address stays verified, shown above the field, and the receipts keep going to it until the new one is verified; going back without verifying changes nothing. 'Change' under the code (picture 9f) goes back to the address as typed. No DELETE route (the pictures show Change only).",
+    "admin": "GET /admin/riders/{riderId}/business-receipt-email (riders.read; zone scope): 200 { riderId, status: 'none' | 'verified', email: string | null, verifiedAt: timestamp | null, sensitiveMasked?: true }. Read only. The address is masked like the rider's own e-mail (sensitiveMasked true) unless the admin may see sensitive rider data. Refusals: 404 not_found reason rider_not_found; 403 forbidden reason zone_out_of_scope. The admin rider page shows one row 'Work e-mail' with the address and Verified / Not verified; the row is hidden when the route is missing (older server), forbidden or fails.",
+    "hook": "For P1's receipt e-mail (later): the server function businessReceiptAddressForRider(executor, riderId) -> string | null (src/riders/businessReceiptEmail.ts) gives the VERIFIED work address or null; a pending code is never an address. Name, file and shape stay stable.",
+    "privacy": "The address is never written to logs (apps and server); it travels only in request and answer bodies. Codes are stored only as sha256. Typed addresses are kept only as long as the limits need them: codes older than 24 hours are deleted at the next start, and after a verify the rider's codes for OTHER addresses older than one hour are deleted. Account erasure deletes both tables' rows of the rider.",
+    "apps": {
+      "rider": "Section 'Receipts' at the bottom of the Payments tab and of the Payment sheet, Business profile only (pictures 9a-9c; mounted in step D-2): 9d '+ Work e-mail / Add work e-mail to get receipts' (orange #B54708) -> 9e address field (e-mail keyboard) + Verify, 'We send a code to this e-mail.' -> 9f 6-digit code (number pad, one-time-code autofill), 'Resend m:ss' counting down to resendAt, then 'Resend'; 'Code sent to <address> · Change' -> 9g envelope, address, 'Verified', check mark. The verified row is one screen-reader button 'Work e-mail, Verified, <address>, Change'. Error reasons -> texts: invalid_email -> invalid; invalid_otp_code -> wrongCode; otp_expired and invalid_email_challenge -> expired; otp_too_many_attempts -> tooManyWrong; change_too_many -> tooManyCodes; otp_resend_too_soon -> waitIn (from Retry-After); delivery 'pending_provider' -> notSent; anything else -> failed.",
+      "admin": "Rider page: read-only row 'Work e-mail' (texts.admin.workEmail) with the address (masked unless allowed) and the badge Verified / Not verified (emailVerified.texts).",
+      "driver": "Not affected (no screen, field or call)."
+    },
+    "texts": {
+      "rider": {
+        "receiptsTitle": {
+          "en": "Receipts",
+          "fr": "Reçus",
+          "sv": "Kvitton"
+        },
+        "workEmailTitle": {
+          "en": "Work e-mail",
+          "fr": "E-mail professionnel",
+          "sv": "Jobbmejl"
+        },
+        "workEmailAddHint": {
+          "en": "Add work e-mail to get receipts",
+          "fr": "Ajoutez un e-mail professionnel pour recevoir les reçus",
+          "sv": "Lägg till jobbmejl för att få kvitton"
+        },
+        "workEmailFieldLabel": {
+          "en": "Work e-mail",
+          "fr": "E-mail professionnel",
+          "sv": "Jobbmejl"
+        },
+        "workEmailVerify": {
+          "en": "Verify",
+          "fr": "Vérifier",
+          "sv": "Verifiera"
+        },
+        "workEmailWeSend": {
+          "en": "We send a code to this e-mail.",
+          "fr": "Nous envoyons un code à cette adresse.",
+          "sv": "Vi skickar en kod till den här adressen."
+        },
+        "workEmailCodeLabel": {
+          "en": "Code from the e-mail",
+          "fr": "Code reçu par e-mail",
+          "sv": "Kod från mejlet"
+        },
+        "workEmailResendIn": {
+          "en": "Resend {time}",
+          "fr": "Renvoyer {time}",
+          "sv": "Skicka igen {time}"
+        },
+        "workEmailResend": {
+          "en": "Resend",
+          "fr": "Renvoyer",
+          "sv": "Skicka igen"
+        },
+        "workEmailCodeSentTo": {
+          "en": "Code sent to {email}",
+          "fr": "Code envoyé à {email}",
+          "sv": "Kod skickad till {email}"
+        },
+        "workEmailChange": {
+          "en": "Change",
+          "fr": "Modifier",
+          "sv": "Ändra"
+        },
+        "workEmailVerified": {
+          "en": "Verified",
+          "fr": "Vérifié",
+          "sv": "Verifierad"
+        },
+        "workEmailInvalid": {
+          "en": "Enter a valid e-mail.",
+          "fr": "Saisissez une adresse e-mail valide.",
+          "sv": "Skriv en giltig e-postadress."
+        },
+        "workEmailWrongCode": {
+          "en": "That code is not right.",
+          "fr": "Ce code n’est pas correct.",
+          "sv": "Koden stämmer inte."
+        },
+        "workEmailExpired": {
+          "en": "The code expired. Ask for a new one.",
+          "fr": "Le code a expiré. Demandez-en un nouveau.",
+          "sv": "Koden har gått ut. Be om en ny."
+        },
+        "workEmailTooManyWrong": {
+          "en": "Too many wrong codes. Try again later.",
+          "fr": "Trop de codes erronés. Réessayez plus tard.",
+          "sv": "För många fel koder. Försök igen senare."
+        },
+        "workEmailTooManyCodes": {
+          "en": "Too many codes asked. Try again later.",
+          "fr": "Trop de codes demandés. Réessayez plus tard.",
+          "sv": "För många koder. Försök igen senare."
+        },
+        "workEmailWaitIn": {
+          "en": "You can ask for a new code in {time}.",
+          "fr": "Vous pourrez demander un nouveau code dans {time}.",
+          "sv": "Du kan be om en ny kod om {time}."
+        },
+        "workEmailNotSent": {
+          "en": "We could not send the e-mail right now. Try again in a moment.",
+          "fr": "Nous n’avons pas pu envoyer l’e-mail. Réessayez dans un instant.",
+          "sv": "Vi kunde inte skicka mejlet just nu. Försök igen om en stund."
+        },
+        "workEmailFailed": {
+          "en": "Something went wrong. Try again.",
+          "fr": "Un problème est survenu. Réessayez.",
+          "sv": "Något gick fel. Försök igen."
+        }
+      },
+      "admin": {
+        "workEmail": {
+          "en": "Work e-mail",
+          "fr": "E-mail professionnel",
+          "sv": "Jobbmejl"
+        }
+      },
+      "mailSubject": {
+        "en": "Your Movera code",
+        "fr": "Votre code Movera",
+        "sv": "Din Movera-kod"
+      }
+    },
+    "rule0": "Order: contract -> server (migration 0195, the four routes, the hook function, erasure) -> admin (read-only row) -> driver (not affected) -> rider (Receipts section; mounted on the Payments tab / Payment sheet in D-2)."
   }
 }
