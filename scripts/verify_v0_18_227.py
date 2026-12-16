@@ -108,3 +108,25 @@ assert _ss['WorkEmailState']['required'] == ['verified', 'pending']
 assert '\nv0.18.227 (P2 payments' in md and 'businessReceiptEmail' in md.split('\nv0.18.227 (P2 payments', 1)[1].split('\n', 1)[0]
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('v0.18.227 P2b D-5 (business work e-mail): ok')
+
+# P2b D-1 (Fable P2 ruling 2026-12-16): the rider's default payment method per profile. Fails before (no key), passes after.
+RPD = c['riderPaymentDefaults']
+assert RPD['since'] == '0.18.227' and 'migration 0196' in RPD['note'] and 'POST /payment-methods/default is unchanged' in RPD['note']
+assert 'personal' in RPD['read'] and 'business' in RPD['read'] and '404' in RPD['read']
+for _r in ('payment_method_off', 'payment_method_coming_soon', 'payment_method_not_available', 'card_not_found', 'never a leak', 'not expired'):
+    assert _r in RPD['write'], _r
+assert 'Apple Pay (iOS) or Google Pay (Android)' in RPD['fallback'] and 'else Pay in car' in RPD['fallback'] and 'writes that fallback back with PUT' in RPD['fallback']
+assert 'riders.read' in RPD['admin'] and 'zone_out_of_scope' in RPD['admin'] and 'no card id' in RPD['admin']
+assert RPD['erasure'] and 'D-3' in RPD['savedCards']
+for _k, _v in RPD['texts']['admin'].items():
+    assert set(_v) == {'en', 'sv', 'fr'} and all(_v.values()), _k
+_spec227d = yaml.safe_load(open('openapi.yaml'))
+_pd = _spec227d['paths']
+assert set(_pd['/rider/payment-defaults']) == {'get', 'put'} and set(_pd['/admin/riders/{riderId}/payment-defaults']) == {'get'}
+assert _pd['/admin/riders/{riderId}/payment-defaults']['get']['x-permission'] == 'riders.read'
+_sd = _spec227d['components']['schemas']
+assert _sd['PaymentDefaultCommand']['properties']['profile']['enum'] == ['personal', 'business']
+assert _sd['RiderPaymentDefaults']['required'] == ['personal', 'business']
+assert 'riderPaymentDefaults' in md.split('\nv0.18.227 (P2 payments', 1)[1].split('\n', 1)[0]
+assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
+print('v0.18.227 P2b D-1 (per-profile payment defaults): ok')
