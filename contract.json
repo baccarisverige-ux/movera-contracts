@@ -15538,6 +15538,11 @@
         "en": "Pay now",
         "sv": "Betala nu",
         "fr": "Payer maintenant"
+      },
+      "entryCardDebtPaid": {
+        "en": "Paid with Movera credit: ride on {date}",
+        "sv": "Betalt med Movera-saldo: resa {date}",
+        "fr": "Payé avec le crédit Movera : course du {date}"
       }
     },
     "errors": {
