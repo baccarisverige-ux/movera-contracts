@@ -128,4 +128,9 @@ for p, m, perm in (('/trips/{tripId}/invoice', 'get', None), ('/admin/trips/{tri
                    ('/admin/invoice-settings/{country}', 'get', 'settings.read'), ('/admin/invoice-settings/{country}', 'put', 'settings.publish')):
     assert Pa[p][m].get('x-permission') == perm, (p, m)
 assert 'onBehalfOn' in S['InvoiceSettings']['required'] and 'default false' in IV['settings'] and 'OFF by default' in IV['settings']
+# 2D: rating after a skip, Receipt.myRating, TripProjection.pickedUp (all optional; the rider view only).
+R226 = c['finish']['receipt']['rating226']
+assert 'ONCE later' in R226 and 'submitted rating is final' in R226 and 'his skip is final' in R226
+assert RP['myRating']['required'] == ['stars'] and 'myRating' not in S['Receipt'].get('required', [])
+assert 'pickedUp' in S['TripProjection']['properties'] and 'pickedUp' not in S['TripProjection'].get('required', [])
 print('v0.18.226 invoice data: ok')
