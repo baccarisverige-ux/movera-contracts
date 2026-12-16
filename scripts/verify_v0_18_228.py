@@ -35,7 +35,7 @@ assert 'card_debt_paid' in D['creditPaysDebt'] and 'oldest debt first' in D['cre
 assert 'X-App-Version' in D['olderApps'] and '0.18.228' in D['olderApps']
 assert 'its OWN charge' in D['nextRide'] and 'never inside' in D['nextRide']
 assert 'NEVER tried again' in D['hardStop'] and 'authentication_required' in D['hardStop'] and 'docs.stripe.com/declines/codes' in D['hardStop']
-assert 'as known on 2026-12-16' in D['hardStop'] and 'before card is switched ON' in D['hardStop']
+assert 'checked against the live pages docs.stripe.com/declines/codes and docs.stripe.com/declines/card on 2026-12-16 (Fable); check again when card is switched ON' in D['hardStop']
 assert 'Pay now with the SAME card' in D['hardStop'] and 'tryNeedsYou' in D['hardStop']
 assert '14' in D['networkGuard'] and '30 days' in D['networkGuard'] and '9' in D['networkGuard'] and '24 hours' in D['networkGuard'] and 'not a try' in D['networkGuard']
 assert 'ALL recorded tries' in D['tries'] and 'only while tries < maxTries' in D['tries']
@@ -48,8 +48,9 @@ ST = D['statuses']
 assert ST == ['open', 'next_payment', 'disputed', 'paid', 'waived']
 HARD = set(D['hardStopDeclineCodes']); ADV = set(D['hardStopAdviceCodes'])
 OFF = set(D['offSessionStopDeclineCodes'])
-assert {'lost_card', 'stolen_card', 'fraudulent', 'pickup_card', 'restricted_card', 'invalid_account', 'do_not_try_again', 'invalid_expiry_month', 'invalid_expiry_year'} <= HARD
-assert OFF == {'authentication_required'} and not HARD & OFF, 'authentication_required stops off-session tries only'
+assert {'lost_card', 'stolen_card', 'fraudulent', 'pickup_card', 'restricted_card', 'invalid_account', 'invalid_expiry_month', 'invalid_expiry_year', 'pin_try_exceeded'} <= HARD
+assert 'do_not_try_again' not in HARD, 'do_not_try_again is an advice code (Stripe live page 2026-12-16)'
+assert OFF == {'authentication_required', 'authentication_not_handled'} and not HARD & OFF, 'authentication stops off-session tries only'
 assert ADV == {'do_not_try_again', 'confirm_card_data'}
 assert not HARD & {'insufficient_funds', 'generic_decline', 'try_again_later', 'processing_error'}, 'soft declines are retried'
 for k, t in D['texts'].items():
@@ -131,6 +132,7 @@ assert any(x['extraTry'] == 'declined' and x['expect']['extraTried'] == [x['fina
 assert {x['kind'] for x in fx['mayTry']} == {'daily', 'next_ride', 'pay_now'}
 assert {x['id'] for x in fx['mayTry']} >= {'auth-pay-now-same-card', 'auth-daily-same-card', 'auth-next-ride-same-card', 'guard-14-next-ride', 'guard-14-pay-now', 'guard-13-next-ride', 'guard-9-in-24h'}
 assert {x['id'] for x in fx['shownBalance']} >= {'disputed-not-counted', 'disputed-plus-open'}
+assert {x['id'] for x in fx['afterTry']} >= {'hard-stop-authentication-not-handled', 'hard-stop-pin-try-exceeded'} and not any(x['declineCode'] == 'do_not_try_again' for x in fx['afterTry'])
 
 # openapi
 spec = yaml.safe_load(open('openapi.yaml'))
@@ -166,4 +168,8 @@ assert S['CardDebtTry']['properties']['kind']['enum'] == ['daily', 'next_ride', 
 t = open('CONTRACT.md', encoding='utf-8').read()
 assert t.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.228 (DEBT-NEGATIVE-WALLET' in t
 assert t.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
+ch = open('CHANGELOG.md', encoding='utf-8').read()
+assert '\nv0.18.224 (airport terminal pickup' in t, 'the v0.18.224 note stays in CONTRACT.md (P1 moves it)'
+assert '\nv0.18.223 (CARD-APPLEPAY' in ch and '\nv0.18.223 (CARD-APPLEPAY' not in t, 'v0.18.228 moved the v0.18.223 CARD-APPLEPAY note to CHANGELOG.md'
+assert 'the v0.18.223 (CARD-APPLEPAY) note moved in v0.18.228' in t
 print('v0.18.228 card debt as negative wallet + daily retry ok')
