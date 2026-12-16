@@ -41,6 +41,10 @@ W = S['DriverTripWaybill']
 assert S['DriverTripWaybillPlace']['properties'] == {'address': {'type': 'string', 'maxLength': 512}} and S['DriverTripWaybillPlace']['additionalProperties'] is False
 assert 'trip_not_ended' in D['endpoint'] and 'never the free-text note' in D['fields'] and 'NOT shown on the page' in D['summary']
 assert W['required'] == ['pickup', 'dropoff', 'stops'] and W['properties']['matchedVia']['enum'] == ['radar', 'exclusive', 'assigned', 'reservation', 'next_trip']
+# The driver's /path is masked (contract.json#tripPath, cleared by Fable P1 2026-12-16); the note is unchanged.
+TP = c['tripPath']
+assert TP['driven'].endswith("For the trip's driver (v0.18.226, contract.json#driverTripDetails.places): the pins rounded to 3 decimals and the line without its first and last ~150 m; no line under 300 m.")
+assert TP['planned'].endswith(" (for the trip's driver: masked as in driven).") and 'driver' not in TP['note'].split('own driver')[1]
 # The old read is unchanged (the old app is not affected).
 assert '/driver/trips' in Pa and 'summary' not in json.dumps(S['DriverTripHistoryItem'])
 
