@@ -110,12 +110,13 @@ print('v0.18.226 seller details: ok')
 IV = SD['invoice']
 for k in ('note', 'snapshot', 'seller', 'number', 'vat', 'lineTypesNote', 'promotion', 'creditNotes', 'routes', 'settings', 'export'):
     assert isinstance(IV[k], str) and IV[k], k
-assert IV['reasons'] == ['no_invoice_for_trip', 'invoice_vat_rules_missing', 'invoice_seller_vat_unknown', 'country_unknown', 'reason_required', 'version_mismatch']
+assert IV['reasons'] == ['no_invoice_for_trip', 'invoice_vat_rules_missing', 'invoice_seller_vat_unknown', 'invoice_seller_details_missing', 'country_unknown', 'reason_required', 'version_mismatch']
+assert 'savepoint' in IV['snapshot'] and 'never add up to more' in IV['creditNotes'] and 'write order' in IV['vat']
 assert 'tip' in IV['lineTypes'] and 'cancel' in IV['lineTypes'] and 'no_show' in IV['lineTypes'] and 'discount' not in IV['lineTypes'] and 'cancel_fee' not in IV['lineTypes']
 assert 'without gaps' in IV['number'] and 'rounded half away from zero' in IV['vat'] and 'never rewritten' in IV['snapshot']
 assert 'RECEIPT ONLY' in IV['seller'] and 'No invoice in the driver app' in IV['routes'] and 'UNSET' in IV['settings']
 assert '/driver/trips/{tripId}/invoice' not in Pa
-for k in ('title', 'download', 'creditNote', 'no_invoice_for_trip', 'invoice_vat_rules_missing', 'invoice_seller_vat_unknown'):
+for k in ('title', 'download', 'creditNote', 'no_invoice_for_trip', 'invoice_vat_rules_missing', 'invoice_seller_vat_unknown', 'invoice_seller_details_missing'):
     assert set(SD['texts']['invoice'][k]) == {'sv', 'fr', 'en'}, k
 assert 'fields226' in c['finish']['receipt']
 RP = S['Receipt']['properties']
