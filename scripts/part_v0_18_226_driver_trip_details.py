@@ -12,7 +12,7 @@ for k in ('note', 'endpoint', 'fields', 'summary', 'passengerPaid', 'addsUp', 'p
 assert set(D['apps']) == {'server', 'driver', 'admin', 'rider'}
 assert '404 not_found, reason trip_not_found' in D['endpoint'] and 'fleet owner' in D['endpoint']
 assert 'passengerPaid - moveraFeeShown = earnings; earnings + tip = driverTotal = earned' in D['addsUp'] and 'moveraFeeShown = moveraKeepsNow' in D['addsUp']
-assert 'never added again' in D['addsUp'] and 'WITHOUT its house number' in D['places'] and '3 decimals' in D['places'] and 'never invents' in D['waybill'] and 'FULL places' in D['waybill']
+assert 'never added again' in D['addsUp'] and 'WITHOUT its house number' in D['places'] and '3 decimals' in D['places'] and 'never invents' in D['waybill'] and 'FULL address text' in D['waybill']
 assert 'only when pickedUp' in D['waybill'] and 'callOpenUntil' in D['fields'] and 'tip EXCLUDED' in D['summary']
 # Every fare line code is in exactly one group; the driver-only codes are the contract's x-driver-only lines.
 G = D['lineGroups']
@@ -37,6 +37,8 @@ for f in ('passengerPaid', 'moveraFeeShown', 'cancelFee', 'moveraKeepsNow', 'tip
     assert f in Su['properties'], f
 assert S['DriverTripDetailsLine']['properties']['group']['enum'] == ['base', 'extras', 'discount', 'earlierFee', 'driverOnly']
 W = S['DriverTripWaybill']
+assert S['DriverTripWaybillPlace']['properties'] == {'address': {'type': 'string', 'maxLength': 512}} and S['DriverTripWaybillPlace']['additionalProperties'] is False
+assert 'trip_not_ended' in D['endpoint'] and 'never the free-text note' in D['fields'] and 'NOT shown on the page' in D['summary']
 assert W['required'] == ['pickup', 'dropoff', 'stops'] and W['properties']['matchedVia']['enum'] == ['radar', 'exclusive', 'assigned', 'reservation', 'next_trip']
 # The old read is unchanged (the old app is not affected).
 assert '/driver/trips' in Pa and 'summary' not in json.dumps(S['DriverTripHistoryItem'])
