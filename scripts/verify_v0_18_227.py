@@ -14,7 +14,7 @@ bp = CP['businessProfile']
 assert bp.startswith('v0.18.227 (owner 2026-12-15 option A, BUSINESS-ALL-METHODS): '), 'businessProfile is the 0.18.227 rule'
 for w in ('every payment method the zone offers', 'pay in car (cash)', 'Movera wallet', 'Klarna', 'never offered to the Business profile',
           'rideProfile personal | business (default personal)', 'payment_method_locked', 'exactly as a personal ride',
-          'business_profile_card_only is not sent'):
+          'business_profile_card_only is not sent', 'payment-method-refused box'):
     assert w in bp, 'businessProfile: ' + w
 assert 'ONLY' not in bp and 'never pay in car' not in bp and 'never the wallet' not in bp, 'no card-only words left'
 # The old rule is kept word for word (Rule 21).
