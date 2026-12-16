@@ -34,6 +34,7 @@ for w in ('outstanding_fee', 'cashToCollect', 'cashDue', 'Rider.outstanding', 'd
 assert 'card_debt_paid' in D['creditPaysDebt'] and 'oldest debt first' in D['creditPaysDebt'] and 'not a card try' in D['creditPaysDebt']
 assert 'GET /wallet/entries' in D['olderApps'] and 'kind charge for a card_debt_paid entry' in D['olderApps']
 assert 'X-Contract-Version' in D['olderApps'] and '0.18.228' in D['olderApps'] and 'X-App-Version' not in json.dumps(D)
+assert 'card_debt:<debtId>:<k>, k = the number of tries made before it (0 for the first)' in D['dailyRetry'] and 'same keys as the retries since v0.18.223' in D['dailyRetry']
 assert 'its OWN charge' in D['nextRide'] and 'never inside' in D['nextRide']
 assert 'NEVER tried again' in D['hardStop'] and 'authentication_required' in D['hardStop'] and 'docs.stripe.com/declines/codes' in D['hardStop']
 assert 'checked against the live pages docs.stripe.com/declines/codes and docs.stripe.com/declines/card on 2026-12-16 (Fable); check again when card is switched ON' in D['hardStop']
