@@ -140,7 +140,9 @@ assert CP['refundsBefore'].startswith('Replaced in v0.18.223 (Fable 2 M1; kept, 
 def _shape(n, req):
     assert S[n]['required'] == req and list(S[n]['properties']) == req and S[n].get('additionalProperties') is False, n
 _shape('SavedCard', ['paymentMethodId', 'brand', 'last4', 'expMonth', 'expYear', 'createdAt'])
-_shape('CardPaymentIntentSecret', ['paymentIntentId', 'clientSecret', 'status'])
+# v0.18.228 (Fable step-8 G1) adds an OPTIONAL publishableKey after these three (additive): required unchanged.
+_CPI = ['paymentIntentId', 'clientSecret', 'status']
+assert S['CardPaymentIntentSecret']['required'] == _CPI and list(S['CardPaymentIntentSecret']['properties'])[:3] == _CPI and S['CardPaymentIntentSecret'].get('additionalProperties') is False, 'CardPaymentIntentSecret'
 _CDREQ = ['amount', 'tripId', 'status', 'createdAt', 'nextRetryAt']  # v0.18.228 (debtWallet) adds optional fields after these (additive)
 assert S['CardDebt']['required'] == _CDREQ and list(S['CardDebt']['properties'])[:5] == _CDREQ and S['CardDebt'].get('additionalProperties') is False, 'CardDebt'
 assert '201' in P['/rider/cards']['post']['responses'] and '200' not in P['/rider/cards']['post']['responses']

@@ -167,6 +167,11 @@ assert (R['maxTries']['minimum'], R['maxTries']['maximum'], R['maxTries']['defau
 pn = P['/rider/card-debts/{tripId}/pay']['post']
 assert pn['x-actor'] == ['rider'] and {'$ref': '#/components/parameters/IdempotencyKey'} in pn['parameters'] and '402' in pn['responses']
 assert S['PayCardDebtRequest']['required'] == ['paymentMethodId']
+# Fable step-8 G1: the 3-D Secure intent answer carries the PUBLIC Stripe key (optional, additive; never a secret key).
+CPI = S['CardPaymentIntentSecret']
+assert CPI['required'] == ['paymentIntentId', 'clientSecret', 'status'] and 'publishableKey' in CPI['properties'], 'CardPaymentIntentSecret.publishableKey'
+assert CPI['properties']['publishableKey']['pattern'] == '^pk_(test|live)_'
+assert 'publishableKey' in D['payNow'] and 'never a secret key' in D['payNow']
 dp = P['/admin/payments/card-debts/{tripId}/dispute']['post']
 assert dp['x-permission'] == 'finance.edit' and S['CardDebtDisputeCommand']['required'] == ['disputed', 'reason']
 ov = S['CardMoneyOverview']['properties']
