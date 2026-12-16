@@ -130,6 +130,7 @@ for p, m, perm in (('/trips/{tripId}/invoice', 'get', None), ('/admin/trips/{tri
 assert 'onBehalfOn' in S['InvoiceSettings']['required'] and 'default false' in IV['settings'] and 'OFF by default' in IV['settings']
 # 2D: rating after a skip, Receipt.myRating, TripProjection.pickedUp (all optional; the rider view only).
 R226 = c['finish']['receipt']['rating226']
+assert {'from': 'skipped', 'to': 'submitted', 'rater': 'rider'}.items() <= c['ratingTransitions'][-1].items() and 'Old rider apps are unaffected' in R226
 assert 'ONCE later' in R226 and 'submitted rating is final' in R226 and 'his skip is final' in R226
 assert RP['myRating']['required'] == ['stars'] and 'myRating' not in S['Receipt'].get('required', [])
 assert 'pickedUp' in S['TripProjection']['properties'] and 'pickedUp' not in S['TripProjection'].get('required', [])
