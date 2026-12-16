@@ -48,6 +48,10 @@ assert R['maxAheadDays'] == 6, 'default book-ahead window is 6 days'
 BL = c['bookLater']
 assert 'v0.18.227 (owner 2026-12-15, BOOK-MAX-6-DAYS)' in BL['window'] and 'the default of maxAheadDays is 6' in BL['window'] and 'hold' in BL['window']
 assert 'Q1: POST /quotes and POST /trips with kind=scheduled refuse' in BL['window'], 'the old window text is kept'
+# Fable B review: 6 days covers pickup only where the network gives 7 days; else (or 5 days assumed) the one new hold still happens.
+assert "capture_before" in BL['window'] and 'assumes 5 days' in BL['window'] and 'ONE new hold about 1 day before pickup still happens' in BL['window']
+assert 'so a ride booked at most 6 days ahead is held until pickup;' not in BL['window']
+assert '5 days assumed' in BL['maxAheadSix'] and 'about 4.5 days' in BL['maxAheadSix']
 mw = BL['maxAheadWarning']
 assert mw['above'] == 6 and mw['text'] == 'Card hold lasts about 7 days; a new hold is placed 1 day before pickup.'
 assert 'no migration' in BL['maxAheadSix'] and 'stored value' in BL['maxAheadSix'] and 'already booked' in BL['maxAheadSix']
