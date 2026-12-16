@@ -18,7 +18,7 @@ assert (L['defaults']['perHour'], L['defaults']['perDay'], L['defaults']['blockH
 for k in ('perHour', 'perDay', 'blockHours'):
     lo, hi = L['bounds'][k]
     assert 1 <= lo <= L['defaults'][k] <= hi, k
-for k in ('note', 'counts', 'notCounted', 'blocked', 'notBlocked', 'cashStillWorks', 'success', 'adminSetting', 'adminRider', 'storage', 'oldLimit'):
+for k in ('note', 'counts', 'notCounted', 'blocked', 'notBlocked', 'cashStillWorks', 'success', 'adminSetting', 'adminRider', 'storage', 'oldLimit', 'inFlight'):
     assert isinstance(L[k], str) and L[k], k
 for w in ('setup_intent.setup_failed', 'POST /trips', 'route change', 'payment_method_not_available', 'once per Stripe event id'):
     assert w in L['counts'], w
@@ -53,4 +53,7 @@ for path, method in (('/rider/cards/setup-intent', 'post'), ('/rider/cards', 'po
 LK = CP['savedCardBrandLink']
 assert LK['since'] == '0.18.226' and '"link"' in LK['rule'] and 'SavedCard.brand' in LK['rule']
 assert 'brand "link"' in S['SavedCard']['properties']['brand']['description'], 'SavedCard.brand link'
+for w in ('before its Stripe call', 'never two blocks', '2 minutes', 'OWN trip'):
+    assert w.lower() in L['inFlight'].lower(), w
+assert 'card_limits_invalid' in CP['errors'] and 'card_limits_invalid' in L['adminSetting']
 print('v0.18.226 part card_limits ok')
