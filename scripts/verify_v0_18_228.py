@@ -59,7 +59,8 @@ for k, t in D['texts'].items():
     assert set(t) == {'sv', 'fr', 'en'} and all(t[l].strip() for l in t), k
 assert 'tomorrow' not in json.dumps(D['texts']['tryFailed']) and 'Pay now' in D['texts']['tryNeedsYou']['en']
 assert {'tryFailed', 'tryStopped', 'tryNeedsYou', 'paid', 'paidByCredit', 'quoteLine', 'walletRow', 'payNow'} <= set(D['texts'])
-for r in ('card_debt_not_found', 'card_debt_not_open', 'card_debt_disputed', 'card_debt_card_stopped', 'invalid_card_debt_retry'):
+assert 'at most 5 DECLINED Pay now tries per rider in a rolling 24 hours' in D['payNow'] and '429 card_debt_too_many_tries' in D['payNow'] and 'before any Stripe call' in D['payNow']
+for r in ('card_debt_not_found', 'card_debt_not_open', 'card_debt_disputed', 'card_debt_card_stopped', 'invalid_card_debt_retry', 'card_debt_too_many_tries'):
     assert r in D['errors'] and r in c['errors']['reason'], r
     assert set(D['errorTexts'][r]) == {'sv', 'fr', 'en'} and all(D['errorTexts'][r].values()), r
 assert set(D['errors']) == set(D['errorTexts'])
@@ -118,6 +119,8 @@ def after_try(x):
     if x['declineCode'] in OFF: return dict(status='next_payment', tries=tries, stopReason=x['declineCode'], stoppedPaymentMethodIds=[], offSessionStoppedPaymentMethodIds=[x['paymentMethodId']])
     if tries >= x['maxTries']: return dict(status='next_payment', tries=tries, stopReason='max_tries', stoppedPaymentMethodIds=[], offSessionStoppedPaymentMethodIds=[])
     return dict(status=x['before']['status'], tries=tries, stopReason=None, stoppedPaymentMethodIds=[], offSessionStoppedPaymentMethodIds=[])
+def pay_now_limit(x):  # debtWallet.payNow: at most 5 DECLINED Pay now tries per rider in a rolling 24 hours
+    return 'card_debt_too_many_tries' if sum(1 for h in x['declinedHoursAgo'] if h < 24) >= 5 else 'allowed'
 def booking(x):  # Q14: only the real (fee) balance counts toward maxRiderDebt, only for pay in car.
     return 'rider_debt_above_max' if x['method'] == 'cash' and -min(0, x['realBalance']) > x['maxRiderDebt'] else 'booked'
 def pay(x):  # Q15: a pay-in-car trip never touches the card debt; the next in-app ride takes it as its own charge.
@@ -129,7 +132,7 @@ def refund(x):
     cut = min(x['debt'], x['refund']); left = x['debt'] - cut
     return dict(debt=left, status='open' if left else 'waived', backToCard=x['refund'] - cut)
 for name, fn in (('endOfRide', end_of_ride), ('shownBalance', shown), ('entriesKind', entry_kind), ('creditPays', credit_pays), ('mayTry', may_try),
-                 ('afterTry', after_try), ('noBlock', booking), ('noCash', pay), ('refund', refund)):
+                 ('afterTry', after_try), ('payNowLimit', pay_now_limit), ('noBlock', booking), ('noCash', pay), ('refund', refund)):
     assert fx[name], name
     for x in fx[name]:
         assert fn(x) == x['expect'], (name, x['id'], fn(x))
