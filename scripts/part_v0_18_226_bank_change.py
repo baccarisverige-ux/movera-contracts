@@ -31,5 +31,9 @@ r = Pa['/admin/drivers/{driverId}/bank-hold/release']['post']
 assert r['x-permission'] == 'finance.edit' and S['AdminBankHoldRelease']['required'] == ['reason']
 g, p = Pa['/admin/payments/bank-change-hold']['get'], Pa['/admin/payments/bank-change-hold']['put']
 assert g['x-permission'] == 'finance.read' and p['x-permission'] == 'settings.publish'
+sp = B['stripePayouts']
+for w in ('MANUAL', 'BEFORE', 'never assumed', 'ORIGINAL', 'Not covered', 'already paid out', 'never touch', 'erase', 'pending', 'pausing | manual | restoring', 'new idempotency key'):
+    assert w in sp, ('stripePayouts', w)
+assert S['AdminStripePayouts']['properties']['state']['enum'] == ['pausing', 'manual', 'restoring'] and 'stripePayouts' in S['Driver']['properties']
 assert c['payoutHold']['note'].startswith("v0.18.29 A2"), 'payoutHold.note untouched'
 print('v0.18.226 part bank_change ok')
