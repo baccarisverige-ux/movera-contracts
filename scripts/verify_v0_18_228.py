@@ -10,7 +10,7 @@ assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 228), 'version 0.18.2
 D, CP = c['debtWallet'], c['cardPayments']
 assert D['since'] == '0.18.228'
 KEYS = ('note', 'ledger', 'endOfRide', 'shownBalance', 'olderApps', 'creditPaysDebt', 'noBlock', 'noCash', 'nextRide',
-        'dailyRetry', 'tries', 'hardStop', 'payNow', 'notices', 'disputed', 'refund', 'noInterest', 'admin', 'settings', 'erasure')
+        'dailyRetry', 'tries', 'hardStop', 'networkGuard', 'payNow', 'notices', 'disputed', 'refund', 'noInterest', 'admin', 'settings', 'erasure')
 for k in KEYS:
     assert isinstance(D[k], str) and D[k].strip(), k
 assert set(D['apps']) == {'server', 'admin', 'rider'} and 'driver' not in D['apps']
@@ -33,7 +33,12 @@ for w in ('outstanding_fee', 'cashToCollect', 'cashDue', 'Rider.outstanding', 'd
 assert 'card_debt_paid' in D['creditPaysDebt'] and 'oldest debt first' in D['creditPaysDebt'] and 'not a card try' in D['creditPaysDebt']
 assert 'X-App-Version' in D['olderApps'] and '0.18.228' in D['olderApps']
 assert 'its OWN charge' in D['nextRide'] and 'never inside' in D['nextRide']
-assert 'NEVER tried again' in D['hardStop'] and 'authentication_required' in D['hardStop']
+assert 'NEVER tried again' in D['hardStop'] and 'authentication_required' in D['hardStop'] and 'docs.stripe.com/declines/codes' in D['hardStop']
+assert 'as known on 2026-12-16' in D['hardStop'] and 'before card is switched ON' in D['hardStop']
+assert 'Pay now with the SAME card' in D['hardStop'] and 'tryNeedsYou' in D['hardStop']
+assert '14' in D['networkGuard'] and '30 days' in D['networkGuard'] and '9' in D['networkGuard'] and '24 hours' in D['networkGuard'] and 'not a try' in D['networkGuard']
+assert 'ALL recorded tries' in D['tries'] and 'only while tries < maxTries' in D['tries']
+assert 'not counted' in D['shownBalance'] and 'still listed' in D['shownBalance']
 assert 'Idempotency-Key' in D['payNow'] and 'full amount only' in D['payNow'] and 'payment_action_required' in D['payNow']
 assert 'no interest' in D['noInterest'].lower() and 'no fee' in D['noInterest'].lower()
 assert 'no try of any kind' in D['disputed'] and 'finance.edit' in D['disputed']
@@ -41,12 +46,15 @@ assert 'lowers the debt first' in D['refund'] and 'disputed' in D['refund']
 ST = D['statuses']
 assert ST == ['open', 'next_payment', 'disputed', 'paid', 'waived']
 HARD = set(D['hardStopDeclineCodes']); ADV = set(D['hardStopAdviceCodes'])
-assert {'lost_card', 'stolen_card', 'fraudulent', 'authentication_required', 'pickup_card', 'restricted_card', 'invalid_account'} <= HARD
+OFF = set(D['offSessionStopDeclineCodes'])
+assert {'lost_card', 'stolen_card', 'fraudulent', 'pickup_card', 'restricted_card', 'invalid_account', 'do_not_try_again', 'invalid_expiry_month', 'invalid_expiry_year'} <= HARD
+assert OFF == {'authentication_required'} and not HARD & OFF, 'authentication_required stops off-session tries only'
 assert ADV == {'do_not_try_again', 'confirm_card_data'}
 assert not HARD & {'insufficient_funds', 'generic_decline', 'try_again_later', 'processing_error'}, 'soft declines are retried'
 for k, t in D['texts'].items():
     assert set(t) == {'sv', 'fr', 'en'} and all(t[l].strip() for l in t), k
-assert {'tryFailed', 'tryStopped', 'paid', 'paidByCredit', 'quoteLine', 'walletRow', 'payNow'} <= set(D['texts'])
+assert 'tomorrow' not in json.dumps(D['texts']['tryFailed']) and 'Pay now' in D['texts']['tryNeedsYou']['en']
+assert {'tryFailed', 'tryStopped', 'tryNeedsYou', 'paid', 'paidByCredit', 'quoteLine', 'walletRow', 'payNow'} <= set(D['texts'])
 for r in ('card_debt_not_found', 'card_debt_not_open', 'card_debt_disputed', 'card_debt_card_stopped', 'invalid_card_debt_retry'):
     assert r in D['errors'] and r in c['errors']['reason'], r
     assert set(D['errorTexts'][r]) == {'sv', 'fr', 'en'} and all(D['errorTexts'][r].values()), r
@@ -58,7 +66,7 @@ assert c['configDefaults']['cardDebtRetry'] == {'enabled': True, 'triesPerDay': 
 # Reference rules (what the server and apps must do), replayed on fixtures/card_debt_wallet.json.
 fx = json.load(open('fixtures/card_debt_wallet.json'))
 assert fx['settings'] == c['configDefaults']['cardDebtRetry']
-SHOWN = ('open', 'next_payment', 'disputed')
+COUNTED = ('open', 'next_payment'); LISTED = ('open', 'next_payment', 'disputed')
 def v(x): return tuple(map(int, x.split('.'))) if x else None
 def end_of_ride(x):
     hold, final = x['hold'], x['final']
@@ -70,9 +78,9 @@ def end_of_ride(x):
     return dict(captured=cap, released=max(0, hold - final), extraTried=tried, debt=debt, triesCounted=0)
 def shown(x):
     if x['appVersion'] is None or v(x['appVersion']) < (0, 18, 228):
-        return dict(balance=x['real'], cardDebtTotal=None)
-    t = sum(d['amount'] for d in x['debts'] if d['status'] in SHOWN)
-    return dict(balance=x['real'] - t, cardDebtTotal=t or None)
+        return dict(balance=x['real'], cardDebtTotal=None, listed=[])
+    t = sum(d['amount'] for d in x['debts'] if d['status'] in COUNTED)   # a disputed debt is listed, not counted
+    return dict(balance=x['real'] - t, cardDebtTotal=t or None, listed=[d['tripId'] for d in x['debts'] if d['status'] in LISTED])
 def credit_pays(x):
     real, out, entries = x['real'], [], []
     for d in sorted(x['debts'], key=lambda d: d['createdAt']):
@@ -87,19 +95,22 @@ def may_try(x):
     d, st = x['debt'], x['settings']
     if d['status'] not in ('open', 'next_payment'): return False
     if x['paymentMethodId'] in d['stoppedPaymentMethodIds']: return False
+    if x['kind'] == 'pay_now': return True                    # on-session: no network guard, auth stop does not apply
+    if x['paymentMethodId'] in d.get('offSessionStoppedPaymentMethodIds', []): return False
+    g = x.get('cardOffSessionTries', {'last30Days': 0, 'last24Hours': 0})   # networkGuard (Visa / Mastercard)
+    if g['last30Days'] >= 14 or g['last24Hours'] >= 9: return False
     if x['kind'] == 'daily':
         return st['enabled'] and d['status'] == 'open' and d['tries'] < st['maxTries'] and x['hoursSinceLastTry'] >= 24 / st['triesPerDay']
-    if x['kind'] == 'next_ride':
-        return x['method'] in ('card', 'apple_pay', 'google_pay')
-    return x['kind'] == 'pay_now'
+    return x['kind'] == 'next_ride' and x['method'] in ('card', 'apple_pay', 'google_pay')
 def after_try(x):
     tries = x['before']['tries'] + 1
     if x['result'] == 'paid':
-        return dict(status='paid', tries=tries, stopReason=None, stoppedPaymentMethodIds=[])
+        return dict(status='paid', tries=tries, stopReason=None, stoppedPaymentMethodIds=[], offSessionStoppedPaymentMethodIds=[])
     hard = x['adviceCode'] if x['adviceCode'] in ADV else (x['declineCode'] if x['declineCode'] in HARD else None)
-    if hard: return dict(status='next_payment', tries=tries, stopReason=hard, stoppedPaymentMethodIds=[x['paymentMethodId']])
-    if tries >= x['maxTries']: return dict(status='next_payment', tries=tries, stopReason='max_tries', stoppedPaymentMethodIds=[])
-    return dict(status=x['before']['status'], tries=tries, stopReason=None, stoppedPaymentMethodIds=[])
+    if hard: return dict(status='next_payment', tries=tries, stopReason=hard, stoppedPaymentMethodIds=[x['paymentMethodId']], offSessionStoppedPaymentMethodIds=[])
+    if x['declineCode'] in OFF: return dict(status='next_payment', tries=tries, stopReason=x['declineCode'], stoppedPaymentMethodIds=[], offSessionStoppedPaymentMethodIds=[x['paymentMethodId']])
+    if tries >= x['maxTries']: return dict(status='next_payment', tries=tries, stopReason='max_tries', stoppedPaymentMethodIds=[], offSessionStoppedPaymentMethodIds=[])
+    return dict(status=x['before']['status'], tries=tries, stopReason=None, stoppedPaymentMethodIds=[], offSessionStoppedPaymentMethodIds=[])
 def booking(x):  # Q14: only the real (fee) balance counts toward maxRiderDebt, only for pay in car.
     return 'rider_debt_above_max' if x['method'] == 'cash' and -min(0, x['realBalance']) > x['maxRiderDebt'] else 'booked'
 def pay(x):  # Q15: a pay-in-car trip never touches the card debt; the next in-app ride takes it as its own charge.
@@ -117,6 +128,8 @@ for name, fn in (('endOfRide', end_of_ride), ('shownBalance', shown), ('creditPa
         assert fn(x) == x['expect'], (name, x['id'], fn(x))
 assert any(x['extraTry'] == 'declined' and x['expect']['extraTried'] == [x['final'] - x['hold']] for x in fx['endOfRide']), 'W1 full rest only'
 assert {x['kind'] for x in fx['mayTry']} == {'daily', 'next_ride', 'pay_now'}
+assert {x['id'] for x in fx['mayTry']} >= {'auth-pay-now-same-card', 'auth-daily-same-card', 'auth-next-ride-same-card', 'guard-14-next-ride', 'guard-14-pay-now', 'guard-13-next-ride', 'guard-9-in-24h'}
+assert {x['id'] for x in fx['shownBalance']} >= {'disputed-not-counted', 'disputed-plus-open'}
 
 # openapi
 spec = yaml.safe_load(open('openapi.yaml'))
