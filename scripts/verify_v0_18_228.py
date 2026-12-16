@@ -59,6 +59,10 @@ for k, t in D['texts'].items():
     assert set(t) == {'sv', 'fr', 'en'} and all(t[l].strip() for l in t), k
 assert 'tomorrow' not in json.dumps(D['texts']['tryFailed']) and 'Pay now' in D['texts']['tryNeedsYou']['en']
 assert {'tryFailed', 'tryStopped', 'tryNeedsYou', 'paid', 'paidByCredit', 'quoteLine', 'walletRow', 'payNow'} <= set(D['texts'])
+# Fable step-8 Q3: the rider's wallet history label of a card_debt_paid entry (Movera credit paid a card debt, W3).
+assert {'entryCardDebtPaid'} <= set(D['texts']), 'debtWallet.texts.entryCardDebtPaid missing'
+assert D['texts']['entryCardDebtPaid']['en'] == 'Paid with Movera credit: ride on {date}'
+assert all('{date}' in D['texts']['entryCardDebtPaid'][l] for l in ('en', 'sv', 'fr'))
 assert 'at most 5 DECLINED Pay now tries per rider in a rolling 24 hours' in D['payNow'] and '429 card_debt_too_many_tries' in D['payNow'] and 'before any Stripe call' in D['payNow']
 for r in ('card_debt_not_found', 'card_debt_not_open', 'card_debt_disputed', 'card_debt_card_stopped', 'invalid_card_debt_retry', 'card_debt_too_many_tries'):
     assert r in D['errors'] and r in c['errors']['reason'], r
