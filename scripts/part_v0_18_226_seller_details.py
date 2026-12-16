@@ -152,4 +152,7 @@ assert 'places226' not in c['driverTripHistory'] and 'same rule as driverTripDet
 for _p, _m in (('/driver/trips', 'get'), ('/driver/trips/{tripId}/receipt', 'get')):
     assert DP in Pa[_p][_m]['description'], _p
 assert DP in S['DriverTripHistoryItem']['description']
+# Admin plan C: the read-only status route.
+assert Pa['/admin/trips/{tripId}/invoice/status']['get'].get('x-permission') == 'trips.read' and S['InvoiceStatus']['required'] == ['exists', 'creditNotes', 'invoiceable']
+assert 'creates no invoice, uses no number' in IV['status'] and 'not audited' in IV['status']
 print('v0.18.226 invoice data: ok')
