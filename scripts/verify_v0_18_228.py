@@ -32,6 +32,7 @@ assert 'riderDebt' in D['noBlock'] and 'rider_debt_above_max' in D['noBlock'] an
 for w in ('outstanding_fee', 'cashToCollect', 'cashDue', 'Rider.outstanding', 'driver app'):
     assert w in D['noCash'], w
 assert 'card_debt_paid' in D['creditPaysDebt'] and 'oldest debt first' in D['creditPaysDebt'] and 'not a card try' in D['creditPaysDebt']
+assert 'GET /wallet/entries' in D['olderApps'] and 'kind charge for a card_debt_paid entry' in D['olderApps']
 assert 'X-Contract-Version' in D['olderApps'] and '0.18.228' in D['olderApps'] and 'X-App-Version' not in json.dumps(D)
 assert 'its OWN charge' in D['nextRide'] and 'never inside' in D['nextRide']
 assert 'NEVER tried again' in D['hardStop'] and 'authentication_required' in D['hardStop'] and 'docs.stripe.com/declines/codes' in D['hardStop']
@@ -83,6 +84,9 @@ def shown(x):
         return dict(balance=x['real'], cardDebtTotal=None, listed=[])
     t = sum(d['amount'] for d in x['debts'] if d['status'] in COUNTED)   # a disputed debt is listed, not counted
     return dict(balance=x['real'] - t, cardDebtTotal=t or None, listed=[d['tripId'] for d in x['debts'] if d['status'] in LISTED])
+def entry_kind(x):  # debtWallet.olderApps: an older app gets charge for a card_debt_paid wallet entry
+    old = x['contractVersion'] is None or v(x['contractVersion']) < (0, 18, 228)
+    return 'charge' if old and x['kind'] == 'card_debt_paid' else x['kind']
 def credit_pays(x):
     real, out, entries = x['real'], [], []
     for d in sorted(x['debts'], key=lambda d: d['createdAt']):
@@ -123,7 +127,7 @@ def pay(x):  # Q15: a pay-in-car trip never touches the card debt; the next in-a
 def refund(x):
     cut = min(x['debt'], x['refund']); left = x['debt'] - cut
     return dict(debt=left, status='open' if left else 'waived', backToCard=x['refund'] - cut)
-for name, fn in (('endOfRide', end_of_ride), ('shownBalance', shown), ('creditPays', credit_pays), ('mayTry', may_try),
+for name, fn in (('endOfRide', end_of_ride), ('shownBalance', shown), ('entriesKind', entry_kind), ('creditPays', credit_pays), ('mayTry', may_try),
                  ('afterTry', after_try), ('noBlock', booking), ('noCash', pay), ('refund', refund)):
     assert fx[name], name
     for x in fx[name]:
