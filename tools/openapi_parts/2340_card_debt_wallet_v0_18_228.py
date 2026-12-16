@@ -22,7 +22,7 @@ S["CardDebtTry"] = obj(OrderedDict([
     ("adviceCode", {**_sn228(), "description": "Stripe advice_code of a declined try; null otherwise."}),
     ("paymentMethodLast4", {"type": ["string", "null"], "pattern": "^[0-9]{4}$"}),
     ("at", _ts228()),
-]), ["n", "kind", "result", "declineCode", "adviceCode", "paymentMethodLast4", "at"], _V228 + _DW["tries"] + " " + _DW["hardStop"], addl=False)
+]), ["n", "kind", "result", "declineCode", "adviceCode", "paymentMethodLast4", "at"], _V228 + _DW["tries"] + " " + _DW["hardStop"] + " " + _DW["networkGuard"], addl=False)
 _CD = S["CardDebt"]
 _CD["properties"]["status"] = s("open = daily tries running; next_payment = daily tries ended (taken by the next ride paid in the app or Pay now); disputed = paused by support (no try of any kind); paid; waived (paid and waived are not listed to the rider). " + _V228 + _DW["disputed"], enum=_ST228)
 _CD["properties"]["nextRetryAt"]["description"] = _V228 + "the next daily try; null when none is planned (next_payment, disputed, switch off)."
@@ -30,14 +30,14 @@ _CD["properties"]["tries"] = i(_V228 + "counted tries so far (daily + next ride 
 _CD["properties"]["maxTries"] = i(_V228 + "cardDebtRetry.maxTries of the zone of the ride.", minimum=1, maximum=8)
 _CD["properties"]["lastTryAt"] = _tsn228()
 _CD["properties"]["lastResult"] = {"type": ["string", "null"], "enum": ["paid", "declined", "action_required", None]}
-_CD["properties"]["stopReason"] = {"type": ["string", "null"], "description": _V228 + "max_tries, or the Stripe decline / advice code of a hard stop (debtWallet.hardStop); null while daily tries run."}
+_CD["properties"]["stopReason"] = {"type": ["string", "null"], "description": _V228 + "max_tries, authentication_required (off-session tries stopped; Pay now with the same card allowed), or the Stripe decline / advice code of a hard stop (debtWallet.hardStop); null while daily tries run."}
 _CD["properties"]["paymentMethodLast4"] = {"type": ["string", "null"], "pattern": "^[0-9]{4}$", "description": "The card the server tries (last 4)."}
 _CD["description"] = _CD.get("description", "") + " " + _V228 + _DW["nextRide"] + " " + _DW["dailyRetry"]
 PATHS["/rider/card-debts"]["get"]["description"] += " " + _V228 + _CP["cardDebts"]
 
 # Wallet: the shown balance with the card debt (apps 0.18.228 or later).
 S["WalletCardDebt"] = obj(OrderedDict([
-    ("total", money("The card debts of this currency counted in Wallet.balance (open, next_payment, disputed).")),
+    ("total", money("The card debts of this currency counted in Wallet.balance (open + next_payment; a disputed debt is listed in debts but not counted).")),
     ("debts", arr(ref("CardDebt"), description="Oldest first; one per ride.")),
 ]), ["total", "debts"], _V228 + _DW["shownBalance"], addl=False)
 _WP = S["Wallet"]["properties"]
@@ -68,7 +68,7 @@ S["PayCardDebtRequest"] = obj(OrderedDict([
 ]), ["paymentMethodId"], _V228 + _DW["payNow"], addl=False)
 _pn = op("post", "/rider/card-debts/{tripId}/pay", "payRiderCardDebt", "Pay a card debt now (full amount)", ["rider"], "Rider · Payments",
          params=[pref("TripId")], body="PayCardDebtRequest", ok=(200, "CardDebt"), mutation=True,
-         desc=_V228 + _DW["payNow"] + " " + _DW["hardStop"] + " " + _DW["disputed"])
+         desc=_V228 + _DW["payNow"] + " " + _DW["hardStop"] + " " + _DW["networkGuard"] + " " + _DW["disputed"])
 _pn["responses"]["402"] = {"description": _V228 + "payment_declined | payment_action_required (code conflict; decide by reason; details paymentIntentId). Nothing is paid.",
                            "headers": HDR_REQ, "content": {"application/json": {"schema": ref("Error")}}}
 
@@ -85,10 +85,11 @@ _OV["negativeBalances"] = arr(obj(OrderedDict([
     ("riderId", ref("Id")),
     ("currency", s(enum=["SEK", "EUR", "TND"])),
     ("realBalance", money("rider_wallets balance (unpaid pay-in-car fees below 0).")),
-    ("cardDebt", money("Open + next_payment + disputed card debts.")),
+    ("cardDebt", money("Open + next_payment card debts.")),
+    ("disputed", money("Disputed card debts (listed, not counted in shownBalance).")),
     ("shownBalance", money("realBalance − cardDebt (below 0).")),
     ("oldestAt", _ts228()),
-]), ["riderId", "currency", "realBalance", "cardDebt", "shownBalance", "oldestAt"], addl=False), description=_V228 + "riders whose shown balance is below 0, within the admin's zones, lowest first, newest 200. " + _DW["admin"])
+]), ["riderId", "currency", "realBalance", "cardDebt", "disputed", "shownBalance", "oldestAt"], addl=False), description=_V228 + "riders whose shown balance is below 0, within the admin's zones, lowest first, newest 200. " + _DW["admin"])
 S["CardMoneyOverview"]["description"] += " " + _V228 + _DW["admin"]
 PATHS["/admin/payments/card"]["get"]["description"] += " " + _V228 + _CP["adminViews"]
 S["CardDebtDisputeCommand"] = obj(OrderedDict([
