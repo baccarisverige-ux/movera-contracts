@@ -49,7 +49,7 @@ assert ST == ['open', 'next_payment', 'disputed', 'paid', 'waived']
 HARD = set(D['hardStopDeclineCodes']); ADV = set(D['hardStopAdviceCodes'])
 OFF = set(D['offSessionStopDeclineCodes'])
 assert {'lost_card', 'stolen_card', 'fraudulent', 'pickup_card', 'restricted_card', 'invalid_account', 'invalid_expiry_month', 'invalid_expiry_year', 'pin_try_exceeded'} <= HARD
-assert 'do_not_try_again' not in HARD, 'do_not_try_again is an advice code (Stripe live page 2026-12-16)'
+assert 'do_not_try_again' in HARD and 'do_not_try_again' in ADV, 'do_not_try_again: a (deprecated) decline code AND an advice code on the live page (2026-12-16)'
 assert OFF == {'authentication_required', 'authentication_not_handled'} and not HARD & OFF, 'authentication stops off-session tries only'
 assert ADV == {'do_not_try_again', 'confirm_card_data'}
 assert not HARD & {'insufficient_funds', 'generic_decline', 'try_again_later', 'processing_error'}, 'soft declines are retried'
@@ -132,7 +132,7 @@ assert any(x['extraTry'] == 'declined' and x['expect']['extraTried'] == [x['fina
 assert {x['kind'] for x in fx['mayTry']} == {'daily', 'next_ride', 'pay_now'}
 assert {x['id'] for x in fx['mayTry']} >= {'auth-pay-now-same-card', 'auth-daily-same-card', 'auth-next-ride-same-card', 'guard-14-next-ride', 'guard-14-pay-now', 'guard-13-next-ride', 'guard-9-in-24h'}
 assert {x['id'] for x in fx['shownBalance']} >= {'disputed-not-counted', 'disputed-plus-open'}
-assert {x['id'] for x in fx['afterTry']} >= {'hard-stop-authentication-not-handled', 'hard-stop-pin-try-exceeded'} and not any(x['declineCode'] == 'do_not_try_again' for x in fx['afterTry'])
+assert {x['id'] for x in fx['afterTry']} >= {'hard-stop-authentication-not-handled', 'hard-stop-pin-try-exceeded'} and any(x['declineCode'] == 'do_not_try_again' for x in fx['afterTry'])
 
 # openapi
 spec = yaml.safe_load(open('openapi.yaml'))
