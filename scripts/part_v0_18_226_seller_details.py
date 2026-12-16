@@ -8,7 +8,7 @@ c = json.load(open('contract.json', encoding='utf-8'))
 assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 226), 'version 0.18.226 or later'
 SD = c['sellerDetails']
 assert SD['since'] == '0.18.226'
-for k in ('note', 'who', 'fields', 'normalise', 'country', 'vatAnswer', 'ownerWrite', 'adminWrite', 'startCompany', 'approval', 'reminder',
+for k in ('note', 'who', 'fields', 'normalise', 'country', 'vatAnswer', 'vatFrom', 'ownerWrite', 'adminWrite', 'startCompany', 'approval', 'reminder',
           'adminList', 'history', 'audit', 'privacy', 'erase'):
     assert isinstance(SD[k], str) and SD[k], k
 assert "THE SELLER OF A RIDE IS THE DRIVER'S FLEET (COMPANY)" in SD['note']
@@ -19,7 +19,7 @@ assert 'drivers.viewSensitive' in SD['history'] and 'last 4' in SD['audit'] and 
 assert '0.18.226' in SD['reminder'] and 'OWNER only' in SD['reminder'] and 'blocks_online' in SD['reminder'] and 'due_soon' in SD['reminder']
 for gone in ('agent', 'Movera acts as AGENT', 'seller_is_fleet', '/driver/seller-details'):
     assert gone not in json.dumps(SD), gone
-REASONS = ['invalid_vat_number', 'vat_org_mismatch', 'vat_number_required', 'vat_number_without_registration', 'fleet_address_required', 'fleet_address_set', 'fleet_address_missing',
+REASONS = ['invalid_vat_number', 'vat_org_mismatch', 'vat_number_required', 'vat_number_without_registration', 'invalid_vat_from_date', 'fleet_address_required', 'fleet_address_set', 'fleet_address_missing',
            'not_fleet_owner', 'reason_required', 'version_mismatch']
 assert SD['reasons'] == REASONS, SD['reasons']
 for r in REASONS:
@@ -81,7 +81,9 @@ assert spec['info']['version'] == c['version']
 assert 'vatNumber' not in S['LegalCompany']['properties']
 for name in ('Fleet', 'FleetCompany'):
     assert 'vatNumber' in S[name]['properties'] and 'vatNumber' not in S[name].get('required', []), name
-assert 'vatRegistered' in S['Fleet']['properties'] and 'vatRegistered' not in S['Fleet']['required']
+assert 'vatRegistered' in S['Fleet']['properties'] and 'vatRegistered' not in S['Fleet']['required'] and S['Fleet']['properties']['vatRegisteredFrom']['format'] == 'date'
+assert 'vatRegisteredFrom' in S['AdminFleetSellerCommand']['properties'] and 'vatRegisteredFrom' not in S['FleetSellerCommand']['properties']
+assert 'cannot back-date' in SD['vatFrom'] and 'no other member' in SD['erase']
 assert S['Fleet']['properties']['approvalBlockedReason']['enum'] == ['fleet_has_no_car'] and 'addressMissing' in S['Fleet']['properties'] and 'addressMissing' not in S['Fleet']['required']
 assert S['FleetSellerCommand']['required'] == ['expectedVersion'] and S['FleetSellerCommand']['additionalProperties'] is False
 assert S['AdminFleetSellerCommand']['required'] == ['expectedVersion', 'reason']
