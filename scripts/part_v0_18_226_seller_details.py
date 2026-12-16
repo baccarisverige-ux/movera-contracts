@@ -134,4 +134,16 @@ assert {'from': 'skipped', 'to': 'submitted', 'rater': 'rider'}.items() <= c['ra
 assert 'ONCE later' in R226 and 'submitted rating is final' in R226 and 'his skip is final' in R226
 assert RP['myRating']['required'] == ['stars'] and 'myRating' not in S['Receipt'].get('required', [])
 assert 'pickedUp' in S['TripProjection']['properties'] and 'pickedUp' not in S['TripProjection'].get('required', [])
+# 2C: the PDF (groups cover every line type exactly once; texts in sv/fr/en; three PDF routes, JSON 409 reasons).
+PDF = IV['pdf']
+assert sorted(sum(PDF['groups'].values(), [])) == sorted(IV['lineTypes']) and 'never dropped' in PDF['groupsNote']
+TP = SD['texts']['invoice']['pdf']
+for k, v in TP.items():
+    for vv in (v.values() if k == 'groups' else [v]):
+        assert set(vv) == {'sv', 'fr', 'en'}, k
+assert set(TP['groups']) == set(PDF['groups'])
+for p, perm in (('/trips/{tripId}/invoice.pdf', None), ('/admin/trips/{tripId}/invoice.pdf', 'trips.read'), ('/admin/trips/{tripId}/credit-notes/{creditNoteId}.pdf', 'trips.read')):
+    g = Pa[p]['get']
+    assert g.get('x-permission') == perm and 'application/pdf' in g['responses']['200']['content'] and '409' in g['responses'], p
+assert 'no number used' in IV['seller'] and 'NUMBER only' in PDF['headers'] and 'no-store' in PDF['headers']
 print('v0.18.226 invoice data: ok')
