@@ -43,6 +43,9 @@ assert 'business_profile_card_only' in d400 and 'not sent from v0.18.227' in d40
 
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.227 (P2 payments' in md
-assert '\nv0.18.224 (airport terminal pickup' in open('CHANGELOG.md', encoding='utf-8').read() and '\nv0.18.224 (airport terminal pickup' not in md
+# Rule 25: the v0.18.223 Fable 2 note moved (P1 moves the v0.18.223 card note, P3 the v0.18.224 note: no two branches move the same text).
+_f2 = '\nv0.18.223 Fable 2 payment review (2026-12-14, same version, in PR)'
+assert _f2 in open('CHANGELOG.md', encoding='utf-8').read() and _f2 not in md
+assert '\nv0.18.224 (airport terminal pickup' in md and '\nv0.18.223 (CARD-APPLEPAY' in md
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('v0.18.227 P2 step A business all methods: ok')
