@@ -41,6 +41,28 @@ assert 'BUSINESS-ALL-METHODS' in rp['description'] and 'ONLY' not in rp['descrip
 d400 = P['/trips']['post']['responses']['400']['description']
 assert 'business_profile_card_only' in d400 and 'not sent from v0.18.227' in d400
 
+# Step B BOOK-MAX-6-DAYS (owner 2026-12-15 "max 6 days ahead", admin setting; 2026-12-16 answers: no database step, the owner
+# moves live zones by hand, an admin may set more than 6 (range 1-365 kept) with a warning line above 6).
+R = c['configDefaults']['reservations']
+assert R['maxAheadDays'] == 6, 'default book-ahead window is 6 days'
+BL = c['bookLater']
+assert 'v0.18.227 (owner 2026-12-15, BOOK-MAX-6-DAYS)' in BL['window'] and 'the default of maxAheadDays is 6' in BL['window'] and 'hold' in BL['window']
+assert 'Q1: POST /quotes and POST /trips with kind=scheduled refuse' in BL['window'], 'the old window text is kept'
+mw = BL['maxAheadWarning']
+assert mw['above'] == 6 and mw['text'] == 'Card hold lasts about 7 days; a new hold is placed 1 day before pickup.'
+assert 'no migration' in BL['maxAheadSix'] and 'stored value' in BL['maxAheadSix'] and 'already booked' in BL['maxAheadSix']
+_spec227 = yaml.safe_load(open('openapi.yaml'))['components']['schemas']
+_ma = _spec227['DriverReservations']['properties']['maxAheadDays']
+assert (_ma['default'], _ma['minimum'], _ma['maximum']) == (6, 1, 365), 'range 1-365 kept, default 6'
+_bl = json.load(open('fixtures/book_later.json'))
+assert _bl['defaults']['maxAheadDays'] == 6
+_ids = {x['id']: x for x in _bl['plan']}
+assert _ids['six_days_ok']['expect'].get('mode') == 'list' and _ids['six_days_plus_one_minute']['expect'] == {'error': 'booking_too_far'}
+assert _ids['ninety_days_ok']['settings'].get('maxAheadDays') == 90, 'a zone that stores 90 still books 90 days ahead'
+assert json.load(open('fixtures/config/driver_app_config.json'))['reservations']['maxAheadDays'] == 6
+_rb = json.load(open('fixtures/config/rider_app_config.json'))['booking']
+assert (_rb['maxAheadDays'], _rb['bookingHorizonDays']) == (6, 6)
+
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.227 (P2 payments' in md
 # Rule 25: the v0.18.223 Fable 2 note moved (P1 moves the v0.18.223 card note, P3 the v0.18.224 note: no two branches move the same text).
@@ -48,4 +70,4 @@ _f2 = '\nv0.18.223 Fable 2 payment review (2026-12-14, same version, in PR)'
 assert _f2 in open('CHANGELOG.md', encoding='utf-8').read() and _f2 not in md
 assert '\nv0.18.224 (airport terminal pickup' in md and '\nv0.18.223 (CARD-APPLEPAY' in md
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
-print('v0.18.227 P2 step A business all methods: ok')
+print('v0.18.227 P2 steps A (business all methods) + B (book max 6 days): ok')
