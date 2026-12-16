@@ -7,12 +7,13 @@ c = json.load(open('contract.json'))
 assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 226), 'version 0.18.226 or later'
 D = c['driverTripDetails']
 assert D['since'] == '0.18.226'
-for k in ('note', 'endpoint', 'fields', 'summary', 'passengerPaid', 'addsUp', 'places', 'waybill', 'fleet', 'compat'):
+for k in ('note', 'endpoint', 'fields', 'summary', 'passengerPaid', 'moveraCommission', 'addsUp', 'places', 'waybill', 'fleet', 'compat'):
     assert isinstance(D[k], str) and D[k], k
 assert set(D['apps']) == {'server', 'driver', 'admin', 'rider'}
 assert '404 not_found, reason trip_not_found' in D['endpoint'] and 'fleet owner' in D['endpoint']
-assert 'passengerPaid - moveraFeeShown = earnings; earnings + tip = driverTotal = earned' in D['addsUp'] and 'moveraFeeShown = moveraKeepsNow' in D['addsUp']
-assert 'never added again' in D['addsUp'] and 'WITHOUT its house number' in D['places'] and '3 decimals' in D['places'] and 'never invents' in D['waybill'] and 'FULL address text' in D['waybill']
+assert 'need NOT add up' in D['addsUp'] and 'earnings + tip = driverTotal = earned' in D['addsUp'] and 'moveraFeeShown' not in json.dumps(D)
+assert 'fare - debtCollected - driverEarnings' in D['moveraCommission'] and 'clamped at 0' in D['moveraCommission']
+assert 'not shown as rows' in D['addsUp'] and 'WITHOUT its house number' in D['places'] and 'maskPathForDriver' in D['places'] and 'no line under 300 m' in D['places'] and '3 decimals' in D['places'] and 'never invents' in D['waybill'] and 'FULL address text' in D['waybill']
 assert 'only when pickedUp' in D['waybill'] and 'callOpenUntil' in D['fields'] and 'tip EXCLUDED' in D['summary']
 # Every fare line code is in exactly one group; the driver-only codes are the contract's x-driver-only lines.
 G = D['lineGroups']
@@ -33,7 +34,7 @@ for f in ('pickedUpAt', 'endedAt', 'durationSeconds', 'distanceMeters', 'end', '
     assert f in T['properties'] and f not in T['required'], f + ' optional'
 Su = S['DriverTripDetailsSummary']
 assert Su['required'] == ['currency', 'earnings', 'earned', 'lines'] and Su['additionalProperties'] is False
-for f in ('passengerPaid', 'moveraFeeShown', 'cancelFee', 'moveraKeepsNow', 'tip', 'pickupPay', 'driverBonus', 'waiting', 'debtCollected', 'driverAdjustments', 'cashCollected', 'owedToMovera', 'base', 'extras', 'fare'):
+for f in ('passengerPaid', 'moveraCommission', 'cancelFee', 'moveraKeepsNow', 'tip', 'pickupPay', 'driverBonus', 'waiting', 'debtCollected', 'driverAdjustments', 'cashCollected', 'owedToMovera', 'base', 'extras', 'fare'):
     assert f in Su['properties'], f
 assert S['DriverTripDetailsLine']['properties']['group']['enum'] == ['base', 'extras', 'discount', 'earlierFee', 'driverOnly']
 W = S['DriverTripWaybill']
@@ -43,10 +44,11 @@ assert W['required'] == ['pickup', 'dropoff', 'stops'] and W['properties']['matc
 # The old read is unchanged (the old app is not affected).
 assert '/driver/trips' in Pa and 'summary' not in json.dumps(S['DriverTripHistoryItem'])
 
-# Reference: the adds-up rule on the mockup's trip (Comfort, 110,00 kr cash: base 95 + extras 15, Movera 27,50, no tip):
-# passenger paid - Movera fee = your earnings (tip excluded, its own row).
-def adds(passenger, fee, earnings): return passenger - fee == earnings
-assert adds(11000, 2750, 8250) and not adds(11000, 2750, 8250 + 2000)
+assert 'moveraFeeShown' not in Su['properties']
+# Reference: Movera's commission on the owner's cases (fare, earlier fee, trip earnings -> commission, never negative).
+def commission(fare, debt, earnings): return max(0, fare - debt - earnings)
+assert commission(11000, 0, 8250) == 2750 and commission(10000, 0, 8000) == 2000 and commission(30000, 5000, 20000) == 5000
+assert commission(9500, 0, 6922) == 2578 and commission(5000, 0, 6000) == 0
 t = open('CONTRACT.md', encoding='utf-8').read()
 assert t.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.226 P1c (DRIVER-TRIP-DETAILS' in t
 ch = open('CHANGELOG.md', encoding='utf-8').read()
