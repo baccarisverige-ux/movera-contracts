@@ -133,9 +133,13 @@ print('v0.18.227 P2b D-1 (per-profile payment defaults): ok')
 
 # P2b D-1 Fable review (2026-12-17): the app writes a fallback back only when the cause is certain; never on unknown.
 _fb = c['riderPaymentDefaults']['fallback']
-assert 'written back with PUT ONLY when the cause is certain' in _fb and 'config was loaded' in _fb and 'really read' in _fb
-for _never in ('could not be read (offer unknown)', 'saved cards could not be read', 'Apple Pay read on an Android phone', 'Google Pay read on an iPhone', "today's single default (no profile default yet)"):
+assert 'written back with PUT ONLY when the stored default is a card' in _fb and 'removed or expired' in _fb and 'really read' in _fb
+for _never in ('off or coming soon in the current zone', 'could not be read (offer unknown)', 'saved cards could not be read', 'Apple Pay read on an Android phone', 'Google Pay read on an iPhone', "today's single default (no profile default yet)"):
     assert _never in _fb, _never
 assert 'one per call' in c['riderPaymentDefaults']['savedCards'] and 'deletes nothing' in c['riderPaymentDefaults']['savedCards']
-assert 'never on an unknown offer' in md
+assert 'never on an unknown offer' not in md and 'never for a method off in the current zone' in md
 print('v0.18.227 P2b D-1 review (write-back rules): ok')
+
+# P2b D-1 Fable fix 4 (2026-12-17): the default is the rider's for every zone; only a removed or expired card is written back.
+assert "The default is the rider's, for every zone." in c['riderPaymentDefaults']['fallback']
+print('v0.18.227 P2b D-1 fix 4 (only a removed or expired card is written back): ok')
