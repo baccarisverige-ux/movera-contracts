@@ -5,6 +5,13 @@
 # cardPayments.businessProfileBefore, Rule 21); reason business_profile_card_only stays listed (older servers may send it).
 # Fails before v0.18.227, passes here.
 import json, yaml
+
+def _p2b_note(md):
+    # K-line-up-1 (Fable correction 6-a): from 0.18.229 the P2b sections sit in the 0.18.229 note ("built on the 0.18.227
+    # line, released with 0.18.229:"); in a 0.18.227 tree they are in the 0.18.227 note.
+    if '\nv0.18.229 (P2 step K' in md:
+        return md.split('\nv0.18.229 (P2 step K', 1)[1].split('\n', 1)[0]
+    return md.split('\nv0.18.227 (P2 payments', 1)[1].split('\n', 1)[0]
 c = json.load(open('contract.json'))
 assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 227), 'version 0.18.227 or later'
 CP = c['cardPayments']
@@ -105,7 +112,7 @@ assert _pp['/admin/riders/{riderId}/business-receipt-email']['get']['x-permissio
 _ss = _spec227b['components']['schemas']
 assert _ss['WorkEmailStart']['properties']['delivery']['enum'] == ['sent', 'pending_provider']
 assert _ss['WorkEmailState']['required'] == ['verified', 'pending']
-assert '\nv0.18.227 (P2 payments' in md and 'businessReceiptEmail' in md.split('\nv0.18.227 (P2 payments', 1)[1].split('\n', 1)[0]
+assert '\nv0.18.227 (P2 payments' in md and 'businessReceiptEmail' in _p2b_note(md)
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('v0.18.227 P2b D-5 (business work e-mail): ok')
 
@@ -127,7 +134,7 @@ assert _pd['/admin/riders/{riderId}/payment-defaults']['get']['x-permission'] ==
 _sd = _spec227d['components']['schemas']
 assert _sd['PaymentDefaultCommand']['properties']['profile']['enum'] == ['personal', 'business']
 assert _sd['RiderPaymentDefaults']['required'] == ['personal', 'business']
-assert 'riderPaymentDefaults' in md.split('\nv0.18.227 (P2 payments', 1)[1].split('\n', 1)[0]
+assert 'riderPaymentDefaults' in _p2b_note(md)
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('v0.18.227 P2b D-1 (per-profile payment defaults): ok')
 
@@ -157,7 +164,7 @@ assert 'alreadyRedeemed true credits nothing' in _vv['textsNote'] and 'voucher_u
 assert 'Owner 2026-12-17 (P2b D-V)' in c['promotions']['wiring']['vouchersLaunch'] and 'nothing new is built for vouchers' in c['promotions']['wiring']['vouchersLaunch']
 _s227v = yaml.safe_load(open('openapi.yaml'))['components']['schemas']['RiderAppConfig']['properties']
 assert _s227v['vouchersEnabled']['type'] == 'boolean'
-assert 'P2b D-V VOUCHER CODE SHEET' in md.split('\nv0.18.227 (P2 payments', 1)[1].split('\n', 1)[0]
+assert 'P2b D-V VOUCHER CODE SHEET' in _p2b_note(md)
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('v0.18.227 P2b D-V (vouchersEnabled + voucher texts): ok')
 

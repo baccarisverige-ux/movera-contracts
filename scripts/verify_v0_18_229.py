@@ -108,4 +108,15 @@ assert md.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.2
 _k = '\nv0.4.3: owner decision 5, route-change pricing'
 assert _k in open('CHANGELOG.md', encoding='utf-8').read() and _k not in md
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
+# K-line-up-1 (Fable correction 6-a, merge supervisor plan): #264 is never released as 0.18.227 on its own; its P2b
+# sections are released with 0.18.229, so they sit in the 0.18.229 note after one lead-in, word for word; the 0.18.227
+# note keeps only steps A and B (as contracts #258 has it).
+_n229 = md.split('\nv0.18.229 (P2 step K', 1)[1].split('\n', 1)[0]
+_n227 = md.split('\nv0.18.227 (P2 payments', 1)[1].split('\n', 1)[0]
+_lead = 'built on the 0.18.227 line, released with 0.18.229:'
+assert _lead in _n229, '0.18.229 note: P2b lead-in'
+for _p2b in ('**P2b D-5 BUSINESS WORK E-MAIL**', '**P2b D-1 PAYMENT DEFAULTS PER PROFILE**', '**P2b D-V VOUCHER CODE SHEET**'):
+    assert _p2b in _n229.split(_lead, 1)[1], '0.18.229 note names ' + _p2b
+    assert _p2b not in _n227, '0.18.227 note no longer names ' + _p2b
+assert '**Step A BUSINESS-ALL-METHODS**' in _n227 and '**Step B BOOK-MAX-6-DAYS**' in _n227
 print('v0.18.229 P2 step K (Klarna, Revolut Pay, Link behind switches, all not ready): ok')
