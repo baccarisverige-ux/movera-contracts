@@ -20,3 +20,6 @@ _TP229["responses"]["400"]["description"] += " " + _V229 + "payment_method_not_f
 _TP229["responses"]["402"]["description"] += " " + _V229 + _APM["redirect"]
 assert "maxAheadDays" not in S["PaymentOption"]["properties"]
 S["PaymentOption"]["properties"]["maxAheadDays"] = i(_V229 + _APM["servedItem"] + " " + _APM["rideRules"]["bookedRevolutPay"]["rule"], minimum=1, maximum=365)
+# The admin read of country_rules (adminRead): { klarna|revolut_pay|link: { supported, ready } }, read only, never saved.
+assert "appPaymentMethodsStatus" not in S["ConfigDraft"]["properties"]
+S["ConfigDraft"]["properties"]["appPaymentMethodsStatus"] = obj(OrderedDict([(m, obj(OrderedDict([("supported", b("The payment company offers it in this country.")), ("ready", b("The payment test of the method is done (set by a server release)."))]), ("supported", "ready"), addl=False)) for m in _APPS]), tuple(_APPS), _V229 + _APM["adminRead"] + " Only on GET /admin/config/country_rules; never part of a saved document.", addl=False)

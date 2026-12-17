@@ -91,6 +91,9 @@ assert (cr['properties']['approveWaitSeconds']['minimum'], cr['properties']['app
 assert 'payment_method_not_for_business' in P['/trips']['post']['responses']['400']['description']
 assert S['PaymentOption']['properties']['maxAheadDays']['minimum'] == 1 and 'maxAheadDays' not in S['PaymentOption'].get('required', [])
 assert 'nextAction:redirect' in P['/trips']['post']['responses']['402']['description']
+st = S['ConfigDraft']['properties']['appPaymentMethodsStatus']
+assert set(st['properties']) == set(APP) and all(set(st['properties'][m]['required']) == {'supported', 'ready'} for m in APP)
+assert 'appPaymentMethodsStatus' not in S['CountryRules']['properties'], 'read only, never saved'
 
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.229 (P2 step K' in md

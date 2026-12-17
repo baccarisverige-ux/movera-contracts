@@ -33801,6 +33801,56 @@ components:
             type: string
           description: 'v0.18.123 PUT answer only: the kept keys the server copied from the stored document into this draft
             (configDocs.keptKeys); absent when none.'
+        appPaymentMethodsStatus:
+          type: object
+          description: 'v0.18.229 (contract.json#appPaymentMethods): GET /admin/config/country_rules?country=XX serves the
+            read-only appPaymentMethodsStatus { klarna|revolut_pay|link: { supported, ready } } so the admin can show the
+            true lock reason. Only on GET /admin/config/country_rules; never part of a saved document.'
+          required:
+          - klarna
+          - revolut_pay
+          - link
+          properties:
+            klarna:
+              type: object
+              required:
+              - supported
+              - ready
+              properties:
+                supported:
+                  type: boolean
+                  description: The payment company offers it in this country.
+                ready:
+                  type: boolean
+                  description: The payment test of the method is done (set by a server release).
+              additionalProperties: false
+            revolut_pay:
+              type: object
+              required:
+              - supported
+              - ready
+              properties:
+                supported:
+                  type: boolean
+                  description: The payment company offers it in this country.
+                ready:
+                  type: boolean
+                  description: The payment test of the method is done (set by a server release).
+              additionalProperties: false
+            link:
+              type: object
+              required:
+              - supported
+              - ready
+              properties:
+                supported:
+                  type: boolean
+                  description: The payment company offers it in this country.
+                ready:
+                  type: boolean
+                  description: The payment test of the method is done (set by a server release).
+              additionalProperties: false
+          additionalProperties: false
     ConfigPublication:
       type: object
       required:
