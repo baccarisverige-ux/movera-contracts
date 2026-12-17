@@ -20,4 +20,16 @@ for p in ('/admin/trips/{tripId}/refund', '/admin/refunds/{refundId}/paid', '/ad
     assert '202' in Pa[p]['post']['responses'], p
 assert 'get' in Pa['/admin/payments/second-approval'] and 'put' in Pa['/admin/payments/second-approval']
 assert 'amount' in S['Approval']['properties'] and set(S['AdminApprovalSettingCommand']['required']) == {'on', 'maxMinor', 'reason'}
+B = A['partB']
+assert set(B['actions']) == {'walletCredit', 'payoutByHand', 'payoutRun', 'payoutAdjustment', 'driverPay', 'driverBonus', 'reverseNoShow'}
+assert 'admin_update_required' in B['aware'] and 'payout_changed' in B['actions']['payoutByHand'] and 'run_changed' in B['actions']['payoutRun']
+assert 'TND 600000' in A['setting'] and 'mark a payout as paid' in B['notCounted'] and 'reload the panel' in B['releaseNote']
+assert 'run { count, total' in B['queueRun'] and 'run' in S['Approval']['properties'], 'queue run'
+for r in ('admin_update_required', 'payout_changed', 'run_changed'):
+    for lang in ('en', 'sv', 'fr'):
+        assert A['errorTexts'][r][lang], (r, lang)
+for p in ('/admin/riders/{riderId}/wallet-credit', '/admin/payouts', '/admin/payouts/runs/approve', '/admin/drivers/{driverId}/payout-adjustments', '/admin/trips/{tripId}/adjust', '/admin/trips/{tripId}/driver-pay', '/admin/trips/{tripId}/driver-bonus', '/admin/trips/{tripId}/reverse-no-show', '/admin/trips/{tripId}/refund', '/admin/refunds/{refundId}/paid', '/admin/riders/{riderId}/fees/{tripId}/stripe-refund'):
+    o = Pa[p]['post']
+    name = o['requestBody']['content']['application/json']['schema']['$ref'].split('/')[-1]
+    assert 'approvalAware' in S[name]['properties'] and '202' in o['responses'], p
 print('v0.18.226 part admin_approval ok')
