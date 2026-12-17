@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.226 P1b (seller details; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.224 note (below).
+
+v0.18.224 (airport terminal pickup, AIRPORT-TERMINAL; owner 2026-12-14, 7 confirmed mockups; Rule 0; X-Api-Version stays `0.5`; additive, optional; server migration: one new table airport_pickups; openapi part 2320; follows v0.18.223 (card drafts)): `AirportPickup` { airportId (IATA), points [`AirportPoint` { pointId, label, lat, lng, walkNote, sortOrder, confirmed }], airlines [`AirportAirline` { airlineId, name, initials, tone, pointIds, popular }], enabled, version }; `GET /rider/airports`, `GET /rider/airports/{airportId}` (enabled only), `GET/PUT /admin/airports[/{airportId}]` (zones.read / zones.edit, audited); optional `Place.airportPointId` / `airportLabel` (server writes "CDG · Terminal 2F"); POST /quotes and /trips refuse a point not of an enabled airport or more than 30 m away (400 invalid_request, airport_point_invalid). Seed `fixtures/airport_pickup.json` (ARN 3 choices, BMA 1, CDG 9, ORY 4) is UNCONFIRMED and disabled (`contract.json#airportPickup`; checks `scripts/verify_v0_18_224.py`).
+
 v0.18.226 (document numbers, P1d; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.4.1 note (below).
 
 v0.4.1 (additive): `DriverAppConfig.reservations` carries the Dispatch › Reservations timings to the driver app, with the new running-late ETA watch (`reservations.lateEta`, §6.1).
