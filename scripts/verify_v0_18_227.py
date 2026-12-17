@@ -115,7 +115,7 @@ assert RPD['since'] == '0.18.227' and 'migration 0196' in RPD['note'] and 'POST 
 assert 'personal' in RPD['read'] and 'business' in RPD['read'] and '404' in RPD['read']
 for _r in ('payment_method_off', 'payment_method_coming_soon', 'payment_method_not_available', 'card_not_found', 'never a leak', 'not expired'):
     assert _r in RPD['write'], _r
-assert 'Apple Pay (iOS) or Google Pay (Android)' in RPD['fallback'] and 'else Pay in car' in RPD['fallback'] and 'writes that fallback back with PUT' in RPD['fallback']
+assert 'Apple Pay (iOS) or Google Pay (Android)' in RPD['fallback'] and 'else Pay in car' in RPD['fallback'] and 'written back with PUT ONLY' in RPD['fallback']
 assert 'riders.read' in RPD['admin'] and 'zone_out_of_scope' in RPD['admin'] and 'no card id' in RPD['admin']
 assert RPD['erasure'] and 'D-3' in RPD['savedCards']
 for _k, _v in RPD['texts']['admin'].items():
@@ -130,3 +130,12 @@ assert _sd['RiderPaymentDefaults']['required'] == ['personal', 'business']
 assert 'riderPaymentDefaults' in md.split('\nv0.18.227 (P2 payments', 1)[1].split('\n', 1)[0]
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('v0.18.227 P2b D-1 (per-profile payment defaults): ok')
+
+# P2b D-1 Fable review (2026-12-17): the app writes a fallback back only when the cause is certain; never on unknown.
+_fb = c['riderPaymentDefaults']['fallback']
+assert 'written back with PUT ONLY when the cause is certain' in _fb and 'config was loaded' in _fb and 'really read' in _fb
+for _never in ('could not be read (offer unknown)', 'saved cards could not be read', 'Apple Pay read on an Android phone', 'Google Pay read on an iPhone', "today's single default (no profile default yet)"):
+    assert _never in _fb, _never
+assert 'one per call' in c['riderPaymentDefaults']['savedCards'] and 'deletes nothing' in c['riderPaymentDefaults']['savedCards']
+assert 'never on an unknown offer' in md
+print('v0.18.227 P2b D-1 review (write-back rules): ok')

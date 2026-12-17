@@ -27660,10 +27660,14 @@ paths:
         paymentMethodId, updatedAt } | null, business: { method, paymentMethodId, updatedAt } | null }; null until the rider
         (or the app''s fallback) sets one. paymentMethodId is the saved card (GET /rider/cards) for method card, else null.
         An older server answers 404: the app keeps today''s single default with no error. The apps check the stored default
-        before using it. When it can no longer be used (its card removed or expired, or its method switched off in the zone),
-        the app falls back to Apple Pay (iOS) or Google Pay (Android) when the zone offers it, else Pay in car, and writes
-        that fallback back with PUT. An older server (404) or a server that cannot be reached: today''s single default, never
-        an error; Pay in car always stays selectable.'
+        before using it. When it cannot be used on this phone now, the app falls back to Apple Pay (iOS) or Google Pay (Android)
+        when the zone offers it, else Pay in car. The fallback is written back with PUT ONLY when the cause is certain and
+        true on every phone: the method is off (the zone''s config was loaded and does not list it) or coming soon in that
+        loaded config, or the card is removed or expired in a saved-card list that was really read. The app NEVER writes back:
+        when the zone''s config could not be read (offer unknown), when the saved cards could not be read, for Apple Pay read
+        on an Android phone or Google Pay read on an iPhone (that falls back for this phone only; the other phone keeps it),
+        or for today''s single default (no profile default yet). A failed write-back is no error. An older server (404) or
+        a server that cannot be reached: today''s single default, never an error; Pay in car always stays selectable.'
       tags:
       - Rider · Payments
       x-actor:
@@ -27707,11 +27711,15 @@ paths:
         the wallet-first switch, never a default); Pay in car (cash) is always there. A card must be an ACTIVE saved card
         of THIS rider (not removed, not expired: valid through the end of its expiry month, UTC); anything else is 400 invalid_request
         reason card_not_found, the same answer for another rider''s card and a card that never existed (never a leak). One
-        profile''s write never changes the other. The apps check the stored default before using it. When it can no longer
-        be used (its card removed or expired, or its method switched off in the zone), the app falls back to Apple Pay (iOS)
-        or Google Pay (Android) when the zone offers it, else Pay in car, and writes that fallback back with PUT. An older
-        server (404) or a server that cannot be reached: today''s single default, never an error; Pay in car always stays
-        selectable.'
+        profile''s write never changes the other. The apps check the stored default before using it. When it cannot be used
+        on this phone now, the app falls back to Apple Pay (iOS) or Google Pay (Android) when the zone offers it, else Pay
+        in car. The fallback is written back with PUT ONLY when the cause is certain and true on every phone: the method is
+        off (the zone''s config was loaded and does not list it) or coming soon in that loaded config, or the card is removed
+        or expired in a saved-card list that was really read. The app NEVER writes back: when the zone''s config could not
+        be read (offer unknown), when the saved cards could not be read, for Apple Pay read on an Android phone or Google
+        Pay read on an iPhone (that falls back for this phone only; the other phone keeps it), or for today''s single default
+        (no profile default yet). A failed write-back is no error. An older server (404) or a server that cannot be reached:
+        today''s single default, never an error; Pay in car always stays selectable.'
       tags:
       - Rider · Payments
       x-actor:
