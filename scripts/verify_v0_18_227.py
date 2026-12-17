@@ -72,6 +72,9 @@ assert md.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.2
 # Rule 25: the v0.18.223 Fable 2 note moved (P1 moves the v0.18.223 card note, P3 the v0.18.224 note: no two branches move the same text).
 _f2 = '\nv0.18.223 Fable 2 payment review (2026-12-14, same version, in PR)'
 assert _f2 in open('CHANGELOG.md', encoding='utf-8').read() and _f2 not in md
-assert '\nv0.18.224 (airport terminal pickup' in md and '\nv0.18.223 (CARD-APPLEPAY' in md
+# Release 1 (0.18.226, on main) moved the v0.18.224 note and the v0.18.223 card note to CHANGELOG.md: they are there, not here.
+_cl = open('CHANGELOG.md', encoding='utf-8').read()
+for _n in ('\nv0.18.224 (airport terminal pickup', '\nv0.18.223 (CARD-APPLEPAY'):
+    assert _n in _cl and _n not in md, _n
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('v0.18.227 P2 steps A (business all methods) + B (book max 6 days): ok')
