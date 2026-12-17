@@ -40,6 +40,11 @@ for r in E:
     t = A['errorTexts'][r]
     assert set(t) == {'en', 'sv', 'fr'} and all(x.strip() for x in t.values()), r
 assert 'payment_method_not_available' in A['booking'] and 'no Stripe call' in A['booking'] and 'no trip row' in A['booking']
+# Fable K2a rulings: the header decides listing only; Stripe = a card method supported; ready only with the hold step.
+assert 'currency not supported, older app' not in A['booking'] and 'not checked at booking' in A['booking'] and 'decides only what is LISTED' in A['served']
+assert 'PAYMENT_METHODS_PAUSED' in A['served'] and 'a card method is supported by the server' in A['served']
+assert 'only by a release that contains the hold step' in A['readiness']
+assert len(A['openIntegration']) == 3 and A['openIntegration'][0].startswith('Receipts (rider and driver views)') and "P1b's receipt work" in A['openIntegration'][0]
 assert 'klarna' in A['business'] and 'payment_method_not_for_business' in A['business'] and 'business_profile_card_only' in A['business']
 # Redirect detail reserved for the hold step; cards unchanged.
 assert 'nextAction:redirect' in A['redirect'] and 'Reserved for the hold step' in A['redirect'] and 'allow_redirects' in A['redirect']
