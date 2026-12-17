@@ -167,4 +167,9 @@ assert DP in S['DriverTripHistoryItem']['description']
 # Admin plan C: the read-only status route.
 assert Pa['/admin/trips/{tripId}/invoice/status']['get'].get('x-permission') == 'trips.read' and S['InvoiceStatus']['required'] == ['exists', 'creditNotes', 'invoiceable']
 assert 'creates no invoice, uses no number' in IV['status'] and 'not audited' in IV['status']
+# Release 1 integration fix 2 (Fable order): the server copies the company's licence number into the snapshot.
+_LN = 'present when the company has a licence number recorded, absent otherwise'
+assert _LN in IV['snapshot'] and 'absent today' not in IV['snapshot']
+_LD = S['RideInvoice']['properties']['seller']['properties']['licenceNumber']['description']
+assert _LN in _LD.lower() and 'absent today' not in _LD.lower(), _LD
 print('v0.18.226 invoice data: ok')
