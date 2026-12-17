@@ -74,6 +74,12 @@ RM = c['driverOnboarding']['reminders']
 assert 'fleet_address_missing' in RM['kinds'] and 'fleet_seller_details' in RM['fixTargets']
 assert set(RM['texts']['fleet_address_missing']) == {'sv', 'fr', 'en'} and set(RM['texts']['actions']['fleet_seller_details']) == {'sv', 'fr', 'en'}
 assert 'vatNumber' not in c['legal']['company'] and 'seller_details_missing' not in RM['kinds']
+# Step 2F: the VAT-answer reminder (address first, never both; no approval change).
+assert 'fleet_vat_unknown' in RM['kinds'] and set(RM['texts']['fleet_vat_unknown']) == {'sv', 'fr', 'en'}
+assert RM['texts']['fleet_vat_unknown']['sv'] == 'Svara på om företaget är momsregistrerat. Utan svaret får kunderna ingen faktura.'
+assert 'never together with fleet_address_missing' in SD['vatReminder'] and '0.18.226' in SD['vatReminder'] and 'due_soon' in SD['vatReminder']
+assert 'not needed for approval' in SD['approval'] and 'vatUnknown=true' in SD['adminList']
+assert SD['texts']['vatUnknown'] == RM['texts']['fleet_vat_unknown']
 
 spec = yaml.safe_load(open('openapi.yaml', encoding='utf-8'))
 S, Pa = spec['components']['schemas'], spec['paths']
@@ -100,6 +106,9 @@ for (p, m), (actors, perm) in want.items():
 for gone in ('/driver/seller-details', '/admin/drivers/{driverId}/seller-details'):
     assert gone not in Pa, gone
 assert any(p.get('name') == 'addressMissing' for p in Pa['/admin/fleets']['get']['parameters'])
+assert any(p.get('name') == 'vatUnknown' for p in Pa['/admin/fleets']['get']['parameters'])
+assert 'vatUnknown' in S['Fleet']['properties'] and 'vatUnknown' not in S['Fleet']['required']
+assert 'fleet_vat_unknown' in S['DriverReminder']['properties']['kind']['enum']
 assert 'fleet_address_missing' in S['DriverReminder']['properties']['kind']['enum'] and 'fleet_seller_details' in S['ReminderFix']['properties']['target']['enum']
 t = open('CONTRACT.md', encoding='utf-8').read()
 assert t.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.226 P1b (SELLER-DETAILS' in t
