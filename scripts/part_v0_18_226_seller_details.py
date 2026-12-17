@@ -1,31 +1,36 @@
 #!/usr/bin/env python3
 # v0.18.226 P1b (fix-plan step 10; owner 2026-12-16: the seller of a ride is the driver's fleet): contract.json#sellerDetails,
-# Fleet.vatNumber / vatRegistered, FleetCompany.vatNumber, the address needed for a new approval, the owner's and admin's
-# company-details writes and history, the reminder fleet_address_missing (openapi part 2345). Fails before v0.18.226.
+# Fleet.vatNumber / vatRegistered, the address and VAT answer needed for a new approval (recorded by the admin from the
+# company's documents, step 2G), the admin's company-details write and history (openapi part 2345). Fails before v0.18.226.
 # The reference rules below are the ones the server and the apps follow; contract.json#sellerDetails.examples agree.
 import json, re, yaml
 c = json.load(open('contract.json', encoding='utf-8'))
 assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 226), 'version 0.18.226 or later'
 SD = c['sellerDetails']
 assert SD['since'] == '0.18.226'
-for k in ('note', 'who', 'fields', 'normalise', 'country', 'vatAnswer', 'vatFrom', 'ownerWrite', 'adminWrite', 'startCompany', 'approval', 'reminder',
+for k in ('note', 'who', 'fields', 'normalise', 'country', 'vatAnswer', 'vatFrom', 'adminWrite', 'approval', 'vatUnknown',
           'adminList', 'history', 'audit', 'privacy', 'erase'):
     assert isinstance(SD[k], str) and SD[k], k
 assert "THE SELLER OF A RIDE IS THE DRIVER'S FLEET (COMPANY)" in SD['note']
 assert set(SD['validation']) == {'SE', 'FR', 'other'} and set(SD['apps']) == {'driver', 'admin', 'server', 'rider'}
-assert 'fleet_address_set' in SD['ownerWrite'] and 'expectedVersion' in SD['ownerWrite'] and 'not_fleet_owner' in SD['ownerWrite']
+# Step 2G (owner 2026-12-17): Movera records the company details from the company's documents; the fleet owner reads them
+# only: no owner write, no VAT number at sign-up / start-company, no reminder to the owner (all never released).
+for gone in ('ownerWrite', 'startCompany', 'reminder', 'vatReminder'):
+    assert gone not in SD, gone
+assert '/driver/fleet/seller-details' not in json.dumps(c) and 'FleetSellerCommand' not in json.dumps(c)
+assert 'read-only' in SD['apps']['driver'] and 'askMovera' in SD['apps']['driver']
 assert 'fleet_address_missing' in SD['approval'] and 'ALREADY approved' in SD['approval'] and 'never blocked' in SD['approval']
 assert 'drivers.viewSensitive' in SD['history'] and 'last 4' in SD['audit'] and 'never' in SD['privacy']
-assert '0.18.226' in SD['reminder'] and 'OWNER only' in SD['reminder'] and 'blocks_online' in SD['reminder'] and 'due_soon' in SD['reminder']
 for gone in ('agent', 'Movera acts as AGENT', 'seller_is_fleet', '/driver/seller-details'):
     assert gone not in json.dumps(SD), gone
-REASONS = ['invalid_vat_number', 'vat_org_mismatch', 'vat_number_required', 'vat_number_without_registration', 'invalid_vat_from_date', 'fleet_address_required', 'fleet_address_set', 'fleet_address_missing',
-           'not_fleet_owner', 'reason_required', 'version_mismatch']
+REASONS = ['invalid_vat_number', 'vat_org_mismatch', 'vat_number_required', 'vat_number_without_registration', 'invalid_vat_from_date', 'fleet_address_required', 'fleet_address_missing', 'fleet_vat_missing',
+           'reason_required', 'version_mismatch']
 assert SD['reasons'] == REASONS, SD['reasons']
 for r in REASONS:
     t = SD['texts']['reasons'][r]
     assert set(t) == {'sv', 'fr', 'en'} and all(t.values()), r
-for k in ('title', 'whyNeeded', 'address', 'addressMissing', 'vatRegistered', 'yes', 'no', 'vatNumber', 'save', 'saved', 'fromFleet', 'askMovera'):
+assert not {'addressMissing', 'save', 'saved', 'vatUnknown', 'fromDocuments'} & set(SD['texts']) and not {'fleet_address_set', 'not_fleet_owner'} & set(SD['texts']['reasons'])
+for k in ('title', 'whyNeeded', 'address', 'vatRegistered', 'yes', 'no', 'vatNumber', 'fromFleet', 'askMovera', 'vatRegisteredFrom'):
     t = SD['texts'][k]
     assert set(t) == {'sv', 'fr', 'en'} and all(t.values()), k
 
@@ -71,31 +76,28 @@ assert any(e['canonical'] is None for e in ex['orgNumber']) and any(e['result'] 
 
 # Reminder; the legal company is untouched (owner 2026-12-16: no Movera company block).
 RM = c['driverOnboarding']['reminders']
-assert 'fleet_address_missing' in RM['kinds'] and 'fleet_seller_details' in RM['fixTargets']
-assert set(RM['texts']['fleet_address_missing']) == {'sv', 'fr', 'en'} and set(RM['texts']['actions']['fleet_seller_details']) == {'sv', 'fr', 'en'}
+assert 'fleet_address_missing' not in RM['kinds'] and 'fleet_address_missing' not in RM['texts'] and 'fleet_seller_details' not in RM['fixTargets'] and 'fleet_seller_details' not in RM['texts']['actions']
 assert 'vatNumber' not in c['legal']['company'] and 'seller_details_missing' not in RM['kinds']
-# Step 2F: the VAT-answer reminder (address first, never both; no approval change).
-assert 'fleet_vat_unknown' in RM['kinds'] and set(RM['texts']['fleet_vat_unknown']) == {'sv', 'fr', 'en'}
-assert RM['texts']['fleet_vat_unknown']['sv'] == 'Svara på om företaget är momsregistrerat. Utan svaret får kunderna ingen faktura.'
-assert 'never together with fleet_address_missing' in SD['vatReminder'] and '0.18.226' in SD['vatReminder'] and 'due_soon' in SD['vatReminder']
-assert 'not needed for approval' in SD['approval'] and 'vatUnknown=true' in SD['adminList']
-assert SD['texts']['vatUnknown'] == RM['texts']['fleet_vat_unknown']
+# Step 2G (owner 2026-12-17 "Already company send document prove vat and adress"): the admin records address and VAT
+# answer from the company's documents; a NEW approval needs both; no VAT reminder to the owner (never released).
+assert 'fleet_vat_unknown' not in RM['kinds'] and 'fleet_vat_unknown' not in RM['texts'] and 'vatReminder' not in SD and 'vatUnknown' not in SD['texts']
+assert 'fleet_vat_missing' in SD['approval'] and "company's documents" in SD['approval'] and 'never blocked' in SD['approval']
+assert 'fleet_vat_missing' in SD['reasons'] and SD['texts']['reasons']['fleet_vat_missing']['sv'] == 'Momssvaret saknas. Företaget kan inte godkännas.'
+assert 'vatUnknown=true' in SD['adminList'] and 'Fleet.vatUnknown' in SD['vatUnknown'] and 'reminder' not in SD['vatUnknown']
 
 spec = yaml.safe_load(open('openapi.yaml', encoding='utf-8'))
 S, Pa = spec['components']['schemas'], spec['paths']
 assert spec['info']['version'] == c['version']
 assert 'vatNumber' not in S['LegalCompany']['properties']
-for name in ('Fleet', 'FleetCompany'):
-    assert 'vatNumber' in S[name]['properties'] and 'vatNumber' not in S[name].get('required', []), name
+assert 'vatNumber' in S['Fleet']['properties'] and 'vatNumber' not in S['Fleet'].get('required', [])
+assert 'vatNumber' not in S['FleetCompany']['properties'] and 'FleetSellerCommand' not in S
 assert 'vatRegistered' in S['Fleet']['properties'] and 'vatRegistered' not in S['Fleet']['required'] and S['Fleet']['properties']['vatRegisteredFrom']['format'] == 'date'
-assert 'vatRegisteredFrom' in S['AdminFleetSellerCommand']['properties'] and 'vatRegisteredFrom' not in S['FleetSellerCommand']['properties']
-assert 'cannot back-date' in SD['vatFrom'] and 'no other member' in SD['erase']
+assert 'vatRegisteredFrom' in S['AdminFleetSellerCommand']['properties']
+assert 'An ADMIN may send vatRegisteredFrom' in SD['vatFrom'] and 'OWNER' not in SD['vatFrom'] and 'no other member' in SD['erase']
 assert S['Fleet']['properties']['approvalBlockedReason']['enum'] == ['fleet_has_no_car'] and 'addressMissing' in S['Fleet']['properties'] and 'addressMissing' not in S['Fleet']['required']
-assert S['FleetSellerCommand']['required'] == ['expectedVersion'] and S['FleetSellerCommand']['additionalProperties'] is False
 assert S['AdminFleetSellerCommand']['required'] == ['expectedVersion', 'reason']
 assert S['SellerDetailsHistory']['required'] == ['items']
 want = {
-    ('/driver/fleet/seller-details', 'put'): (['driver'], None),
     ('/admin/fleets/{fleetId}/seller-details', 'put'): (['admin'], 'drivers.activate'),
     ('/admin/fleets/{fleetId}/seller-details/history', 'get'): (['admin'], 'drivers.viewSensitive'),
 }
@@ -103,13 +105,13 @@ for (p, m), (actors, perm) in want.items():
     o = Pa[p][m]
     assert o['x-actor'] == actors and o.get('x-permission') == perm, (p, m)
     if m == 'put': assert {'$ref': '#/components/parameters/IdempotencyKey'} in o['parameters'], (p, m)
-for gone in ('/driver/seller-details', '/admin/drivers/{driverId}/seller-details'):
+for gone in ('/driver/seller-details', '/admin/drivers/{driverId}/seller-details', '/driver/fleet/seller-details'):
     assert gone not in Pa, gone
 assert any(p.get('name') == 'addressMissing' for p in Pa['/admin/fleets']['get']['parameters'])
 assert any(p.get('name') == 'vatUnknown' for p in Pa['/admin/fleets']['get']['parameters'])
 assert 'vatUnknown' in S['Fleet']['properties'] and 'vatUnknown' not in S['Fleet']['required']
-assert 'fleet_vat_unknown' in S['DriverReminder']['properties']['kind']['enum']
-assert 'fleet_address_missing' in S['DriverReminder']['properties']['kind']['enum'] and 'fleet_seller_details' in S['ReminderFix']['properties']['target']['enum']
+assert 'fleet_vat_unknown' not in S['DriverReminder']['properties']['kind']['enum']
+assert 'fleet_address_missing' not in S['DriverReminder']['properties']['kind']['enum'] and 'fleet_seller_details' not in S['ReminderFix']['properties']['target']['enum']
 t = open('CONTRACT.md', encoding='utf-8').read()
 assert t.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.226 P1b (SELLER-DETAILS' in t
 assert t.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
