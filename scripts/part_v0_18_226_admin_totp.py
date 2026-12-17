@@ -24,3 +24,23 @@ for p, m in (('/admin/auth/totp/enrol', 'post'), ('/admin/auth/totp/enrol/confir
 assert S['AdminTwoFactorSettingCommand']['required'] == ['required'] and 'recoveryCode' in S['AdminTwoFactorSettingCommand']['properties'] and 'password' in S['AdminTotpEnrolStartCommand']['properties']
 assert 'reserved in auth.admin' in T['note'] and c['auth']['admin']['secondFactor'].startswith('none in v0.5.1'), 'auth.admin.secondFactor kept as it was'
 print('v0.18.226 part admin_totp ok')
+# v0.18.226 P1 step 8 (a) (Fable A1-A7): card ON needs "Require two-step sign-in for every admin" ON, and the switch cannot go OFF while card is ON.
+_G = json.load(open('contract.json'))['cardPayments']['cardNeedsTwoFactor']
+assert _G['since'] == '0.18.226' and 'publish' in _G['publish'] and 'restore' in _G['publish'] and 'draft' in _G['publish']
+assert 'FOR SHARE' in _G['race'] and 'standards' in _G['switchOff']
+_E = _G['errorTexts']
+assert set(_E) == {'card_needs_two_factor', 'two_factor_needed_for_card'}
+assert 'Require two-step sign-in for every admin' in _E['card_needs_two_factor']['en']
+assert 'Kräv tvåstegsinloggning för alla administratörer' in _E['card_needs_two_factor']['sv']
+assert 'Exiger la connexion en deux étapes pour tous les administrateurs' in _E['card_needs_two_factor']['fr']
+assert all(set(v) == {'en', 'sv', 'fr'} for v in _E.values())
+assert '400' in _G['publish'] and '409' in _G['switchOff']
+print('v0.18.226 part admin_totp card guard ok')
+# v0.18.226 P1 step 8 (c): the card-on list is a server document.
+_L = json.load(open('contract.json'))['cardPayments']['cardOnList']
+assert 'docs/CARD-ON-LIST.md' in _L and 'movera-server' in _L
+print('v0.18.226 part card-on list pointer ok')
+_P = yaml.safe_load(open('openapi.yaml'))['paths']
+assert 'card_needs_two_factor' in _P['/admin/config/{doc}/publish']['post']['description'] and 'card_needs_two_factor' in _P['/admin/config/{doc}/restore']['post']['description']
+assert 'two_factor_needed_for_card' in _P['/admin/security/two-factor']['put']['description']
+print('v0.18.226 part card guard openapi ok')
