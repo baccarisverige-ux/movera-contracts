@@ -160,3 +160,10 @@ assert _s227v['vouchersEnabled']['type'] == 'boolean'
 assert 'P2b D-V VOUCHER CODE SHEET' in md.split('\nv0.18.227 (P2 payments', 1)[1].split('\n', 1)[0]
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('v0.18.227 P2b D-V (vouchersEnabled + voucher texts): ok')
+
+# P2b D-V fix A (Fable 2026-12-17): one word for a voucher in each language, the app's existing one.
+_tv = c['promotions']['vouchers']['texts']
+assert _tv['title'] == {'en': 'Add voucher code', 'sv': 'Lägg till värdekod', 'fr': 'Saisir un code promotionnel'}
+assert _tv['field'] == {'en': 'Voucher code', 'sv': 'Värdekod', 'fr': 'Code promotionnel'}
+assert "app's existing word" in c['promotions']['vouchers']['textsNote']
+print('v0.18.227 P2b D-V fix A (one voucher word per language): ok')

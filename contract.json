@@ -14465,13 +14465,13 @@
       "texts": {
         "title": {
           "en": "Add voucher code",
-          "sv": "Lägg till rabattkod",
-          "fr": "Ajouter un code promo"
+          "sv": "Lägg till värdekod",
+          "fr": "Saisir un code promotionnel"
         },
         "field": {
           "en": "Voucher code",
-          "sv": "Rabattkod",
-          "fr": "Code promo"
+          "sv": "Värdekod",
+          "fr": "Code promotionnel"
         },
         "add": {
           "en": "Add",
@@ -14504,7 +14504,7 @@
           "fr": "Impossible d'ajouter le code. Vérifiez votre connexion et réessayez."
         }
       },
-      "textsNote": "v0.18.227 (P2b D-V): the rider texts of the voucher sheet; {amount} = the credited amount formatted like the Movera balance. An answer with alreadyRedeemed true credits nothing now: the app shows voucher_used. The code field takes only what codePattern accepts after trim and upper case (A-Z, 0-9, \"-\", 4-24); Add stays off otherwise, so no request is sent for an impossible code."
+      "textsNote": "v0.18.227 (P2b D-V): the rider texts of the voucher sheet; {amount} = the credited amount formatted like the Movera balance. An answer with alreadyRedeemed true credits nothing now: the app shows voucher_used. The code field takes only what codePattern accepts after trim and upper case (A-Z, 0-9, \"-\", 4-24); Add stays off otherwise, so no request is sent for an impossible code. The title and the field use the app's existing word for a voucher (sv \"värdekod\", fr \"code promotionnel\", the row \"Add voucher code\"), owner 2026-12-17."
     },
     "dates": "Start and end are typed in the zone's local time (YYYY-MM-DDTHH:mm, with the zone's IANA time zone) and stored with the instant they mean (summer / winter time included); start included, end excluded.",
     "roles": {
