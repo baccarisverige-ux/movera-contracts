@@ -185,6 +185,6 @@ assert all(_x.startswith('{card} ') for _x in _ds['texts']['body'].values())
 assert _ds['texts']['title']['en'] == 'Try another payment method' and _ds['texts']['confirming']['en'] == 'Confirming your ride'
 assert 'payment_declined' in _ds['note'] and 'payment_action_required' in _ds['note'] and 'not affected' in _ds['note']
 assert 'card_attempts_blocked' in _ds['note'] and 'pay-in-car or wallet-only booking is shown as before' in _ds['note']
-assert 'P2b D-4a DECLINED SHEET' in md.split('\nv0.18.227 (P2 payments', 1)[1].split('\n', 1)[0]
+assert 'P2b D-4a DECLINED SHEET' in _p2b_note(md)
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('v0.18.227 P2b D-4a (declined sheet + confirming texts): ok')

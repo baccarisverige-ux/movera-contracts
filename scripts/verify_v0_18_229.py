@@ -115,7 +115,8 @@ _n229 = md.split('\nv0.18.229 (P2 step K', 1)[1].split('\n', 1)[0]
 _n227 = md.split('\nv0.18.227 (P2 payments', 1)[1].split('\n', 1)[0]
 _lead = 'built on the 0.18.227 line, released with 0.18.229:'
 assert _lead in _n229, '0.18.229 note: P2b lead-in'
-for _p2b in ('**P2b D-5 BUSINESS WORK E-MAIL**', '**P2b D-1 PAYMENT DEFAULTS PER PROFILE**', '**P2b D-V VOUCHER CODE SHEET**'):
+for _p2b in ('**P2b D-5 BUSINESS WORK E-MAIL**', '**P2b D-1 PAYMENT DEFAULTS PER PROFILE**', '**P2b D-V VOUCHER CODE SHEET**',
+             '**P2b D-4a DECLINED SHEET**'):
     assert _p2b in _n229.split(_lead, 1)[1], '0.18.229 note names ' + _p2b
     assert _p2b not in _n227, '0.18.227 note no longer names ' + _p2b
 assert '**Step A BUSINESS-ALL-METHODS**' in _n227 and '**Step B BOOK-MAX-6-DAYS**' in _n227
