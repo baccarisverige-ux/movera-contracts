@@ -52,7 +52,7 @@ for k in ('switchToLink', 'bookedLink', 'aboveHoldRevolutLink'):
     assert rr[k]['status'] == 'open' and rr[k]['rule'], k
 assert not any(isinstance(x, dict) and x.get('status') == 'waiting for owner confirmation' for x in rr.values()), 'no waiting item left'
 rc = rr['routeChange']['rule']
-for w in ('APPROVE AGAIN', 'AUTO-SWITCHES', 'placed FIRST', 'nothing changes', 'default card for the ride', 'never a choice among several cards', 'switchLimit', 'card-attempt limits', 'approveWaitSeconds'):
+for w in ('APPROVE AGAIN', 'AUTO-SWITCHES', 'placed FIRST', 'nothing changes', 'default method for the ride', 'never a choice among several cards', 'switchLimit', 'card-attempt limits', 'approveWaitSeconds'):
     assert w in rc, 'routeChange: ' + w
 assert 'usable SAVED CARD' in rc and 'wallet token is not a saved card' in rc and 'wallet token' in rr['noSavedCard']['rule']
 assert 'NOT changed' in rr['noSavedCard']['rule'] and "treated as card" in rr['consent']['rule'] and 'no extra Terms sentence' in rr['consent']['rule']
