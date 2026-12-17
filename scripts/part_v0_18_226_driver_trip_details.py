@@ -63,3 +63,7 @@ assert '\nv0.4.2: owner decision 1, the `reservations.leaveNow` switch is remove
 assert 'the v0.4.2 note moved in v0.18.226' in t and 'moved in v0.18.226 (P1c)' in ch
 assert t.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('v0.18.226 driver trip details ok')
+# Admin (owner 2026-12-17, option A, cleared by Fable P1): the live trip page shows the real fee next to the net row.
+assert "the admin live trip page (the Money card and 'Who gets what') shows TripProjection.moveraCommission on a paid ride as its own row 'Moveras avgift'" in D['moveraCommission']
+assert "under the label 'Movera behåller nu'" in D['moveraCommission'] and 'keeps the single moveraKeepsNow row' in D['moveraCommission']
+assert 'For the admin live trip page this REPLACES the one-number rule of moneyBase.commissionRow.admin' in D['moveraCommission']
