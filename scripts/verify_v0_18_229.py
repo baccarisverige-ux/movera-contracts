@@ -25,7 +25,7 @@ assert A['support'] == {'klarna': {'SE': ['SEK'], 'FR': ['EUR']}, 'revolut_pay':
 assert A['ready'] == {'klarna': {'SE': False, 'FR': False}, 'revolut_pay': {'FR': False}, 'link': {'SE': False, 'FR': False}}
 assert 'recorded Stripe test-mode run' in A['readiness'] and 'never by an admin' in A['readiness']
 # Served rule + version gate.
-for w in ('switch is on', 'supported', 'ready', 'cardPayments.on', 'Stripe', 'cash-only', "admin's zone paymentMethods", 'X-Contract-Version', '0.18.229', 'never listed as coming_soon'):
+for w in ('switch is on', 'supported', 'ready', 'cardPayments.on', 'Stripe', 'cash-only', 'X-Contract-Version', '0.18.229', 'never listed as coming_soon'):
     assert w in A['served'], 'served: ' + w
 # Viewer rule: driver and rider reads say card + appPaymentMethod; admin the real id.
 v = A['viewers']
@@ -44,6 +44,9 @@ assert 'payment_method_not_available' in A['booking'] and 'no Stripe call' in A[
 assert 'currency not supported, older app' not in A['booking'] and 'not checked at booking' in A['booking'] and 'decides only what is LISTED' in A['served']
 assert 'PAYMENT_METHODS_PAUSED' in A['served'] and 'a card method is supported by the server' in A['served']
 assert 'only by a release that contains the hold step' in A['readiness']
+# Fable K2c ruling: the zone's own paymentMethods list is not a condition for the three; served ones come after the zone's methods.
+assert "admin's zone paymentMethods list includes it" not in A['served'] and 'is NOT a condition for these three' in A['served'] and 'after the zone' in A['served'] and '(klarna, revolut_pay, link)' in A['served']
+assert 'not in the admin list' not in A['booking'] and 'is not looked at for these three' in A['booking']
 assert len(A['openIntegration']) == 3 and A['openIntegration'][0].startswith('Receipts (rider and driver views)') and "P1b's receipt work" in A['openIntegration'][0]
 assert 'klarna' in A['business'] and 'payment_method_not_for_business' in A['business'] and 'business_profile_card_only' in A['business']
 # Redirect detail reserved for the hold step; cards unchanged.
