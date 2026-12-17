@@ -12,10 +12,11 @@ for _n229 in ("TripProjection", "Offer"):
     assert "appPaymentMethod" not in S[_n229]["properties"], _n229 + ".appPaymentMethod exists before v0.18.229"
     S[_n229]["properties"]["appPaymentMethod"] = s(_V229 + "the real method when paymentMethod says \"card\" for a trip paid with klarna, revolut_pay or link (driver and rider views; the admin gets the real id in paymentMethod). " + _APM["viewers"]["driver"], enum=list(_APPS))
 assert "appPaymentMethods" not in S["CountryRules"]["properties"]
-S["CountryRules"]["properties"]["appPaymentMethods"] = obj(OrderedDict([(m, obj(OrderedDict([("enabled", {**b("Default OFF."), "default": False})]), (), addl=False)) for m in _APPS]), (), _V229 + _APM["switch"]["rule"] + " " + _APM["publish"] + " " + _APM["readiness"] + " " + _APM["adminRead"], addl=False)
+_AW229 = _APM["approveWait"]
+S["CountryRules"]["properties"]["appPaymentMethods"] = obj(OrderedDict([(m, obj(OrderedDict([("enabled", {**b("Default OFF."), "default": False})]), (), addl=False)) for m in _APPS] + [("approveWaitSeconds", i(_V229 + _AW229["rule"], minimum=_AW229["min"], maximum=_AW229["max"], default=_AW229["default"]))]), (), _V229 + _APM["switch"]["rule"] + " " + _APM["publish"] + " " + _APM["readiness"] + " " + _APM["adminRead"], addl=False)
 _TP229 = PATHS["/trips"]["post"]
 _TP229["description"] += " " + _V229 + _APM["booking"] + " " + _APM["business"]
 _TP229["responses"]["400"]["description"] += " " + _V229 + "payment_method_not_for_business (a business ride with klarna); payment_method_not_available for an app method that is not served."
 _TP229["responses"]["402"]["description"] += " " + _V229 + _APM["redirect"]
 assert "maxAheadDays" not in S["PaymentOption"]["properties"]
-S["PaymentOption"]["properties"]["maxAheadDays"] = i(_V229 + _APM["servedItem"] + " " + _APM["rideRules"]["booked"], minimum=1, maximum=365)
+S["PaymentOption"]["properties"]["maxAheadDays"] = i(_V229 + _APM["servedItem"] + " " + _APM["rideRules"]["bookedRevolutPay"]["rule"], minimum=1, maximum=365)

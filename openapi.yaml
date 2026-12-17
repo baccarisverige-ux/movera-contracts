@@ -34580,6 +34580,17 @@ components:
                   description: Default OFF.
                   default: false
               additionalProperties: false
+            approveWaitSeconds:
+              type: integer
+              minimum: 30
+              maximum: 600
+              default: 120
+              description: 'v0.18.229 (contract.json#appPaymentMethods): Owner 2026-12-16/17: how long the rider has to approve
+                a price-raising route change in the Klarna / Revolut app before the auto-switch to the saved card (routeChange).
+                An admin setting on the country standard, beside the switches: CountryRules.appPaymentMethods.approveWaitSeconds,
+                whole seconds 30-600, default 120 (2 minutes) when missing. Outside the range or not a whole number = 400
+                invalid_request reason approve_wait_out_of_range. Changes are audited like every config publish. Editable
+                even while the methods are not ready. Read by the later hold step (one server reader).'
           additionalProperties: false
       x-server-only: true
     FeeRule:
@@ -46162,14 +46173,12 @@ components:
           type: integer
           minimum: 1
           maximum: 365
-          description: 'v0.18.229 (contract.json#appPaymentMethods): A served paymentOptions item of revolut_pay carries maxAheadDays
-            (rideRules.revolutPayMaxAheadDays); other items carry none. Q-K3 (owner): Revolut Pay is offered for rides now
-            and for rides booked up to 5 days ahead (revolutPayMaxAheadDays 5, a method limit below the zone''s maxAheadDays).
-            A booked ride with revolut_pay further ahead is 400 invalid_request reason booking_too_far with details [''limit:5'',
-            ''method:revolut_pay''] (the existing reason, the method''s number). The rider learns the limit before choosing
-            the time: the served paymentOptions item carries maxAheadDays 5 for revolut_pay, so the app limits the date picker
-            while Revolut Pay is the chosen method and says why. Klarna follows the zone''s window (its hold lasts 28 days).
-            Link: open (parked by the owner).'
+          description: 'v0.18.229 (contract.json#appPaymentMethods): Reserved for the hold step: a served paymentOptions item
+            of revolut_pay carries maxAheadDays (rideRules.revolutPayMaxAheadDays 5); other items carry none. Revolut Pay
+            for rides now and rides booked up to 5 days ahead (revolutPayMaxAheadDays 5, below the zone''s maxAheadDays).
+            Further ahead = 400 invalid_request reason booking_too_far with details [''limit:5'', ''method:revolut_pay''].
+            The rider learns it before choosing the time: the served paymentOptions item of revolut_pay carries maxAheadDays
+            5 (reserved for the hold step: sent only once a method is served).'
     EarlyEndSettings:
       type: object
       description: 'v0.18.10: DriverAppConfig.cancelFees.earlyEnd { repriceOverKm, repriceOverMin } — Admin › Cancellation,

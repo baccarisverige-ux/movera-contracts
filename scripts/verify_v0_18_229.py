@@ -19,7 +19,7 @@ assert A['since'] == '0.18.229' and A['methods'] == APP
 # Switches: the country standard only, default OFF.
 sw = A['switch']
 assert sw['document'] == 'country_rules' and sw['key'] == 'appPaymentMethods' and sw['standardOnly'] is True
-assert sw['defaults'] == {m: {'enabled': False} for m in APP}
+assert sw['defaults'] == {**{m: {'enabled': False} for m in APP}, 'approveWaitSeconds': 120}
 # Stripe on paper vs ready: ready is false everywhere and set only by a server release.
 assert A['support'] == {'klarna': {'SE': ['SEK'], 'FR': ['EUR']}, 'revolut_pay': {'FR': ['EUR']}, 'link': {'SE': ['SEK'], 'FR': ['EUR']}}
 assert A['ready'] == {'klarna': {'SE': False, 'FR': False}, 'revolut_pay': {'FR': False}, 'link': {'SE': False, 'FR': False}}
@@ -34,7 +34,7 @@ assert 'paymentMethod "card"' in v['rider'] and 'appPaymentMethod' in v['rider']
 assert 'real id' in v['admin']
 # Refusals.
 E = A['errors']
-assert set(E) == {'payment_method_not_supported_here', 'payment_method_not_ready', 'payment_method_not_for_business'}
+assert set(E) == {'payment_method_not_supported_here', 'payment_method_not_ready', 'payment_method_not_for_business', 'approve_wait_out_of_range'}
 for r in E:
     assert E[r].startswith('400 invalid_request'), r
     t = A['errorTexts'][r]
@@ -43,20 +43,30 @@ assert 'payment_method_not_available' in A['booking'] and 'no Stripe call' in A[
 assert 'klarna' in A['business'] and 'payment_method_not_for_business' in A['business'] and 'business_profile_card_only' in A['business']
 # Redirect detail reserved for the hold step; cards unchanged.
 assert 'nextAction:redirect' in A['redirect'] and 'Reserved for the hold step' in A['redirect'] and 'allow_redirects' in A['redirect']
-# Ride rules: the owner's answers (Q-K1..Q-K4) for the later hold step; open parts marked.
+# Ride rules: one status per rule (decided / open / waiting), owner answers 2026-12-16/17.
 rr = A['rideRules']
-assert rr['status'].startswith('Owner answers 2026-12-16 (Q-K1..Q-K4')
-rc = rr['routeChange']
-for w in ('APPROVE AGAIN', 'AUTO-SWITCHES', 'WAITING FOR OWNER CONFIRMATION', 'placed FIRST', 'nothing changes', 'default card for the ride', 'never a choice among several cards', 'switchLimit', 'card-attempt limits', 'routeChangeApproveSeconds is open', 'consent wording', 'is open'):
+DEC = ('decided by owner 2026-12-16', 'decided by owner 2026-12-17')
+for k in ('routeChange', 'noSavedCard', 'consent', 'approveWait', 'switchTo', 'bookedRevolutPay', 'bookedKlarna', 'aboveHoldKlarna'):
+    assert rr[k]['status'] in DEC and rr[k]['rule'], k
+for k in ('switchToLink', 'bookedLink', 'aboveHoldRevolutLink'):
+    assert rr[k]['status'] == 'open' and rr[k]['rule'], k
+assert not any(isinstance(x, dict) and x.get('status') == 'waiting for owner confirmation' for x in rr.values()), 'no waiting item left'
+rc = rr['routeChange']['rule']
+for w in ('APPROVE AGAIN', 'AUTO-SWITCHES', 'placed FIRST', 'nothing changes', 'default card for the ride', 'never a choice among several cards', 'switchLimit', 'card-attempt limits', 'approveWaitSeconds'):
     assert w in rc, 'routeChange: ' + w
-assert rr['routeChangeApproveSeconds'] == 'open — to be set with K2b'
-assert 'cannot switch TO klarna or revolut_pay' in rr['switchTo']
-assert rr['revolutPayMaxAheadDays'] == 5 and 'booking_too_far' in rr['booked'] and 'limit:5' in rr['booked'] and 'maxAheadDays 5' in rr['booked']
-assert 'never a daily retry on Klarna' in rr['aboveHold'] and 'payment_method_id null' in rr['debtRetry']
+assert 'NOT changed' in rr['noSavedCard']['rule'] and "treated as card" in rr['consent']['rule'] and 'no extra Terms sentence' in rr['consent']['rule']
+assert rr['revolutPayMaxAheadDays'] == 5 and 'limit:5' in rr['bookedRevolutPay']['rule'] and 'maxAheadDays 5' in rr['bookedRevolutPay']['rule']
+assert 'never a daily retry on Klarna' in rr['aboveHoldKlarna']['rule'] and 'payment_method_id null' in rr['aboveHoldKlarna']['rule']
 for part in ('title', 'body'):
     assert set(rr['autoSwitchedToCard'][part]) == {'en', 'sv', 'fr'}
 for lang in ('en', 'sv', 'fr'):
     assert all(x in rr['autoSwitchedToCard']['body'][lang] for x in ('{method}', '{card}', '{amount}'))
+# The approval wait: an admin setting beside the switches (owner 2026-12-17), built in step K.
+aw = A['approveWait']
+assert (aw['key'], aw['default'], aw['min'], aw['max']) == ('appPaymentMethods.approveWaitSeconds', 120, 30, 600)
+assert 'audited' in aw['rule'] and 'Editable even while the methods are not ready' in aw['rule'] and 'approve_wait_out_of_range' in aw['rule']
+assert A['switch']['defaults']['approveWaitSeconds'] == 120
+assert A['servedItem'].startswith('Reserved for the hold step')
 assert 'never' in A['tips'] and 'TipMethod' in A['tips']
 # Uncertain Stripe facts are listed as things to prove, never as facts.
 assert len(A['toProve']) >= 5 and all(x.startswith('To prove: ') for x in A['toProve'])
@@ -75,7 +85,8 @@ for n in ('TripProjection', 'Offer'):
     ap = S[n]['properties']['appPaymentMethod']
     assert ap['enum'] == APP and 'appPaymentMethod' not in S[n].get('required', []), n
 cr = S['CountryRules']['properties']['appPaymentMethods']
-assert set(cr['properties']) == set(APP)
+assert set(cr['properties']) == set(APP) | {'approveWaitSeconds'}
+assert (cr['properties']['approveWaitSeconds']['minimum'], cr['properties']['approveWaitSeconds']['maximum'], cr['properties']['approveWaitSeconds']['default']) == (30, 600, 120)
 assert 'payment_method_not_for_business' in P['/trips']['post']['responses']['400']['description']
 assert S['PaymentOption']['properties']['maxAheadDays']['minimum'] == 1 and 'maxAheadDays' not in S['PaymentOption'].get('required', [])
 assert 'nextAction:redirect' in P['/trips']['post']['responses']['402']['description']

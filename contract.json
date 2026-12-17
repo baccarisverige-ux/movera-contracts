@@ -15591,7 +15591,8 @@
         },
         "link": {
           "enabled": false
-        }
+        },
+        "approveWaitSeconds": 120
       },
       "rule": "CountryRules.appPaymentMethods { klarna: { enabled }, revolut_pay: { enabled }, link: { enabled } } on the country standard only (a zone's own value is ignored), like riderFeeStripe. Missing = off; any other shape = 400 invalid_document. Admin › Settings › Payment methods › Pay in the app."
     },
@@ -15646,7 +15647,8 @@
     "errors": {
       "payment_method_not_supported_here": "400 invalid_request: the method is not offered by the payment company in that country or currency (publish)",
       "payment_method_not_ready": "400 invalid_request: the payment test of the method has not been done yet (publish)",
-      "payment_method_not_for_business": "400 invalid_request: a business ride cannot be paid with Klarna (booking)"
+      "payment_method_not_for_business": "400 invalid_request: a business ride cannot be paid with Klarna (booking)",
+      "approve_wait_out_of_range": "400 invalid_request: approveWaitSeconds must be a whole number of seconds from 30 to 600 (publish)"
     },
     "errorTexts": {
       "payment_method_not_supported_here": {
@@ -15663,18 +15665,61 @@
         "en": "Klarna cannot be used for business rides. Choose another method.",
         "sv": "Klarna kan inte användas för företagsresor. Välj en annan metod.",
         "fr": "Klarna ne peut pas être utilisé pour les courses professionnelles. Choisissez un autre moyen."
+      },
+      "approve_wait_out_of_range": {
+        "en": "The wait for approval must be from 30 seconds to 10 minutes.",
+        "sv": "Väntetiden för godkännande måste vara mellan 30 sekunder och 10 minuter.",
+        "fr": "Le délai d'approbation doit être compris entre 30 secondes et 10 minutes."
       }
     },
     "redirect": "Reserved for the hold step (not sent in v0.18.229): an app method that needs the rider's approval in another app answers the existing 402 conflict payment_action_required with details [\"paymentIntentId:pi_…\", \"nextAction:redirect\"]; the app finishes it with Stripe (returnURL movera-rider://stripe-redirect) and repeats with paymentMethodId = that pi_, adopted only when held. Card holds keep allow_redirects never, byte for byte.",
     "rideRules": {
-      "status": "Owner answers 2026-12-16 (Q-K1..Q-K4, via the orchestrator) for the later hold step; parts still open are marked 'open' or 'WAITING FOR OWNER CONFIRMATION'. Nothing here is served before a method is ready.",
-      "routeChange": "Q-K1 (owner): a route change that raises the price on a Klarna or Revolut Pay ride needs the rider to APPROVE AGAIN in the Klarna / Revolut app during the ride; the new price and route are NOT applied until approved. Rider does not approve (refuses, or does not answer within routeChangeApproveSeconds): the ride AUTO-SWITCHES to the rider's saved card and the route change goes through on the card's normal hold. Rider with NO usable saved card: the route change is not made and the ride continues at the booked price — WAITING FOR OWNER CONFIRMATION. Part of the rule (how it is made safe): (1) order: the card hold for the whole ride (current price less what the wallet covers, with holdPercent, as a normal switch to card) is placed FIRST; only when it succeeds is the ride switched, the route change applied and the Klarna / Revolut hold released; if the card hold is refused or the bank asks to confirm, nothing changes (no switch, no route change, the ride continues as booked); (2) which card: the rider's default card for the ride's profile when it is usable, else none — never a choice among several cards (open: a default that is an Apple Pay / Google Pay wallet token, which cannot be charged without the rider's sheet); (3) it counts as one switch for the existing switch limit (cardPayments.switchLimit) and goes through the card-attempt limits like any card attempt; (4) the rider is told at once in the app and by push which card was used and the new held amount (texts autoSwitchedToCard); (5) routeChangeApproveSeconds is open — to be set with the hold step; (6) the terms / consent wording for charging a card when the rider chose Klarna or Revolut Pay is open (raised with the orchestrator).",
-      "routeChangeApproveSeconds": "open — to be set with K2b",
-      "switchTo": "Q-K2 (owner): a running ride cannot switch TO klarna or revolut_pay (nor link); it can switch only to card / Apple Pay / Google Pay. FROM them to a card method is allowed; never to pay in car (locked like card).",
-      "booked": "Q-K3 (owner): Revolut Pay is offered for rides now and for rides booked up to 5 days ahead (revolutPayMaxAheadDays 5, a method limit below the zone's maxAheadDays). A booked ride with revolut_pay further ahead is 400 invalid_request reason booking_too_far with details ['limit:5', 'method:revolut_pay'] (the existing reason, the method's number). The rider learns the limit before choosing the time: the served paymentOptions item carries maxAheadDays 5 for revolut_pay, so the app limits the date picker while Revolut Pay is the chosen method and says why. Klarna follows the zone's window (its hold lasts 28 days). Link: open (parked by the owner).",
+      "note": "Each rule carries its own status: 'decided by owner 2026-12-16' (or 2026-12-17), 'open' (no value invented) or 'waiting for owner confirmation'. They apply to the later hold step; nothing here is served before a method is ready.",
+      "routeChange": {
+        "status": "decided by owner 2026-12-16",
+        "rule": "A route change that raises the price on a Klarna or Revolut Pay ride needs the rider to APPROVE AGAIN in the Klarna / Revolut app during the ride; the new route and price are NOT applied until approved. Not approved (refused, or no answer within appPaymentMethods.approveWaitSeconds): the ride AUTO-SWITCHES to the rider's saved card and the route change goes through on the card's normal hold. How it is made safe (part of the rule): (1) the card hold for the whole ride (current price less what the wallet covers, with holdPercent, as a normal switch to card) is placed FIRST; only when it succeeds is the ride switched, the route change applied and the Klarna / Revolut hold released; card refused or the bank asks to confirm = nothing changes (no switch, no route change, the ride continues as booked); (2) only the rider's default card for the ride's profile when it is usable, never a choice among several cards (an Apple Pay / Google Pay default cannot be charged without the rider's sheet: it is not usable here); (3) it counts as one switch for cardPayments.switchLimit and goes through the card-attempt limits like any card attempt; (4) the rider is told at once in the app and by push which card and the new held amount (autoSwitchedToCard)."
+      },
+      "noSavedCard": {
+        "status": "decided by owner 2026-12-17",
+        "rule": "No usable saved card and no approval: the route is NOT changed and the ride continues at the booked price."
+      },
+      "consent": {
+        "status": "decided by owner 2026-12-17",
+        "rule": "Owner: \"Card saved it's treated as card.\" The auto-switch uses the saved card as a normal card payment under the normal card rules and terms: no special consent line before it, no extra Terms sentence. The notice after the switch (autoSwitchedToCard) stays."
+      },
+      "approveWait": {
+        "status": "decided by owner 2026-12-17",
+        "rule": "2 minutes by default, an admin setting: appPaymentMethods.approveWait."
+      },
+      "switchTo": {
+        "status": "decided by owner 2026-12-16",
+        "rule": "A running ride cannot switch TO klarna or revolut_pay; only to card / Apple Pay / Google Pay. FROM them to a card method is allowed; never to pay in car (locked like card)."
+      },
+      "switchToLink": {
+        "status": "open",
+        "rule": "No switch TO link during a ride either (no rider entry point exists; the owner parked Link's entry)."
+      },
+      "bookedRevolutPay": {
+        "status": "decided by owner 2026-12-16",
+        "rule": "Revolut Pay for rides now and rides booked up to 5 days ahead (revolutPayMaxAheadDays 5, below the zone's maxAheadDays). Further ahead = 400 invalid_request reason booking_too_far with details ['limit:5', 'method:revolut_pay']. The rider learns it before choosing the time: the served paymentOptions item of revolut_pay carries maxAheadDays 5 (reserved for the hold step: sent only once a method is served)."
+      },
+      "bookedKlarna": {
+        "status": "decided by owner 2026-12-16",
+        "rule": "Klarna for booked rides within the zone's window (its hold lasts 28 days)."
+      },
+      "bookedLink": {
+        "status": "open",
+        "rule": "Link: like the card behind it, after the proof run."
+      },
+      "aboveHoldKlarna": {
+        "status": "decided by owner 2026-12-16",
+        "rule": "Klarna ride ending above its hold: the held amount is captured; the rest becomes wallet debt taken with the next in-app ride; never a daily retry on Klarna; the debt is stored without a payment method (payment_method_id null) and no end-of-ride off-session try is made (P3 rule; done in the hold step in P3's files, reviewed by P3's supervisor)."
+      },
+      "aboveHoldRevolutLink": {
+        "status": "open",
+        "rule": "Revolut Pay / Link: as card only if the proof run shows off-session works, else the Klarna rule."
+      },
       "revolutPayMaxAheadDays": 5,
-      "aboveHold": "Q-K4 (owner): a Klarna ride ending above its hold: the held amount is captured; the rest becomes wallet debt (P3's negative wallet), taken with the next ride; never an off-session try on Klarna at the end of the ride and never a daily retry on Klarna. Revolut Pay and Link: open (decided with the hold step after the readiness run).",
-      "debtRetry": "Q-K4 (owner) + P3 requirement: a debt that comes from a ride paid with klarna, revolut_pay or link is stored WITHOUT a payment method (payment_method_id null), so the daily debt-retry job never tries it; the end-of-ride off-session try of the rest is not made for these methods; the next card ride and 'Pay now' take it. Done in the hold step, in P3's files, reviewed by P3's supervisor.",
       "autoSwitchedToCard": {
         "title": {
           "en": "Paid with your card now",
@@ -15710,6 +15755,13 @@
         "fr": "Le passager a payé dans l'app avec Klarna, Revolut Pay ou Link. N'encaissez rien."
       }
     },
-    "servedItem": "A served paymentOptions item of revolut_pay carries maxAheadDays (rideRules.revolutPayMaxAheadDays); other items carry none."
+    "servedItem": "Reserved for the hold step: a served paymentOptions item of revolut_pay carries maxAheadDays (rideRules.revolutPayMaxAheadDays 5); other items carry none.",
+    "approveWait": {
+      "key": "appPaymentMethods.approveWaitSeconds",
+      "default": 120,
+      "min": 30,
+      "max": 600,
+      "rule": "Owner 2026-12-16/17: how long the rider has to approve a price-raising route change in the Klarna / Revolut app before the auto-switch to the saved card (routeChange). An admin setting on the country standard, beside the switches: CountryRules.appPaymentMethods.approveWaitSeconds, whole seconds 30-600, default 120 (2 minutes) when missing. Outside the range or not a whole number = 400 invalid_request reason approve_wait_out_of_range. Changes are audited like every config publish. Editable even while the methods are not ready. Read by the later hold step (one server reader)."
+    }
   }
 }
