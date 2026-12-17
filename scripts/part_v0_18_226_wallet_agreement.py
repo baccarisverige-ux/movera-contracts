@@ -14,9 +14,21 @@ for lang in ('en', 'sv', 'fr'):
 assert W['walletNames'] == {'apple_pay': 'Apple Pay', 'google_pay': 'Google Pay'}
 assert '400 invalid_request reason wallet_agreement_required' in W['rule'] and '409 conflict reason wallet_agreement_outdated' in W['rule'] and 'last_accepted_at' in W['rule']
 assert 'ANY version' in W['offSession'] and 'language removed' in W['erasure'] and 'DPAN' in W['appleMerchantToken']
-assert 'get' in spec['paths']['/rider/wallet-agreement'] and 'reuse that answer within that one booking flow only' in W['served']
+assert 'get' in spec['paths']['/rider/wallet-agreement'] and 'never keeps the answer across app starts' in W['served']  # owner 2026-12-17 replaced the caching sentence
 assert 'No app-version exception' in W['rule'] and 'same timing' in W['erasure']
 for name in ('CreateTripRequest', 'UpdateTripRequest'):
     assert 'walletAgreement' in S[name]['properties'], name
 assert set(S['WalletAgreementAccept']['required']) == {'version', 'accepted'}
 print('v0.18.226 part wallet_agreement ok')
+# Owner 2026-12-17 (via Fable): the sheet shows the first time and after a version change only; GET answers accepted.
+_W = json.load(open('contract.json'))['cardPayments']['walletAgreement']
+assert 'not on every booking' in _W['rule'] and 'agreement sheet the first time' in _W['rule']
+assert 'accepted true = no sheet' in _W['served'] and 'never keeps the answer across app starts' in _W['served'] and 'within that one booking flow' not in _W['served']
+assert _W['sheet']['title'] == {'en': 'Payment agreement', 'sv': 'Betalningsavtal', 'fr': 'Accord de paiement'}
+assert _W['sheet']['button'] == {'en': 'Agree and continue', 'sv': 'Godkänn och fortsätt', 'fr': 'Accepter et continuer'}
+assert 'wording pending owner OK' in _W['sheet']['note']
+import yaml as _y
+_S = _y.safe_load(open('openapi.yaml'))['components']['schemas']
+assert 'accepted' in _S['WalletAgreementText']['required'] and _S['WalletAgreementText']['properties']['accepted']['type'] == 'boolean'
+assert 'not on every booking' in _S['WalletAgreementAccept']['properties']['accepted']['description']
+print('v0.18.226 part wallet_agreement sheet ok')
