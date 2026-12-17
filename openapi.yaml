@@ -25941,7 +25941,10 @@ paths:
         country redeems as 400 voucher_invalid, and GET /promotions/mine is empty. Owner D3 / D7 (2026-12-11): vouchers come
         AFTER launch and are a fixed wallet credit only. They stay in v0.18.213 as written because the server already has
         them, but they stay OFF (refused while CountryRules.promotions is off, as above); nothing new is built for vouchers.
-        POST /rider/vouchers/redeem is in v0.18.213 only (the wallet draft v0.18.214 must not repeat it).'
+        POST /rider/vouchers/redeem is in v0.18.213 only (the wallet draft v0.18.214 must not repeat it). Owner 2026-12-17
+        (P2b D-V): the voucher code sheet is built now; its row shows only where RiderAppConfig.vouchersEnabled is true (CountryRules.promotions
+        on in that country, vouchers.riderConfig); everything else about vouchers stays as written above. Until the admin''s
+        Promotions switch is live (admin draft #445) no country can turn it on, so the row stays hidden everywhere.'
       tags:
       - Admin · Promotions
       x-actor:
@@ -26004,7 +26007,10 @@ paths:
         and GET /promotions/mine is empty. Owner D3 / D7 (2026-12-11): vouchers come AFTER launch and are a fixed wallet credit
         only. They stay in v0.18.213 as written because the server already has them, but they stay OFF (refused while CountryRules.promotions
         is off, as above); nothing new is built for vouchers. POST /rider/vouchers/redeem is in v0.18.213 only (the wallet
-        draft v0.18.214 must not repeat it).'
+        draft v0.18.214 must not repeat it). Owner 2026-12-17 (P2b D-V): the voucher code sheet is built now; its row shows
+        only where RiderAppConfig.vouchersEnabled is true (CountryRules.promotions on in that country, vouchers.riderConfig);
+        everything else about vouchers stays as written above. Until the admin''s Promotions switch is live (admin draft #445)
+        no country can turn it on, so the row stays hidden everywhere.'
       tags:
       - Rider · Payments
       x-actor:
@@ -26060,7 +26066,10 @@ paths:
         and GET /promotions/mine is empty. Owner D3 / D7 (2026-12-11): vouchers come AFTER launch and are a fixed wallet credit
         only. They stay in v0.18.213 as written because the server already has them, but they stay OFF (refused while CountryRules.promotions
         is off, as above); nothing new is built for vouchers. POST /rider/vouchers/redeem is in v0.18.213 only (the wallet
-        draft v0.18.214 must not repeat it).'
+        draft v0.18.214 must not repeat it). Owner 2026-12-17 (P2b D-V): the voucher code sheet is built now; its row shows
+        only where RiderAppConfig.vouchersEnabled is true (CountryRules.promotions on in that country, vouchers.riderConfig);
+        everything else about vouchers stays as written above. Until the admin''s Promotions switch is live (admin draft #445)
+        no country can turn it on, so the row stays hidden everywhere.'
       tags:
       - Rider · Booking
       x-actor:
@@ -36724,6 +36733,19 @@ components:
             CVC, scan card, save card) with Stripe Link kept ON. Saved cards: yes (SavedPaymentMethod). On an iPhone that
             can pay with Apple Pay, Apple Pay is shown and is the DEFAULT. Without Apple Pay: two choices, pay in car or add
             card; pay in car is the default until a card is added. Only methods in paymentOptions are shown.'
+        vouchersEnabled:
+          type: boolean
+          description: 'v0.18.227 (contract.json#promotions.vouchers.riderConfig): v0.18.227 (P2b D-V, owner 2026-12-17):
+            RiderAppConfig.vouchersEnabled (boolean, optional; absent = false). GET /rider/config writes it for every zone
+            from the zone country''s CountryRules.promotions.enabled, judged by the same function as POST /rider/vouchers/redeem
+            (server promotionsEnabled): true exactly when a valid code of that country can be redeemed. The rider app shows
+            the "Add voucher code" row only where it is true (Wallet & Payments: the rider''s zone; the ride''s Payment sheet:
+            the trip zone); absent (an older server), false or a config it cannot read = no row. When a rider sees a change:
+            a country_rules publish does not wake the rider config stream (it sends rider_app_config versions), so the app
+            sees the new value at its next GET /rider/config (app start, zone change or config refresh). One more database
+            read per GET /rider/config (the country''s rules document) only without the live-document cache; with the production
+            cache none (it shares the read of the country''s emergency numbers); a publish clears that cache at once. Driver
+            config: no field (vouchers are a rider wallet credit).'
     DriverAppConfig:
       type: object
       description: Per-zone driver document built by Admin exporters. Unknown keys are ignored; missing keys fall back to
