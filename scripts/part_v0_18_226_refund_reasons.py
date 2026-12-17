@@ -22,4 +22,7 @@ assert 'reasonCode' in S['AdminRefundCommand']['properties'] and 'reasonCode' no
 assert 'reasonCode' in S['Refund']['properties'] and 'driverShare' in S['Refund']['properties']
 assert 'reasonCode' in S['Approval']['properties']
 assert 'trip_disputed' in Pa['/admin/trips/{tripId}/refund']['post']['description']
+assert 'never in the rider view' in R['driverView'].lower() or 'Never in the rider view' in R['driverView']
+assert R['driverTexts'] == {'en': 'Rider refund (your part)', 'sv': 'Återbetalning till resenären (din del)', 'fr': 'Remboursement au passager (votre part)'}
+assert 'driverRefundTaken' in S['TripProjection']['properties']
 print('v0.18.226 part refund_reasons ok')
