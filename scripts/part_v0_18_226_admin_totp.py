@@ -7,14 +7,14 @@ spec = yaml.safe_load(open('openapi.yaml'))
 S, Pa = spec['components']['schemas'], spec['paths']
 T = c['adminTwoFactor']
 assert T['since'] == '0.18.226'
-for k in ('note', 'code', 'sessions', 'switch', 'signIn', 'replay', 'lockout', 'enrolToken', 'enrol', 'recovery', 'newAdmin', 'reset', 'notices', 'storage', 'testRobot', 'adminScreens'):
+for k in ('note', 'code', 'sessions', 'freshCode', 'switch', 'signIn', 'replay', 'lockout', 'enrolToken', 'enrol', 'recovery', 'newAdmin', 'reset', 'notices', 'storage', 'testRobot', 'adminScreens'):
     assert isinstance(T[k], str) and T[k], k
 assert 'ships OFF' in T['switch'] and 'fresh code' in T['switch'] and 'reason' in T['switch']
 assert 'ADMIN_TOTP_KEY' in T['storage'] and 'STARTS without it' in T['storage'] and 'never in a repository' in T['storage'] and 'key_id' in T['storage'] and 'totp-reset' in T['storage'] and 'recovery codes still work' in T['storage']
 assert 'end when the switch goes ON' in T['sessions'] and '900' in T['sessions'] and 'password_required' in T['enrol'] and 'totp_required' in T['newAdmin']
 assert '10-minute' in T['enrolToken'] and 'never writes it to its log' in T['enrolToken']
 assert 'refuses to start with it in production' in T['testRobot']
-assert 'never works twice' in T['replay']
+assert 'never works twice' in T['replay'] and 'sign_in_locked' in T['freshCode'] and 'counts as a failure' in T['freshCode']
 for r in T['errors']:
     for lang in ('en', 'sv', 'fr'):
         assert T['errorTexts'][r][lang], (r, lang)
