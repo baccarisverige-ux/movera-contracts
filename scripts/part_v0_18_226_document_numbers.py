@@ -7,16 +7,33 @@ c = json.load(open('contract.json'))
 assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 226), 'version 0.18.226 or later'
 D = c['documentNumbers']
 assert D['since'] == '0.18.226'
-for k in ('note', 'licenceNumber', 'confirm', 'renewal', 'notConfirmedAgain', 'oldAdmin', 'privacy', 'read', 'todo', 'adminEdit', 'history', 'erase', 'driverApp', 'riderApp', 'decisionC'):
+for k in ('note', 'licenceNumber', 'confirm', 'renewal', 'notConfirmedAgain', 'oldAdmin', 'privacy', 'read', 'todo', 'adminEdit', 'history', 'erase', 'driverApp', 'riderApp', 'decisionC', 'versionGate', 'plate', 'vat', 'address'):
     assert isinstance(D[k], str) and D[k], k
 assert set(D['apps']) == {'server', 'admin', 'driver', 'rider'}
-assert D['types'] == {'licenceNumber': ['taxi_traffic_permit', 'vtc_register_certificate'], 'orgNumber': ['company_registration'], 'plate': ['vehicle_registration']}
+assert D['types'] == {'licenceNumber': ['taxi_traffic_permit', 'vtc_register_certificate'], 'orgNumber': ['company_registration'], 'plate': ['vehicle_registration'], 'vat': ['tax_settings', 'company_registration'], 'address': ['company_registration']}
+# P1d-2 (owner 2026-12-17): the type/country map of the typed fields, one source for server and admin.
+F = {k: v for k, v in D['fields'].items() if k != 'note'}
+assert F == {'taxi_traffic_permit': {'*': ['licenceNumber']}, 'vtc_register_certificate': {'*': ['licenceNumber']}, 'company_registration': {'SE': ['orgNumber', 'address'], 'FR': ['orgNumber', 'address', 'vat'], '*': ['orgNumber', 'address']}, 'tax_settings': {'SE': ['vat']}, 'vehicle_registration': {'*': ['plate']}}
+for t, by in F.items():
+    for country, fs in by.items():
+        assert all(t in D['types'][f] for f in fs), (t, country)
+SE, FRl = c['driverOnboarding']['settings']['defaults']['SE']['documents'], c['driverOnboarding']['settings']['defaults']['FR']['documents']
+assert 'tax_settings' in SE['fleet'] and 'tax_settings' not in FRl['fleet'] + FRl['driver']
+for k in ('X-Contract-Version', '>= since', 'approved without numbers (older panel)', 'still checked', 'not a security boundary'):
+    assert k in D['versionGate'], k
+for k in ('plate_required', 'plate_mismatch', 'NEVER overwritten', 'plate_missing', 'vehicle_not_found', 'does not show the stored plate'):
+    assert k in D['plate'], k
+for k in ('vat_required', 'invalid_vat_number', 'vat_org_mismatch', 'vat_number_required', 'vat_number_without_registration', 'ONLY through the seller-details writer', 'never prefilled', 'no version bump'):
+    assert k in D['vat'], k
+for k in ('address_required', 'fleet_address_required', 'field_not_for_type', 'one Fleet.version bump', 'nothing is written when one fails'):
+    assert k in D['address'], k
+assert 'plate_confirm_required' not in json.dumps(c) and 'confirm.plate' not in json.dumps(D)
 types = c['driverOnboarding']['documents']['types']
 for t in sum(D['types'].values(), []):
     assert t in types, t
 for r in ('licence_number_required', 'invalid_licence_number', 'no_company'):
     assert r in D['licenceNumber'], r
-for r in ('org_number_confirm_required', 'plate_confirm_required', 'org_number_changed', 'plate_changed', 'CURRENT', 'org_number_missing', 'plate_missing', 'vehicle_not_found'):
+for r in ('org_number_confirm_required', 'org_number_changed', 'CURRENT', 'org_number_missing'):
     assert r in D['confirm'], r
 assert 'STAYS approved' in D['notConfirmedAgain'] and 'nothing is sent to the driver' in D['notConfirmedAgain'] and 'approved_before' in D['notConfirmedAgain'] and 'approved_before' in D['read']
 assert 'ON DELETE CASCADE' in D['erase'] and 'licence_number_updated_at' in D['erase']
@@ -33,11 +50,13 @@ assert spec['info']['version'] == c['version'], 'openapi version'
 R = S['DocumentReviewCommand']
 assert R['required'] == ['decision'], 'nothing new is required in the schema (the server decides per type)'
 assert 'licenceNumber' in R['properties'] and R['properties']['licenceNumber']['maxLength'] == 100
-assert set(R['properties']['confirm']['properties']) == {'orgNumber', 'plate'} and R['properties']['confirm']['additionalProperties'] is False
+assert set(R['properties']['confirm']['properties']) == {'orgNumber'} and R['properties']['confirm']['additionalProperties'] is False
+assert R['properties']['plate']['maxLength'] == 20 and R['properties']['address']['maxLength'] == 200
+assert R['properties']['vat']['required'] == ['registered'] and set(R['properties']['vat']['properties']) == {'registered', 'number'} and R['properties']['vat']['additionalProperties'] is False
 assert 'licenceNumber' in S['Fleet']['properties'] and 'licenceNumber' not in S['Fleet'].get('required', [])
 Ch = S['DocumentNumberCheck']
 assert Ch['required'] == ['documentId', 'documentType', 'documentStatus', 'field', 'state']
-assert Ch['properties']['state']['enum'] == ['confirmed', 'not_confirmed', 'approved_before', 'missing'] and Ch['properties']['field']['enum'] == ['licenceNumber', 'orgNumber', 'plate']
+assert Ch['properties']['state']['enum'] == ['confirmed', 'not_confirmed', 'approved_before', 'missing', 'recorded'] and Ch['properties']['field']['enum'] == ['licenceNumber', 'orgNumber', 'plate', 'vat', 'address']
 T = S['DocumentNumberTodo']
 assert T['properties']['kind']['enum'] == ['licence_number_missing', 'org_number_not_confirmed', 'plate_not_confirmed']
 assert not any(k in T['properties'] for k in ('value', 'orgNumber', 'plate', 'licenceNumber')), 'no number in the to-do list'
@@ -52,7 +71,7 @@ assert pt['x-permission'] == 'drivers.activate' and {'$ref': '#/components/param
 cmd = S['FleetLicenceNumberCommand']
 assert cmd['required'] == ['expectedVersion', 'licenceNumber', 'reason'] and (cmd['properties']['reason']['minLength'], cmd['properties']['reason']['maxLength']) == (3, 300)
 assert S['FleetLicenceNumber']['required'] == ['fleetId', 'licenceNumber', 'version']
-assert 'documentNumbers' in Pa['/admin/documents/{documentId}/review']['post']['description']
+assert 'documentNumbers' in Pa['/admin/documents/{documentId}/review']['post']['description'] and 'plate_mismatch' in Pa['/admin/documents/{documentId}/review']['post']['description'] and 'X-Contract-Version' in Pa['/admin/documents/{documentId}/review']['post']['description']
 
 # Reference: the licence normalisation and the compare rule of the server.
 import re
