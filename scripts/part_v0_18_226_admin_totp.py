@@ -1,0 +1,25 @@
+# v0.18.226 part (payment builder P1, step 3: fix plan 13a, owner Q6): admin two-step sign-in
+# (contract.json#adminTwoFactor). Run by scripts/verify_v0_18_226.py from the repository root; fails on any missing key.
+import json, os, yaml
+assert os.path.isfile('contract.json') and os.path.isfile('openapi.yaml'), 'run from the contracts repository root'
+c = json.load(open('contract.json'))
+spec = yaml.safe_load(open('openapi.yaml'))
+S, Pa = spec['components']['schemas'], spec['paths']
+T = c['adminTwoFactor']
+assert T['since'] == '0.18.226'
+for k in ('note', 'code', 'switch', 'signIn', 'replay', 'lockout', 'enrolToken', 'enrol', 'recovery', 'newAdmin', 'reset', 'notices', 'storage', 'testRobot', 'adminScreens'):
+    assert isinstance(T[k], str) and T[k], k
+assert 'ships OFF' in T['switch'] and 'fresh code' in T['switch'] and 'reason' in T['switch']
+assert 'ADMIN_TOTP_KEY' in T['storage'] and 'required in production' in T['storage'] and 'never in a repository' in T['storage'] and 'key_id' in T['storage']
+assert '10-minute' in T['enrolToken'] and 'never writes it to its log' in T['enrolToken']
+assert 'refuses to start with it in production' in T['testRobot']
+assert 'never works twice' in T['replay']
+for r in T['errors']:
+    for lang in ('en', 'sv', 'fr'):
+        assert T['errorTexts'][r][lang], (r, lang)
+assert {'totpCode', 'recoveryCode'} <= set(S['AdminSignInRequest']['properties']) and S['AdminSignInRequest']['required'] == ['email', 'password']
+for p, m in (('/admin/auth/totp/enrol', 'post'), ('/admin/auth/totp/enrol/confirm', 'post'), ('/admin/auth/totp', 'get'), ('/admin/security/two-factor', 'get'), ('/admin/security/two-factor', 'put'), ('/admin/agents/{adminId}/totp/reset', 'post')):
+    assert m in Pa[p], (p, m)
+assert set(S['AdminTwoFactorSettingCommand']['required']) == {'required', 'totpCode'}
+assert 'reserved in auth.admin' in T['note'] and c['auth']['admin']['secondFactor'].startswith('none in v0.5.1'), 'auth.admin.secondFactor kept as it was'
+print('v0.18.226 part admin_totp ok')
