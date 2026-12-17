@@ -54,6 +54,7 @@ assert not any(isinstance(x, dict) and x.get('status') == 'waiting for owner con
 rc = rr['routeChange']['rule']
 for w in ('APPROVE AGAIN', 'AUTO-SWITCHES', 'placed FIRST', 'nothing changes', 'default card for the ride', 'never a choice among several cards', 'switchLimit', 'card-attempt limits', 'approveWaitSeconds'):
     assert w in rc, 'routeChange: ' + w
+assert 'usable SAVED CARD' in rc and 'wallet token is not a saved card' in rc and 'wallet token' in rr['noSavedCard']['rule']
 assert 'NOT changed' in rr['noSavedCard']['rule'] and "treated as card" in rr['consent']['rule'] and 'no extra Terms sentence' in rr['consent']['rule']
 assert rr['revolutPayMaxAheadDays'] == 5 and 'limit:5' in rr['bookedRevolutPay']['rule'] and 'maxAheadDays 5' in rr['bookedRevolutPay']['rule']
 assert 'never a daily retry on Klarna' in rr['aboveHoldKlarna']['rule'] and 'payment_method_id null' in rr['aboveHoldKlarna']['rule']
