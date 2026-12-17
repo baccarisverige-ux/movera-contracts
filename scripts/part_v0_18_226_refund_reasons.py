@@ -25,4 +25,5 @@ assert 'trip_disputed' in Pa['/admin/trips/{tripId}/refund']['post']['descriptio
 assert 'never in the rider view' in R['driverView'].lower() or 'Never in the rider view' in R['driverView']
 assert R['driverTexts'] == {'en': 'Rider refund (your part)', 'sv': 'Återbetalning till resenären (din del)', 'fr': 'Remboursement au passager (votre part)'}
 assert 'driverRefundTaken' in S['TripProjection']['properties']
+assert 'type correction' in R['driverWeek'] and 'never change' in R['driverWeek'] and 'stay inside Rides' in R['driverWeek']
 print('v0.18.226 part refund_reasons ok')
