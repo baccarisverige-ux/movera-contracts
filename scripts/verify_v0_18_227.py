@@ -143,3 +143,20 @@ print('v0.18.227 P2b D-1 review (write-back rules): ok')
 # P2b D-1 Fable fix 4 (2026-12-17): the default is the rider's for every zone; only a removed or expired card is written back.
 assert "The default is the rider's, for every zone." in c['riderPaymentDefaults']['fallback']
 print('v0.18.227 P2b D-1 fix 4 (only a removed or expired card is written back): ok')
+
+# P2b D-V (owner 2026-12-17): RiderAppConfig.vouchersEnabled + the voucher sheet texts.
+_vv = c['promotions']['vouchers']
+assert 'RiderAppConfig.vouchersEnabled' in _vv['riderConfig'] and 'absent = false' in _vv['riderConfig']
+assert 'same function as POST /rider/vouchers/redeem' in _vv['riderConfig'] and 'promotionsEnabled' in _vv['riderConfig']
+assert 'next GET /rider/config' in _vv['riderConfig'] and 'One more database read' in _vv['riderConfig'] and 'Driver config: no field' in _vv['riderConfig']
+assert list(_vv['texts']) == ['title', 'field', 'add', 'success', 'voucher_invalid', 'voucher_expired', 'voucher_used', 'network']
+for _k, _t in _vv['texts'].items():
+    assert set(_t) == {'en', 'sv', 'fr'} and all(_t.values()), _k
+assert all('{amount}' in _x for _x in _vv['texts']['success'].values())
+assert 'alreadyRedeemed true credits nothing' in _vv['textsNote'] and 'voucher_used' in _vv['textsNote']
+assert 'Owner 2026-12-17 (P2b D-V)' in c['promotions']['wiring']['vouchersLaunch'] and 'nothing new is built for vouchers' in c['promotions']['wiring']['vouchersLaunch']
+_s227v = yaml.safe_load(open('openapi.yaml'))['components']['schemas']['RiderAppConfig']['properties']
+assert _s227v['vouchersEnabled']['type'] == 'boolean'
+assert 'P2b D-V VOUCHER CODE SHEET' in md.split('\nv0.18.227 (P2 payments', 1)[1].split('\n', 1)[0]
+assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
+print('v0.18.227 P2b D-V (vouchersEnabled + voucher texts): ok')
