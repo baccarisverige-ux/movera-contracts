@@ -10,6 +10,10 @@ v0.18.226 (document numbers, P1d; Rule 21 / Rule 25: moved from CONTRACT.md word
 
 v0.4.1 (additive): `DriverAppConfig.reservations` carries the Dispatch › Reservations timings to the driver app, with the new running-late ETA watch (`reservations.lateEta`, §6.1).
 
+v0.18.226 (P1c driver trip details; Rule 21 / Rule 25: moved in v0.18.226 (P1c) from CONTRACT.md word for word, nothing removed): the v0.4.2 note (below).
+
+v0.4.2: owner decision 1, the `reservations.leaveNow` switch is removed. Leave now always opens the trip (§6.1); apps ignore a `leaveNow` field in an older document. Owner decision 2, reservations on/off is binding on the driver app for the whole zone (`reservations.on`) and for one driver (new `Driver.scheduledRides`, `GET /driver/profile`); reservations already accepted still run (§6.1).
+
 v0.18.225 (Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed, when contracts main 0.18.224 (airport) was merged into the card stack): the v0.18.222 note (below).
 
 v0.18.226 (Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed, payment builder P1): the v0.18.223 CARD-APPLEPAY note (below).
