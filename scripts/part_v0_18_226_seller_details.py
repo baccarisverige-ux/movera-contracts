@@ -19,6 +19,7 @@ for gone in ('ownerWrite', 'startCompany', 'reminder', 'vatReminder'):
     assert gone not in SD, gone
 assert '/driver/fleet/seller-details' not in json.dumps(c) and 'FleetSellerCommand' not in json.dumps(c)
 assert 'read-only' in SD['apps']['driver'] and 'askMovera' in SD['apps']['driver']
+assert SD['texts']['askMovera']['sv'] == 'Kontakta Movera för att ändra företagsuppgifterna.'
 assert 'fleet_address_missing' in SD['approval'] and 'ALREADY approved' in SD['approval'] and 'never blocked' in SD['approval']
 assert 'drivers.viewSensitive' in SD['history'] and 'last 4' in SD['audit'] and 'never' in SD['privacy']
 for gone in ('agent', 'Movera acts as AGENT', 'seller_is_fleet', '/driver/seller-details'):
