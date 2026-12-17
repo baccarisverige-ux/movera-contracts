@@ -167,3 +167,17 @@ assert _tv['title'] == {'en': 'Add voucher code', 'sv': 'Lägg till värdekod', 
 assert _tv['field'] == {'en': 'Voucher code', 'sv': 'Värdekod', 'fr': 'Code promotionnel'}
 assert "app's existing word" in c['promotions']['vouchers']['textsNote']
 print('v0.18.227 P2b D-V fix A (one voucher word per language): ok')
+
+# P2b D-4a (Fable 2026-12-17): the declined sheet + the Confirming-your-ride title.
+_ds = c['cardPayments']['declinedSheet']
+assert list(c['cardPayments']).index('declinedSheet') == list(c['cardPayments']).index('errorTextsRule') + 1
+assert list(_ds['texts']) == ['title', 'body', 'change', 'close', 'confirming']
+for _k, _t in _ds['texts'].items():
+    assert set(_t) == {'en', 'sv', 'fr'} and all(_t.values()), _k
+assert all(_x.startswith('{card} ') for _x in _ds['texts']['body'].values())
+assert _ds['texts']['title']['en'] == 'Try another payment method' and _ds['texts']['confirming']['en'] == 'Confirming your ride'
+assert 'payment_declined' in _ds['note'] and 'payment_action_required' in _ds['note'] and 'not affected' in _ds['note']
+assert 'card_attempts_blocked' in _ds['note'] and 'pay-in-car or wallet-only booking is shown as before' in _ds['note']
+assert 'P2b D-4a DECLINED SHEET' in md.split('\nv0.18.227 (P2 payments', 1)[1].split('\n', 1)[0]
+assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
+print('v0.18.227 P2b D-4a (declined sheet + confirming texts): ok')
