@@ -43,11 +43,20 @@ assert 'payment_method_not_available' in A['booking'] and 'no Stripe call' in A[
 assert 'klarna' in A['business'] and 'payment_method_not_for_business' in A['business'] and 'business_profile_card_only' in A['business']
 # Redirect detail reserved for the hold step; cards unchanged.
 assert 'nextAction:redirect' in A['redirect'] and 'Reserved for the hold step' in A['redirect'] and 'allow_redirects' in A['redirect']
-# Ride rules: open owner questions with the conservative defaults.
+# Ride rules: the owner's answers (Q-K1..Q-K4) for the later hold step; open parts marked.
 rr = A['rideRules']
-assert rr['status'].startswith('open: owner questions Q-K1') and 'conservative' in rr['status']
-for k in ('routeChange', 'switchTo', 'booked', 'aboveHold', 'debtRetry'):
-    assert isinstance(rr[k], str) and rr[k], k
+assert rr['status'].startswith('Owner answers 2026-12-16 (Q-K1..Q-K4')
+rc = rr['routeChange']
+for w in ('APPROVE AGAIN', 'AUTO-SWITCHES', 'WAITING FOR OWNER CONFIRMATION', 'placed FIRST', 'nothing changes', 'default card for the ride', 'never a choice among several cards', 'switchLimit', 'card-attempt limits', 'routeChangeApproveSeconds is open', 'consent wording', 'is open'):
+    assert w in rc, 'routeChange: ' + w
+assert rr['routeChangeApproveSeconds'] == 'open — to be set with K2b'
+assert 'cannot switch TO klarna or revolut_pay' in rr['switchTo']
+assert rr['revolutPayMaxAheadDays'] == 5 and 'booking_too_far' in rr['booked'] and 'limit:5' in rr['booked'] and 'maxAheadDays 5' in rr['booked']
+assert 'never a daily retry on Klarna' in rr['aboveHold'] and 'payment_method_id null' in rr['debtRetry']
+for part in ('title', 'body'):
+    assert set(rr['autoSwitchedToCard'][part]) == {'en', 'sv', 'fr'}
+for lang in ('en', 'sv', 'fr'):
+    assert all(x in rr['autoSwitchedToCard']['body'][lang] for x in ('{method}', '{card}', '{amount}'))
 assert 'never' in A['tips'] and 'TipMethod' in A['tips']
 # Uncertain Stripe facts are listed as things to prove, never as facts.
 assert len(A['toProve']) >= 5 and all(x.startswith('To prove: ') for x in A['toProve'])
@@ -68,6 +77,7 @@ for n in ('TripProjection', 'Offer'):
 cr = S['CountryRules']['properties']['appPaymentMethods']
 assert set(cr['properties']) == set(APP)
 assert 'payment_method_not_for_business' in P['/trips']['post']['responses']['400']['description']
+assert S['PaymentOption']['properties']['maxAheadDays']['minimum'] == 1 and 'maxAheadDays' not in S['PaymentOption'].get('required', [])
 assert 'nextAction:redirect' in P['/trips']['post']['responses']['402']['description']
 
 md = open('CONTRACT.md', encoding='utf-8').read()

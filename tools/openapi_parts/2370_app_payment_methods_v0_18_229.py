@@ -17,3 +17,5 @@ _TP229 = PATHS["/trips"]["post"]
 _TP229["description"] += " " + _V229 + _APM["booking"] + " " + _APM["business"]
 _TP229["responses"]["400"]["description"] += " " + _V229 + "payment_method_not_for_business (a business ride with klarna); payment_method_not_available for an app method that is not served."
 _TP229["responses"]["402"]["description"] += " " + _V229 + _APM["redirect"]
+assert "maxAheadDays" not in S["PaymentOption"]["properties"]
+S["PaymentOption"]["properties"]["maxAheadDays"] = i(_V229 + _APM["servedItem"] + " " + _APM["rideRules"]["booked"], minimum=1, maximum=365)
