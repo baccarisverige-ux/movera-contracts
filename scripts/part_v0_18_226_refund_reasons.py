@@ -10,7 +10,7 @@ assert R['codes'] == ['driver_fault', 'movera_fault', 'goodwill']
 for k in ('note', 'rule', 'late', 'noShareLeft', 'oldPanel', 'approval', 'disputes', 'view', 'server'):
     assert isinstance(R[k], str) and R[k], k
 assert 'decisions/session-2026-12-15-answers.md:75' in R['note'] and 'NEXT payout' in R['late'] and 'never reopened' in R['late']
-assert '409 trip_disputed' in R['disputes'] and 'LOST' in R['disputes'] and 'derived_from_fromDriver' in R['oldPanel']
+assert '409 trip_disputed' in R['disputes'] and 'LOST' in R['disputes'] and 'INQUIRY' in R['disputes'] and 'at most once' in R['disputes'] and 'derived_from_fromDriver' in R['oldPanel']
 for r in ('trip_disputed', 'reason_conflict'):
     for lang in ('en', 'sv', 'fr'):
         assert R['errorTexts'][r][lang], (r, lang)
