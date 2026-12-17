@@ -36584,8 +36584,9 @@ components:
             the trip zone); absent (an older server), false or a config it cannot read = no row. When a rider sees a change:
             a country_rules publish does not wake the rider config stream (it sends rider_app_config versions), so the app
             sees the new value at its next GET /rider/config (app start, zone change or config refresh). One more database
-            read per GET /rider/config (the country''s rules document). Driver config: no field (vouchers are a rider wallet
-            credit).'
+            read per GET /rider/config (the country''s rules document) only without the live-document cache; with the production
+            cache none (it shares the read of the country''s emergency numbers); a publish clears that cache at once. Driver
+            config: no field (vouchers are a rider wallet credit).'
     DriverAppConfig:
       type: object
       description: Per-zone driver document built by Admin exporters. Unknown keys are ignored; missing keys fall back to
