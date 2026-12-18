@@ -15874,7 +15874,7 @@
   },
   "debtWallet": {
     "since": "0.18.228",
-    "note": "v0.18.228 (DEBT-NEGATIVE-WALLET + DEBT-RETRY-DAILY, owner 2026-12-15 (Rules HANDOVER-2026-12-15-PAYMENTS.md item C) and 2026-12-16 answers Q14, Q15 and W1-W5 (Rules decisions/session-2026-12-15-answers.md, plan/PAYMENT-3-BUILDERS-2026-12-16.md pair P3); Rule 0; X-Api-Version stays `0.5`; additive, optional; server migrations 0198+ (P3 range 0198-0207); openapi part 2340; contract number reserved for P3 after P1 0.18.226 and P2 0.18.227). Replaces cardPayments.debt (retries after 1 h, 24 h, 72 h, kept as debtBefore0228) and DEBT_RETRY_HOURS of the server. Card stays OFF in every zone; pay in car is unchanged.",
+    "note": "v0.18.228 (DEBT-NEGATIVE-WALLET + DEBT-RETRY-DAILY, owner 2026-12-15 (Rules HANDOVER-2026-12-15-PAYMENTS.md item C) and 2026-12-16 answers Q14, Q15 and W1-W5 (Rules decisions/session-2026-12-15-answers.md, plan/PAYMENT-3-BUILDERS-2026-12-16.md pair P3); Rule 0; X-Api-Version stays `0.5`; additive, optional; server migrations 0198+ (P3 range 0198-0207); openapi part 2360; contract number reserved for P3 after P1 0.18.226 and P2 0.18.227). Replaces cardPayments.debt (retries after 1 h, 24 h, 72 h, kept as debtBefore0228) and DEBT_RETRY_HOURS of the server. Card stays OFF in every zone; pay in car is unchanged.",
     "apps": [
       "server",
       "admin",

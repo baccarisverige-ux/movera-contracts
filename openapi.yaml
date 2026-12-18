@@ -28070,146 +28070,6 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
-  /rider/card-debts/{tripId}/pay:
-    post:
-      operationId: payRiderCardDebt
-      summary: Pay a card debt now (full amount)
-      description: 'v0.18.228 (contract.json#debtWallet): POST /rider/card-debts/{tripId}/pay { paymentMethodId, paymentIntentId?
-        } (rider, Idempotency-Key required, the existing rider write limit): pays the full amount only (never a part) of that
-        ride''s card debt, on-session, with a saved card or Apple Pay / Google Pay. 200 → the CardDebt (status paid) + notice
-        paid + receipt. 402 payment_declined | payment_action_required (details paymentIntentId; the app finishes 3-D Secure
-        with GET /rider/cards/intents/{paymentIntentId} and repeats the call with paymentIntentId), same flow as a hold. 404
-        card_debt_not_found; 409 card_debt_not_open (paid or waived), card_debt_disputed, card_debt_card_stopped (that card
-        was hard-stopped for this debt; a card stopped only for authentication_required / authentication_not_handled IS allowed
-        here). Counts as a try; allowed after the 8 and while cardDebtRetry.enabled is false. Card testing guard: at most
-        5 DECLINED Pay now tries per rider in a rolling 24 hours (all her debts together; paid tries and abandoned bank checks
-        do not count); the 6th request is refused before any Stripe call with 429 card_debt_too_many_tries (code rate_limited,
-        retryAfterSeconds until the oldest of those 5 is 24 hours old): no try row, no charge. The daily try and the next
-        ride are not affected. 3-D Secure (Fable step-8 G1): GET /rider/cards/intents/{paymentIntentId} also sends publishableKey,
-        the PUBLIC Stripe key of the server''s mode (pk_test_ / pk_live_; the same value as POST /rider/cards/setup-intent;
-        never a secret key), so the app can run the bank check without another call; an older server sends none. Stop at once,
-        without waiting for maxTries: a decline whose Stripe decline_code is in hardStopDeclineCodes (lost, stolen, closed
-        / invalid account, fraud, revoked, expired, wrong number or expiry, not supported, PIN tries exceeded) or whose Stripe
-        advice_code is in hardStopAdviceCodes (do_not_try_again, confirm_card_data): status next_payment, stopReason = that
-        code, and that card is NEVER tried again for this debt (daily, next ride or Pay now: 409 card_debt_card_stopped);
-        only another card, Apple Pay or Google Pay; notice tryStopped. authentication_required and authentication_not_handled
-        (offSessionStopDeclineCodes) are not a dead card, the bank wants the rider: the OFF-session tries on that card stop
-        (daily and next ride; status next_payment, stopReason = that code), but Pay now with the SAME card is allowed (on-session,
-        3-D Secure); notice tryNeedsYou. Soft declines (insufficient_funds, generic_decline, do_not_honor, try_again_later,
-        processing_error, ...) are retried. Source: Stripe''s decline codes and advice codes, checked against the live pages
-        docs.stripe.com/declines/codes and docs.stripe.com/declines/card on 2026-12-16 (Fable); check again when card is switched
-        ON. Card-network guard (Fable step-1 review; Visa about 15 tries in 30 days, Mastercard 10 in 24 hours and 35 in 30
-        days): an OFF-session try (daily or next ride) is skipped when that card already has 14 off-session tries for this
-        debt in the last 30 days, or 9 in the last 24 hours. A skipped try is not a try: no row, no notice, no charge. Pay
-        now (on-session) is not limited by it. While support handles an objection to the debt, an admin marks it disputed
-        (POST /admin/payments/card-debts/{tripId}/dispute { disputed: true, reason }, finance.edit, audited card_debt.dispute):
-        no try of any kind (daily, next ride, Pay now: 409 card_debt_disputed) and credit does not pay it; it is still listed
-        (cardDebt.debts, admin) but not counted in Wallet.balance or cardDebt.total. disputed: false resumes it (back to open
-        if tries < maxTries and its card is not hard-stopped, else next_payment).'
-      tags:
-      - Rider · Payments
-      x-actor:
-      - rider
-      parameters:
-      - $ref: '#/components/parameters/TripId'
-      - $ref: '#/components/parameters/IdempotencyKey'
-      - $ref: '#/components/parameters/RequestId'
-      - $ref: '#/components/parameters/ApiVersion'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PayCardDebtRequest'
-      responses:
-        '200':
-          description: OK
-          headers:
-            X-Request-Id:
-              description: Echo of the request id (server-generated if absent).
-              schema:
-                type: string
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CardDebt'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-        '503':
-          $ref: '#/components/responses/Unavailable'
-        '402':
-          description: 'v0.18.228 (contract.json#debtWallet): payment_declined | payment_action_required (code conflict; decide
-            by reason; details paymentIntentId). Nothing is paid.'
-          headers:
-            X-Request-Id:
-              description: Echo of the request id (server-generated if absent).
-              schema:
-                type: string
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-  /admin/payments/card-debts/{tripId}/dispute:
-    post:
-      operationId: adminCardDebtDispute
-      summary: Pause or resume a card debt (disputed)
-      description: 'v0.18.228 (contract.json#debtWallet): While support handles an objection to the debt, an admin marks it
-        disputed (POST /admin/payments/card-debts/{tripId}/dispute { disputed: true, reason }, finance.edit, audited card_debt.dispute):
-        no try of any kind (daily, next ride, Pay now: 409 card_debt_disputed) and credit does not pay it; it is still listed
-        (cardDebt.debts, admin) but not counted in Wallet.balance or cardDebt.total. disputed: false resumes it (back to open
-        if tries < maxTries and its card is not hard-stopped, else next_payment). 404 card_debt_not_found; 409 card_debt_not_open.'
-      tags:
-      - Admin · Money
-      x-actor:
-      - admin
-      x-permission: finance.edit
-      parameters:
-      - $ref: '#/components/parameters/TripId'
-      - $ref: '#/components/parameters/IdempotencyKey'
-      - $ref: '#/components/parameters/RequestId'
-      - $ref: '#/components/parameters/ApiVersion'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CardDebtDisputeCommand'
-      responses:
-        '200':
-          description: OK
-          headers:
-            X-Request-Id:
-              description: Echo of the request id (server-generated if absent).
-              schema:
-                type: string
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CardDebt'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-        '503':
-          $ref: '#/components/responses/Unavailable'
   /admin/payments/card-limits:
     get:
       operationId: adminGetCardTestingLimits
@@ -29818,6 +29678,146 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FleetLicenceNumber'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /rider/card-debts/{tripId}/pay:
+    post:
+      operationId: payRiderCardDebt
+      summary: Pay a card debt now (full amount)
+      description: 'v0.18.228 (contract.json#debtWallet): POST /rider/card-debts/{tripId}/pay { paymentMethodId, paymentIntentId?
+        } (rider, Idempotency-Key required, the existing rider write limit): pays the full amount only (never a part) of that
+        ride''s card debt, on-session, with a saved card or Apple Pay / Google Pay. 200 → the CardDebt (status paid) + notice
+        paid + receipt. 402 payment_declined | payment_action_required (details paymentIntentId; the app finishes 3-D Secure
+        with GET /rider/cards/intents/{paymentIntentId} and repeats the call with paymentIntentId), same flow as a hold. 404
+        card_debt_not_found; 409 card_debt_not_open (paid or waived), card_debt_disputed, card_debt_card_stopped (that card
+        was hard-stopped for this debt; a card stopped only for authentication_required / authentication_not_handled IS allowed
+        here). Counts as a try; allowed after the 8 and while cardDebtRetry.enabled is false. Card testing guard: at most
+        5 DECLINED Pay now tries per rider in a rolling 24 hours (all her debts together; paid tries and abandoned bank checks
+        do not count); the 6th request is refused before any Stripe call with 429 card_debt_too_many_tries (code rate_limited,
+        retryAfterSeconds until the oldest of those 5 is 24 hours old): no try row, no charge. The daily try and the next
+        ride are not affected. 3-D Secure (Fable step-8 G1): GET /rider/cards/intents/{paymentIntentId} also sends publishableKey,
+        the PUBLIC Stripe key of the server''s mode (pk_test_ / pk_live_; the same value as POST /rider/cards/setup-intent;
+        never a secret key), so the app can run the bank check without another call; an older server sends none. Stop at once,
+        without waiting for maxTries: a decline whose Stripe decline_code is in hardStopDeclineCodes (lost, stolen, closed
+        / invalid account, fraud, revoked, expired, wrong number or expiry, not supported, PIN tries exceeded) or whose Stripe
+        advice_code is in hardStopAdviceCodes (do_not_try_again, confirm_card_data): status next_payment, stopReason = that
+        code, and that card is NEVER tried again for this debt (daily, next ride or Pay now: 409 card_debt_card_stopped);
+        only another card, Apple Pay or Google Pay; notice tryStopped. authentication_required and authentication_not_handled
+        (offSessionStopDeclineCodes) are not a dead card, the bank wants the rider: the OFF-session tries on that card stop
+        (daily and next ride; status next_payment, stopReason = that code), but Pay now with the SAME card is allowed (on-session,
+        3-D Secure); notice tryNeedsYou. Soft declines (insufficient_funds, generic_decline, do_not_honor, try_again_later,
+        processing_error, ...) are retried. Source: Stripe''s decline codes and advice codes, checked against the live pages
+        docs.stripe.com/declines/codes and docs.stripe.com/declines/card on 2026-12-16 (Fable); check again when card is switched
+        ON. Card-network guard (Fable step-1 review; Visa about 15 tries in 30 days, Mastercard 10 in 24 hours and 35 in 30
+        days): an OFF-session try (daily or next ride) is skipped when that card already has 14 off-session tries for this
+        debt in the last 30 days, or 9 in the last 24 hours. A skipped try is not a try: no row, no notice, no charge. Pay
+        now (on-session) is not limited by it. While support handles an objection to the debt, an admin marks it disputed
+        (POST /admin/payments/card-debts/{tripId}/dispute { disputed: true, reason }, finance.edit, audited card_debt.dispute):
+        no try of any kind (daily, next ride, Pay now: 409 card_debt_disputed) and credit does not pay it; it is still listed
+        (cardDebt.debts, admin) but not counted in Wallet.balance or cardDebt.total. disputed: false resumes it (back to open
+        if tries < maxTries and its card is not hard-stopped, else next_payment).'
+      tags:
+      - Rider · Payments
+      x-actor:
+      - rider
+      parameters:
+      - $ref: '#/components/parameters/TripId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayCardDebtRequest'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDebt'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '402':
+          description: 'v0.18.228 (contract.json#debtWallet): payment_declined | payment_action_required (code conflict; decide
+            by reason; details paymentIntentId). Nothing is paid.'
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/payments/card-debts/{tripId}/dispute:
+    post:
+      operationId: adminCardDebtDispute
+      summary: Pause or resume a card debt (disputed)
+      description: 'v0.18.228 (contract.json#debtWallet): While support handles an objection to the debt, an admin marks it
+        disputed (POST /admin/payments/card-debts/{tripId}/dispute { disputed: true, reason }, finance.edit, audited card_debt.dispute):
+        no try of any kind (daily, next ride, Pay now: 409 card_debt_disputed) and credit does not pay it; it is still listed
+        (cardDebt.debts, admin) but not counted in Wallet.balance or cardDebt.total. disputed: false resumes it (back to open
+        if tries < maxTries and its card is not hard-stopped, else next_payment). 404 card_debt_not_found; 409 card_debt_not_open.'
+      tags:
+      - Admin · Money
+      x-actor:
+      - admin
+      x-permission: finance.edit
+      parameters:
+      - $ref: '#/components/parameters/TripId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CardDebtDisputeCommand'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardDebt'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -60468,179 +60468,6 @@ components:
           items:
             $ref: '#/components/schemas/PayoutAdjustment'
       additionalProperties: false
-    CardDebtTry:
-      type: object
-      description: 'v0.18.228 (contract.json#debtWallet): tries = the count of ALL recorded tries of the debt (daily, next
-        ride, Pay now); each is one row in its tries (CardDebtTry: n, kind daily | next_ride | pay_now, result paid | declined
-        | action_required, declineCode, adviceCode, card last 4, at). The DAILY job tries only while tries < maxTries; the
-        next in-app ride (W2) and Pay now are allowed beyond it and are still recorded and counted. NOT tries: the one end-of-ride
-        try (W1), Movera credit paying it down, and a try skipped by the networkGuard. Stop at once, without waiting for maxTries:
-        a decline whose Stripe decline_code is in hardStopDeclineCodes (lost, stolen, closed / invalid account, fraud, revoked,
-        expired, wrong number or expiry, not supported, PIN tries exceeded) or whose Stripe advice_code is in hardStopAdviceCodes
-        (do_not_try_again, confirm_card_data): status next_payment, stopReason = that code, and that card is NEVER tried again
-        for this debt (daily, next ride or Pay now: 409 card_debt_card_stopped); only another card, Apple Pay or Google Pay;
-        notice tryStopped. authentication_required and authentication_not_handled (offSessionStopDeclineCodes) are not a dead
-        card, the bank wants the rider: the OFF-session tries on that card stop (daily and next ride; status next_payment,
-        stopReason = that code), but Pay now with the SAME card is allowed (on-session, 3-D Secure); notice tryNeedsYou. Soft
-        declines (insufficient_funds, generic_decline, do_not_honor, try_again_later, processing_error, ...) are retried.
-        Source: Stripe''s decline codes and advice codes, checked against the live pages docs.stripe.com/declines/codes and
-        docs.stripe.com/declines/card on 2026-12-16 (Fable); check again when card is switched ON. Card-network guard (Fable
-        step-1 review; Visa about 15 tries in 30 days, Mastercard 10 in 24 hours and 35 in 30 days): an OFF-session try (daily
-        or next ride) is skipped when that card already has 14 off-session tries for this debt in the last 30 days, or 9 in
-        the last 24 hours. A skipped try is not a try: no row, no notice, no charge. Pay now (on-session) is not limited by
-        it.'
-      required:
-      - n
-      - kind
-      - result
-      - declineCode
-      - adviceCode
-      - paymentMethodLast4
-      - at
-      properties:
-        n:
-          type: integer
-          minimum: 1
-          description: The try number (1 = first counted try).
-        kind:
-          type: string
-          enum:
-          - daily
-          - next_ride
-          - pay_now
-          description: daily = the server's daily try; next_ride = taken with the next ride paid in the app; pay_now = the
-            rider's Pay now.
-        result:
-          type: string
-          enum:
-          - paid
-          - declined
-          - action_required
-        declineCode:
-          type:
-          - string
-          - 'null'
-          description: Stripe decline_code of a declined try; null otherwise.
-        adviceCode:
-          type:
-          - string
-          - 'null'
-          description: Stripe advice_code of a declined try; null otherwise.
-        paymentMethodLast4:
-          type:
-          - string
-          - 'null'
-          pattern: ^[0-9]{4}$
-        at:
-          $ref: '#/components/schemas/Timestamp'
-      additionalProperties: false
-    WalletCardDebt:
-      type: object
-      description: 'v0.18.228 (contract.json#debtWallet): Owner 2026-12-15 + W3: GET /wallet (apps whose X-Contract-Version
-        is 0.18.228 or later): Wallet.balance = the real balance − the card debts of that currency with status open or next_payment
-        (per currency, never converted); Wallet.balances the same for every currency (a currency with only a card debt is
-        listed). A disputed debt is not counted in the balance or in cardDebt.total (the rider objected and cannot pay it
-        now: Pay now answers 409 card_debt_disputed); it is still listed in cardDebt.debts with status disputed. Wallet.cardDebt
-        { total, debts[] } (absent when the asked currency has no open, next_payment or disputed card debt) says how much
-        of the balance is card debt and for which ride (CardDebt, oldest first). Paid and waived debts are not counted or
-        listed. walletApplied / walletFirst keep using the REAL balance (a card debt is never paid from a fare).'
-      required:
-      - total
-      - debts
-      properties:
-        total:
-          allOf:
-          - $ref: '#/components/schemas/Money'
-          description: The card debts of this currency counted in Wallet.balance (open + next_payment; a disputed debt is
-            listed in debts but not counted).
-        debts:
-          type: array
-          items:
-            $ref: '#/components/schemas/CardDebt'
-          description: Oldest first; one per ride.
-      additionalProperties: false
-    CardDebtRetrySettings:
-      type: object
-      description: 'v0.18.228 (contract.json#debtWallet): RiderAppConfig.cardDebtRetry { enabled, triesPerDay, maxTries }
-        of the zone (CardDebtRetrySettings), next to RiderAppConfig.cardPayments, written by the admin''s Dispatch publish
-        of that zone (reason + audit); missing = configDefaults.cardDebtRetry. The server validates it: triesPerDay integer
-        1-3, maxTries integer 1-8, else 400 invalid_card_debt_retry. A debt follows the settings of the zone of its ride.
-        DriverAppConfig has no such field. Owner 2026-12-15: a server job tries each open card debt on its saved card / Apple
-        Pay / Google Pay (the ride''s payment method, off-session) once a day: due when 24 h / triesPerDay have passed since
-        its last try (or since it was made), while tries < maxTries, never when cardDebtRetry.enabled is false (of the zone
-        of the debt''s ride), never while disputed, never on a hard-stopped card or a card stopped for authentication_required
-        / authentication_not_handled, never past the networkGuard. One outbox key per try (card_debt:<debtId>:<k>, k = the
-        number of tries made before it (0 for the first); the same keys as the retries since v0.18.223, so a retry of the
-        old model still in the outbox at the switch is finished under its own key, never sent twice), so two server copies
-        or a rerun never charge twice. The old model''s retries count as tries. All tries used without payment: status next_payment,
-        stopReason max_tries. At most 3 a day (triesPerDay) and the networkGuard keep it within the card networks'' limits.'
-      properties:
-        enabled:
-          type: boolean
-          description: Daily card debt tries on in this zone (the next in-app ride and Pay now work either way).
-          default: true
-        triesPerDay:
-          type: integer
-          minimum: 1
-          maximum: 3
-          default: 1
-          description: Tries per day (24 h / triesPerDay between two daily tries).
-        maxTries:
-          type: integer
-          minimum: 1
-          maximum: 8
-          default: 8
-          description: Counted tries in all before the daily tries stop.
-      additionalProperties: false
-    PayCardDebtRequest:
-      type: object
-      description: 'v0.18.228 (contract.json#debtWallet): POST /rider/card-debts/{tripId}/pay { paymentMethodId, paymentIntentId?
-        } (rider, Idempotency-Key required, the existing rider write limit): pays the full amount only (never a part) of that
-        ride''s card debt, on-session, with a saved card or Apple Pay / Google Pay. 200 → the CardDebt (status paid) + notice
-        paid + receipt. 402 payment_declined | payment_action_required (details paymentIntentId; the app finishes 3-D Secure
-        with GET /rider/cards/intents/{paymentIntentId} and repeats the call with paymentIntentId), same flow as a hold. 404
-        card_debt_not_found; 409 card_debt_not_open (paid or waived), card_debt_disputed, card_debt_card_stopped (that card
-        was hard-stopped for this debt; a card stopped only for authentication_required / authentication_not_handled IS allowed
-        here). Counts as a try; allowed after the 8 and while cardDebtRetry.enabled is false. Card testing guard: at most
-        5 DECLINED Pay now tries per rider in a rolling 24 hours (all her debts together; paid tries and abandoned bank checks
-        do not count); the 6th request is refused before any Stripe call with 429 card_debt_too_many_tries (code rate_limited,
-        retryAfterSeconds until the oldest of those 5 is 24 hours old): no try row, no charge. The daily try and the next
-        ride are not affected. 3-D Secure (Fable step-8 G1): GET /rider/cards/intents/{paymentIntentId} also sends publishableKey,
-        the PUBLIC Stripe key of the server''s mode (pk_test_ / pk_live_; the same value as POST /rider/cards/setup-intent;
-        never a secret key), so the app can run the bank check without another call; an older server sends none.'
-      required:
-      - paymentMethodId
-      properties:
-        paymentMethodId:
-          type: string
-          minLength: 1
-          maxLength: 255
-          description: A saved card or Apple Pay / Google Pay payment method of the rider (pm_...).
-        paymentIntentId:
-          type: string
-          pattern: ^pi_[A-Za-z0-9_]{1,250}$
-          description: 'After 402 payment_action_required: the PaymentIntent whose bank check the app finished.'
-      additionalProperties: false
-    CardDebtDisputeCommand:
-      type: object
-      description: 'v0.18.228 (contract.json#debtWallet): While support handles an objection to the debt, an admin marks it
-        disputed (POST /admin/payments/card-debts/{tripId}/dispute { disputed: true, reason }, finance.edit, audited card_debt.dispute):
-        no try of any kind (daily, next ride, Pay now: 409 card_debt_disputed) and credit does not pay it; it is still listed
-        (cardDebt.debts, admin) but not counted in Wallet.balance or cardDebt.total. disputed: false resumes it (back to open
-        if tries < maxTries and its card is not hard-stopped, else next_payment).'
-      required:
-      - disputed
-      - reason
-      properties:
-        disputed:
-          type: boolean
-          description: true = pause every try (disputed); false = resume.
-        reason:
-          type: string
-          minLength: 3
-          maxLength: 500
-          description: Why (audited).
-      additionalProperties: false
     AdminCardTestingLimits:
       type: object
       description: 'v0.18.226 (contract.json#cardPayments): Fable security H2 / fix plan step 4, owner Q1 2026-12-16 (''3
@@ -62659,4 +62486,177 @@ components:
           minimum: 1
         updatedAt:
           $ref: '#/components/schemas/Timestamp'
+      additionalProperties: false
+    CardDebtTry:
+      type: object
+      description: 'v0.18.228 (contract.json#debtWallet): tries = the count of ALL recorded tries of the debt (daily, next
+        ride, Pay now); each is one row in its tries (CardDebtTry: n, kind daily | next_ride | pay_now, result paid | declined
+        | action_required, declineCode, adviceCode, card last 4, at). The DAILY job tries only while tries < maxTries; the
+        next in-app ride (W2) and Pay now are allowed beyond it and are still recorded and counted. NOT tries: the one end-of-ride
+        try (W1), Movera credit paying it down, and a try skipped by the networkGuard. Stop at once, without waiting for maxTries:
+        a decline whose Stripe decline_code is in hardStopDeclineCodes (lost, stolen, closed / invalid account, fraud, revoked,
+        expired, wrong number or expiry, not supported, PIN tries exceeded) or whose Stripe advice_code is in hardStopAdviceCodes
+        (do_not_try_again, confirm_card_data): status next_payment, stopReason = that code, and that card is NEVER tried again
+        for this debt (daily, next ride or Pay now: 409 card_debt_card_stopped); only another card, Apple Pay or Google Pay;
+        notice tryStopped. authentication_required and authentication_not_handled (offSessionStopDeclineCodes) are not a dead
+        card, the bank wants the rider: the OFF-session tries on that card stop (daily and next ride; status next_payment,
+        stopReason = that code), but Pay now with the SAME card is allowed (on-session, 3-D Secure); notice tryNeedsYou. Soft
+        declines (insufficient_funds, generic_decline, do_not_honor, try_again_later, processing_error, ...) are retried.
+        Source: Stripe''s decline codes and advice codes, checked against the live pages docs.stripe.com/declines/codes and
+        docs.stripe.com/declines/card on 2026-12-16 (Fable); check again when card is switched ON. Card-network guard (Fable
+        step-1 review; Visa about 15 tries in 30 days, Mastercard 10 in 24 hours and 35 in 30 days): an OFF-session try (daily
+        or next ride) is skipped when that card already has 14 off-session tries for this debt in the last 30 days, or 9 in
+        the last 24 hours. A skipped try is not a try: no row, no notice, no charge. Pay now (on-session) is not limited by
+        it.'
+      required:
+      - n
+      - kind
+      - result
+      - declineCode
+      - adviceCode
+      - paymentMethodLast4
+      - at
+      properties:
+        n:
+          type: integer
+          minimum: 1
+          description: The try number (1 = first counted try).
+        kind:
+          type: string
+          enum:
+          - daily
+          - next_ride
+          - pay_now
+          description: daily = the server's daily try; next_ride = taken with the next ride paid in the app; pay_now = the
+            rider's Pay now.
+        result:
+          type: string
+          enum:
+          - paid
+          - declined
+          - action_required
+        declineCode:
+          type:
+          - string
+          - 'null'
+          description: Stripe decline_code of a declined try; null otherwise.
+        adviceCode:
+          type:
+          - string
+          - 'null'
+          description: Stripe advice_code of a declined try; null otherwise.
+        paymentMethodLast4:
+          type:
+          - string
+          - 'null'
+          pattern: ^[0-9]{4}$
+        at:
+          $ref: '#/components/schemas/Timestamp'
+      additionalProperties: false
+    WalletCardDebt:
+      type: object
+      description: 'v0.18.228 (contract.json#debtWallet): Owner 2026-12-15 + W3: GET /wallet (apps whose X-Contract-Version
+        is 0.18.228 or later): Wallet.balance = the real balance − the card debts of that currency with status open or next_payment
+        (per currency, never converted); Wallet.balances the same for every currency (a currency with only a card debt is
+        listed). A disputed debt is not counted in the balance or in cardDebt.total (the rider objected and cannot pay it
+        now: Pay now answers 409 card_debt_disputed); it is still listed in cardDebt.debts with status disputed. Wallet.cardDebt
+        { total, debts[] } (absent when the asked currency has no open, next_payment or disputed card debt) says how much
+        of the balance is card debt and for which ride (CardDebt, oldest first). Paid and waived debts are not counted or
+        listed. walletApplied / walletFirst keep using the REAL balance (a card debt is never paid from a fare).'
+      required:
+      - total
+      - debts
+      properties:
+        total:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: The card debts of this currency counted in Wallet.balance (open + next_payment; a disputed debt is
+            listed in debts but not counted).
+        debts:
+          type: array
+          items:
+            $ref: '#/components/schemas/CardDebt'
+          description: Oldest first; one per ride.
+      additionalProperties: false
+    CardDebtRetrySettings:
+      type: object
+      description: 'v0.18.228 (contract.json#debtWallet): RiderAppConfig.cardDebtRetry { enabled, triesPerDay, maxTries }
+        of the zone (CardDebtRetrySettings), next to RiderAppConfig.cardPayments, written by the admin''s Dispatch publish
+        of that zone (reason + audit); missing = configDefaults.cardDebtRetry. The server validates it: triesPerDay integer
+        1-3, maxTries integer 1-8, else 400 invalid_card_debt_retry. A debt follows the settings of the zone of its ride.
+        DriverAppConfig has no such field. Owner 2026-12-15: a server job tries each open card debt on its saved card / Apple
+        Pay / Google Pay (the ride''s payment method, off-session) once a day: due when 24 h / triesPerDay have passed since
+        its last try (or since it was made), while tries < maxTries, never when cardDebtRetry.enabled is false (of the zone
+        of the debt''s ride), never while disputed, never on a hard-stopped card or a card stopped for authentication_required
+        / authentication_not_handled, never past the networkGuard. One outbox key per try (card_debt:<debtId>:<k>, k = the
+        number of tries made before it (0 for the first); the same keys as the retries since v0.18.223, so a retry of the
+        old model still in the outbox at the switch is finished under its own key, never sent twice), so two server copies
+        or a rerun never charge twice. The old model''s retries count as tries. All tries used without payment: status next_payment,
+        stopReason max_tries. At most 3 a day (triesPerDay) and the networkGuard keep it within the card networks'' limits.'
+      properties:
+        enabled:
+          type: boolean
+          description: Daily card debt tries on in this zone (the next in-app ride and Pay now work either way).
+          default: true
+        triesPerDay:
+          type: integer
+          minimum: 1
+          maximum: 3
+          default: 1
+          description: Tries per day (24 h / triesPerDay between two daily tries).
+        maxTries:
+          type: integer
+          minimum: 1
+          maximum: 8
+          default: 8
+          description: Counted tries in all before the daily tries stop.
+      additionalProperties: false
+    PayCardDebtRequest:
+      type: object
+      description: 'v0.18.228 (contract.json#debtWallet): POST /rider/card-debts/{tripId}/pay { paymentMethodId, paymentIntentId?
+        } (rider, Idempotency-Key required, the existing rider write limit): pays the full amount only (never a part) of that
+        ride''s card debt, on-session, with a saved card or Apple Pay / Google Pay. 200 → the CardDebt (status paid) + notice
+        paid + receipt. 402 payment_declined | payment_action_required (details paymentIntentId; the app finishes 3-D Secure
+        with GET /rider/cards/intents/{paymentIntentId} and repeats the call with paymentIntentId), same flow as a hold. 404
+        card_debt_not_found; 409 card_debt_not_open (paid or waived), card_debt_disputed, card_debt_card_stopped (that card
+        was hard-stopped for this debt; a card stopped only for authentication_required / authentication_not_handled IS allowed
+        here). Counts as a try; allowed after the 8 and while cardDebtRetry.enabled is false. Card testing guard: at most
+        5 DECLINED Pay now tries per rider in a rolling 24 hours (all her debts together; paid tries and abandoned bank checks
+        do not count); the 6th request is refused before any Stripe call with 429 card_debt_too_many_tries (code rate_limited,
+        retryAfterSeconds until the oldest of those 5 is 24 hours old): no try row, no charge. The daily try and the next
+        ride are not affected. 3-D Secure (Fable step-8 G1): GET /rider/cards/intents/{paymentIntentId} also sends publishableKey,
+        the PUBLIC Stripe key of the server''s mode (pk_test_ / pk_live_; the same value as POST /rider/cards/setup-intent;
+        never a secret key), so the app can run the bank check without another call; an older server sends none.'
+      required:
+      - paymentMethodId
+      properties:
+        paymentMethodId:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: A saved card or Apple Pay / Google Pay payment method of the rider (pm_...).
+        paymentIntentId:
+          type: string
+          pattern: ^pi_[A-Za-z0-9_]{1,250}$
+          description: 'After 402 payment_action_required: the PaymentIntent whose bank check the app finished.'
+      additionalProperties: false
+    CardDebtDisputeCommand:
+      type: object
+      description: 'v0.18.228 (contract.json#debtWallet): While support handles an objection to the debt, an admin marks it
+        disputed (POST /admin/payments/card-debts/{tripId}/dispute { disputed: true, reason }, finance.edit, audited card_debt.dispute):
+        no try of any kind (daily, next ride, Pay now: 409 card_debt_disputed) and credit does not pay it; it is still listed
+        (cardDebt.debts, admin) but not counted in Wallet.balance or cardDebt.total. disputed: false resumes it (back to open
+        if tries < maxTries and its card is not hard-stopped, else next_payment).'
+      required:
+      - disputed
+      - reason
+      properties:
+        disputed:
+          type: boolean
+          description: true = pause every try (disputed); false = resume.
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 500
+          description: Why (audited).
       additionalProperties: false

@@ -3,7 +3,7 @@
 # shown as a negative Movera wallet balance with its ride, paid down by Movera credit, retried once a day (max 8 tries,
 # hard stop on do-not-retry declines), taken by the next ride paid in the app, never blocking and never on a pay-in-car
 # trip (contract.json#debtWallet, cardPayments.capture / debt / debtNoBlock / cardDebts / adminViews,
-# fixtures/card_debt_wallet.json, openapi part 2340). Fails before v0.18.228, passes here.
+# fixtures/card_debt_wallet.json, openapi part 2360). Fails before v0.18.228, passes here.
 import json, yaml
 c = json.load(open('contract.json'))
 assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 228), 'version 0.18.228 or later'
