@@ -115,7 +115,7 @@ assert CP['disputesBeforeLostRule'].startswith('Replaced in v0.18.223 (kept, Rul
 assert 'cardPayments.switchMethod' in S['UpdateTripRequest']['properties']['paymentMethod']['description'] and 'trip_ended' in _pt['responses']['409']['description'] and 'switch' in _pt['responses']['402']['description']
 assert 30 * 80 // 100 == 24  # lost dispute: disputed x earnings / fare
 # Fable 2 payment review (2026-12-14, same version): business profile, en/sv/fr texts, dispute hold (old text kept), M5 shapes.
-_bp = CP['businessProfile']
+_bp = CP.get('businessProfileBefore', CP['businessProfile'])  # v0.18.227: the card-only rule is kept as businessProfileBefore (Rule 21)
 assert 'card, Apple Pay or Google Pay ONLY' in _bp and 'never pay in car' in _bp and 'never the wallet' in _bp and 'business_profile_card_only' in _bp
 assert 'business_profile_card_only' in CP['errors'] and CP['errors']['business_profile_card_only'].startswith('400 invalid_request')
 _rp = S['CreateTripRequest']['properties']['rideProfile']
