@@ -18,3 +18,9 @@ PATHS["/admin/payments/card"]["get"]["description"] += " " + _V230E + _ER["admin
 PATHS["/rider/card-debts"]["get"]["description"] += " " + _V230E + _ER["rider"]
 PATHS["/admin/payments/card-debts/{tripId}/dispute"]["post"]["description"] += " " + _V230E + "a written_off debt answers 409 card_debt_not_open."
 PATHS["/rider/card-debts/{tripId}/pay"]["post"]["description"] += " " + _V230E + "a written_off debt answers 409 card_debt_not_open."
+# Fable F1 (review of daa6e01e): the admin trip read / admin receipt card box carries the RAW debt status, so its enum gains
+# disputed (sent since v0.18.228, missing in the enum) and written_off. Additive: appended, nothing removed.
+_CPD230 = S["CardPaymentState"]["properties"]["debt"]["oneOf"][0]["properties"]["status"]
+assert _CPD230["enum"] == ["open", "next_payment", "paid", "waived"], "CardPaymentState.debt.status before v0.18.230"
+_CPD230["enum"] = _CPD230["enum"] + ["disputed", "written_off"]
+_CPD230["description"] = _V230E + "the raw debt status (debtWallet.statuses); disputed and written_off added in v0.18.230. " + _ER["adminView"]

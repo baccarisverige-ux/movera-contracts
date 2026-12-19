@@ -27586,10 +27586,12 @@ paths:
         result, decline code, card, when), stopReason, disputedReason and the rider''s shown balance; status disputed is added;
         negativeBalances lists the riders whose shown balance is below 0 (real balance and card debt apart); POST /admin/payments/card-debts/{tripId}/dispute
         pauses or resumes all tries (finance.edit, reason, audited). v0.18.230 (contract.json#debtWallet.erasedRider): Admin
-        › Payments › Card money (CardMoneyOverview.debts): status written_off with writtenOffAt (Timestamp or null) and writtenOffBy
-        (''system:erased_rider'' or null), read only (no dispute on / off button), label adminLabel; an unknown status shows
-        the raw word. Both fields are optional and null for every other status; an older admin shows an empty status cell
-        (no crash, the row is still listed).'
+        › Payments › Card money (CardMoneyOverview.debts) and the card box of the admin trip read and the admin receipt (CardPaymentState.debt.status,
+        the raw debt status; it may also be disputed, sent since v0.18.228 and listed in the enum from v0.18.230): status
+        written_off. The Card money rows also carry writtenOffAt (Timestamp or null) and writtenOffBy (''system:erased_rider''
+        or null), read only (no dispute on / off button), label adminLabel; an unknown status shows the raw word. Both fields
+        are optional and null for every other status; an older admin leaves the row out and does not show the trip''s card
+        box (no crash, read only).'
       tags:
       - Admin · Money
       x-actor:
@@ -60188,6 +60190,16 @@ components:
                 - next_payment
                 - paid
                 - waived
+                - disputed
+                - written_off
+                description: 'v0.18.230 (contract.json#debtWallet.erasedRider): the raw debt status (debtWallet.statuses);
+                  disputed and written_off added in v0.18.230. Admin › Payments › Card money (CardMoneyOverview.debts) and
+                  the card box of the admin trip read and the admin receipt (CardPaymentState.debt.status, the raw debt status;
+                  it may also be disputed, sent since v0.18.228 and listed in the enum from v0.18.230): status written_off.
+                  The Card money rows also carry writtenOffAt (Timestamp or null) and writtenOffBy (''system:erased_rider''
+                  or null), read only (no dispute on / off button), label adminLabel; an unknown status shows the raw word.
+                  Both fields are optional and null for every other status; an older admin leaves the row out and does not
+                  show the trip''s card box (no crash, read only).'
             additionalProperties: false
           - type: 'null'
         openDisputes:
@@ -60305,11 +60317,13 @@ components:
                 - waived
                 - written_off
                 description: 'v0.18.230 (contract.json#debtWallet.erasedRider): written_off = written off by the server for
-                  an erased rider (read only, no dispute button). Admin › Payments › Card money (CardMoneyOverview.debts):
-                  status written_off with writtenOffAt (Timestamp or null) and writtenOffBy (''system:erased_rider'' or null),
-                  read only (no dispute on / off button), label adminLabel; an unknown status shows the raw word. Both fields
-                  are optional and null for every other status; an older admin shows an empty status cell (no crash, the row
-                  is still listed).'
+                  an erased rider (read only, no dispute button). Admin › Payments › Card money (CardMoneyOverview.debts)
+                  and the card box of the admin trip read and the admin receipt (CardPaymentState.debt.status, the raw debt
+                  status; it may also be disputed, sent since v0.18.228 and listed in the enum from v0.18.230): status written_off.
+                  The Card money rows also carry writtenOffAt (Timestamp or null) and writtenOffBy (''system:erased_rider''
+                  or null), read only (no dispute on / off button), label adminLabel; an unknown status shows the raw word.
+                  Both fields are optional and null for every other status; an older admin leaves the row out and does not
+                  show the trip''s card box (no crash, read only).'
               retries:
                 type: integer
                 minimum: 0

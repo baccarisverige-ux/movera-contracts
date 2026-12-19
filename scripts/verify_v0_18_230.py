@@ -109,4 +109,18 @@ listed = [d['tripId'] for d in R['debts'] if d['status'] in ('open', 'next_payme
 assert R['expect']['cardDebtTotal'] == sum(d['amount'] for d in counted) and R['expect']['listed'] == listed
 assert 'written_off' in {d['status'] for d in R['debts']} and all(d['tripId'] not in listed for d in R['debts'] if d['status'] == 'written_off')
 assert '**ERASED DEBT WRITE-OFF**' in md and 'debtWallet.erasedRider' in md
+# Fable fix list on daa6e01e: F1 the admin card box (CardPaymentState) carries the raw debt status; F2 the older-admin
+# sentence; N1 the late paid try keeps the money; fr label.
+CPD = S['CardPaymentState']['properties']['debt']['oneOf'][0]
+assert CPD['properties']['status']['enum'] == ['open', 'next_payment', 'paid', 'waived', 'disputed', 'written_off']
+assert CPD['required'] == ['amount', 'status'] and CPD['additionalProperties'] is False
+assert set(CPD['properties']['status']['enum']) == set(D['statuses']), 'every debt status can reach the admin card box'
+assert 'CardPaymentState' in E['adminView']
+NEW_OLD_ADMIN = "an older admin leaves the row out and does not show the trip's card box (no crash, read only)"
+assert NEW_OLD_ADMIN in E['adminView']
+_oa = open('openapi.yaml', encoding='utf-8').read()
+assert 'empty status cell' not in json.dumps(c) and 'empty status cell' not in _oa.replace('\n', ' ')
+assert 'empty status' not in ' '.join(_oa.split()), 'old sentence gone from openapi'
+assert 'the money is kept, no refund' in E['lateTry']
+assert E['adminLabel'] == {'en': 'Written off', 'sv': 'Avskriven', 'fr': 'Passée en pertes'}
 print('v0.18.230 erased debt write-off ok')
