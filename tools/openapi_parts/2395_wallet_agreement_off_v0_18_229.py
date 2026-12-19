@@ -8,3 +8,6 @@ PATHS["/rider/wallet-agreement"]["get"]["description"] += _VWA229 + _WA229["requ
 S["WalletAgreementAccept"]["description"] += _VWA229 + "optional while required is false; never refused when missing."
 for _s229w in ("CreateTripRequest", "UpdateTripRequest"):
     S[_s229w]["properties"]["walletAgreement"]["description"] += _VWA229 + "optional while required is false; never refused when missing."
+# v0.18.229 (Fable P2 2026-12-17 B2): optional publishableKey on the GET /rider/wallet-agreement answer.
+assert "publishableKey" not in S["WalletAgreementText"]["properties"]
+S["WalletAgreementText"]["properties"]["publishableKey"] = s("v0.18.229 (contract.json#cardPayments.walletAgreement.publishableKey): " + _WA229["publishableKey"])

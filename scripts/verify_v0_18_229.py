@@ -286,3 +286,16 @@ md = open('CONTRACT.md', encoding='utf-8').read()
 assert '**WALLET SHEET LABEL**' in md.split('\nv0.18.229 (P2 step K', 1)[1].split('\n', 1)[0]
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('v0.18.229 wallet sheet estimate label: ok')
+
+# WALLET PUBLISHABLE KEY (Fable P2 2026-12-17 B2): optional publishableKey on GET /rider/wallet-agreement. Fails before.
+_wa = c['cardPayments']['walletAgreement']
+assert list(_wa).index('publishableKey') == list(_wa).index('served') + 1
+for _w in ('optional', 'PUBLIC', 'before the booking exists', 'Absent', 'never a secret key'):
+    assert _w in _wa['publishableKey'], 'publishableKey: ' + _w
+_wt = yaml.safe_load(open('openapi.yaml'))['components']['schemas']['WalletAgreementText']
+assert _wt['properties']['publishableKey']['type'] == 'string' and 'publishableKey' not in _wt['required']
+assert _wt['required'] == ['version', 'text', 'accepted'], 'older fields unchanged'
+md = open('CONTRACT.md', encoding='utf-8').read()
+assert '**WALLET PUBLISHABLE KEY**' in md.split('\nv0.18.229 (P2 step K', 1)[1].split('\n', 1)[0]
+assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
+print('v0.18.229 wallet publishableKey (optional): ok')

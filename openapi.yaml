@@ -61706,6 +61706,15 @@ components:
           type: boolean
           description: 'Owner 2026-12-17: true = this rider already agreed to this wallet type at the CURRENT version (no
             sheet); false = show the agreement sheet.'
+        publishableKey:
+          type: string
+          description: 'v0.18.229 (contract.json#cardPayments.walletAgreement.publishableKey): v0.18.229 (Fable P2 2026-12-17
+            B2, Rules HANDOVER-2026-12-17-PAYMENTS.md: an optional field on GET /rider/wallet-agreement, Batch 2): the answer
+            may carry publishableKey (string, optional): the payment company''s PUBLIC publishable key of the zone''s account
+            (test or live as the server runs), so the rider app can open the Apple Pay / Google Pay sheet before the booking
+            exists (today the key comes only with a payment or a setup). Absent (an older server, or no key configured) =
+            the app keeps today''s path and opens no sheet before booking. It is a public value by design, never a secret
+            key; the server never sends a secret or restricted key here. Additive; nothing else in the answer changes.'
       additionalProperties: false
     AdminFleetSellerCommand:
       type: object
