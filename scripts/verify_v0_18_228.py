@@ -191,5 +191,5 @@ assert t.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 ch = open('CHANGELOG.md', encoding='utf-8').read()
 assert '\nv0.18.224 (airport terminal pickup' in ch and '\nv0.18.224 (airport terminal pickup' not in t, 'the v0.18.224 note was moved by P1b (v0.18.226)'
 assert '\nv0.4.3: ' in ch and '\nv0.4.3: ' not in t, 'v0.18.228 moved the v0.4.3 note to CHANGELOG.md'
-assert 'the v0.4.3 note moved in v0.18.228' in t and any(x in t for x in ('except the v0.5.0 and v0.4.4 notes below.', 'except the v0.5.0 note below.', 'notes moved in v0.18.101).'))  # later versions move v0.4.4 / v0.5.0
+assert 'the v0.4.3 note moved in v0.18.228' in t and any(x in t for x in ('except the v0.5.0 and v0.4.4 notes below.', 'except the v0.5.0 note below.', 'notes in v0.18.101).'))  # later versions move v0.4.4 / v0.5.0
 print('v0.18.228 card debt as negative wallet + daily retry ok')
