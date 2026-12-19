@@ -62,7 +62,8 @@ assert set(CP['errors']) >= {'payment_action_required', 'payment_declined', 'pay
 assert 'HTTP 402' in CP['errorsHttp'] and 'ErrorCode conflict' in CP['errorsHttp'] and 'reason only' in CP['errorsHttp']
 assert 'authorized while the card is held' in CP['status'] and 'trips.card_state' in CP['status'] and 'server-only' in CP['status']
 assert 'paymentStatus held' not in json.dumps(CP)
-assert '1 h, 24 h and 72 h' in CP['debt'] and 'next CARD ride' in CP['debt'] and 'LATER' in CP['debt'] and 'maxRiderDebt' in CP['debtNoBlock']
+_DEBT223 = CP.get('debtBefore0228', CP['debt'])  # v0.18.228 (debtWallet) replaced cardPayments.debt; the v0.18.223 text is kept there (Rule 21)
+assert '1 h, 24 h and 72 h' in _DEBT223 and 'next CARD ride' in _DEBT223 and 'LATER' in _DEBT223 and 'maxRiderDebt' in CP['debtNoBlock']
 assert 'Take from driver' in CP['refunds'] and 'Never a Stripe transfer reversal' in CP['refunds'] and 'drivers.owes' in CP['refunds']
 assert 'paid_by_card_transfer' in CP['payout'] and 'OLDER periods' in CP['payout']
 assert 'REPLACED by v0.18.223, see cardPayments.replaces' in c['bookLater']['card']
@@ -70,7 +71,7 @@ for path, m in [('/rider/cards/setup-intent', 'post'), ('/rider/cards', 'post'),
     assert m in P[path], (path, m)
     assert P[path][m]['x-actor'] == ['rider'], path
 assert '402' in P['/trips']['post']['responses']
-assert S['CardDebt']['properties']['status']['enum'] == ['open', 'next_payment']
+assert S['CardDebt']['properties']['status']['enum'][:2] == ['open', 'next_payment']  # v0.18.228 (debtWallet) adds disputed, paid, waived
 for n in ('SavedCard', 'SavedCardList', 'CardSetupIntent', 'SaveCardRequest', 'CardDebtList'):
     assert n in S, n
 def adopt(x):
@@ -139,8 +140,11 @@ assert CP['refundsBefore'].startswith('Replaced in v0.18.223 (Fable 2 M1; kept, 
 def _shape(n, req):
     assert S[n]['required'] == req and list(S[n]['properties']) == req and S[n].get('additionalProperties') is False, n
 _shape('SavedCard', ['paymentMethodId', 'brand', 'last4', 'expMonth', 'expYear', 'createdAt'])
-_shape('CardPaymentIntentSecret', ['paymentIntentId', 'clientSecret', 'status'])
-_shape('CardDebt', ['amount', 'tripId', 'status', 'createdAt', 'nextRetryAt'])
+# v0.18.228 (Fable step-8 G1) adds an OPTIONAL publishableKey after these three (additive): required unchanged.
+_CPI = ['paymentIntentId', 'clientSecret', 'status']
+assert S['CardPaymentIntentSecret']['required'] == _CPI and list(S['CardPaymentIntentSecret']['properties'])[:3] == _CPI and S['CardPaymentIntentSecret'].get('additionalProperties') is False, 'CardPaymentIntentSecret'
+_CDREQ = ['amount', 'tripId', 'status', 'createdAt', 'nextRetryAt']  # v0.18.228 (debtWallet) adds optional fields after these (additive)
+assert S['CardDebt']['required'] == _CDREQ and list(S['CardDebt']['properties'])[:5] == _CDREQ and S['CardDebt'].get('additionalProperties') is False, 'CardDebt'
 assert '201' in P['/rider/cards']['post']['responses'] and '200' not in P['/rider/cards']['post']['responses']
 assert '204' in P['/rider/cards/{paymentMethodId}']['delete']['responses'] and '200' not in P['/rider/cards/{paymentMethodId}']['delete']['responses']
 assert 'get' in P['/admin/payments/card'] and 'post' in P['/admin/payments/card-alerts/{alertKey}/close']
