@@ -56,7 +56,7 @@ assert week(51500, 5000, 2000, 35600, (0, 'settled'), 22900)
 assert week(0, 0, -3000, 0, None, -3000)
 assert not week(98000, 0, None, 110000, (-12000, 'carried'), 0), 'a carried debt is not inside Payout.amount'
 t = open('CONTRACT.md', encoding='utf-8').read()
-assert t.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.225 (DRIVER-WALLET-PAYOUT-DETAILS' in t
+assert t.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.225 (DRIVER-WALLET-PAYOUT-DETAILS' in t + open('CHANGELOG.md', encoding='utf-8').read()  # v0.18.230 moved the note to CHANGELOG.md
 assert '\nv0.18.220 (silent while online' in open('CHANGELOG.md', encoding='utf-8').read() and '\nv0.18.220 (silent while online' not in t
 assert t.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('v0.18.225 driver payout details ok')
