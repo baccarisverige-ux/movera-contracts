@@ -275,3 +275,14 @@ md = open('CONTRACT.md', encoding='utf-8').read()
 assert '**WALLET AGREEMENT OFF**' in md.split('\nv0.18.229 (P2 step K', 1)[1].split('\n', 1)[0]
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('v0.18.229 wallet agreement off (required false, nothing removed): ok')
+
+# WALLET SHEET LABEL (owner 2026-12-17 Q-C, 2026-12-18 Q-E approved words, Q-F accepted). Fails before this commit.
+_wsh = c['cardPayments']['walletSheet']
+assert list(c['cardPayments']).index('walletSheet') == list(c['cardPayments']).index('walletAgreement') + 1
+assert _wsh['since'] == '0.18.229'
+assert _wsh['label'] == {'en': 'Movera ride (estimate)', 'sv': 'Movera-resa (uppskattat pris)', 'fr': 'Course Movera (estimation)'}
+assert 'never the hold' in _wsh['amount'] and 'RIDE PRICE' in _wsh['note'] and 'Q-F' in _wsh['note'] and 'Google Pay stays' in _wsh['note']
+md = open('CONTRACT.md', encoding='utf-8').read()
+assert '**WALLET SHEET LABEL**' in md.split('\nv0.18.229 (P2 step K', 1)[1].split('\n', 1)[0]
+assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
+print('v0.18.229 wallet sheet estimate label: ok')
