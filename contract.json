@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.228",
+  "version": "0.18.229",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -14739,7 +14739,51 @@
       "codePattern": "^[A-Z0-9-]{4,24}$",
       "unique": "Codes are stored upper case and unique regardless of case (typed in any case, trimmed); a taken code is 409 conflict voucher_code_taken.",
       "note": "Owner 2026-12-09: a voucher is redeemed on the Wallet screen and its amount is CREDITED to the rider wallet (a Movera-funded credit in the voucher currency: one wallet entry kind adjustment, +amount). It is never a ride discount and never competes with a promotion. Admin: amountMinor, maxUsesTotal and budgetMinor are required, start and end in zone local time.",
-      "redeem": "POST /rider/vouchers/redeem { code } -> 200 VoucherRedeemResult { voucherId, code, credited, balance, redeemedAt, alreadyRedeemed }. Idempotent per rider + code: the same rider again gets the same credited and redeemedAt with alreadyRedeemed true and no second credit. 400 invalid_request voucher_invalid (unknown, malformed, paused or not started: one answer), 409 conflict voucher_used (max uses total or budget reached), 409 conflict voucher_expired. The voucher row is locked for the redeem, so two riders never both take the last use. Audited (voucher.redeem)."
+      "redeem": "POST /rider/vouchers/redeem { code } -> 200 VoucherRedeemResult { voucherId, code, credited, balance, redeemedAt, alreadyRedeemed }. Idempotent per rider + code: the same rider again gets the same credited and redeemedAt with alreadyRedeemed true and no second credit. 400 invalid_request voucher_invalid (unknown, malformed, paused or not started: one answer), 409 conflict voucher_used (max uses total or budget reached), 409 conflict voucher_expired. The voucher row is locked for the redeem, so two riders never both take the last use. Audited (voucher.redeem).",
+      "riderConfig": "v0.18.229 (P2b D-V, owner 2026-12-17): RiderAppConfig.vouchersEnabled (boolean, optional; absent = false). GET /rider/config writes it for every zone from the zone country's CountryRules.promotions.enabled, judged by the same function as POST /rider/vouchers/redeem (server promotionsEnabled): true exactly when a valid code of that country can be redeemed. The rider app shows the \"Add voucher code\" row only where it is true (Wallet & Payments: the rider's zone; the ride's Payment sheet: the trip zone); absent (an older server), false or a config it cannot read = no row. When a rider sees a change: a country_rules publish does not wake the rider config stream (it sends rider_app_config versions), so the app sees the new value at its next GET /rider/config (app start, zone change or config refresh). One more database read per GET /rider/config (the country's rules document) only without the live-document cache; with the production cache none (it shares the read of the country's emergency numbers); a publish clears that cache at once. Driver config: no field (vouchers are a rider wallet credit).",
+      "texts": {
+        "title": {
+          "en": "Add voucher code",
+          "sv": "Lägg till värdekod",
+          "fr": "Saisir un code promotionnel"
+        },
+        "field": {
+          "en": "Voucher code",
+          "sv": "Värdekod",
+          "fr": "Code promotionnel"
+        },
+        "add": {
+          "en": "Add",
+          "sv": "Lägg till",
+          "fr": "Ajouter"
+        },
+        "success": {
+          "en": "{amount} added to Movera credit.",
+          "sv": "{amount} har lagts till i din Movera-kredit.",
+          "fr": "{amount} ajoutés à votre crédit Movera."
+        },
+        "voucher_invalid": {
+          "en": "This code is not valid. Check it and try again.",
+          "sv": "Koden är inte giltig. Kontrollera den och försök igen.",
+          "fr": "Ce code n'est pas valide. Vérifiez-le et réessayez."
+        },
+        "voucher_expired": {
+          "en": "This code has expired.",
+          "sv": "Koden har gått ut.",
+          "fr": "Ce code a expiré."
+        },
+        "voucher_used": {
+          "en": "This code has already been used.",
+          "sv": "Koden har redan använts.",
+          "fr": "Ce code a déjà été utilisé."
+        },
+        "network": {
+          "en": "Could not add the code. Check your connection and try again.",
+          "sv": "Det gick inte att lägga till koden. Kontrollera anslutningen och försök igen.",
+          "fr": "Impossible d'ajouter le code. Vérifiez votre connexion et réessayez."
+        }
+      },
+      "textsNote": "v0.18.229 (P2b D-V): the rider texts of the voucher sheet; {amount} = the credited amount formatted like the Movera balance. An answer with alreadyRedeemed true credits nothing now: the app shows voucher_used. The code field takes only what codePattern accepts after trim and upper case (A-Z, 0-9, \"-\", 4-24); Add stays off otherwise, so no request is sent for an impossible code. The title and the field use the app's existing word for a voucher (sv \"värdekod\", fr \"code promotionnel\", the row \"Add voucher code\"), owner 2026-12-17."
     },
     "dates": "Start and end are typed in the zone's local time (YYYY-MM-DDTHH:mm, with the zone's IANA time zone) and stored with the instant they mean (summer / winter time included); start included, end excluded.",
     "roles": {
@@ -14803,7 +14847,7 @@
       "active": "v0.18.213 wiring (server movera-server#388, claude/promotions-wire-s, 2026-12-11): GET /rider/promotions/active -> { promotion: ActivePromotion | null }. null while the switch is off, the rider has no known zone, or no running promotion is theirs (audience checked on the server; the first qualifying look enrols). title in the rider's language, falling back en, sv, fr. The price is never worked out from it; it comes only from Quote.appliedDiscount.",
       "results": "v0.18.213 wiring (server movera-server#388, claude/promotions-wire-s, 2026-12-11): PromotionResults adds riders, discountGiven (the same number as discountPaid), creditPaid (the movera_credit entries of those rides, reversals taken off) and budget.",
       "open": "Not decided by the server session: rider groups (v0.18.210) are read only when their tables exist; a refund's credit reversal does not lower the promotion's paid amount.",
-      "vouchersLaunch": "Owner D3 / D7 (2026-12-11): vouchers come AFTER launch and are a fixed wallet credit only. They stay in v0.18.213 as written because the server already has them, but they stay OFF (refused while CountryRules.promotions is off, as above); nothing new is built for vouchers. POST /rider/vouchers/redeem is in v0.18.213 only (the wallet draft v0.18.214 must not repeat it)."
+      "vouchersLaunch": "Owner D3 / D7 (2026-12-11): vouchers come AFTER launch and are a fixed wallet credit only. They stay in v0.18.213 as written because the server already has them, but they stay OFF (refused while CountryRules.promotions is off, as above); nothing new is built for vouchers. POST /rider/vouchers/redeem is in v0.18.213 only (the wallet draft v0.18.214 must not repeat it). Owner 2026-12-17 (P2b D-V): the voucher code sheet is built now; its row shows only where RiderAppConfig.vouchersEnabled is true (CountryRules.promotions on in that country, vouchers.riderConfig); everything else about vouchers stays as written above. Until the admin's Promotions switch is live (admin draft #445) no country can turn it on, so the row stays hidden everywhere."
     },
     "onePerRider": {
       "rule": "Owner 2026-12-11, FINAL form (replaces the earlier refuse versions; server movera-server#388 \"one promotion per rider, final form\", src/promotions/{slots,handover,overlap,routes}.ts, jobs/housekeeping.ts, migration 0167): (1) A rider is never in two promotions at once: one open slot per rider and country (server table promotion_rider_slots, database unique index), kept until the promotion ENDS, or until the rider has used ALL his rides per rider of it (owner decision 2026-12-11: counted rides = paid ends; held ones do not count); then it is closed, never deleted.",
@@ -15664,6 +15708,37 @@
       }
     },
     "errorTextsRule": "Fable 2 payment review (2026-12-14): errorTexts give every payment error reason in en / sv / fr; the apps show the text of the reason in the rider's / driver's language (never the server's English message). The server's own message is the en text.",
+    "declinedSheet": {
+      "since": "0.18.229",
+      "note": "P2b D-4a (Fable 2026-12-17, owner pictures D15-a/b/d/e1): the rider app's sheet over the dimmed map when POST /trips answers 402 payment_declined, or when the bank check after 402 payment_action_required fails, cannot start, or the details carry no valid paymentIntentId: nothing was booked and no money was taken. {card} is the chosen method's name as the app shows it (e.g. 'Visa •••• 4242'). 'Change payment method' opens the Payment sheet; 'Close' goes back to Choose a ride. 'confirming' titles the Confirming-your-ride sheet shown while a card / Apple Pay / Google Pay booking is sent; a pay-in-car or wallet-only booking is shown as before. A bank check the rider cancels shows nothing; 429 card_attempts_blocked keeps errorTexts.card_attempts_blocked. sv and fr are Fable's proposal until the owner answers. Server and driver: not affected (texts only).",
+      "texts": {
+        "title": {
+          "en": "Try another payment method",
+          "sv": "Prova ett annat betalsätt",
+          "fr": "Essayez un autre moyen de paiement"
+        },
+        "body": {
+          "en": "{card} was declined. No money was taken. Please use another payment method to continue.",
+          "sv": "{card} nekades. Inga pengar har dragits. Använd ett annat betalsätt för att fortsätta.",
+          "fr": "{card} a été refusée. Aucun montant n'a été prélevé. Utilisez un autre moyen de paiement pour continuer."
+        },
+        "change": {
+          "en": "Change payment method",
+          "sv": "Byt betalsätt",
+          "fr": "Changer de moyen de paiement"
+        },
+        "close": {
+          "en": "Close",
+          "sv": "Stäng",
+          "fr": "Fermer"
+        },
+        "confirming": {
+          "en": "Confirming your ride",
+          "sv": "Bekräftar din resa",
+          "fr": "Confirmation de votre course"
+        }
+      }
+    },
     "businessProfile": "v0.18.227 (owner 2026-12-15 option A, BUSINESS-ALL-METHODS): the Business profile pays with every payment method the zone offers, exactly as a personal ride: card, Apple Pay, Google Pay, pay in car (cash) and the Movera wallet (Movera credit, wallet first as for personal rides). Klarna is never offered to the Business profile (hidden there, not removed; owner 2026-12-15) once a Klarna method exists; there is none in this version. POST /trips keeps the optional rideProfile personal | business (default personal); the zone's method rules (payment_method_off / payment_method_not_available / card_not_found) apply to a business ride exactly as to a personal one. After booking a business ride follows the same switch rules as a personal ride (cardPayments.methodLocked / switchMethod): a ride paid by card, Apple Pay or Google Pay can never switch to pay in car (payment_method_locked), a pay-in-car ride can switch to card / Apple Pay / Google Pay, a wallet ride can switch to pay in car. The driver app shows a business ride exactly as a personal one (cashToCollect, 'Paid by card – collect nothing'). business_profile_card_only is not sent from v0.18.227; the reason stays listed with its texts for older servers. Older apps never send rideProfile, so they never get it; a v0.18.227 rider app that meets an older server shows its payment-method-refused box and the payment choice (it does not choose pay in car again). The rider app shows the Business profile the same methods as Personal (the zone's methods and paymentOptions) and keeps one default method per profile.",
     "businessProfileBefore": "Replaced in v0.18.227 (kept, Rule 21): Fable 2 payment review (2026-12-14): Owner rule: the Business profile is paid by card, Apple Pay or Google Pay ONLY, never pay in car (cash) and never the wallet. POST /trips takes an optional rideProfile personal | business (default personal); a business booking with paymentMethod cash or wallet is 400 invalid_request reason business_profile_card_only, and a business ride can never switch to cash (payment_method_locked). The rider app sends rideProfile business while the Business switch is on and shows only card / Apple Pay / Google Pay there.",
     "switchLimit": "Fable 2 payment review (2026-12-14): A ride's payment method can be switched to a card method at most 3 times while a card hold is open (each switch places a new hold); the 4th is 409 conflict reason payment_switch_limit and nothing is held.",
@@ -16775,5 +16850,183 @@
     "waybill": "waybill (only when pickedUp; the past ride's waybill, the SAME sheet as today filled from the server, owner Q7; the home-sheet waybill of the last trip is unchanged): issuedAt? (accepted), pickup, dropoff, stops (the FULL address text: owner Q1 'the waybill keeps the full addresses'; no lat / lng, the sheet draws no map), driverFirstName?, vehicle? ({ make, model, color, plate } as set at accept), seats? (the car's seats), matchedVia? (the kind of the offer he claimed: radar | exclusive | assigned | reservation | next_trip), receiptNumber? (finish.receiptNumber). Rider first name, payment and money come from the fields above. A field the server does not have is absent; the app shows its own text for a missing value and never invents one.",
     "fleet": "fleetPayoutWhole: a fleet member's trip has his own numbers exactly as an own driver's (his earnings entries); the payout goes to the fleet owner. Only he reads it.",
     "compat": "Old app + new server: the route is never called; GET /driver/trips is unchanged. New app + old server: 404 -> the page keeps today's data (history row + receipt tip) and hides the new rows and the waybill link."
+  },
+  "businessReceiptEmail": {
+    "since": "0.18.229",
+    "note": "v0.18.229 (P2b payment screens D-5, owner 2026-12-15 pictures 9a-9g, Rules plan/PAYMENT-3-BUILDERS-2026-12-16.md row P2b): a Business rider's WORK E-MAIL, the address the receipts of his business rides go to. One per rider, proved with a 6-digit code sent to that address. Its own server tables (migration 0195: rider_business_receipt_emails one row per rider { email, verified_at }, rider_business_receipt_email_challenges); it is NOT the account e-mail (emailVerified) and changes nothing there. Additive; X-Api-Version stays 0.5. Rider app and admin only; the driver app is not affected.",
+    "numbers": {
+      "codeLength": 6,
+      "expiresSeconds": 600,
+      "resendAfterSeconds": 60,
+      "maxWrongTries": 5,
+      "sentPerHour": 3,
+      "startsPerHour": 10,
+      "maxLength": 200,
+      "note": "A code has 6 digits and lasts 600 s (10 minutes). A new code for the same address only 60 s after the last one (otp_resend_too_soon). At most 5 wrong tries; the wrong tries of the last hour carry over to a new code, so a rider at 5 gets no new code until the newest code that reached 5 is an hour old (otp_too_many_attempts). Per hour, counted for the rider AND for the address (sha256 of the lower-cased address) separately: at most 3 starts whose e-mail was sent (delivery 'sent'; a 'pending_provider' start does not use one of the 3, as emailVerified.delivery) and at most 10 starts of any kind (429 change_too_many). The limits hold across server copies (per-rider and per-address database locks). The address is at most 200 characters after trimming, lower-cased."
+    },
+    "read": "GET /rider/business-receipt-email (rider): 200 { verified: { email, verifiedAt } | null, pending: { challengeId, email, expiresAt, resendAt } | null }. verified = the address the receipts go to now; pending = the newest code still open (not expired), so the app reopens on the code step after leaving the screen. An older server answers 404: the apps hide the Receipts section (never an error).",
+    "start": "POST /rider/business-receipt-email/start (rider) { email } (also Resend and a new address): 202 { challengeId, expiresAt, resendAt, delivery: 'sent' | 'pending_provider' }. The address is trimmed and lower-cased; a new code ends the rider's open one. The e-mail (subject and text in the rider's language sv / fr / en, valid 10 minutes, the code itself never stored, only sha256(challengeId:code)) is sent after the limits; delivery is never 'sent' unless the provider accepted it (emailVerified.delivery). Refusals: 400 invalid_request reason invalid_email (not an address or over 200 characters); 429 rate_limited reason otp_resend_too_soon (Retry-After = the seconds left of the 60), otp_too_many_attempts (Retry-After = until the newest code that reached 5 wrong tries is an hour old) or change_too_many (Retry-After 3600). Nothing is stored or sent on a refusal.",
+    "verify": "POST /rider/business-receipt-email/verify (rider) { challengeId, code }: 200 { email, verifiedAt }; the address becomes the rider's verified one, replacing the old one, and the code is used up. Refusals: 400 invalid_request reason invalid_email_challenge (no such code, or another rider's), invalid_otp_code (wrong code: one wrong try more); 400 otp_expired (code older than 10 minutes); 429 rate_limited reason otp_too_many_attempts (5 wrong tries: ask for a new code). The verified address is never changed by a refusal.",
+    "change": "Owner 2026-12-16 (option a): to change a VERIFIED work e-mail the rider taps the verified row and the address field opens again (no Change button on the verified row, no new picture). The old address stays verified, shown above the field, and the receipts keep going to it until the new one is verified; going back without verifying changes nothing. 'Change' under the code (picture 9f) goes back to the address as typed. No DELETE route (the pictures show Change only).",
+    "admin": "GET /admin/riders/{riderId}/business-receipt-email (riders.read; zone scope): 200 { riderId, status: 'none' | 'verified', email: string | null, verifiedAt: timestamp | null, sensitiveMasked?: true }. Read only. The address is masked like the rider's own e-mail (sensitiveMasked true) unless the admin may see sensitive rider data. Refusals: 404 not_found reason rider_not_found; 403 forbidden reason zone_out_of_scope. The admin rider page shows one row 'Work e-mail' with the address and Verified / Not verified; the row is hidden when the route is missing (older server), forbidden or fails.",
+    "hook": "For P1's receipt e-mail (later): the server function businessReceiptAddressForRider(executor, riderId) -> string | null (src/riders/businessReceiptEmail.ts) gives the VERIFIED work address or null; a pending code is never an address. Name, file and shape stay stable.",
+    "privacy": "The address is never written to logs (apps and server); it travels only in request and answer bodies. Codes are stored only as sha256. Typed addresses are kept only as long as the limits need them: codes older than 24 hours are deleted at the next start, and after a verify the rider's codes for OTHER addresses older than one hour are deleted. Account erasure deletes both tables' rows of the rider.",
+    "apps": {
+      "rider": "Section 'Receipts' at the bottom of the Payments tab and of the Payment sheet, Business profile only (pictures 9a-9c; mounted in step D-2): 9d '+ Work e-mail / Add work e-mail to get receipts' (orange #B54708) -> 9e address field (e-mail keyboard) + Verify, 'We send a code to this e-mail.' -> 9f 6-digit code (number pad, one-time-code autofill), 'Resend m:ss' counting down to resendAt, then 'Resend'; 'Code sent to <address> · Change' -> 9g envelope, address, 'Verified', check mark. The verified row is one screen-reader button 'Work e-mail, Verified, <address>, Change'. Error reasons -> texts: invalid_email -> invalid; invalid_otp_code -> wrongCode; otp_expired and invalid_email_challenge -> expired; otp_too_many_attempts -> tooManyWrong; change_too_many -> tooManyCodes; otp_resend_too_soon -> waitIn (from Retry-After); delivery 'pending_provider' -> notSent; anything else -> failed.",
+      "admin": "Rider page: read-only row 'Work e-mail' (texts.admin.workEmail) with the address (masked unless allowed) and the badge Verified / Not verified (emailVerified.texts).",
+      "driver": "Not affected (no screen, field or call)."
+    },
+    "texts": {
+      "rider": {
+        "receiptsTitle": {
+          "en": "Receipts",
+          "fr": "Reçus",
+          "sv": "Kvitton"
+        },
+        "workEmailTitle": {
+          "en": "Work e-mail",
+          "fr": "E-mail professionnel",
+          "sv": "Jobbmejl"
+        },
+        "workEmailAddHint": {
+          "en": "Add work e-mail to get receipts",
+          "fr": "Ajoutez un e-mail professionnel pour recevoir les reçus",
+          "sv": "Lägg till jobbmejl för att få kvitton"
+        },
+        "workEmailFieldLabel": {
+          "en": "Work e-mail",
+          "fr": "E-mail professionnel",
+          "sv": "Jobbmejl"
+        },
+        "workEmailVerify": {
+          "en": "Verify",
+          "fr": "Vérifier",
+          "sv": "Verifiera"
+        },
+        "workEmailWeSend": {
+          "en": "We send a code to this e-mail.",
+          "fr": "Nous envoyons un code à cette adresse.",
+          "sv": "Vi skickar en kod till den här adressen."
+        },
+        "workEmailCodeLabel": {
+          "en": "Code from the e-mail",
+          "fr": "Code reçu par e-mail",
+          "sv": "Kod från mejlet"
+        },
+        "workEmailResendIn": {
+          "en": "Resend {time}",
+          "fr": "Renvoyer {time}",
+          "sv": "Skicka igen {time}"
+        },
+        "workEmailResend": {
+          "en": "Resend",
+          "fr": "Renvoyer",
+          "sv": "Skicka igen"
+        },
+        "workEmailCodeSentTo": {
+          "en": "Code sent to {email}",
+          "fr": "Code envoyé à {email}",
+          "sv": "Kod skickad till {email}"
+        },
+        "workEmailChange": {
+          "en": "Change",
+          "fr": "Modifier",
+          "sv": "Ändra"
+        },
+        "workEmailVerified": {
+          "en": "Verified",
+          "fr": "Vérifié",
+          "sv": "Verifierad"
+        },
+        "workEmailInvalid": {
+          "en": "Enter a valid e-mail.",
+          "fr": "Saisissez une adresse e-mail valide.",
+          "sv": "Skriv en giltig e-postadress."
+        },
+        "workEmailWrongCode": {
+          "en": "That code is not right.",
+          "fr": "Ce code n’est pas correct.",
+          "sv": "Koden stämmer inte."
+        },
+        "workEmailExpired": {
+          "en": "The code expired. Ask for a new one.",
+          "fr": "Le code a expiré. Demandez-en un nouveau.",
+          "sv": "Koden har gått ut. Be om en ny."
+        },
+        "workEmailTooManyWrong": {
+          "en": "Too many wrong codes. Try again later.",
+          "fr": "Trop de codes erronés. Réessayez plus tard.",
+          "sv": "För många fel koder. Försök igen senare."
+        },
+        "workEmailTooManyCodes": {
+          "en": "Too many codes asked. Try again later.",
+          "fr": "Trop de codes demandés. Réessayez plus tard.",
+          "sv": "För många koder. Försök igen senare."
+        },
+        "workEmailWaitIn": {
+          "en": "You can ask for a new code in {time}.",
+          "fr": "Vous pourrez demander un nouveau code dans {time}.",
+          "sv": "Du kan be om en ny kod om {time}."
+        },
+        "workEmailNotSent": {
+          "en": "We could not send the e-mail right now. Try again in a moment.",
+          "fr": "Nous n’avons pas pu envoyer l’e-mail. Réessayez dans un instant.",
+          "sv": "Vi kunde inte skicka mejlet just nu. Försök igen om en stund."
+        },
+        "workEmailFailed": {
+          "en": "Something went wrong. Try again.",
+          "fr": "Un problème est survenu. Réessayez.",
+          "sv": "Något gick fel. Försök igen."
+        }
+      },
+      "admin": {
+        "workEmail": {
+          "en": "Work e-mail",
+          "fr": "E-mail professionnel",
+          "sv": "Jobbmejl"
+        }
+      },
+      "mailSubject": {
+        "en": "Your Movera code",
+        "fr": "Votre code Movera",
+        "sv": "Din Movera-kod"
+      }
+    },
+    "rule0": "Order: contract -> server (migration 0195, the four routes, the hook function, erasure) -> admin (read-only row) -> driver (not affected) -> rider (Receipts section; mounted on the Payments tab / Payment sheet in D-2)."
+  },
+  "riderPaymentDefaults": {
+    "since": "0.18.229",
+    "note": "v0.18.229 (P2b payment screens D-1 foundations, Fable P2 ruling 2026-12-16, Rules plan/PAYMENT-3-BUILDERS-2026-12-16.md row P2b): the rider's default payment method PER RIDE PROFILE (personal | business; cardPayments.businessProfile), so a business ride can default to another method than a personal one. Server migration 0196 (rider_payment_defaults, one row per rider and profile). Additive; X-Api-Version stays 0.5. The old single default POST /payment-methods/default is unchanged and does not write these rows. Rider app and admin only; the driver app is not affected.",
+    "read": "GET /rider/payment-defaults (rider): 200 { personal: { method, paymentMethodId, updatedAt } | null, business: { method, paymentMethodId, updatedAt } | null }; null until the rider (or the app's fallback) sets one. paymentMethodId is the saved card (GET /rider/cards) for method card, else null. An older server answers 404: the app keeps today's single default with no error.",
+    "write": "PUT /rider/payment-defaults?zoneId= (rider; zoneId optional as GET /rider/config, else the server's default zone) { profile: personal | business, method, paymentMethodId? }: 200 the same answer as the read. paymentMethodId is required for method card and refused for every other method (400 invalid_request). The method must be one the zone offers the rider now, checked exactly as a booking (finish.paymentMethods.booking): 400 payment_method_off, payment_method_coming_soon or payment_method_not_available (also for wallet: the wallet is the wallet-first switch, never a default); Pay in car (cash) is always there. A card must be an ACTIVE saved card of THIS rider (not removed, not expired: valid through the end of its expiry month, UTC); anything else is 400 invalid_request reason card_not_found, the same answer for another rider's card and a card that never existed (never a leak). One profile's write never changes the other.",
+    "fallback": "The default is the rider's, for every zone. The apps check it before using it. When it cannot be used here now, the app falls back to Apple Pay (iOS) or Google Pay (Android) when the zone offers it, else Pay in car, for this screen. The fallback is written back with PUT ONLY when the stored default is a card that a saved-card list that was really read says is removed or expired. The app NEVER writes back for a method that is off or coming soon in the current zone (it may be on in another zone or country), when the zone's config could not be read (offer unknown), when the saved cards could not be read, for Apple Pay read on an Android phone or Google Pay read on an iPhone (that falls back for this phone only; the other phone keeps it), or for today's single default (no profile default yet). A failed write-back is no error. An older server (404) or a server that cannot be reached: today's single default, never an error; Pay in car always stays selectable.",
+    "admin": "GET /admin/riders/{riderId}/payment-defaults (riders.read; zone scope): 200 { riderId, personal: method | null, business: method | null } (methods only, no card id). Refusals: 404 not_found reason rider_not_found; 403 forbidden reason zone_out_of_scope. The admin rider page shows one read-only row under Work e-mail: 'Default payment: Personal <method> · Business <method>' (texts.admin, method names as the admin's payment-method labels); the row is hidden when the route is missing (older server), forbidden or fails.",
+    "erasure": "Account erasure deletes the rider's rows.",
+    "savedCards": "The rider app reads saved cards through its existing saved-cards store, backed by GET /rider/cards and DELETE /rider/cards/{paymentMethodId} (cardPayments) when the zone offers card; card off: no card rows and no error; server unreachable: no card rows, Pay in car still selectable. Adding a card comes in step D-3. Removing a card deletes only a card of the most recent successful GET /rider/cards that the rider removed, one per call; while no read has succeeded or the last read failed, the app deletes nothing and says it could not remove the card.",
+    "texts": {
+      "admin": {
+        "defaultPayment": {
+          "en": "Default payment",
+          "fr": "Paiement par défaut",
+          "sv": "Standardbetalning"
+        },
+        "personal": {
+          "en": "Personal",
+          "fr": "Personnel",
+          "sv": "Privat"
+        },
+        "business": {
+          "en": "Business",
+          "fr": "Professionnel",
+          "sv": "Företag"
+        },
+        "none": {
+          "en": "None",
+          "fr": "Aucun",
+          "sv": "Ingen"
+        }
+      }
+    },
+    "rule0": "Order: contract -> server (migration 0196, GET / PUT, admin read, erasure) -> admin (read-only row) -> driver (not affected) -> rider (per-profile default behind one interface, fallback + write-back, saved cards from the server; no visible change in this step)."
   }
 }

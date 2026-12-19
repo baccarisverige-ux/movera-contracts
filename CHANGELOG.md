@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.229 (P2b payment screens; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.4.4 note (below).
+
+v0.4.4: owner decision 6, after-cancel reason (§3): new rider command `POST /trips/{tripId}/cancel-reason {reasonCode, note?}` tells the reason of a cancel-first once the trip is `cancelled_by_rider` with the placeholder `something_else`. It is not a transition: no version bump, no fee change, no realtime event. A second `/cancel` stays `409 invalid_transition`.
+
 v0.18.228 (debt wallet; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.4.3 note (below).
 
 v0.4.3: owner decision 5, route-change pricing (§3): a route change is priced from the booking, with the booked route through its booked stops; only stops that were not booked pay the stop fee, and the rider's offer raises stay in the price.

@@ -1,11 +1,11 @@
-# Movera API v0.18.228 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.229 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.228
+  version: 0.18.229
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.228 in this folder; this file must agree with them.
+    v0.18.229 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.228
+  version: 0.18.229
   source: contract.json
 paths:
   /auth/otp/request:
@@ -26458,7 +26458,10 @@ paths:
         country redeems as 400 voucher_invalid, and GET /promotions/mine is empty. Owner D3 / D7 (2026-12-11): vouchers come
         AFTER launch and are a fixed wallet credit only. They stay in v0.18.213 as written because the server already has
         them, but they stay OFF (refused while CountryRules.promotions is off, as above); nothing new is built for vouchers.
-        POST /rider/vouchers/redeem is in v0.18.213 only (the wallet draft v0.18.214 must not repeat it).'
+        POST /rider/vouchers/redeem is in v0.18.213 only (the wallet draft v0.18.214 must not repeat it). Owner 2026-12-17
+        (P2b D-V): the voucher code sheet is built now; its row shows only where RiderAppConfig.vouchersEnabled is true (CountryRules.promotions
+        on in that country, vouchers.riderConfig); everything else about vouchers stays as written above. Until the admin''s
+        Promotions switch is live (admin draft #445) no country can turn it on, so the row stays hidden everywhere.'
       tags:
       - Admin · Promotions
       x-actor:
@@ -26521,7 +26524,10 @@ paths:
         and GET /promotions/mine is empty. Owner D3 / D7 (2026-12-11): vouchers come AFTER launch and are a fixed wallet credit
         only. They stay in v0.18.213 as written because the server already has them, but they stay OFF (refused while CountryRules.promotions
         is off, as above); nothing new is built for vouchers. POST /rider/vouchers/redeem is in v0.18.213 only (the wallet
-        draft v0.18.214 must not repeat it).'
+        draft v0.18.214 must not repeat it). Owner 2026-12-17 (P2b D-V): the voucher code sheet is built now; its row shows
+        only where RiderAppConfig.vouchersEnabled is true (CountryRules.promotions on in that country, vouchers.riderConfig);
+        everything else about vouchers stays as written above. Until the admin''s Promotions switch is live (admin draft #445)
+        no country can turn it on, so the row stays hidden everywhere.'
       tags:
       - Rider · Payments
       x-actor:
@@ -26577,7 +26583,10 @@ paths:
         and GET /promotions/mine is empty. Owner D3 / D7 (2026-12-11): vouchers come AFTER launch and are a fixed wallet credit
         only. They stay in v0.18.213 as written because the server already has them, but they stay OFF (refused while CountryRules.promotions
         is off, as above); nothing new is built for vouchers. POST /rider/vouchers/redeem is in v0.18.213 only (the wallet
-        draft v0.18.214 must not repeat it).'
+        draft v0.18.214 must not repeat it). Owner 2026-12-17 (P2b D-V): the voucher code sheet is built now; its row shows
+        only where RiderAppConfig.vouchersEnabled is true (CountryRules.promotions on in that country, vouchers.riderConfig);
+        everything else about vouchers stays as written above. Until the admin''s Promotions switch is live (admin draft #445)
+        no country can turn it on, so the row stays hidden everywhere.'
       tags:
       - Rider · Booking
       x-actor:
@@ -29828,6 +29837,368 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /rider/business-receipt-email:
+    get:
+      operationId: getRiderWorkEmail
+      summary: The rider's work e-mail for business receipts
+      description: 'v0.18.229 (contract.json#businessReceiptEmail): v0.18.229 (P2b payment screens D-5, owner 2026-12-15 pictures
+        9a-9g, Rules plan/PAYMENT-3-BUILDERS-2026-12-16.md row P2b): a Business rider''s WORK E-MAIL, the address the receipts
+        of his business rides go to. One per rider, proved with a 6-digit code sent to that address. Its own server tables
+        (migration 0195: rider_business_receipt_emails one row per rider { email, verified_at }, rider_business_receipt_email_challenges);
+        it is NOT the account e-mail (emailVerified) and changes nothing there. Additive; X-Api-Version stays 0.5. Rider app
+        and admin only; the driver app is not affected. GET /rider/business-receipt-email (rider): 200 { verified: { email,
+        verifiedAt } | null, pending: { challengeId, email, expiresAt, resendAt } | null }. verified = the address the receipts
+        go to now; pending = the newest code still open (not expired), so the app reopens on the code step after leaving the
+        screen. An older server answers 404: the apps hide the Receipts section (never an error).'
+      tags:
+      - Rider · Payments
+      x-actor:
+      - rider
+      x-read-only: true
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkEmailState'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /rider/business-receipt-email/start:
+    post:
+      operationId: startRiderWorkEmail
+      summary: Send a code to the work e-mail (also Resend and a new address)
+      description: 'v0.18.229 (contract.json#businessReceiptEmail): POST /rider/business-receipt-email/start (rider) { email
+        } (also Resend and a new address): 202 { challengeId, expiresAt, resendAt, delivery: ''sent'' | ''pending_provider''
+        }. The address is trimmed and lower-cased; a new code ends the rider''s open one. The e-mail (subject and text in
+        the rider''s language sv / fr / en, valid 10 minutes, the code itself never stored, only sha256(challengeId:code))
+        is sent after the limits; delivery is never ''sent'' unless the provider accepted it (emailVerified.delivery). Refusals:
+        400 invalid_request reason invalid_email (not an address or over 200 characters); 429 rate_limited reason otp_resend_too_soon
+        (Retry-After = the seconds left of the 60), otp_too_many_attempts (Retry-After = until the newest code that reached
+        5 wrong tries is an hour old) or change_too_many (Retry-After 3600). Nothing is stored or sent on a refusal. A code
+        has 6 digits and lasts 600 s (10 minutes). A new code for the same address only 60 s after the last one (otp_resend_too_soon).
+        At most 5 wrong tries; the wrong tries of the last hour carry over to a new code, so a rider at 5 gets no new code
+        until the newest code that reached 5 is an hour old (otp_too_many_attempts). Per hour, counted for the rider AND for
+        the address (sha256 of the lower-cased address) separately: at most 3 starts whose e-mail was sent (delivery ''sent'';
+        a ''pending_provider'' start does not use one of the 3, as emailVerified.delivery) and at most 10 starts of any kind
+        (429 change_too_many). The limits hold across server copies (per-rider and per-address database locks). The address
+        is at most 200 characters after trimming, lower-cased. Owner 2026-12-16 (option a): to change a VERIFIED work e-mail
+        the rider taps the verified row and the address field opens again (no Change button on the verified row, no new picture).
+        The old address stays verified, shown above the field, and the receipts keep going to it until the new one is verified;
+        going back without verifying changes nothing. ''Change'' under the code (picture 9f) goes back to the address as typed.
+        No DELETE route (the pictures show Change only). The address is never written to logs (apps and server); it travels
+        only in request and answer bodies. Codes are stored only as sha256. Typed addresses are kept only as long as the limits
+        need them: codes older than 24 hours are deleted at the next start, and after a verify the rider''s codes for OTHER
+        addresses older than one hour are deleted. Account erasure deletes both tables'' rows of the rider.'
+      tags:
+      - Rider · Payments
+      x-actor:
+      - rider
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkEmailStartCommand'
+      responses:
+        '202':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkEmailStart'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /rider/business-receipt-email/verify:
+    post:
+      operationId: verifyRiderWorkEmail
+      summary: Make the work e-mail the verified one with its code
+      description: 'v0.18.229 (contract.json#businessReceiptEmail): POST /rider/business-receipt-email/verify (rider) { challengeId,
+        code }: 200 { email, verifiedAt }; the address becomes the rider''s verified one, replacing the old one, and the code
+        is used up. Refusals: 400 invalid_request reason invalid_email_challenge (no such code, or another rider''s), invalid_otp_code
+        (wrong code: one wrong try more); 400 otp_expired (code older than 10 minutes); 429 rate_limited reason otp_too_many_attempts
+        (5 wrong tries: ask for a new code). The verified address is never changed by a refusal. Owner 2026-12-16 (option
+        a): to change a VERIFIED work e-mail the rider taps the verified row and the address field opens again (no Change
+        button on the verified row, no new picture). The old address stays verified, shown above the field, and the receipts
+        keep going to it until the new one is verified; going back without verifying changes nothing. ''Change'' under the
+        code (picture 9f) goes back to the address as typed. No DELETE route (the pictures show Change only).'
+      tags:
+      - Rider · Payments
+      x-actor:
+      - rider
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkEmailVerifyCommand'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerifiedWorkEmail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/riders/{riderId}/business-receipt-email:
+    get:
+      operationId: adminRiderWorkEmail
+      summary: A rider's work e-mail (read only)
+      description: 'v0.18.229 (contract.json#businessReceiptEmail): GET /admin/riders/{riderId}/business-receipt-email (riders.read;
+        zone scope): 200 { riderId, status: ''none'' | ''verified'', email: string | null, verifiedAt: timestamp | null, sensitiveMasked?:
+        true }. Read only. The address is masked like the rider''s own e-mail (sensitiveMasked true) unless the admin may
+        see sensitive rider data. Refusals: 404 not_found reason rider_not_found; 403 forbidden reason zone_out_of_scope.
+        The admin rider page shows one row ''Work e-mail'' with the address and Verified / Not verified; the row is hidden
+        when the route is missing (older server), forbidden or fails.'
+      tags:
+      - Admin · Riders
+      x-actor:
+      - admin
+      x-permission: riders.read
+      x-read-only: true
+      parameters:
+      - $ref: '#/components/parameters/RiderId'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminWorkEmail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /rider/payment-defaults:
+    get:
+      operationId: getRiderPaymentDefaults
+      summary: The rider's default payment method per profile
+      description: 'v0.18.229 (contract.json#riderPaymentDefaults): v0.18.229 (P2b payment screens D-1 foundations, Fable
+        P2 ruling 2026-12-16, Rules plan/PAYMENT-3-BUILDERS-2026-12-16.md row P2b): the rider''s default payment method PER
+        RIDE PROFILE (personal | business; cardPayments.businessProfile), so a business ride can default to another method
+        than a personal one. Server migration 0196 (rider_payment_defaults, one row per rider and profile). Additive; X-Api-Version
+        stays 0.5. The old single default POST /payment-methods/default is unchanged and does not write these rows. Rider
+        app and admin only; the driver app is not affected. GET /rider/payment-defaults (rider): 200 { personal: { method,
+        paymentMethodId, updatedAt } | null, business: { method, paymentMethodId, updatedAt } | null }; null until the rider
+        (or the app''s fallback) sets one. paymentMethodId is the saved card (GET /rider/cards) for method card, else null.
+        An older server answers 404: the app keeps today''s single default with no error. The default is the rider''s, for
+        every zone. The apps check it before using it. When it cannot be used here now, the app falls back to Apple Pay (iOS)
+        or Google Pay (Android) when the zone offers it, else Pay in car, for this screen. The fallback is written back with
+        PUT ONLY when the stored default is a card that a saved-card list that was really read says is removed or expired.
+        The app NEVER writes back for a method that is off or coming soon in the current zone (it may be on in another zone
+        or country), when the zone''s config could not be read (offer unknown), when the saved cards could not be read, for
+        Apple Pay read on an Android phone or Google Pay read on an iPhone (that falls back for this phone only; the other
+        phone keeps it), or for today''s single default (no profile default yet). A failed write-back is no error. An older
+        server (404) or a server that cannot be reached: today''s single default, never an error; Pay in car always stays
+        selectable.'
+      tags:
+      - Rider · Payments
+      x-actor:
+      - rider
+      x-read-only: true
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiderPaymentDefaults'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    put:
+      operationId: putRiderPaymentDefault
+      summary: Set one profile's default payment method
+      description: 'v0.18.229 (contract.json#riderPaymentDefaults): PUT /rider/payment-defaults?zoneId= (rider; zoneId optional
+        as GET /rider/config, else the server''s default zone) { profile: personal | business, method, paymentMethodId? }:
+        200 the same answer as the read. paymentMethodId is required for method card and refused for every other method (400
+        invalid_request). The method must be one the zone offers the rider now, checked exactly as a booking (finish.paymentMethods.booking):
+        400 payment_method_off, payment_method_coming_soon or payment_method_not_available (also for wallet: the wallet is
+        the wallet-first switch, never a default); Pay in car (cash) is always there. A card must be an ACTIVE saved card
+        of THIS rider (not removed, not expired: valid through the end of its expiry month, UTC); anything else is 400 invalid_request
+        reason card_not_found, the same answer for another rider''s card and a card that never existed (never a leak). One
+        profile''s write never changes the other. The default is the rider''s, for every zone. The apps check it before using
+        it. When it cannot be used here now, the app falls back to Apple Pay (iOS) or Google Pay (Android) when the zone offers
+        it, else Pay in car, for this screen. The fallback is written back with PUT ONLY when the stored default is a card
+        that a saved-card list that was really read says is removed or expired. The app NEVER writes back for a method that
+        is off or coming soon in the current zone (it may be on in another zone or country), when the zone''s config could
+        not be read (offer unknown), when the saved cards could not be read, for Apple Pay read on an Android phone or Google
+        Pay read on an iPhone (that falls back for this phone only; the other phone keeps it), or for today''s single default
+        (no profile default yet). A failed write-back is no error. An older server (404) or a server that cannot be reached:
+        today''s single default, never an error; Pay in car always stays selectable.'
+      tags:
+      - Rider · Payments
+      x-actor:
+      - rider
+      parameters:
+      - name: zoneId
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Id'
+        description: The zone whose offer is checked (as GET /rider/config); else the server's default zone.
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentDefaultCommand'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RiderPaymentDefaults'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/riders/{riderId}/payment-defaults:
+    get:
+      operationId: adminRiderPaymentDefaults
+      summary: A rider's default payment methods (read only)
+      description: 'v0.18.229 (contract.json#riderPaymentDefaults): GET /admin/riders/{riderId}/payment-defaults (riders.read;
+        zone scope): 200 { riderId, personal: method | null, business: method | null } (methods only, no card id). Refusals:
+        404 not_found reason rider_not_found; 403 forbidden reason zone_out_of_scope. The admin rider page shows one read-only
+        row under Work e-mail: ''Default payment: Personal <method> · Business <method>'' (texts.admin, method names as the
+        admin''s payment-method labels); the row is hidden when the route is missing (older server), forbidden or fails.'
+      tags:
+      - Admin · Riders
+      x-actor:
+      - admin
+      x-permission: riders.read
+      x-read-only: true
+      parameters:
+      - $ref: '#/components/parameters/RiderId'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRiderPaymentDefaults'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
@@ -38829,6 +39200,19 @@ components:
             of that zone (reason + audit); missing = configDefaults.cardDebtRetry. The server validates it: triesPerDay integer
             1-3, maxTries integer 1-8, else 400 invalid_card_debt_retry. A debt follows the settings of the zone of its ride.
             DriverAppConfig has no such field.'
+        vouchersEnabled:
+          type: boolean
+          description: 'v0.18.229 (contract.json#promotions.vouchers.riderConfig): v0.18.229 (P2b D-V, owner 2026-12-17):
+            RiderAppConfig.vouchersEnabled (boolean, optional; absent = false). GET /rider/config writes it for every zone
+            from the zone country''s CountryRules.promotions.enabled, judged by the same function as POST /rider/vouchers/redeem
+            (server promotionsEnabled): true exactly when a valid code of that country can be redeemed. The rider app shows
+            the "Add voucher code" row only where it is true (Wallet & Payments: the rider''s zone; the ride''s Payment sheet:
+            the trip zone); absent (an older server), false or a config it cannot read = no row. When a rider sees a change:
+            a country_rules publish does not wake the rider config stream (it sends rider_app_config versions), so the app
+            sees the new value at its next GET /rider/config (app start, zone change or config refresh). One more database
+            read per GET /rider/config (the country''s rules document) only without the live-document cache; with the production
+            cache none (it shares the read of the country''s emergency numbers); a publish clears that cache at once. Driver
+            config: no field (vouchers are a rider wallet credit).'
     DriverAppConfig:
       type: object
       description: Per-zone driver document built by Admin exporters. Unknown keys are ignored; missing keys fall back to
@@ -62659,4 +63043,249 @@ components:
           minLength: 3
           maxLength: 500
           description: Why (audited).
+      additionalProperties: false
+    VerifiedWorkEmail:
+      type: object
+      description: 'v0.18.229 (contract.json#businessReceiptEmail): the address the business receipts go to now.'
+      required:
+      - email
+      - verifiedAt
+      properties:
+        email:
+          type: string
+          maxLength: 200
+          description: Trimmed and lower-cased by the server; at most 200 characters.
+        verifiedAt:
+          $ref: '#/components/schemas/Timestamp'
+      additionalProperties: false
+    PendingWorkEmail:
+      type: object
+      description: 'v0.18.229 (contract.json#businessReceiptEmail): the newest code still open.'
+      required:
+      - challengeId
+      - email
+      - expiresAt
+      - resendAt
+      properties:
+        challengeId:
+          $ref: '#/components/schemas/Id'
+        email:
+          type: string
+          maxLength: 200
+          description: Trimmed and lower-cased by the server; at most 200 characters.
+        expiresAt:
+          $ref: '#/components/schemas/Timestamp'
+        resendAt:
+          allOf:
+          - $ref: '#/components/schemas/Timestamp'
+          description: From this moment Resend works (60 s after the code was asked).
+      additionalProperties: false
+    WorkEmailState:
+      type: object
+      description: 'v0.18.229 (contract.json#businessReceiptEmail): GET /rider/business-receipt-email (rider): 200 { verified:
+        { email, verifiedAt } | null, pending: { challengeId, email, expiresAt, resendAt } | null }. verified = the address
+        the receipts go to now; pending = the newest code still open (not expired), so the app reopens on the code step after
+        leaving the screen. An older server answers 404: the apps hide the Receipts section (never an error).'
+      required:
+      - verified
+      - pending
+      properties:
+        verified:
+          oneOf:
+          - $ref: '#/components/schemas/VerifiedWorkEmail'
+          - type: 'null'
+        pending:
+          oneOf:
+          - $ref: '#/components/schemas/PendingWorkEmail'
+          - type: 'null'
+      additionalProperties: false
+    WorkEmailStartCommand:
+      type: object
+      description: 'v0.18.229 (contract.json#businessReceiptEmail): also Resend and a new address.'
+      required:
+      - email
+      properties:
+        email:
+          type: string
+          maxLength: 250
+          description: The typed address (trimmed and lower-cased by the server).
+      additionalProperties: false
+    WorkEmailStart:
+      type: object
+      description: 'v0.18.229 (contract.json#businessReceiptEmail): POST /rider/business-receipt-email/start (rider) { email
+        } (also Resend and a new address): 202 { challengeId, expiresAt, resendAt, delivery: ''sent'' | ''pending_provider''
+        }. The address is trimmed and lower-cased; a new code ends the rider''s open one. The e-mail (subject and text in
+        the rider''s language sv / fr / en, valid 10 minutes, the code itself never stored, only sha256(challengeId:code))
+        is sent after the limits; delivery is never ''sent'' unless the provider accepted it (emailVerified.delivery). Refusals:
+        400 invalid_request reason invalid_email (not an address or over 200 characters); 429 rate_limited reason otp_resend_too_soon
+        (Retry-After = the seconds left of the 60), otp_too_many_attempts (Retry-After = until the newest code that reached
+        5 wrong tries is an hour old) or change_too_many (Retry-After 3600). Nothing is stored or sent on a refusal.'
+      required:
+      - challengeId
+      - expiresAt
+      - resendAt
+      - delivery
+      properties:
+        challengeId:
+          $ref: '#/components/schemas/Id'
+        expiresAt:
+          allOf:
+          - $ref: '#/components/schemas/Timestamp'
+          description: 600 s after the start.
+        resendAt:
+          allOf:
+          - $ref: '#/components/schemas/Timestamp'
+          description: 60 s after the start.
+        delivery:
+          type: string
+          enum:
+          - sent
+          - pending_provider
+          description: Never 'sent' unless the e-mail provider accepted it (contract.json#emailVerified.delivery).
+      additionalProperties: false
+    WorkEmailVerifyCommand:
+      type: object
+      description: 'v0.18.229 (contract.json#businessReceiptEmail): POST /rider/business-receipt-email/verify (rider) { challengeId,
+        code }: 200 { email, verifiedAt }; the address becomes the rider''s verified one, replacing the old one, and the code
+        is used up. Refusals: 400 invalid_request reason invalid_email_challenge (no such code, or another rider''s), invalid_otp_code
+        (wrong code: one wrong try more); 400 otp_expired (code older than 10 minutes); 429 rate_limited reason otp_too_many_attempts
+        (5 wrong tries: ask for a new code). The verified address is never changed by a refusal.'
+      required:
+      - challengeId
+      - code
+      properties:
+        challengeId:
+          $ref: '#/components/schemas/Id'
+        code:
+          type: string
+          maxLength: 12
+          description: The 6 digits from the e-mail; anything else is a wrong try.
+      additionalProperties: false
+    AdminWorkEmail:
+      type: object
+      description: 'v0.18.229 (contract.json#businessReceiptEmail): GET /admin/riders/{riderId}/business-receipt-email (riders.read;
+        zone scope): 200 { riderId, status: ''none'' | ''verified'', email: string | null, verifiedAt: timestamp | null, sensitiveMasked?:
+        true }. Read only. The address is masked like the rider''s own e-mail (sensitiveMasked true) unless the admin may
+        see sensitive rider data. Refusals: 404 not_found reason rider_not_found; 403 forbidden reason zone_out_of_scope.
+        The admin rider page shows one row ''Work e-mail'' with the address and Verified / Not verified; the row is hidden
+        when the route is missing (older server), forbidden or fails.'
+      required:
+      - riderId
+      - status
+      - email
+      - verifiedAt
+      properties:
+        riderId:
+          $ref: '#/components/schemas/Id'
+        status:
+          type: string
+          enum:
+          - none
+          - verified
+        email:
+          oneOf:
+          - type: string
+            description: Masked like the rider's own e-mail unless the admin may see sensitive rider data.
+          - type: 'null'
+        verifiedAt:
+          oneOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+        sensitiveMasked:
+          type: boolean
+          enum:
+          - true
+          description: Present (true) when email is masked.
+      additionalProperties: false
+    PaymentDefault:
+      type: object
+      description: 'v0.18.229 (contract.json#riderPaymentDefaults): one profile''s default.'
+      required:
+      - method
+      - paymentMethodId
+      - updatedAt
+      properties:
+        method:
+          type: string
+          description: A contract payment method (cash, card, apple_pay, google_pay).
+        paymentMethodId:
+          oneOf:
+          - type: string
+            description: The saved card (GET /rider/cards) for method card.
+          - type: 'null'
+        updatedAt:
+          $ref: '#/components/schemas/Timestamp'
+      additionalProperties: false
+    RiderPaymentDefaults:
+      type: object
+      description: 'v0.18.229 (contract.json#riderPaymentDefaults): GET /rider/payment-defaults (rider): 200 { personal: {
+        method, paymentMethodId, updatedAt } | null, business: { method, paymentMethodId, updatedAt } | null }; null until
+        the rider (or the app''s fallback) sets one. paymentMethodId is the saved card (GET /rider/cards) for method card,
+        else null. An older server answers 404: the app keeps today''s single default with no error.'
+      required:
+      - personal
+      - business
+      properties:
+        personal:
+          oneOf:
+          - $ref: '#/components/schemas/PaymentDefault'
+          - type: 'null'
+        business:
+          oneOf:
+          - $ref: '#/components/schemas/PaymentDefault'
+          - type: 'null'
+      additionalProperties: false
+    PaymentDefaultCommand:
+      type: object
+      description: 'v0.18.229 (contract.json#riderPaymentDefaults): PUT /rider/payment-defaults?zoneId= (rider; zoneId optional
+        as GET /rider/config, else the server''s default zone) { profile: personal | business, method, paymentMethodId? }:
+        200 the same answer as the read. paymentMethodId is required for method card and refused for every other method (400
+        invalid_request). The method must be one the zone offers the rider now, checked exactly as a booking (finish.paymentMethods.booking):
+        400 payment_method_off, payment_method_coming_soon or payment_method_not_available (also for wallet: the wallet is
+        the wallet-first switch, never a default); Pay in car (cash) is always there. A card must be an ACTIVE saved card
+        of THIS rider (not removed, not expired: valid through the end of its expiry month, UTC); anything else is 400 invalid_request
+        reason card_not_found, the same answer for another rider''s card and a card that never existed (never a leak). One
+        profile''s write never changes the other.'
+      required:
+      - profile
+      - method
+      properties:
+        profile:
+          type: string
+          enum:
+          - personal
+          - business
+        method:
+          type: string
+          minLength: 1
+          maxLength: 40
+          description: A method the zone offers the rider now.
+        paymentMethodId:
+          type: string
+          minLength: 1
+          maxLength: 255
+          description: Required for method card (an active saved card of this rider); refused for every other method.
+      additionalProperties: false
+    AdminRiderPaymentDefaults:
+      type: object
+      description: 'v0.18.229 (contract.json#riderPaymentDefaults): GET /admin/riders/{riderId}/payment-defaults (riders.read;
+        zone scope): 200 { riderId, personal: method | null, business: method | null } (methods only, no card id). Refusals:
+        404 not_found reason rider_not_found; 403 forbidden reason zone_out_of_scope. The admin rider page shows one read-only
+        row under Work e-mail: ''Default payment: Personal <method> · Business <method>'' (texts.admin, method names as the
+        admin''s payment-method labels); the row is hidden when the route is missing (older server), forbidden or fails.'
+      required:
+      - riderId
+      - personal
+      - business
+      properties:
+        riderId:
+          $ref: '#/components/schemas/Id'
+        personal:
+          oneOf:
+          - type: string
+          - type: 'null'
+        business:
+          oneOf:
+          - type: string
+          - type: 'null'
       additionalProperties: false
