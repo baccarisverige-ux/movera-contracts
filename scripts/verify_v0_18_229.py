@@ -253,3 +253,25 @@ assert '**Step A BUSINESS-ALL-METHODS**' in _n227 and '**Step B BOOK-MAX-6-DAYS*
 _k050 = '\nv0.5.0 (additive, the first version of the `movera-contracts` repository'
 assert _k050 in open('CHANGELOG.md', encoding='utf-8').read() and _k050 not in md
 print('v0.18.229 P2 step K (Klarna, Revolut Pay, Link behind switches, all not ready): ok')
+
+# WALLET AGREEMENT OFF (owner 2026-12-18 "No need for this agreement" / "just TURN IT OFF"; Fable 10.H-2 corrected).
+# Fails before this commit (no required key), passes after. Nothing of v0.18.226 is removed.
+_wa = c['cardPayments']['walletAgreement']
+assert _wa['required'] is False, 'walletAgreement.required defaults to false'
+assert list(_wa).index('required') == list(_wa).index('rule') + 1 and list(_wa).index('requiredNote') == list(_wa).index('required') + 1
+for _w in ('TURNED OFF', 'only when required is true', 'never refused', 'no agreement sheet', 'Terms', 'Nothing is removed', 'no migration', 'required true brings the rule back'):
+    assert _w in _wa['requiredNote'], 'requiredNote: ' + _w
+for _k in ('since', 'version', 'texts', 'sheet', 'served', 'rule', 'offSession', 'errorTexts', 'server'):
+    assert _k in _wa, 'walletAgreement.' + _k + ' stays'
+assert _wa['since'] == '0.18.226' and 'wallet_agreement_required' in _wa['rule'] and 'wallet_agreement_outdated' in _wa['rule']
+_sw = yaml.safe_load(open('openapi.yaml'))
+assert set(_sw['paths']['/rider/wallet-agreement']) == {'get'}, 'route stays'
+assert 'walletAgreement.requiredNote' in _sw['paths']['/rider/wallet-agreement']['get']['description']
+assert 'never refused when missing' in _sw['components']['schemas']['WalletAgreementAccept']['description']
+for _n in ('CreateTripRequest', 'UpdateTripRequest'):
+    assert 'never refused when missing' in _sw['components']['schemas'][_n]['properties']['walletAgreement']['description'], _n
+    assert 'walletAgreement' not in _sw['components']['schemas'][_n].get('required', []), _n
+md = open('CONTRACT.md', encoding='utf-8').read()
+assert '**WALLET AGREEMENT OFF**' in md.split('\nv0.18.229 (P2 step K', 1)[1].split('\n', 1)[0]
+assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
+print('v0.18.229 wallet agreement off (required false, nothing removed): ok')

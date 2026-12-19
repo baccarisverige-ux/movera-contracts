@@ -28835,7 +28835,16 @@ paths:
         rider has an agreement row for THIS wallet type and the CURRENT version (the server remembers it, so a new phone does
         not ask again). The app reads GET /rider/wallet-agreement when the wallet payment step opens; accepted true = no sheet;
         it never keeps the answer across app starts. A stale version is refused 409 wallet_agreement_outdated; the app then
-        reads again and asks again.'
+        reads again and asks again. v0.18.229 (contract.json#cardPayments.walletAgreement.requiredNote): v0.18.229 (owner
+        2026-12-18 "No need for this agreement." and 16:45Z "do NOT remove anything from the server; just TURN IT OFF"; Fable
+        10.H-2 corrected; Rules HANDOVER-2026-12-17-PAYMENTS.md 10.H / 10.H-2): required false = the wallet agreement is TURNED
+        OFF. The server checks the agreement only when required is true: with false (the default from v0.18.229) a wallet
+        booking or switch without walletAgreement is never refused (wallet_agreement_required / wallet_agreement_outdated
+        are not sent), and offSession charges do not wait for an agreement row. The rider app shows no agreement sheet; the
+        payment consent is in the Terms. If an app still sends walletAgreement it is accepted and may be stored as before.
+        Nothing is removed (Rule 21): the rule above, the texts, sheet, errorTexts, GET /rider/wallet-agreement, the table
+        wallet_agreements and its rows stay; no migration. A later required true brings the rule back as written. Admin and
+        driver: no change (contract copy only).'
       tags:
       - Rider · Payments
       x-actor:
@@ -43539,7 +43548,8 @@ components:
             first accepted_at kept, last_accepted_at moved at every later wallet ride. A new version is asked at the rider''s
             next wallet ride only. No app-version exception: a wallet ride (apple_pay / google_pay) without an accepted current
             agreement is refused for every app version, so an older app can never book or switch to a wallet ride, even after
-            a zone switches card on.'
+            a zone switches card on. v0.18.229 (contract.json#cardPayments.walletAgreement.requiredNote): optional while required
+            is false; never refused when missing.'
       not:
         anyOf:
         - required:
@@ -43623,7 +43633,8 @@ components:
             first accepted_at kept, last_accepted_at moved at every later wallet ride. A new version is asked at the rider''s
             next wallet ride only. No app-version exception: a wallet ride (apple_pay / google_pay) without an accepted current
             agreement is refused for every app version, so an older app can never book or switch to a wallet ride, even after
-            a zone switches card on.'
+            a zone switches card on. v0.18.229 (contract.json#cardPayments.walletAgreement.requiredNote): optional while required
+            is false; never refused when missing.'
     RouteQuoteRequest:
       type: object
       required:
@@ -61655,7 +61666,8 @@ components:
         row per rider + wallet type + version: first accepted_at kept, last_accepted_at moved at every later wallet ride.
         A new version is asked at the rider''s next wallet ride only. No app-version exception: a wallet ride (apple_pay /
         google_pay) without an accepted current agreement is refused for every app version, so an older app can never book
-        or switch to a wallet ride, even after a zone switches card on.'
+        or switch to a wallet ride, even after a zone switches card on. v0.18.229 (contract.json#cardPayments.walletAgreement.requiredNote):
+        optional while required is false; never refused when missing.'
       required:
       - version
       - accepted
