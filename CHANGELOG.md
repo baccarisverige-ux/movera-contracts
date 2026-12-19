@@ -2,6 +2,14 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.229 (P2 step K; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.5.0 note (below).
+
+v0.5.0 (additive, the first version of the `movera-contracts` repository; X-Api-Version `0.5`): **pickup pay** as the owner decided it (§3.2): the rider's fixed pickup fee per category for live rides and reservations (`pickup_fee` fare line, `RiderAppConfig.pickupFee`) and the driver's Movera-paid tiered km ranges with a maximum per ride (`DriverAppConfig.pickupPay.byCategory`, `Offer.pickupPay`, `TripProjection.pickupPay`), with `fixtures/pickup_pay.json`; **offers while driving** (§3.3): the driver app's stopped / driving judgement travels as `GeoFix.moving` (+ `speedMps`) and the Radar limits per state come in `DriverAppConfig.offers.radarApp` / `exclusiveWhileDriving`; **surge schedule** (§3.4): an admin surge curve over time (`SurgeSchedule`, `PUT /admin/zones/{zoneId}/surge`, `Quote.surge`), with `fixtures/surge.json`; **sign-in, tokens and push devices** (§8): `POST /auth/otp/request|verify`, `/auth/provider`, `/auth/refresh`, `/auth/sign-out`, `/push/devices`, test numbers with a fixed code outside production, the error code `otp_expired` and an optional `Error.reason`; and the meaning of the config document `version` (§6). Fare line codes now live in `contract.json#fareLines`: the rider's pickup line is `pickup_fee` (a v0.4 `pickup_pay` line in a rider fare is read as `pickup_fee` for one release); `pickup_pay` and `driver_bonus` are driver-only lines. The v0.4 `pickupPay` keys (`perKm`, `perMin`, `freeKm`, `freeMin`, top-level `ranges`) stay in the driver document for one release, filled from the headline category.
+
+v0.18.229 (P2b payment screens; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.4.4 note (below).
+
+v0.4.4: owner decision 6, after-cancel reason (§3): new rider command `POST /trips/{tripId}/cancel-reason {reasonCode, note?}` tells the reason of a cancel-first once the trip is `cancelled_by_rider` with the placeholder `something_else`. It is not a transition: no version bump, no fee change, no realtime event. A second `/cancel` stays `409 invalid_transition`.
+
 v0.18.228 (debt wallet; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.4.3 note (below).
 
 v0.4.3: owner decision 5, route-change pricing (§3): a route change is priced from the booking, with the booked route through its booked stops; only stops that were not booked pay the stop fee, and the rider's offer raises stay in the price.
