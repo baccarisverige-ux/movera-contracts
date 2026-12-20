@@ -47,7 +47,7 @@ assert 'no interest' in D['noInterest'].lower() and 'no fee' in D['noInterest'].
 assert 'no try of any kind' in D['disputed'] and 'finance.edit' in D['disputed']
 assert 'lowers the debt first' in D['refund'] and 'disputed' in D['refund']
 ST = D['statuses']
-assert ST == ['open', 'next_payment', 'disputed', 'paid', 'waived']
+assert ST[:5] == ['open', 'next_payment', 'disputed', 'paid', 'waived']  # v0.18.230 adds written_off (additive)
 HARD = set(D['hardStopDeclineCodes']); ADV = set(D['hardStopAdviceCodes'])
 OFF = set(D['offSessionStopDeclineCodes'])
 assert {'lost_card', 'stolen_card', 'fraudulent', 'pickup_card', 'restricted_card', 'invalid_account', 'invalid_expiry_month', 'invalid_expiry_year', 'pin_try_exceeded'} <= HARD
