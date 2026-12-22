@@ -100,4 +100,8 @@ assert len(_rr['open']) == 25 and _rr['open'][:13] == B['riderModeration.limited
 for _r in _rr['open']:
     _m, _u = _r.split(' ')
     assert _y['paths'][_u][_m.lower()]['x-limited-session'] == 'running-ride', _r
+# wallet_no_higher_price.
+assert set(P['errorTexts']['wallet_no_higher_price']) == {'en', 'sv', 'fr'} and all('{wallet}' in t for t in P['errorTexts']['wallet_no_higher_price'].values())
+for _u, _m in (('/trips/{tripId}/raise-price', 'post'), ('/trips/{tripId}', 'patch')):
+    assert 'wallet_no_higher_price' in _y['paths'][_u][_m]['responses']['402']['description'] and P['errors']['wallet_no_higher_price'] in _y['paths'][_u][_m]['description']
 print('v0.18.245 next texts: ok')

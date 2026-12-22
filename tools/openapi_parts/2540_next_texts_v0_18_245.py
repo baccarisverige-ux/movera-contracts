@@ -41,3 +41,7 @@ for _r245 in C["riderModeration"]["limitedSession"]["runningRide"]["open"][13:]:
     _m245, _u245 = _r245.split(" ")
     PATHS[_u245][_m245.lower()]["x-limited-session"] = "running-ride"
     PATHS[_u245][_m245.lower()]["description"] = (PATHS[_u245][_m245.lower()].get("description", "") + " " + _V245 + "stays open for a blocked rider's own going ride (contract.json#riderModeration.limitedSession.runningRide).").strip()
+# An Apple Pay or Google Pay ride that cannot take a higher price (contract.json#cardPayments.errors.wallet_no_higher_price).
+for _o245 in (_rp245, PATHS["/trips/{tripId}"]["patch"]):
+    _o245["description"] += " " + _CP["errors"]["wallet_no_higher_price"]
+    _o245["responses"]["402"]["description"] += " " + _V245 + "also reason wallet_no_higher_price."

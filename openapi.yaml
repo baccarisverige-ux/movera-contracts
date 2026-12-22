@@ -1105,7 +1105,8 @@ paths:
         '402':
           description: 'v0.18.223 (contract.json#cardPayments): route change on a card ride: payment_declined | payment_action_required
             (code conflict; decide by reason); the change is not made. Also a payment method switch to card / apple_pay /
-            google_pay whose hold is refused (cardPayments.switchMethod); the ride keeps its old method.'
+            google_pay whose hold is refused (cardPayments.switchMethod); the ride keeps its old method. v0.18.245: also reason
+            wallet_no_higher_price.'
           headers:
             X-Request-Id:
               description: Echo of the request id (server-generated if absent).
@@ -1210,7 +1211,10 @@ paths:
         request or Stripe not answering removes it. A reservation older than 2 minutes (a server that stopped) no longer counts.
         Counting never uses the booking''s own transaction, so a booking that rolls back keeps its counted refusal. A refused
         adoption of a hold already on the rider''s OWN trip (the same booking sent twice) is answered 402 payment_declined
-        but not counted.'
+        but not counted. v0.18.245: HTTP 402, code conflict: an Apple Pay or Google Pay ride without a saved agreement (walletAgreement)
+        cannot take a price above what is held. On POST /trips/{tripId}/raise-price (only from an app that sends X-Contract-Version
+        0.18.245 or later) and on PATCH /trips/{tripId} with routeQuoteId. No bank is asked, nothing is counted as a refused
+        card, and the price and the route stay.'
   /trips/{tripId}/route-quote:
     post:
       operationId: quoteRouteChange
@@ -11951,7 +11955,11 @@ paths:
         sends the id back): the server finds its own waiting hold for this ride and this new price. Another amount = a new
         hold, the waiting one is cancelled. Stripe cannot be asked: 503 unavailable, reason payments_unavailable, no raise.
         The hold is asked only from an app that sends X-Contract-Version 0.18.245 or later; an older app''s raise is saved
-        without a hold, as before.'
+        without a hold, as before. An Apple Pay or Google Pay ride without a saved agreement whose new price is above what
+        is held: 402 conflict, reason wallet_no_higher_price, no raise. v0.18.245: HTTP 402, code conflict: an Apple Pay or
+        Google Pay ride without a saved agreement (walletAgreement) cannot take a price above what is held. On POST /trips/{tripId}/raise-price
+        (only from an app that sends X-Contract-Version 0.18.245 or later) and on PATCH /trips/{tripId} with routeQuoteId.
+        No bank is asked, nothing is counted as a refused card, and the price and the route stay.'
       tags:
       - Rider · Booking
       x-actor:
@@ -11996,7 +12004,7 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '402':
           description: 'v0.18.245: a raised offer on a card ride: payment_declined | payment_action_required (code conflict;
-            decide by reason); there is no raise.'
+            decide by reason); there is no raise. v0.18.245: also reason wallet_no_higher_price.'
           headers:
             X-Request-Id:
               description: Echo of the request id (server-generated if absent).
@@ -40182,7 +40190,8 @@ components:
                 waiting hold for this ride and this new price. Another amount = a new hold, the waiting one is cancelled.
                 Stripe cannot be asked: 503 unavailable, reason payments_unavailable, no raise. The hold is asked only from
                 an app that sends X-Contract-Version 0.18.245 or later; an older app''s raise is saved without a hold, as
-                before.'
+                before. An Apple Pay or Google Pay ride without a saved agreement whose new price is above what is held: 402
+                conflict, reason wallet_no_higher_price, no raise.'
         dontMatchAgain:
           allOf:
           - $ref: '#/components/schemas/DontMatchAgainSettings'
@@ -43745,7 +43754,8 @@ components:
             and collect (CONTRACT.md §26).'
       description: 'v0.18.223 Fable 2 (contract.json#cardPayments): Fable 2 payment review (2026-12-14): errorTexts give every
         payment error reason in en / sv / fr; the apps show the text of the reason in the rider''s / driver''s language (never
-        the server''s English message). The server''s own message is the en text.'
+        the server''s English message). The server''s own message is the en text. v0.18.245: {wallet} in wallet_no_higher_price
+        is the name in walletAgreement.walletNames (Apple Pay or Google Pay).'
     ConflictError:
       allOf:
       - $ref: '#/components/schemas/Error'
