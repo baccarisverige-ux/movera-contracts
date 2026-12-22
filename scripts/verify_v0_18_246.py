@@ -33,4 +33,5 @@ assert 'turns grey and KEEPS the last known place' in c['liveLocation']['send'] 
 assert api.count('details ["max=<n>"]') >= 2 and all('details ["max=<n>"]' in x for x in (c['phoneDataToServer']['riderPlaces']['tooMany'], c['phoneDataToServer']['driverEmergencyContacts']['tooMany']))
 assert 'refuses a value that is not off (400 invalid_document)' in _ap['notBuilt'] and 'one notice per ride AND kind' in _ap['web']
 assert 'support.reply may take the alert (take only)' in c['alertDesk']['permissions']['ticketOpen'] and 'support.reply may take the alert (take only)' in api and c['alertDesk']['permissions']['act']['riders'] == 'riders.block'
+assert 'stays open until the look on a real iPhone' in c['cardPayments']['walletSheet']['amount']
 print('v0.18.246 chat push: ok')
