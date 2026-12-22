@@ -16625,7 +16625,8 @@
         "sv": "Lämna {name}? Pengarna från dina kortresor här stannar hos åkeriet. Om en utbetalning fortfarande är öppen pausas dina utbetalningar tills Movera har kontrollerat den. För att gå med i ett annat åkeri behöver du en ny kod.",
         "fr": "Quitter {name} ? L'argent de vos courses par carte ici reste à la flotte. Si un versement est encore en cours, vos versements sont suspendus jusqu'à ce que Movera l'ait vérifié. Pour rejoindre une autre flotte, il vous faut un nouveau code."
       }
-    }
+    },
+    "cardBox": "v0.18.246 (Fable 1): CardPaymentState.state also: no_hold = a card, Apple Pay or Google Pay ride on which nothing is held yet and nothing was charged; never_charged = such a ride that has ended and will not be charged any more. With them the admin's card box is there on every card ride, also one that was never held. hold = all holds of the ride together, not only the main one. An admin page that does not know a state leaves it out."
   },
   "driverPayoutDetails": {
     "since": "0.18.225",

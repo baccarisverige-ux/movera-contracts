@@ -21,3 +21,7 @@ for _r246 in C["riderModeration"]["limitedSession"]["bookedRide"]["open"]:
 PATHS["/rider/trips"]["get"]["description"] += " " + C["riderModeration"]["limitedSession"]["bookedRide"]["list"]["rule"]
 # The limit of fleet invitations and what the owner sees (contract.json#driverOnboarding.fleetInvitations.dailyLimit, ownerList).
 _inv246["description"] += " " + _fi246["dailyLimit"]["rule"] + " " + _fi246["ownerList"]
+# The admin's card box on a ride without a hold (contract.json#cardPayments.cardBox).
+_cs246 = S["CardPaymentState"]["properties"]
+_cs246["state"] = {**_cs246["state"], "enum": _cs246["state"]["enum"] + ["no_hold", "never_charged"], "description": "The ride's card state. " + C["cardPayments"]["cardBox"]}
+_cs246["hold"] = {**_cs246["hold"], "description": "v0.18.246: all holds of the ride together (an older server: only the main hold)."}

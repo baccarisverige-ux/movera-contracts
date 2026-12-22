@@ -44,4 +44,6 @@ assert all(set(_dr[k]) >= {'en', 'sv', 'fr'} for k in _dr if k != 'note') and {'
 assert all('{date}' in v and '{time}' in v for t in _lb['bookedRide']['cancelledByBlock']['texts'].values() for v in t.values())
 assert '(the phone apps; the web may show it)' in _ap['tap']
 assert _fi['dailyLimit']['perFleetIn24Hours'] == 20 and 'reason fleet_invite_limit' in _y['paths']['/driver/fleet/invite']['post']['description'] and all('{max}' in v for v in _fi['dailyLimit']['text'].values())
+_cs = _y['components']['schemas']['CardPaymentState']['properties']
+assert _cs['state']['enum'] == ['held', 'captured', 'released', 'debt', 'no_hold', 'never_charged'] and 'all holds of the ride together' in _cs['hold']['description']
 print('v0.18.246 chat push: ok')

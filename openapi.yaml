@@ -61361,12 +61361,18 @@ components:
           - captured
           - released
           - debt
-          description: The ride's card state.
+          - no_hold
+          - never_charged
+          description: 'The ride''s card state. v0.18.246 (Fable 1): CardPaymentState.state also: no_hold = a card, Apple
+            Pay or Google Pay ride on which nothing is held yet and nothing was charged; never_charged = such a ride that
+            has ended and will not be charged any more. With them the admin''s card box is there on every card ride, also
+            one that was never held. hold = all holds of the ride together, not only the main one. An admin page that does
+            not know a state leaves it out.'
         hold:
           oneOf:
           - $ref: '#/components/schemas/Money'
           - type: 'null'
-          description: The main hold.
+          description: 'v0.18.246: all holds of the ride together (an older server: only the main hold).'
         captured:
           oneOf:
           - $ref: '#/components/schemas/Money'
