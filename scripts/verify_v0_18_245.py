@@ -70,4 +70,5 @@ for r in W['stateTexts']['rows']:
     a, b = r['text'].split('.')
     assert set(W[a][b]) == {'en', 'sv', 'fr'}, r
 assert 'null today; filled from a later server version' in api and len(W['stateTexts']['rows']) == 5 and 'max_tries' not in W['hardStopDeclineCodes'] and not set(W['offSessionStopDeclineCodes']) & set(W['hardStopDeclineCodes'] + W['hardStopAdviceCodes'])
+assert 'movera-driver://stripe-redirect' in c['appPaymentMethods']['redirect'] and 'movera-rider://safepay' in c['appPaymentMethods']['redirect']
 print('v0.18.245 next texts: ok')

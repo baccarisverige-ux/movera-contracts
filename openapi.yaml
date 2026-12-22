@@ -839,7 +839,8 @@ paths:
             rider app registers the scheme movera-rider; two return addresses exist: movera-rider://stripe-redirect, given
             by the app for a bank check of a payment and for the fee sheet, and movera-rider://safepay, made by Stripe''s
             plugin for Add card and any other confirm; both only bring the rider back, the payment''s status is always read
-            from Stripe; Android uses Stripe''s own address.'
+            from Stripe; Android uses Stripe''s own address. v0.18.245: the driver app has its own return address, movera-driver://stripe-redirect
+            (paying Movera); it too only brings the driver back, the status is always read from Stripe.'
           headers:
             X-Request-Id:
               description: Echo of the request id (server-generated if absent).
