@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.250 (words only; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.243 OLD SENTENCES note (below).
+
+v0.18.243 (OLD SENTENCES, Fable 1, 2026-12-22; Rule 0; X-Api-Version stays `0.5`; TEXT ONLY: no field, value, default or enum changes; follows v0.18.242; Rule 25: the v0.18.236 note moved to CHANGELOG.md word for word): sentences about the search, the ride check, the SOS, support, the info session and card debts that newer versions had made untrue now say what is true. The old texts are kept in `contract.json#textsBefore0_18_243` and in CHANGELOG.md. Nothing to build for any app or the server.
+
 v0.18.249 (words only; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.242 REFUND SHARE WITH A DISCOUNT note (below).
 
 v0.18.242 (REFUND SHARE WITH A DISCOUNT, Fable 1, 2026-12-22; Rule 0; X-Api-Version stays `0.5`; TEXT ONLY, a rule for the server; no field, no migration; openapi part 2530; follows v0.18.241; Rule 25: the v0.18.235 note moved to CHANGELOG.md word for word): what the driver loses when he carries money back to the rider (a refund "taken from the driver", a lost card dispute) is his share × that money ÷ **what the rider paid for the ride** (the fare less Movera's discount and less an old fee), counted over all of them together and rounded once (`contract.json#finish.refund.driverShare`). Movera's credit is reversed only when the driver carries back the whole ride, as a part of that amount, never on top (`moveraCredit.reversal`). The server must follow this before any promotion is switched on. The old rules are kept as `...Before0_18_242`.
