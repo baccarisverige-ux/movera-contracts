@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.241 (job 34 A1; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.234 SMALL REST note (below).
+
+v0.18.234 (SMALL REST, job 7, owner 2026-12-22, Fable 1 GO; Rule 0; X-Api-Version stays `0.5`; additive, optional; openapi part 2450; follows v0.18.233; Rule 25: the v0.18.226 P1 note moved to CHANGELOG.md word for word): a card debt under Stripe's smallest charge is dropped by Movera: `writtenOffBy` can be `system:under_minimum`. New optional `CardMoneyOverview.writtenOff`: `[{ currency, reason (erased_rider | under_minimum), count, amount }]` (`contract.json#debtWallet.erasedRider.writtenOffSums`). The admin shows it later.
+
 v0.18.240 (identity check line; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.233 RIDE CHECK note (below).
 
 v0.18.233 (RIDE CHECK, job 32, owner 2026-12-22; Rule 0; X-Api-Version stays `0.5`; additive, optional; openapi part 2440; follows v0.18.232; Rule 25: the v0.18.226 P1c DRIVER-TRIP-DETAILS note moved to CHANGELOG.md word for word): fewer false "Is everything OK?" questions (`contract.json#onTrip.rideCheck`). Defaults **15 minutes** and **5000 m** (`endFarMeters` 100-20000, `stopMinutes` 1-30); a zone with saved numbers keeps them. A repeated position of a standing car counts as long as the phone sends it. Off route: the stored road line, two positions in a row. Ended far: the last good position, plus 1 km per minute of its age. Not near a stop the car has not left. The five row switches work, under new names (the old saved ones are not read): `farCheckOn`, `stopCheckOn`, `routeCheckOn`, `crashCheckOn` (on) and `longerCheckOn` (off). New texts without numbers. No answer still alerts the safety team. Old words are kept (`...Before0_18_233`).

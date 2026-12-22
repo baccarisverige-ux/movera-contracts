@@ -16,7 +16,7 @@ N = c['noDriverNearby']
 assert 'ends by itself' in N['liveNoEnd'] and 'has no end time any more' not in N['liveNoEnd']
 assert N['liveNoEndBefore'].startswith('Replaced in v0.18.232') and 'has no end time any more' in N['liveNoEndBefore'], 'old rule kept (Rule 21)'
 assert 'live rides keep searching' not in N['admin'] and 'searchStopAfterMin' in N['admin']
-assert c['configDocs']['keptKeys']['dispatch'] == ['radar.reaskAfterSeconds', 'exclusive.reaskAfterSeconds', 'searchStopAfterMin']
+assert c['configDocs']['keptKeys']['dispatch'][:3] == ['radar.reaskAfterSeconds', 'exclusive.reaskAfterSeconds', 'searchStopAfterMin']  # v0.18.241 adds reoffer
 T = c['riderTripPush']['texts']['no_driver_found']
 assert set(T['title']) == set(T['body']) == {'sv', 'fr', 'en'}, 'the live ride words exist'
 spec = yaml.safe_load(open('openapi.yaml'))

@@ -1,11 +1,11 @@
-# Movera API v0.18.240 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.241 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.240
+  version: 0.18.241
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.240 in this folder; this file must agree with them.
+    v0.18.241 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.240
+  version: 0.18.241
   source: contract.json
 paths:
   /auth/otp/request:
@@ -10353,8 +10353,8 @@ paths:
         above_not_last, last_not_above, up_to_out_of_range, up_to_not_increasing); nothing is saved. v0.18.123 (configDocs.keptKeys;
         country_rules: payoutMode, payoutSchedule, maxRiderDebt, driverOwesLimit, calls.adminCallRoles, calls.phoneProvider,
         driverPayRequest, riderFeeStripe, smsSignInOtherCountries, mapCars; dispatch: radar.reaskAfterSeconds, exclusive.reaskAfterSeconds,
-        searchStopAfterMin): v0.18.123 (SF-F1-3 safe config saves; owner 2026-11-17 Q-SCS-1 "Keep values, save rest (Rec.)",
-        2026-11-16 Q-SCS-2 "No, keep current (Rec.)", Rules audits/impact/safe-config-saves.md §3, decisions/session-2026-11-06.md):
+        searchStopAfterMin, reoffer): v0.18.123 (SF-F1-3 safe config saves; owner 2026-11-17 Q-SCS-1 "Keep values, save rest
+        (Rec.)", 2026-11-16 Q-SCS-2 "No, keep current (Rec.)", Rules audits/impact/safe-config-saves.md §3, decisions/session-2026-11-06.md):
         PUT /admin/config/{doc} replaces the draft, except the kept keys of the document listed here (dotted paths). A kept
         key that the stored document (the scope''s draft, else the scope''s own live document) has and the sent document leaves
         out is kept by the server: its stored value is copied into the draft, the rest is saved as sent. The save is never
@@ -41746,6 +41746,65 @@ components:
             zone (Admin › Dispatch; its own, else its country standard, else the default): a whole number of minutes. Outside
             the range: 400 invalid_request, reason invalid_document. A kept key (configDocs.keptKeys.dispatch): a save that
             leaves it out, from an older admin, keeps the stored value.'
+        reoffer:
+          type: object
+          description: 'v0.18.241 (contract.json#dispatchReoffer): A pass = an offer of this trip in this search that the
+            driver declined or let run out (expired, also called ignored); a withdrawn offer is not a pass. For each driver
+            who passed, in this order: (a) DispatchDocument.reaskLimit reached: he is never asked again in this search (hard
+            limit, wins always); (b) he passed an Exclusive and afterExclusive is false, or he passed a Radar offer and afterRadar
+            is false: he is never asked again in this search; (c) othersFirst.on and fewer than othersFirst.drivers OTHER
+            drivers were sent an offer of this trip AFTER his last no (or after his last offer ran out), or waitSeconds >
+            0 and fewer than waitSeconds have gone by since that moment: not in this round (both must be met). Drivers who
+            were asked at the same moment as he was do not count. When no other driver can be asked in that round, othersFirst
+            counts as met; waitSeconds still applies; (d) else he may come back, only as `as`: either = as before v0.18.241
+            (Radar rounds show him again; an Exclusive is not asked again to the same driver except, with Radar off, the ask-again
+            cycle after exclusive.reaskAfterSeconds); radar = Radar rounds only; exclusive = Exclusive offers only (asked
+            again, best first, even though he was asked before). The search limit always wins too: no comeback at or after
+            the end of the search (dispatch.searchStop). A zone without reoffer behaves exactly as before v0.18.241. A field
+            left out inside reoffer reads as its default; the defaults give the same rounds as before. exclusive.reaskAfterSeconds
+            keeps its meaning (the Radar-off ask-again wait) and is used only while reoffer.as is either (or missing). Wrong
+            values (a number outside its range, not a whole number, an unknown `as`): 400 invalid_request, reason invalid_document,
+            nothing saved. A kept key (configDocs.keptKeys.dispatch: reoffer): a save from an older admin that leaves it out
+            keeps the stored value.'
+          properties:
+            afterExclusive:
+              type: boolean
+              description: After an Exclusive he declined or let run out, may the trip come back to him in this search.
+              default: true
+            afterRadar:
+              type: boolean
+              description: After a Radar offer he declined or let run out, may the trip come back to him in this search.
+              default: true
+            as:
+              type: string
+              enum:
+              - either
+              - exclusive
+              - radar
+              description: 'How it comes back: either = as before v0.18.241; exclusive; radar.'
+              default: either
+            othersFirst:
+              type: object
+              required:
+              - 'on'
+              - drivers
+              properties:
+                'on':
+                  type: boolean
+                  default: false
+                drivers:
+                  type: integer
+                  minimum: 1
+                  maximum: 10
+                  description: Other drivers sent an offer of this trip after his last no (or after his offer ran out), before
+                    it may come back.
+                  default: 2
+            waitSeconds:
+              type: integer
+              minimum: 0
+              maximum: 600
+              description: Seconds since his last pass before it may come back; 0 = no wait.
+              default: 0
       x-server-only: true
       x-ranges:
         radar.drivers:
@@ -45808,10 +45867,11 @@ components:
             - radar.reaskAfterSeconds
             - realtime.oneStream
             - realtime.oneStreamFallback
+            - reoffer
             - riderFeeStripe
             - searchStopAfterMin
             - smsSignInOtherCountries
-          maxItems: 20
+          maxItems: 21
           description: 'v0.18.123 (configDocs.keptKeys.removeKeys): ConfigDraftUpdate.removeKeys (optional, array of dotted
             paths): each must be a kept key of that document, else 400 invalid_request, reason unknown_kept_key, details ["key:<path>"],
             nothing saved. A named key that the sent document carries is saved as sent (removeKeys only stops the keep).'

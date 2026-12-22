@@ -108,7 +108,7 @@ counted = [d for d in R['debts'] if d['status'] in ('open', 'next_payment')]
 listed = [d['tripId'] for d in R['debts'] if d['status'] in ('open', 'next_payment', 'disputed')]
 assert R['expect']['cardDebtTotal'] == sum(d['amount'] for d in counted) and R['expect']['listed'] == listed
 assert 'written_off' in {d['status'] for d in R['debts']} and all(d['tripId'] not in listed for d in R['debts'] if d['status'] == 'written_off')
-assert '**ERASED DEBT WRITE-OFF**' in md + open('CHANGELOG.md', encoding='utf-8').read() and 'debtWallet.erasedRider' in md
+assert '**ERASED DEBT WRITE-OFF**' in md + open('CHANGELOG.md', encoding='utf-8').read() and 'debtWallet.erasedRider' in md + open('CHANGELOG.md', encoding='utf-8').read()
 # Fable fix list on daa6e01e: F1 the admin card box (CardPaymentState) carries the raw debt status; F2 the older-admin
 # sentence; N1 the late paid try keeps the money; fr label.
 CPD = S['CardPaymentState']['properties']['debt']['oneOf'][0]
