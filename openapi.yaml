@@ -720,7 +720,9 @@ paths:
         the server time it was made (Quote.expiresAt) and books at most one trip (single use). v0.18.224 (contract.json#airportPickup):
         POST /quotes and POST /trips: a pickup or drop-off with airportPointId must name a point of an enabled airport and
         lie within 30 m (haversine) of it, else 400 invalid_request reason airport_point_invalid. A place without airportPointId
-        is unchanged (today exactly).'
+        is unchanged (today exactly). v0.18.245: the same on POST /trips/{tripId}/route-quote. A place sent again exactly
+        where the trip has it keeps the trip''s terminal, also without airportPointId and also when the airport was changed
+        since the booking. A stop is never a terminal.'
       tags:
       - Rider · Booking
       x-actor:
@@ -968,34 +970,36 @@ paths:
         app shows the Business profile the same methods as Personal (the zone''s methods and paymentOptions) and keeps one
         default method per profile. v0.18.224 (contract.json#airportPickup): POST /quotes and POST /trips: a pickup or drop-off
         with airportPointId must name a point of an enabled airport and lie within 30 m (haversine) of it, else 400 invalid_request
-        reason airport_point_invalid. A place without airportPointId is unchanged (today exactly). v0.18.226 (contract.json#cardPayments):
-        While blocked, these answer HTTP 429 rate_limited reason card_attempts_blocked with the Retry-After header = the seconds
-        until the block ends, BEFORE any Stripe call and with nothing held or saved: POST /rider/cards/setup-intent, POST
-        /rider/cards, POST /trips with paymentMethod card / apple_pay / google_pay, PATCH /trips/{tripId} (payment switch)
-        to card / apple_pay / google_pay. What counts as one refused attempt (for the rider, whatever method or card): a Stripe
-        setup_intent.setup_failed event of a SetupIntent whose metadata names the rider (once per Stripe event id, a repeated
-        event counts once); POST /rider/cards naming a payment method that is not on her Stripe customer (400 card_not_found);
-        a card hold refused by the bank (402 payment_declined) at POST /trips, at a payment switch (PATCH /trips/{tripId}),
-        at a route change extra hold and at a same-card re-confirm; an adopted 3-D Secure hold (pi_) that does not match (402
-        payment_declined); and a refusal by the server''s own wallet check (400 payment_method_not_available, walletBinding).
-        A blocked rider books with pay in car (paymentMethod cash) and the wallet exactly as before; the block never touches
-        a ride already booked. v0.18.226 (contract.json#cardPayments): Fable security H2 (0.18.226): a ride paid by apple_pay
-        or google_pay sends the one-time pm_ of the wallet sheet; before any hold the server reads that payment method from
-        Stripe: its card.wallet.type must be the ride''s method (apple_pay / google_pay) and it must not belong to another
-        rider''s Stripe customer, else HTTP 400 invalid_request reason payment_method_not_available and nothing is held. A
-        ride paid by card keeps the rule of savedCards (the pm_ must be in the rider''s own rider_cards, else 400 card_not_found).
-        An adopted hold (paymentMethodId = a pi_ after 3-D Secure, at booking, switch or same-card re-confirm) must carry
-        a payment method that fits the ride''s method by the same rule (card: in her rider_cards; apple_pay / google_pay:
-        the wallet type), else 402 payment_declined. A route change''s adopted extra hold must be on the ride''s own payment
-        method. The same rule holds at booking, at a switch, at a same-card re-confirm and for a route change''s extra hold.
-        v0.18.226 (contract.json#cardPayments): Fable step 1 M1: an attempt is reserved BEFORE its Stripe call, per rider
-        under one database lock for every server copy: attempts still waiting for Stripe count as refused, so parallel attempts
-        never get past the limit (at most perHour reach Stripe; the others answer 429 card_attempts_blocked with Retry-After
-        120). Stripe''s answer settles the reservation: a refusal becomes a counted attempt (and the block when a limit is
-        reached, never two blocks); success, a 3-D Secure request or Stripe not answering removes it. A reservation older
-        than 2 minutes (a server that stopped) no longer counts. Counting never uses the booking''s own transaction, so a
-        booking that rolls back keeps its counted refusal. A refused adoption of a hold already on the rider''s OWN trip (the
-        same booking sent twice) is answered 402 payment_declined but not counted. v0.18.229 (contract.json#appPaymentMethods):
+        reason airport_point_invalid. A place without airportPointId is unchanged (today exactly). v0.18.245: the same on
+        POST /trips/{tripId}/route-quote. A place sent again exactly where the trip has it keeps the trip''s terminal, also
+        without airportPointId and also when the airport was changed since the booking. A stop is never a terminal. v0.18.226
+        (contract.json#cardPayments): While blocked, these answer HTTP 429 rate_limited reason card_attempts_blocked with
+        the Retry-After header = the seconds until the block ends, BEFORE any Stripe call and with nothing held or saved:
+        POST /rider/cards/setup-intent, POST /rider/cards, POST /trips with paymentMethod card / apple_pay / google_pay, PATCH
+        /trips/{tripId} (payment switch) to card / apple_pay / google_pay. What counts as one refused attempt (for the rider,
+        whatever method or card): a Stripe setup_intent.setup_failed event of a SetupIntent whose metadata names the rider
+        (once per Stripe event id, a repeated event counts once); POST /rider/cards naming a payment method that is not on
+        her Stripe customer (400 card_not_found); a card hold refused by the bank (402 payment_declined) at POST /trips, at
+        a payment switch (PATCH /trips/{tripId}), at a route change extra hold and at a same-card re-confirm; an adopted 3-D
+        Secure hold (pi_) that does not match (402 payment_declined); and a refusal by the server''s own wallet check (400
+        payment_method_not_available, walletBinding). A blocked rider books with pay in car (paymentMethod cash) and the wallet
+        exactly as before; the block never touches a ride already booked. v0.18.226 (contract.json#cardPayments): Fable security
+        H2 (0.18.226): a ride paid by apple_pay or google_pay sends the one-time pm_ of the wallet sheet; before any hold
+        the server reads that payment method from Stripe: its card.wallet.type must be the ride''s method (apple_pay / google_pay)
+        and it must not belong to another rider''s Stripe customer, else HTTP 400 invalid_request reason payment_method_not_available
+        and nothing is held. A ride paid by card keeps the rule of savedCards (the pm_ must be in the rider''s own rider_cards,
+        else 400 card_not_found). An adopted hold (paymentMethodId = a pi_ after 3-D Secure, at booking, switch or same-card
+        re-confirm) must carry a payment method that fits the ride''s method by the same rule (card: in her rider_cards; apple_pay
+        / google_pay: the wallet type), else 402 payment_declined. A route change''s adopted extra hold must be on the ride''s
+        own payment method. The same rule holds at booking, at a switch, at a same-card re-confirm and for a route change''s
+        extra hold. v0.18.226 (contract.json#cardPayments): Fable step 1 M1: an attempt is reserved BEFORE its Stripe call,
+        per rider under one database lock for every server copy: attempts still waiting for Stripe count as refused, so parallel
+        attempts never get past the limit (at most perHour reach Stripe; the others answer 429 card_attempts_blocked with
+        Retry-After 120). Stripe''s answer settles the reservation: a refusal becomes a counted attempt (and the block when
+        a limit is reached, never two blocks); success, a 3-D Secure request or Stripe not answering removes it. A reservation
+        older than 2 minutes (a server that stopped) no longer counts. Counting never uses the booking''s own transaction,
+        so a booking that rolls back keeps its counted refusal. A refused adoption of a hold already on the rider''s OWN trip
+        (the same booking sent twice) is answered 402 payment_declined but not counted. v0.18.229 (contract.json#appPaymentMethods):
         POST /trips, PATCH /trips/{tripId} (switch) and the upgrade with klarna, revolut_pay or link where it is not served
         (switch off, not supported, not ready, currency not supported, zone card off, no Stripe; the zone''s own paymentMethods
         list is not looked at for these three) are 400 invalid_request reason payment_method_not_available, the same as any
@@ -1289,7 +1293,9 @@ paths:
         same price, event pickup_moved). Owner 2026-11-20 "But the price apply to zone from where booking is": while searching,
         a pickup change keeps the booked zone''s pricing (and its rules and currency); drivers from any zone. The new pickup
         must only be inside some open service area; else route-quote answers 403 forbidden, reason service_not_available ("Movera
-        is not available at this pickup.").'
+        is not available at this pickup."). v0.18.245: the same on POST /trips/{tripId}/route-quote. A place sent again exactly
+        where the trip has it keeps the trip''s terminal, also without airportPointId and also when the airport was changed
+        since the booking. A stop is never a terminal. Not a real point: 400 invalid_request reason airport_point_invalid.'
   /trips/{tripId}/cancel:
     post:
       operationId: cancelTrip
@@ -31655,7 +31661,10 @@ components:
             drop-off). The app sends airportPointId with the point''s exact lat/lng; the server writes airportLabel = ''<code>
             · <point label>'' (a sent label is replaced) and keeps both on the trip. POST /quotes and POST /trips: a pickup
             or drop-off with airportPointId must name a point of an enabled airport and lie within 30 m (haversine) of it,
-            else 400 invalid_request reason airport_point_invalid. A place without airportPointId is unchanged (today exactly).'
+            else 400 invalid_request reason airport_point_invalid. A place without airportPointId is unchanged (today exactly).
+            v0.18.245: the same on POST /trips/{tripId}/route-quote. A place sent again exactly where the trip has it keeps
+            the trip''s terminal, also without airportPointId and also when the airport was changed since the booking. A stop
+            is never a terminal.'
         airportLabel:
           type: string
           maxLength: 60
