@@ -10,6 +10,7 @@ md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version'])
 
 def _p2b_note(md):
+    md += open('CHANGELOG.md', encoding='utf-8').read()  # v0.18.236 moved the note to CHANGELOG.md
     return md.split('\nv0.18.229 (P2b payment screens', 1)[1].split('\n', 1)[0]
 
 # The 0.18.227 note keeps only steps A and B (as contracts main has it); the P2b sections sit in the 0.18.229 note.
@@ -85,7 +86,7 @@ assert 'written back with PUT ONLY when the stored default is a card' in _fb and
 for _never in ('off or coming soon in the current zone', 'could not be read (offer unknown)', 'saved cards could not be read', 'Apple Pay read on an Android phone', 'Google Pay read on an iPhone', "today's single default (no profile default yet)"):
     assert _never in _fb, _never
 assert 'one per call' in c['riderPaymentDefaults']['savedCards'] and 'deletes nothing' in c['riderPaymentDefaults']['savedCards']
-assert 'never on an unknown offer' not in md and 'never for a method off in the current zone' in md
+assert 'never on an unknown offer' not in md and 'never for a method off in the current zone' in md + _p2b_note(md)
 print('v0.18.229 P2b D-1 review (write-back rules): ok')
 
 # P2b D-1 Fable fix 4 (2026-12-17): the default is the rider's for every zone; only a removed or expired card is written back.

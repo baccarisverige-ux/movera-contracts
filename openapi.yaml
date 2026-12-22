@@ -1,11 +1,11 @@
-# Movera API v0.18.235 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.236 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.235
+  version: 0.18.236
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.235 in this folder; this file must agree with them.
+    v0.18.236 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.235
+  version: 0.18.236
   source: contract.json
 paths:
   /auth/otp/request:
@@ -10355,7 +10355,7 @@ paths:
         that adds it. ConfigDraftUpdate.removeKeys (optional, array of dotted paths): each must be a kept key of that document,
         else 400 invalid_request, reason unknown_kept_key, details ["key:<path>"], nothing saved. A named key that the sent
         document carries is saved as sent (removeKeys only stops the keep). v0.18.130 (configDocs.keptKeys; driver_app_config:
-        realtime.oneStream, realtime.oneStreamFallback, offers.autoOffline.silentExcludeSeconds, offers.autoOffline.silentPushSeconds):
+        realtime.oneStream, realtime.oneStreamFallback, longRide, offers.autoOffline.silentExcludeSeconds, offers.autoOffline.silentPushSeconds):
         v0.18.130 (SCS guard re-check follow-up, owner Q-SCS-1 "Keep values, save rest (Rec.)"): the driver document keeps
         realtime.oneStream (driverOneStream, v0.18.122) when a save leaves out realtime, so the one-live-connection switch
         never falls back to off by a save from another screen. offers.autoOffline is not listed: every admin save of the driver
@@ -30372,6 +30372,137 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /trips/{tripId}/long-ride/answer:
+    post:
+      operationId: answerLongRide
+      summary: The rider accepts a higher price limit or continues at the agreed price
+      description: 'v0.18.236 (contract.json#longRide): POST /trips/{tripId}/long-ride/answer { askId, answer: accept | continue
+        } (rider, own ride, Idempotency-Key) → 200 TripProjection. The same answer again = 200, nothing changes; an accept
+        after continue, or any answer after the state is final: 409 conflict, reason long_ride_not_open. Wrong askId: the
+        same 409. Accept and the end of the ride at the same moment: the ride''s row lock decides, one of them is first. After
+        Accept the rider pays the real price of the ride, never above maxPrice and never below agreedPrice. Every other answer,
+        and no answer: agreedPrice. Example: agreed 300, accepted at most 450, real 380 = pays 380; real 520 = pays 450; real
+        280 = pays 300. card, apple_pay, google_pay: Accept first places an EXTRA hold for the part of maxPrice the ride''s
+        holds do not cover, made as in cardPayments.routeChangeHold. The bank refuses, or asks for a check: HTTP 402, code
+        conflict, reason payment_declined; the hold is released, the state is declined, the agreed price stays and the rider
+        is not asked again. (Advice, waits for the owner.) Never a switch to pay in the car.'
+      tags:
+      - Trips
+      x-actor:
+      - rider
+      parameters:
+      - $ref: '#/components/parameters/TripId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LongRideAnswer'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripProjection'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/long-rides:
+    get:
+      operationId: adminListLongRides
+      summary: Rides that got much longer than booked (measured or asked), newest first
+      description: 'v0.18.236 (contract.json#longRide): GET /admin/long-rides?zoneId=&from=&to=&mode=&cursor=&limit= (trips.read;
+        the admin''s zones) → { items [LongRideRow], nextCursor, total }, newest first. LongRideRow { tripId, zoneId, mode:
+        measure | on, dueAt, reasons [minutes | percent | km], extraMinutes, extraKm, driverLeftRoute, agreedPrice, maxPrice,
+        state?, answeredAt?, finalPrice? }. total = all rows of the filter: that is the count of measure. One row per ride.
+        extraMinutes and extraKm are absent when not known.'
+      tags:
+      - Admin · Dispatch
+      x-actor:
+      - admin
+      x-permission: trips.read
+      parameters:
+      - name: zoneId
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: from
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Timestamp'
+      - name: to
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Timestamp'
+      - name: mode
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - measure
+          - 'on'
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LongRideList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
 components:
   securitySchemes:
     bearerAuth:
@@ -31522,6 +31653,7 @@ components:
       - rounding
       - outstanding_fee
       - rider_raise
+      - delay
       - pickup_pay
       - driver_bonus
       x-rider:
@@ -31545,6 +31677,7 @@ components:
       - rounding
       - outstanding_fee
       - rider_raise
+      - delay
       x-driver-only:
       - pickup_pay
       - driver_bonus
@@ -32516,6 +32649,8 @@ components:
             "card" when the trip''s method is klarna, revolut_pay or link, plus the optional appPaymentMethod with the real
             id. An older driver app therefore shows ''Paid by card – collect nothing'' (cashToCollect stays 0) and is never
             shown a cash screen; a v0.18.229 driver app reads appPaymentMethod and shows ''Paid in the app – collect nothing''.'
+        longRide:
+          $ref: '#/components/schemas/TripLongRide'
     DriverSilentAlert:
       type: object
       description: 'v0.7.0: documents the server''s alert of 2026-10-26: no position for 30 min with the rider on board; the
@@ -40212,6 +40347,8 @@ components:
             finished ride and the ride list. A driver without a payout account still gets card rides: his share is kept (heldBalance)
             and everything kept is paid out when he adds his bank. Money › Bank shows ''Add bank to get paid'' (GET /driver/payout-account,
             POST /driver/payout-account/onboarding-link opens Stripe Connect Express onboarding in the browser).'
+        longRide:
+          $ref: '#/components/schemas/LongRideSettings'
     CategoryPricingWaiting:
       type: object
       description: Waiting at pickup for one category; RiderAppConfig / DriverAppConfig waiting.byCategory carry the same
@@ -45305,6 +45442,7 @@ components:
             - driverOwesLimit
             - driverPayRequest
             - exclusive.reaskAfterSeconds
+            - longRide
             - mapCars
             - maxRiderDebt
             - offers.autoOffline.silentExcludeSeconds
@@ -45317,7 +45455,7 @@ components:
             - riderFeeStripe
             - searchStopAfterMin
             - smsSignInOtherCountries
-          maxItems: 19
+          maxItems: 20
           description: 'v0.18.123 (configDocs.keptKeys.removeKeys): ConfigDraftUpdate.removeKeys (optional, array of dotted
             paths): each must be a kept key of that document, else 400 invalid_request, reason unknown_kept_key, details ["key:<path>"],
             nothing saved. A named key that the sent document carries is saved as sent (removeKeys only stops the keep).'
@@ -62424,6 +62562,8 @@ components:
               $ref: '#/components/schemas/InvoiceLineRule'
             no_show:
               $ref: '#/components/schemas/InvoiceLineRule'
+            delay:
+              $ref: '#/components/schemas/InvoiceLineRule'
           additionalProperties: false
         exemptText:
           oneOf:
@@ -62560,6 +62700,8 @@ components:
               $ref: '#/components/schemas/InvoiceLineRule'
             no_show:
               $ref: '#/components/schemas/InvoiceLineRule'
+            delay:
+              $ref: '#/components/schemas/InvoiceLineRule'
           additionalProperties: false
         exemptText:
           oneOf:
@@ -62663,6 +62805,7 @@ components:
           - tip
           - cancel
           - no_show
+          - delay
         amountMinor:
           type: integer
           description: Including VAT.
@@ -64031,3 +64174,192 @@ components:
           maxLength: 5000
           description: Sent first, as an ordinary answer.
       additionalProperties: false
+    LongRideSettings:
+      type: object
+      description: 'v0.18.236 (contract.json#longRide): DriverAppConfig.longRide, per zone (Admin › Dispatch), read live by
+        the server. Server only: the apps never decide with it, and it is left out of GET /rider/config and GET /driver/config.
+        A value outside its range or values: 400 invalid_request, reason invalid_document, nothing saved. So a maxRaisePercent
+        above 50 can never be saved. A field left out reads as its default; a stored longRide with a wrong value reads as
+        mode off, and a stored maxRaisePercent above 50 counts as 50 at most. All three limits null = never asked.'
+      properties:
+        mode:
+          type: string
+          enum:
+          - 'off'
+          - measure
+          - 'on'
+          default: 'off'
+          description: off (default) = nothing. measure = the server only writes down when it would have asked (admin.list);
+            no message, no push, no price, nothing for the rider or the driver. on = the rider is asked.
+        extraMinutes:
+          type:
+          - number
+          - 'null'
+          minimum: 1
+          maximum: 600
+          default: 35
+          description: Asked when the ride is MORE than this many minutes longer than planned (default 35; 1–600). Exactly
+            this many = not asked. null = this limit is off.
+        extraKm:
+          type:
+          - number
+          - 'null'
+          minimum: 1
+          maximum: 500
+          default: 10
+          description: Asked when the ride is MORE than this many km longer than planned (default 10; 1–500). Exactly this
+            many = not asked. null = this limit is off.
+        extraPercent:
+          type:
+          - number
+          - 'null'
+          minimum: 1
+          maximum: 500
+          default: null
+          description: Asked when the ride takes MORE than this percent of the planned time longer AND more than minDelayMinutes
+            longer (default null = off; 1–500).
+        minDelayMinutes:
+          type: number
+          minimum: 0
+          maximum: 600
+          default: 10
+          description: 'Only for extraPercent: the percent counts only above this many minutes (default 10; 0–600).'
+        maxRaisePercent:
+          type: number
+          minimum: 1
+          maximum: 50
+          default: 50
+          description: The highest raise over the agreed price, in percent (default 50; 1–50). 50 is a hard ceiling.
+        reminderMinutes:
+          type: number
+          minimum: 1
+          maximum: 30
+          default: 3
+          description: One reminder this many minutes after the question when the rider has not answered (default 3; 1–30).
+    TripLongRide:
+      type: object
+      description: 'v0.18.236 (contract.json#longRide): TripProjection.longRide, only in mode on and only once asked. Rider:
+        { askId, state, agreedPrice, maxPrice, askedAt, answeredAt?, reasons } (reasons picks the words, textRule). Driver:
+        nothing until the rider accepted, then the same fields without reasons. Admin: also driverLeftRoute. Sent as a trip_projection
+        event without a version change, also on GET /trips/{tripId}. State: open, accepted, continued, declined (the bank
+        said no), ended (the rider ended the ride), closed (a route change, or the ride ended with no answer). A state an
+        app does not know is shown as nothing.'
+      required:
+      - askId
+      - state
+      - agreedPrice
+      - maxPrice
+      - askedAt
+      properties:
+        askId:
+          $ref: '#/components/schemas/Id'
+        state:
+          type: string
+          description: open, accepted, continued, declined, ended or closed; ignore a state you do not know.
+        agreedPrice:
+          $ref: '#/components/schemas/Money'
+        maxPrice:
+          $ref: '#/components/schemas/Money'
+        askedAt:
+          $ref: '#/components/schemas/Timestamp'
+        answeredAt:
+          $ref: '#/components/schemas/Timestamp'
+        reasons:
+          type: array
+          items:
+            type: string
+            enum:
+            - minutes
+            - percent
+            - km
+          description: 'Rider and admin view: every limit that was passed. The app picks the words from longRide.reasons.
+            minutes and percent are both time. Time only: title, subtitle. km only: titleKm, subtitleKm. Time and km: title,
+            subtitleBoth. No reasons, or none the app knows: title and no subtitle.'
+        driverLeftRoute:
+          type: boolean
+          description: 'Admin view only: When the car left the planned route the server writes it down for the admin (admin.list).
+            It blocks nothing and triggers nothing.'
+    LongRideAnswer:
+      type: object
+      description: 'v0.18.236 (contract.json#longRide): the rider''s answer. Ending the ride is POST /trips/{tripId}/end-early.'
+      required:
+      - askId
+      - answer
+      properties:
+        askId:
+          $ref: '#/components/schemas/Id'
+        answer:
+          type: string
+          enum:
+          - accept
+          - continue
+    LongRideRow:
+      type: object
+      description: 'v0.18.236 (contract.json#longRide): GET /admin/long-rides?zoneId=&from=&to=&mode=&cursor=&limit= (trips.read;
+        the admin''s zones) → { items [LongRideRow], nextCursor, total }, newest first. LongRideRow { tripId, zoneId, mode:
+        measure | on, dueAt, reasons [minutes | percent | km], extraMinutes, extraKm, driverLeftRoute, agreedPrice, maxPrice,
+        state?, answeredAt?, finalPrice? }. total = all rows of the filter: that is the count of measure. One row per ride.
+        extraMinutes and extraKm are absent when not known.'
+      required:
+      - tripId
+      - zoneId
+      - mode
+      - dueAt
+      - reasons
+      - driverLeftRoute
+      - agreedPrice
+      - maxPrice
+      properties:
+        tripId:
+          $ref: '#/components/schemas/Id'
+        zoneId:
+          $ref: '#/components/schemas/Id'
+        mode:
+          type: string
+          enum:
+          - measure
+          - 'on'
+        dueAt:
+          $ref: '#/components/schemas/Timestamp'
+        reasons:
+          type: array
+          items:
+            type: string
+            enum:
+            - minutes
+            - percent
+            - km
+        extraMinutes:
+          type: number
+        extraKm:
+          type: number
+        driverLeftRoute:
+          type: boolean
+        agreedPrice:
+          $ref: '#/components/schemas/Money'
+        maxPrice:
+          $ref: '#/components/schemas/Money'
+        state:
+          type: string
+        answeredAt:
+          $ref: '#/components/schemas/Timestamp'
+        finalPrice:
+          $ref: '#/components/schemas/Money'
+    LongRideList:
+      type: object
+      required:
+      - items
+      - nextCursor
+      - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LongRideRow'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+        total:
+          type: integer
+          minimum: 0
