@@ -34674,7 +34674,8 @@ components:
             has no choices; POST /rider/refunds/{refundId}/destination on it is 409 conflict reason destination_chosen and
             nothing is credited. Pay-in-car refunds are unchanged. The admin answer is the card row when there is one. An
             old refund that still waits on a ride paid only with credit: `choices` is only wallet; Swish or bank: 400 invalid_request,
-            reason method_not_available.'
+            reason method_not_available. A card ride whose card part was never charged: a refund gives back only the credit
+            that was used, as credit.'
         reasonCode:
           allOf:
           - $ref: '#/components/schemas/RefundReasonCode'
