@@ -1,11 +1,11 @@
-# Movera API v0.18.236 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.237 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.236
+  version: 0.18.237
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.236 in this folder; this file must agree with them.
+    v0.18.237 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.236
+  version: 0.18.237
   source: contract.json
 paths:
   /auth/otp/request:
@@ -835,7 +835,11 @@ paths:
             for the hold step (not sent in v0.18.229): an app method that needs the rider''s approval in another app answers
             the existing 402 conflict payment_action_required with details ["paymentIntentId:pi_…", "nextAction:redirect"];
             the app finishes it with Stripe (returnURL movera-rider://stripe-redirect) and repeats with paymentMethodId =
-            that pi_, adopted only when held. Card holds keep allow_redirects never, byte for byte.'
+            that pi_, adopted only when held. Card holds keep allow_redirects never, byte for byte. v0.18.237: the iPhone
+            rider app registers the scheme movera-rider; two return addresses exist: movera-rider://stripe-redirect, given
+            by the app for a bank check of a payment and for the fee sheet, and movera-rider://safepay, made by Stripe''s
+            plugin for Add card and any other confirm; both only bring the rider back, the payment''s status is always read
+            from Stripe; Android uses Stripe''s own address.'
           headers:
             X-Request-Id:
               description: Echo of the request id (server-generated if absent).
@@ -12639,7 +12643,15 @@ paths:
         Sent only to apps that send X-Contract-Version 0.18.159 or later (contract.json#fleetNeedsCar.since); an older app
         keeps the lines it had. While it is sent, account_not_active is not sent (the owner still has to act; "Everything
         is sent" would be false). The line goes once the fleet has a car (then the car''s own document / photo lines, and
-        fleet_no_approved_car once the fleet is approved, as before).'
+        fleet_no_approved_car once the fleet is approved, as before). v0.18.237 (contract.json#driverOnboarding.identityCheck):
+        info_session_needed: GET /driver/reminders, the info_session line, first match. No stored document status changes.
+        info_session approved: no line (as today). info_session rejected: document_rejected with the note (as today); its
+        fix.target is info_session instead of document only for an app from `since` while the switch is on. The switch is
+        off, or the app is older than `since`: info_session_waiting, waiting_for_movera (as today, from the start). A scan
+        waits for a person (reviewReasons): info_session_waiting, waiting_for_movera (as today). Otherwise (no scan yet, or
+        a failed try with tries left): info_session_needed, status needed. An app is from `since` when it sends X-Contract-Version
+        >= since; without the header it counts as older. So an old driver app never gets the new line. account_not_active
+        (''everything is sent'') is not sent while info_session_needed is.'
       tags:
       - Driver · Account
       x-actor:
@@ -30503,6 +30515,257 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /driver/identity/sessions:
+    post:
+      operationId: startIdentitySession
+      summary: Start an identity scan
+      description: 'v0.18.237 (contract.json#driverOnboarding.identityCheck): POST /driver/identity/sessions (driver, Idempotency-Key)
+        → 201 IdentitySessionStarted: the four steps in a random order, valid challengeSeconds. Errors: identity_check_off
+        (403 forbidden: the switch is off (the app shows today''s page)); identity_already_approved (409 conflict: info_session
+        is already approved); identity_waiting_for_review (409 conflict: a scan is ready, staff have not answered); identity_sent_to_support
+        (409 conflict: sent to support, staff have not answered); identity_session_closed (409 conflict: an admin answered
+        after this check was started); identity_session_used (409 conflict: the check was already used, or its first upload
+        is still being judged); identity_session_expired (409 conflict: more than challengeSeconds; not counted as a failure);
+        identity_session_not_found (404 not_found: no such check of this driver); identity_frames_invalid (400 invalid_request:
+        not 4 to 6 small JPEGs with known names; not counted as a failure); identity_too_many_checks (429 rate_limited: more
+        than maxStartsPerDay starts in 24 hours); identity_no_answer (503 unavailable (retryable): the judge gave no answer;
+        not counted as a failure).'
+      tags:
+      - Driver · Account
+      x-actor:
+      - driver
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '201':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdentitySessionStarted'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /driver/identity/sessions/{sessionId}/finish:
+    post:
+      operationId: finishIdentitySession
+      summary: Send the frames of an identity scan
+      description: 'v0.18.237 (contract.json#driverOnboarding.identityCheck): POST /driver/identity/sessions/{sessionId}/finish
+        (driver, Idempotency-Key, multipart/form-data): 4 to 6 JPEG file parts, at most frames.maxBytes each, in the order
+        taken; the part''s NAME says what it shows (frameLabels). front may be sent anywhere; the turns must be the asked
+        ones. Text field attestation: the app attestation token made for this sessionId, at most attestationMaxBytes. → 200
+        IdentitySessionFinished. ready = the scan is ready and waits for a person; it is NOT approved. retry = a failed try,
+        tries are left (triesLeft). sent_to_support = a person must look (three failures, or no good attestation). Counted
+        as a failed try: wrong order or a missing turn, not live, different faces, not the face on the ID. NOT counted: expired,
+        frames not valid, no answer from the judge. No attestation, or a bad one: straight to support, at the first try. Errors:
+        identity_check_off (403 forbidden: the switch is off (the app shows today''s page)); identity_already_approved (409
+        conflict: info_session is already approved); identity_waiting_for_review (409 conflict: a scan is ready, staff have
+        not answered); identity_sent_to_support (409 conflict: sent to support, staff have not answered); identity_session_closed
+        (409 conflict: an admin answered after this check was started); identity_session_used (409 conflict: the check was
+        already used, or its first upload is still being judged); identity_session_expired (409 conflict: more than challengeSeconds;
+        not counted as a failure); identity_session_not_found (404 not_found: no such check of this driver); identity_frames_invalid
+        (400 invalid_request: not 4 to 6 small JPEGs with known names; not counted as a failure); identity_too_many_checks
+        (429 rate_limited: more than maxStartsPerDay starts in 24 hours); identity_no_answer (503 unavailable (retryable):
+        the judge gave no answer; not counted as a failure).'
+      tags:
+      - Driver · Account
+      x-actor:
+      - driver
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IdentityFinishUpload'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdentitySessionFinished'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/identity/settings:
+    get:
+      operationId: adminIdentitySettings
+      summary: The identity check per country
+      description: 'v0.18.237 (contract.json#driverOnboarding.identityCheck): enabled, per country (Admin): GET /admin/identity/settings
+        (settings.read) and PUT /admin/identity/settings/{country} { enabled } (settings.publish, audited identity.setting).
+        Off = the driver app shows today''s page. Turning it on while no provider is connected: 409 conflict, reason identity_provider_missing.
+        The other numbers are the server''s own.'
+      tags:
+      - Admin · Drivers
+      x-actor:
+      - admin
+      x-permission: settings.read
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdentitySettingList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/identity/settings/{country}:
+    put:
+      operationId: adminPutIdentitySetting
+      summary: Turn the identity check on or off in a country
+      description: 'v0.18.237 (contract.json#driverOnboarding.identityCheck): enabled, per country (Admin): GET /admin/identity/settings
+        (settings.read) and PUT /admin/identity/settings/{country} { enabled } (settings.publish, audited identity.setting).
+        Off = the driver app shows today''s page. Turning it on while no provider is connected: 409 conflict, reason identity_provider_missing.
+        The other numbers are the server''s own.'
+      tags:
+      - Admin · Drivers
+      x-actor:
+      - admin
+      x-permission: settings.publish
+      parameters:
+      - name: country
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/CountryCode'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdentitySettingUpdate'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdentitySetting'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/identity/reviews:
+    get:
+      operationId: adminIdentityReviews
+      summary: Identity scans that wait for a person
+      description: 'v0.18.237 (contract.json#driverOnboarding.identityCheck): info_session stays kind admin_check: only a
+        person approves it, with the existing POST /admin/drivers/{driverId}/documents/info_session/check (approved, or rejected
+        with a note = three new tries). The waiting ones: GET /admin/identity/reviews (documents.approve; the drivers of the
+        admin''s countries and zones) → { items [IdentityReview], nextCursor }.'
+      tags:
+      - Admin · Drivers
+      x-actor:
+      - admin
+      x-permission: documents.approve
+      parameters:
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IdentityReviewPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
 components:
   securitySchemes:
     bearerAuth:
@@ -46738,27 +47001,29 @@ components:
         autoHold), else due_soon (fix: document). document_expiring: due_soon: approved, expires within the warning window
         (fix: document). document_in_review: waiting: uploaded, Movera reviews it (no fix). info_session_waiting: waiting:
         the info session (kind admin_check) is not marked held yet; status waiting_for_movera; fix: info_session (content
-        slot driver-info-session "How to book your info session"). account_not_active: blocks_online: the account is pending
-        / on_hold / suspended and every document is done (v0.18.3 R10: no line document_needed, document_rejected, document_expired,
-        document_in_review, info_session_waiting, admin_check_waiting or vehicle_photos_needed is left; v0.18.76: nor a red
-        email_not_verified line actually sent in this answer, since Movera cannot approve him before the check; a driver app
-        below 0.18.76 never gets that line, so it still gets account_not_active); Movera activates it (no fix) v0.18.159:
-        nor while a fleet_no_car line is sent in this answer (the fleet owner has no car yet).. fleet_not_approved: blocks_online:
-        the fleet is pending / rejected / blocked (no fix). no_fleet: v0.18.3 (owner decisions of 2026-10-30, driver group
-        2 re-check R4 "Red ''Join a fleet'' line (Recommended)"): blocks_online: an account of type driver that is in no fleet;
-        text texts.no_fleet; fix join_fleet (My fleet › Join a fleet) and actions [join_fleet, start_company] (two buttons,
-        labels texts.actions); the line goes once the driver is in a fleet (or his account becomes a fleet). fleet_no_approved_car:
-        blocks_online: the fleet has no car that can be picked (approved, every car document approved); owner fix: fleet_vehicles
-        (add / finish a car); member: no fix ("Your fleet has no approved car yet…"). no_vehicle: blocks_online: the fleet
-        has a car that can be picked but this driver has none picked (fix: pick_vehicle). admin_check_waiting: waiting: a
-        custom admin_check document not marked yet; status waiting_for_movera (no fix). vehicle_photos_needed: blocks_online:
-        a car''s four photos are not all uploaded and approved (fix: document, the first photo missing); text "Add 4 photos
-        of your car". fleet_invitation: v0.18.5 (G2-D5.6): waiting: an owner invited this driver (invitationId, fleetName);
-        actions accept_invitation and decline_invitation; text texts.fleet_invitation; the line goes when he answers or it
-        expires. email_not_verified: v0.18.76 (G30, owner Q3 "show on sheet home screen as no verify"): the driver has an
-        e-mail without emailVerifiedAt; no expiresAt; fix verify_email (Account › E-mail, the code check with his address
-        filled); the line goes once emailVerifiedAt is set. Level (owner 2026-11-12 ~14:10, S2): blocks_online (red) with
-        text texts.email_not_verified_approval ("needed for approval") when his country''s OnboardingSettings.emailVerifiedForApproval
+        slot driver-info-session "How to book your info session"). info_session_needed: v0.18.237 (driverOnboarding.identityCheck.line):
+        blocks_online: the driver must do the identity scan; status needed, scope driver, documentType info_session; fix:
+        info_session (the app opens the scan). Only for apps from identityCheck.since in a country where the switch is on.
+        account_not_active: blocks_online: the account is pending / on_hold / suspended and every document is done (v0.18.3
+        R10: no line document_needed, document_rejected, document_expired, document_in_review, info_session_waiting, admin_check_waiting
+        or vehicle_photos_needed is left; v0.18.76: nor a red email_not_verified line actually sent in this answer, since
+        Movera cannot approve him before the check; a driver app below 0.18.76 never gets that line, so it still gets account_not_active);
+        Movera activates it (no fix) v0.18.159: nor while a fleet_no_car line is sent in this answer (the fleet owner has
+        no car yet).. fleet_not_approved: blocks_online: the fleet is pending / rejected / blocked (no fix). no_fleet: v0.18.3
+        (owner decisions of 2026-10-30, driver group 2 re-check R4 "Red ''Join a fleet'' line (Recommended)"): blocks_online:
+        an account of type driver that is in no fleet; text texts.no_fleet; fix join_fleet (My fleet › Join a fleet) and actions
+        [join_fleet, start_company] (two buttons, labels texts.actions); the line goes once the driver is in a fleet (or his
+        account becomes a fleet). fleet_no_approved_car: blocks_online: the fleet has no car that can be picked (approved,
+        every car document approved); owner fix: fleet_vehicles (add / finish a car); member: no fix ("Your fleet has no approved
+        car yet…"). no_vehicle: blocks_online: the fleet has a car that can be picked but this driver has none picked (fix:
+        pick_vehicle). admin_check_waiting: waiting: a custom admin_check document not marked yet; status waiting_for_movera
+        (no fix). vehicle_photos_needed: blocks_online: a car''s four photos are not all uploaded and approved (fix: document,
+        the first photo missing); text "Add 4 photos of your car". fleet_invitation: v0.18.5 (G2-D5.6): waiting: an owner
+        invited this driver (invitationId, fleetName); actions accept_invitation and decline_invitation; text texts.fleet_invitation;
+        the line goes when he answers or it expires. email_not_verified: v0.18.76 (G30, owner Q3 "show on sheet home screen
+        as no verify"): the driver has an e-mail without emailVerifiedAt; no expiresAt; fix verify_email (Account › E-mail,
+        the code check with his address filled); the line goes once emailVerifiedAt is set. Level (owner 2026-11-12 ~14:10,
+        S2): blocks_online (red) with text texts.email_not_verified_approval ("needed for approval") when his country''s OnboardingSettings.emailVerifiedForApproval
         is on and he was never active before (pending or on_hold, or suspended without ever having been active; contract.json#emailVerified.neverActive),
         because Movera cannot approve him until it is verified; otherwise due_soon (orange, still works) with text texts.email_not_verified.
         Sent only to driver apps whose X-Contract-Version is 0.18.76 or higher (an older app would show an unknown line).
@@ -46790,6 +47055,7 @@ components:
           - document_expiring
           - document_in_review
           - info_session_waiting
+          - info_session_needed
           - account_not_active
           - fleet_not_approved
           - no_fleet
@@ -64363,3 +64629,211 @@ components:
         total:
           type: integer
           minimum: 0
+    IdentityStep:
+      type: string
+      enum:
+      - right
+      - left
+      - up
+      - down
+      description: 'v0.18.237 (contract.json#driverOnboarding.identityCheck): one asked turn of the head.'
+    IdentityResult:
+      type: string
+      enum:
+      - ready
+      - retry
+      - sent_to_support
+      description: 'v0.18.237 (contract.json#driverOnboarding.identityCheck): ready = the scan is ready and waits for a person;
+        it is NOT approved. retry = a failed try, tries are left (triesLeft). sent_to_support = a person must look (three
+        failures, or no good attestation).'
+    IdentitySessionStarted:
+      type: object
+      description: 'v0.18.237 (contract.json#driverOnboarding.identityCheck): POST /driver/identity/sessions (driver, Idempotency-Key)
+        → 201 IdentitySessionStarted: the four steps in a random order, valid challengeSeconds.'
+      required:
+      - sessionId
+      - provider
+      - providerSessionId
+      - steps
+      - expiresAt
+      - triesLeft
+      properties:
+        sessionId:
+          $ref: '#/components/schemas/Id'
+        provider:
+          type: string
+        providerSessionId:
+          type: string
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/IdentityStep'
+          minItems: 4
+          maxItems: 4
+          description: All four turns, in a random order.
+        expiresAt:
+          $ref: '#/components/schemas/Timestamp'
+        triesLeft:
+          type: integer
+          minimum: 0
+    IdentityFinishUpload:
+      type: object
+      description: 'v0.18.237 (contract.json#driverOnboarding.identityCheck): POST /driver/identity/sessions/{sessionId}/finish
+        (driver, Idempotency-Key, multipart/form-data): 4 to 6 JPEG file parts, at most frames.maxBytes each, in the order
+        taken; the part''s NAME says what it shows (frameLabels). front may be sent anywhere; the turns must be the asked
+        ones. Text field attestation: the app attestation token made for this sessionId, at most attestationMaxBytes. → 200
+        IdentitySessionFinished.'
+      required:
+      - right
+      - left
+      - up
+      - down
+      properties:
+        front:
+          type: array
+          items:
+            type: string
+            contentMediaType: image/jpeg
+          description: The frame that shows the face looking straight ahead; optional.
+        right:
+          type: array
+          items:
+            type: string
+            contentMediaType: image/jpeg
+          description: The frame that shows the turn right.
+        left:
+          type: array
+          items:
+            type: string
+            contentMediaType: image/jpeg
+          description: The frame that shows the turn left.
+        up:
+          type: array
+          items:
+            type: string
+            contentMediaType: image/jpeg
+          description: The frame that shows the turn up.
+        down:
+          type: array
+          items:
+            type: string
+            contentMediaType: image/jpeg
+          description: The frame that shows the turn down.
+        attestation:
+          type: string
+          maxLength: 16384
+          description: 'The app attestation token made for this sessionId. Missing or bad: straight to support.'
+    IdentitySessionFinished:
+      type: object
+      description: 'v0.18.237 (contract.json#driverOnboarding.identityCheck): Counted as a failed try: wrong order or a missing
+        turn, not live, different faces, not the face on the ID. NOT counted: expired, frames not valid, no answer from the
+        judge. No attestation, or a bad one: straight to support, at the first try.'
+      required:
+      - sessionId
+      - result
+      - triesLeft
+      properties:
+        sessionId:
+          $ref: '#/components/schemas/Id'
+        result:
+          $ref: '#/components/schemas/IdentityResult'
+        triesLeft:
+          type: integer
+          minimum: 0
+        profilePhoto:
+          type: string
+          enum:
+          - in_review
+          description: Only when a photo went to review with this scan.
+    IdentitySetting:
+      type: object
+      description: 'v0.18.237 (contract.json#driverOnboarding.identityCheck): enabled, per country (Admin): GET /admin/identity/settings
+        (settings.read) and PUT /admin/identity/settings/{country} { enabled } (settings.publish, audited identity.setting).
+        Off = the driver app shows today''s page. Turning it on while no provider is connected: 409 conflict, reason identity_provider_missing.
+        The other numbers are the server''s own.'
+      required:
+      - country
+      - enabled
+      - providerConnected
+      - updatedAt
+      - updatedBy
+      properties:
+        country:
+          $ref: '#/components/schemas/CountryCode'
+        enabled:
+          type: boolean
+          default: false
+        providerConnected:
+          type: boolean
+          description: false = it cannot be turned on.
+        updatedAt:
+          oneOf:
+          - $ref: '#/components/schemas/Timestamp'
+          - type: 'null'
+        updatedBy:
+          type:
+          - string
+          - 'null'
+    IdentitySettingUpdate:
+      type: object
+      description: 'v0.18.237 (contract.json#driverOnboarding.identityCheck): enabled, per country (Admin): GET /admin/identity/settings
+        (settings.read) and PUT /admin/identity/settings/{country} { enabled } (settings.publish, audited identity.setting).
+        Off = the driver app shows today''s page. Turning it on while no provider is connected: 409 conflict, reason identity_provider_missing.
+        The other numbers are the server''s own.'
+      required:
+      - enabled
+      properties:
+        enabled:
+          type: boolean
+    IdentitySettingList:
+      type: object
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/IdentitySetting'
+    IdentityReview:
+      type: object
+      description: 'v0.18.237 (contract.json#driverOnboarding.identityCheck): info_session stays kind admin_check: only a
+        person approves it, with the existing POST /admin/drivers/{driverId}/documents/info_session/check (approved, or rejected
+        with a note = three new tries). The waiting ones: GET /admin/identity/reviews (documents.approve; the drivers of the
+        admin''s countries and zones) → { items [IdentityReview], nextCursor }.'
+      required:
+      - sessionId
+      - driverId
+      - country
+      - reason
+      - at
+      properties:
+        sessionId:
+          $ref: '#/components/schemas/Id'
+        driverId:
+          $ref: '#/components/schemas/Id'
+        country:
+          oneOf:
+          - $ref: '#/components/schemas/CountryCode'
+          - type: 'null'
+        reason:
+          type: string
+          enum:
+          - scan_ready
+          - three_failures
+          - no_attestation
+        at:
+          $ref: '#/components/schemas/Timestamp'
+    IdentityReviewPage:
+      type: object
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/IdentityReview'
+        nextCursor:
+          type:
+          - string
+          - 'null'

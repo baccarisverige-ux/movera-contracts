@@ -35,7 +35,7 @@ for x in fx:
 # Rule 25: the v0.18.225 note moved to CHANGELOG.md word for word.
 _k = '\nv0.18.225 (DRIVER-WALLET-PAYOUT-DETAILS'
 assert _k in ch and _k not in md and 'the v0.18.225 note moved in v0.18.230' in md
-assert '\nv0.18.230 (B4 WALLET RECEIPT CARD' in md
+assert '\nv0.18.230 (B4 WALLET RECEIPT CARD' in md + open('CHANGELOG.md', encoding='utf-8').read()  # v0.18.237 moved the note
 print('v0.18.230 B4 wallet receipt card ok')
 
 # v0.18.230 L-ERASED-DEBT-WRITEOFF (owner answer A; owner 2026-12-19 "14 days (Recommended)", "Build now (Recommended)"):
@@ -108,7 +108,7 @@ counted = [d for d in R['debts'] if d['status'] in ('open', 'next_payment')]
 listed = [d['tripId'] for d in R['debts'] if d['status'] in ('open', 'next_payment', 'disputed')]
 assert R['expect']['cardDebtTotal'] == sum(d['amount'] for d in counted) and R['expect']['listed'] == listed
 assert 'written_off' in {d['status'] for d in R['debts']} and all(d['tripId'] not in listed for d in R['debts'] if d['status'] == 'written_off')
-assert '**ERASED DEBT WRITE-OFF**' in md and 'debtWallet.erasedRider' in md
+assert '**ERASED DEBT WRITE-OFF**' in md + open('CHANGELOG.md', encoding='utf-8').read() and 'debtWallet.erasedRider' in md
 # Fable fix list on daa6e01e: F1 the admin card box (CardPaymentState) carries the raw debt status; F2 the older-admin
 # sentence; N1 the late paid try keeps the money; fr label.
 CPD = S['CardPaymentState']['properties']['debt']['oneOf'][0]

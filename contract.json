@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.236",
+  "version": "0.18.237",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -2888,6 +2888,7 @@
         "document_expiring": "due_soon: approved, expires within the warning window (fix: document)",
         "document_in_review": "waiting: uploaded, Movera reviews it (no fix)",
         "info_session_waiting": "waiting: the info session (kind admin_check) is not marked held yet; status waiting_for_movera; fix: info_session (content slot driver-info-session \"How to book your info session\")",
+        "info_session_needed": "v0.18.237 (driverOnboarding.identityCheck.line): blocks_online: the driver must do the identity scan; status needed, scope driver, documentType info_session; fix: info_session (the app opens the scan). Only for apps from identityCheck.since in a country where the switch is on",
         "account_not_active": "blocks_online: the account is pending / on_hold / suspended and every document is done (v0.18.3 R10: no line document_needed, document_rejected, document_expired, document_in_review, info_session_waiting, admin_check_waiting or vehicle_photos_needed is left; v0.18.76: nor a red email_not_verified line actually sent in this answer, since Movera cannot approve him before the check; a driver app below 0.18.76 never gets that line, so it still gets account_not_active); Movera activates it (no fix) v0.18.159: nor while a fleet_no_car line is sent in this answer (the fleet owner has no car yet).",
         "fleet_not_approved": "blocks_online: the fleet is pending / rejected / blocked (no fix)",
         "no_fleet": "v0.18.3 (owner decisions of 2026-10-30, driver group 2 re-check R4 \"Red 'Join a fleet' line (Recommended)\"): blocks_online: an account of type driver that is in no fleet; text texts.no_fleet; fix join_fleet (My fleet › Join a fleet) and actions [join_fleet, start_company] (two buttons, labels texts.actions); the line goes once the driver is in a fleet (or his account becomes a fleet)",
@@ -3209,7 +3210,80 @@
         }
       }
     },
-    "reviewReason": "v0.18.5 (owner G2-D5.7 \"Reason always (Recommended)\"): every rejection needs a reason: POST /admin/documents/{documentId}/review, /admin/drivers/{driverId}/documents/{type}/check and /admin/drivers/{driverId}/bank/review with decision rejected, and /admin/vehicles/{vehicleId}/review with rejected or blocked, without a non-empty note are 400 invalid_request, reason note_required. The driver always sees why."
+    "reviewReason": "v0.18.5 (owner G2-D5.7 \"Reason always (Recommended)\"): every rejection needs a reason: POST /admin/documents/{documentId}/review, /admin/drivers/{driverId}/documents/{type}/check and /admin/drivers/{driverId}/bank/review with decision rejected, and /admin/vehicles/{vehicleId}/review with rejected or blocked, without a non-empty note are 400 invalid_request, reason note_required. The driver always sees why.",
+    "identityCheck": {
+      "since": "0.18.237",
+      "note": "v0.18.237 (plan job 33, owner 2026-12-22, Fable 1 GO): 'Verify your identity' in the driver app: a short face scan with four turns. It prepares the info_session document for a person; it never approves anybody. OFF in every country by default. Words from movera-server docs/contract-notes/identity-check.md (307e0a52).",
+      "defaults": {
+        "enabled": false,
+        "maxFailures": 3,
+        "challengeSeconds": 60,
+        "frames": {
+          "min": 4,
+          "max": 6,
+          "maxBytes": 204800
+        },
+        "attestationMaxBytes": 16384,
+        "maxStartsPerDay": 10
+      },
+      "setting": "enabled, per country (Admin): GET /admin/identity/settings (settings.read) and PUT /admin/identity/settings/{country} { enabled } (settings.publish, audited identity.setting). Off = the driver app shows today's page. Turning it on while no provider is connected: 409 conflict, reason identity_provider_missing. The other numbers are the server's own.",
+      "steps": [
+        "right",
+        "left",
+        "up",
+        "down"
+      ],
+      "frameLabels": [
+        "front",
+        "right",
+        "left",
+        "up",
+        "down"
+      ],
+      "results": [
+        "ready",
+        "retry",
+        "sent_to_support"
+      ],
+      "resultRule": "ready = the scan is ready and waits for a person; it is NOT approved. retry = a failed try, tries are left (triesLeft). sent_to_support = a person must look (three failures, or no good attestation).",
+      "start": "POST /driver/identity/sessions (driver, Idempotency-Key) → 201 IdentitySessionStarted: the four steps in a random order, valid challengeSeconds.",
+      "finish": "POST /driver/identity/sessions/{sessionId}/finish (driver, Idempotency-Key, multipart/form-data): 4 to 6 JPEG file parts, at most frames.maxBytes each, in the order taken; the part's NAME says what it shows (frameLabels). front may be sent anywhere; the turns must be the asked ones. Text field attestation: the app attestation token made for this sessionId, at most attestationMaxBytes. → 200 IdentitySessionFinished.",
+      "failures": "Counted as a failed try: wrong order or a missing turn, not live, different faces, not the face on the ID. NOT counted: expired, frames not valid, no answer from the judge. No attestation, or a bad one: straight to support, at the first try.",
+      "approval": "info_session stays kind admin_check: only a person approves it, with the existing POST /admin/drivers/{driverId}/documents/info_session/check (approved, or rejected with a note = three new tries). The waiting ones: GET /admin/identity/reviews (documents.approve; the drivers of the admin's countries and zones) → { items [IdentityReview], nextCursor }.",
+      "reviewReasons": [
+        "scan_ready",
+        "three_failures",
+        "no_attestation"
+      ],
+      "errors": {
+        "identity_check_off": "403 forbidden: the switch is off (the app shows today's page)",
+        "identity_already_approved": "409 conflict: info_session is already approved",
+        "identity_waiting_for_review": "409 conflict: a scan is ready, staff have not answered",
+        "identity_sent_to_support": "409 conflict: sent to support, staff have not answered",
+        "identity_session_closed": "409 conflict: an admin answered after this check was started",
+        "identity_session_used": "409 conflict: the check was already used, or its first upload is still being judged",
+        "identity_session_expired": "409 conflict: more than challengeSeconds; not counted as a failure",
+        "identity_session_not_found": "404 not_found: no such check of this driver",
+        "identity_frames_invalid": "400 invalid_request: not 4 to 6 small JPEGs with known names; not counted as a failure",
+        "identity_too_many_checks": "429 rate_limited: more than maxStartsPerDay starts in 24 hours",
+        "identity_no_answer": "503 unavailable (retryable): the judge gave no answer; not counted as a failure",
+        "identity_provider_missing": "409 conflict: an admin turns it on while no provider is connected"
+      },
+      "privacy": "No frame is kept. Audit: identity.setting, identity.photo_to_review.",
+      "line": {
+        "rule": "GET /driver/reminders, the info_session line, first match. No stored document status changes.",
+        "order": [
+          "info_session approved: no line (as today).",
+          "info_session rejected: document_rejected with the note (as today); its fix.target is info_session instead of document only for an app from `since` while the switch is on.",
+          "The switch is off, or the app is older than `since`: info_session_waiting, waiting_for_movera (as today, from the start).",
+          "A scan waits for a person (reviewReasons): info_session_waiting, waiting_for_movera (as today).",
+          "Otherwise (no scan yet, or a failed try with tries left): info_session_needed, status needed."
+        ],
+        "gate": "An app is from `since` when it sends X-Contract-Version >= since; without the header it counts as older. So an old driver app never gets the new line.",
+        "accountNotActive": "account_not_active ('everything is sent') is not sent while info_session_needed is.",
+        "textsPending": "driverOnboarding.reminders.texts.info_session_needed (sv, fr, en) comes with the approved design. The switch stays off in every country until then."
+      }
+    }
   },
   "outstandingFee": {
     "note": "v0.5.1 (CONTRACT.md §3.7), owner decision 7: an unpaid cash cancel or no-show fee puts the rider in minus (Rider.outstanding) and is added to the next trip as the outstanding_fee line. v0.18.84 (S5 J7, contract.json#debtModel): the debt is a negative wallet balance and is read when a trip is paid; it is no longer copied into quotes or booked trips (the rules below say how).",
@@ -17473,7 +17547,8 @@
         "fr": "Le délai d'approbation doit être compris entre 30 secondes et 10 minutes."
       }
     },
-    "redirect": "Reserved for the hold step (not sent in v0.18.229): an app method that needs the rider's approval in another app answers the existing 402 conflict payment_action_required with details [\"paymentIntentId:pi_…\", \"nextAction:redirect\"]; the app finishes it with Stripe (returnURL movera-rider://stripe-redirect) and repeats with paymentMethodId = that pi_, adopted only when held. Card holds keep allow_redirects never, byte for byte.",
+    "redirect": "Reserved for the hold step (not sent in v0.18.229): an app method that needs the rider's approval in another app answers the existing 402 conflict payment_action_required with details [\"paymentIntentId:pi_…\", \"nextAction:redirect\"]; the app finishes it with Stripe (returnURL movera-rider://stripe-redirect) and repeats with paymentMethodId = that pi_, adopted only when held. Card holds keep allow_redirects never, byte for byte. v0.18.237: the iPhone rider app registers the scheme movera-rider; two return addresses exist: movera-rider://stripe-redirect, given by the app for a bank check of a payment and for the fee sheet, and movera-rider://safepay, made by Stripe's plugin for Add card and any other confirm; both only bring the rider back, the payment's status is always read from Stripe; Android uses Stripe's own address.",
+    "redirectBefore0_18_237": "Replaced in v0.18.237 (kept, Rule 21): Reserved for the hold step (not sent in v0.18.229): an app method that needs the rider's approval in another app answers the existing 402 conflict payment_action_required with details [\"paymentIntentId:pi_…\", \"nextAction:redirect\"]; the app finishes it with Stripe (returnURL movera-rider://stripe-redirect) and repeats with paymentMethodId = that pi_, adopted only when held. Card holds keep allow_redirects never, byte for byte.",
     "rideRules": {
       "note": "Each rule carries its own status: 'decided by owner 2026-12-16' (or 2026-12-17), 'open' (no value invented) or 'waiting for owner confirmation'. They apply to the later hold step; nothing here is served before a method is ready.",
       "routeChange": {
