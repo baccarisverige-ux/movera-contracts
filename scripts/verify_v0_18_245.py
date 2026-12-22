@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+# v0.18.245 (Fable 1): the next texts, one new reason value (payout_goes_to_company) and one optional field (RiderRefund.cardRefund); every old text kept (textsBefore0_18_245).
+import json
+c = json.load(open('contract.json'))
+assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 245), 'version 0.18.245 or later'
+B = c['textsBefore0_18_245']
+for p, old in B.items():
+    if p == 'note':
+        continue
+    o = c
+    for k in p.split('.'):
+        o = o[k]
+    assert type(o) is type(old) and o != old, p
+P, L, I = c['cardPayments'], c['longRide'], c['driverOnboarding']['identityCheck']
+api = ' '.join(open('openapi.yaml', encoding='utf-8').read().split())
+md, ch = open('CONTRACT.md', encoding='utf-8').read(), open('CHANGELOG.md', encoding='utf-8').read()
+assert md.startswith('# Movera shared contract v' + c['version']) and md.count('\n') <= 1500 and '\nv0.18.245 (NEXT TEXTS' in md + ch
+_k = '\nv0.18.238 (CREDIT NOTE FOR EVERY REFUND'
+assert _k in ch and _k not in md and 'the v0.18.238 CREDIT NOTE note moved in v0.18.245' in md
+print('v0.18.245 next texts: ok')

@@ -2,6 +2,12 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.245 (next texts; Rule 21: word for word, replaced in v0.18.245):
+
+v0.18.245 (next texts; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.238 CREDIT NOTE note (below).
+
+v0.18.238 (CREDIT NOTE FOR EVERY REFUND, plan job 4, owner 2026-12-21 and design B 2026-12-22; Rule 0; X-Api-Version stays `0.5`; additive, optional; no migration; openapi part 2490; follows v0.18.237; Rule 25: the v0.18.231 note moved to CHANGELOG.md word for word; the release waits for the accountant, SE4 / FR4): every refund of an invoiced ride gets its own credit note, also a refund made BEFORE the invoice; the invoice never shows a refund (`RideInvoice.refundedBeforeMinor` stays in the schema and is not sent any more). New for the rider: **`Receipt.creditNotes`** [{ creditNoteId, number, refundId, amount, refundedAt, issuedAt }] (only notes that exist; reading the receipt makes nothing), **`GET /trips/{tripId}/credit-notes/{creditNoteId}.pdf`** (own trip) and optional **`CreditNote.refundedAt`** (`contract.json#sellerDetails.invoice.creditNotes`, `finish.receipt.fields238`; the old rule is kept as `creditNotesBefore`).
+
 v0.18.244 (last texts; Rule 21: word for word, replaced in v0.18.244):
 
 - CONTRACT.md: - **Card** (Q4): charged in full at booking; card is still "coming soon" on live, so the rule waits for the payment company.
