@@ -2298,7 +2298,7 @@
         "fr": "Invitation envoyée au {number}. Elle reste valable {days} jours."
       },
       "dailyLimit": {
-        "rule": "v0.18.246: at most 20 invitations per fleet in 24 hours (the last 24 hours, POST /driver/fleet/invite); above it 429 rate_limited, reason fleet_invite_limit, details [\"max=<n>\"] and retryAfterSeconds. The app shows the server's number.",
+        "rule": "v0.18.246: at most 20 invitations per fleet in 24 hours (the last 24 hours, POST /driver/fleet/invite); above it 429 rate_limited, reason fleet_invite_limit, details [\"max=<n>\"] and retryAfterSeconds = seconds until the next invitation is allowed. The app shows the server's number.",
         "perFleetIn24Hours": 20,
         "textNote": "The app writes {time} from retryAfterSeconds; without the seconds: textNoTime; under a minute: {time} = soon, in place of 'after {time}' / 'efter {time}' / 'après {time}'.",
         "text": {

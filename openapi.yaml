@@ -4687,9 +4687,10 @@ paths:
         fleet, fleet_not_approved. An invitation that cannot be accepted runs out by itself. FleetInvitation.cannotAccept
         (fleet_account | other_fleet | other_country) is for admins only. v0.18.246: at most 20 invitations per fleet in 24
         hours (the last 24 hours, POST /driver/fleet/invite); above it 429 rate_limited, reason fleet_invite_limit, details
-        ["max=<n>"] and retryAfterSeconds. The app shows the server''s number. v0.18.246 (Fable 3): an expired invitation
-        stays in the owner''s lists for 30 days, with status expired. An invitation that ended because the driver joined another
-        fleet stays waiting for the owner until its normal end and is then expired; only an admin sees the reason (FleetInvitation.cannotAccept).'
+        ["max=<n>"] and retryAfterSeconds = seconds until the next invitation is allowed. The app shows the server''s number.
+        v0.18.246 (Fable 3): an expired invitation stays in the owner''s lists for 30 days, with status expired. An invitation
+        that ended because the driver joined another fleet stays waiting for the owner until its normal end and is then expired;
+        only an admin sees the reason (FleetInvitation.cannotAccept).'
       tags:
       - Driver · Fleet
       x-actor:
