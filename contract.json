@@ -6565,7 +6565,7 @@
         "quickRepliesOn": "Quick-reply chips in the chat and on the sheet card. Default true.",
         "quickReplies": "Lists per side: driver (chips the driver sees) and rider (chips the rider sees), each at most 8 items { id (snake_case, unique in the list), text { sv, fr, en } (1–60 characters each) }. Default: configDefaults.chat.quickReplies.",
         "autoArrived": "{ on, text { sv, fr, en } (1–200 characters) }: see chat.autoArrived. Default on with configDefaults.chat.autoArrived.text.",
-        "awayPush": "v0.18.246: { driver, rider }: a push for a new chat message while that reader's app is closed (chat.awayPush). Default false for both. The admin shows the two switches only when the server knows the field."
+        "awayPush": "v0.18.246: { driver, rider }: a push for a new chat message while that reader's app is closed (chat.awayPush). Default false for both. The admin shows the two switches only when the server knows the field. A server that knows the setting but has no code for it yet refuses a value that is not off (400 invalid_document), so no switch stands on without doing anything."
       },
       "ranges": {
         "keepDays": [
@@ -6754,7 +6754,9 @@
           "sv": "Bara förnamnet visas, aldrig meddelandet.",
           "fr": "Seul le prénom est affiché, jamais le message."
         }
-      }
+      },
+      "notBuilt": "A server that knows the setting but has no code for it yet refuses a value that is not off (400 invalid_document), so no switch stands on without doing anything.",
+      "web": "Web (rider and driver web apps): one notice per ride AND kind: a chat notice replaces only an older chat notice of the same ride, never a Ride Check, a call or another notice of that ride."
     }
   },
   "tripPath": {
@@ -9499,7 +9501,7 @@
       "kinds": "kind home and kind work: one each; saving a new home (or work) replaces the old one and keeps its placeId. kind other: as many as maxPlaces allows, each with its own placeId. type is the app's finer word for an other place (gym, mall, school, airport, family, restaurant, other); the app picks the icon and label from it.",
       "place": "SavedPlaceAddress { address (required, 1-512), lat?, lng? }: places saved on phones before v0.18.26 have only the address text, so the position is optional.",
       "maxPlaces": "Admin setting per country, per person: countryLimits.savedPlacesPerPerson (default 50, 1-500).",
-      "tooMany": "409 conflict, reason too_many_places, past the country's savedPlacesPerPerson (home and work count).",
+      "tooMany": "409 conflict, reason too_many_places, past the country's savedPlacesPerPerson (home and work count). v0.18.246: the refusal carries the country's limit as a detail, details [\"max=<n>\"] (as pickup_move_too_far carries maxMeters=<n>); without it (an older server) the app says it without a number.",
       "import": "One-time upload of the places a phone kept before v0.18.26. Applied only the first time for this rider (the server remembers it); later calls change nothing and answer the server's list. Items follow the POST rules (home / work replace, others added); items past maxPlaces are dropped. The app calls it once after sign-in, then reads GET /rider/places and from then on the server's list is the one shown.",
       "app": "Rider app: Home and Saved places read the server's list; add, edit and delete call the routes above; the phone keeps a copy only to show something while offline. Sign-out clears the phone copy (the server keeps the places).",
       "preferredCategory": {
@@ -9560,7 +9562,7 @@
       "routes": "GET /driver/emergency-contacts -> EmergencyContactList; PUT /driver/emergency-contacts EmergencyContactListUpdate -> EmergencyContactList (the whole list each time).",
       "item": "EmergencyContact { name 1-80, phone (digits, optional leading +, 3-15 digits), relation? 0-40 }. 112 is built into the app and never stored.",
       "maxContacts": "Admin setting per country, per person: countryLimits.emergencyContactsPerPerson (default 10, 1-50).",
-      "tooMany": "400 invalid_request, reason too_many_contacts, past the country's emergencyContactsPerPerson.",
+      "tooMany": "400 invalid_request, reason too_many_contacts, past the country's emergencyContactsPerPerson. v0.18.246: the refusal carries the country's limit as a detail, details [\"max=<n>\"] (as pickup_move_too_far carries maxMeters=<n>); without it (an older server) the app says it without a number.",
       "updatedAt": "null until saved once on the server; the app then uploads its phone list once (one-time upload).",
       "app": "Driver app: Emergency contacts reads and saves through these routes."
     },
@@ -18403,6 +18405,8 @@
     "chat.appStorage.liveAlert": "While the trip is open the other side learns of a message only through the trip stream (event kind message); the app may show a short 'New message' alert and play a sound, without the text and without keeping it.",
     "riderTripPush.consent": "Owner 2026-11-02 (driver-g13) and 2026-11-09 (START-HERE Q36-Q39, v0.18.53 §75): Rider.consents.rideUpdates false stops ONLY 'driver_found' and 'driver_arriving'. ALWAYS sent, whatever the switch: 'driver_arrived', 'driver_changed' (a new driver), 'trip_cancelled', 'no_driver_found', 'trip_failed'; also the booked-ride kinds reservation_no_driver and reservation_no_driver_found (bookLater.push), and the support answer (support.answerPush). The server applies this in ONE place, the push dispatcher (the row is always stored for the bell).",
     "driverOnboarding.fleetInvitations.oneCountry": "v0.18.109 (server BQ-FLEETCUR, owner 2026-11-15 \"What u mean fleet can earn in two currencies!\", Rules decisions/session-2026-11-06.md:1322): a fleet works in ONE country and earns in ONE currency. A driver joins only a fleet of his own country (his country, else his first zone's). Otherwise 409 conflict with reason fleet_other_country, on POST /driver/fleet/join (and fleetJoin on POST /driver/onboarding), POST /driver/fleet/invite (a number with an account), POST /driver/fleet/invitations/{invitationId}/accept and POST /admin/fleets/{fleetId}/invitations/{invitationId}/accept. POST /driver/onboarding is 409 fleet_other_country too when a fleet member changes his country away from his fleet's, or a fleet owner changes it while his fleet has other drivers.",
-    "liveLocation.send": "The apps send at most every sendEverySeconds, and only while the ride screen is open and the switch is on; a switch turned off sends sharing false once. The other side treats a dot older than 3 x sendEverySeconds as gone. At pickup (rider on board) the server answers 409 live_location_not_active, so no final sharing:false frame follows: each app drops the other side's dot on that status change itself (the driver app when the trip leaves the to-pickup / arrived steps; the rider app shows no driver dot from these frames)."
+    "liveLocation.send": "The apps send at most every sendEverySeconds, and only while the ride screen is open and the switch is on; a switch turned off sends sharing false once. The other side treats a dot older than 3 x sendEverySeconds as gone. At pickup (rider on board) the server answers 409 live_location_not_active, so no final sharing:false frame follows: each app drops the other side's dot on that status change itself (the driver app when the trip leaves the to-pickup / arrived steps; the rider app shows no driver dot from these frames).",
+    "phoneDataToServer.riderPlaces.tooMany": "409 conflict, reason too_many_places, past the country's savedPlacesPerPerson (home and work count).",
+    "phoneDataToServer.driverEmergencyContacts.tooMany": "400 invalid_request, reason too_many_contacts, past the country's emergencyContactsPerPerson."
   }
 }

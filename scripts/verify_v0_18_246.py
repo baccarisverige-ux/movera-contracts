@@ -11,6 +11,7 @@ for p, old in c['textsBefore0_18_246'].items():
         o = o[k]
     assert type(o) is type(old) and o != old, p
 _y = yaml.safe_load(open('openapi.yaml'))
+api = ' '.join(open('openapi.yaml', encoding='utf-8').read().split())
 md, ch = open('CONTRACT.md', encoding='utf-8').read(), open('CHANGELOG.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and md.count('\n') <= 1500 and '\nv0.18.246 (CHAT PUSH' in md + ch
 assert '\nv0.18.239 (SUPPORT SAFETY' in ch and '\nv0.18.239 (SUPPORT SAFETY' not in md
@@ -28,4 +29,7 @@ _ca = _y['components']['schemas']['FleetInvitation']
 assert _ca['properties']['cannotAccept']['enum'] == [k for k in _fi['cannotAcceptTexts'] if k != 'note'] and 'cannotAccept' not in _ca['required']
 assert 'answers every number with the same 201' in _y['paths']['/driver/fleet/invite']['post']['description'] and '200 with it' not in _y['paths']['/driver/fleet/invite']['post']['description']
 assert 'turns grey and KEEPS the last known place' in c['liveLocation']['send'] and 'treats a dot older' not in c['liveLocation']['send']
+# The limit in the refusal; the chat push that is not built.
+assert api.count('details ["max=<n>"]') >= 2 and all('details ["max=<n>"]' in x for x in (c['phoneDataToServer']['riderPlaces']['tooMany'], c['phoneDataToServer']['driverEmergencyContacts']['tooMany']))
+assert 'refuses a value that is not off (400 invalid_document)' in _ap['notBuilt'] and 'one notice per ride AND kind' in _ap['web']
 print('v0.18.246 chat push: ok')
