@@ -92,4 +92,5 @@ assert 'After a FIRST proof, every outcome other than ready or retry' in I['atte
 assert 'neverCategories' in _y['components']['schemas']['LongRideSettings']['properties'] and 'neverCategories' in L['settings'] and 'neverCategories' not in c['configDefaults']['longRide']
 assert 'no usable VAT rule for the line `delay`' in L['settings']['save'] and L['rule']['never'][:3] == B['longRide.rule.never'] and len(L['rule']['never']) == 4
 assert all(set(t) == {'en', 'sv', 'fr'} for k, t in L['adminTexts'].items() if k != 'note') and len(L['adminTexts']) == 5
+assert 'texts.closed' in L['refusals']['409 long_ride_not_open'] and 'texts.bankSaidNo' in L['refusals']['402 payment_declined'] and 'adminTexts.superAdminOnly' in L['refusals']['403 super_admin_only']
 print('v0.18.245 next texts: ok')

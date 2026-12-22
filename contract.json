@@ -18002,6 +18002,12 @@
         "sv": "Lång resa: en av kategorierna som aldrig får frågan finns inte. Inget sparades.",
         "fr": "Course longue : une des catégories jamais interrogées n'existe pas. Rien n'a été enregistré."
       }
+    },
+    "refusals": {
+      "note": "v0.18.245: which words each part shows for a refusal of the longer ride. The server's own message is never shown to a rider or driver.",
+      "403 super_admin_only": "admin: adminTexts.superAdminOnly. Rider and driver: never sent to them.",
+      "409 long_ride_not_open": "rider: texts.closed; the app reads the ride again and takes the question away. Driver and admin: never sent to them.",
+      "402 payment_declined": "rider, on Accept (the bank refuses or asks for a check): texts.bankSaidNo; the agreed price stays and the question is over. Driver: told nothing. Admin: the state declined in the list."
     }
   },
   "dispatchReoffer": {
