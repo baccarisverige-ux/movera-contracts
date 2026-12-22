@@ -18,3 +18,5 @@ S["RiderCardRefund"] = {"type": "object", "description": _CP["refundDestinationC
                                        "sentAt": {"allOf": [{"$ref": "#/components/schemas/Timestamp"}], "description": "When Stripe confirmed the refund."}}}
 S["RiderRefund"]["properties"]["cardRefund"] = {"allOf": [{"$ref": "#/components/schemas/RiderCardRefund"}], "description": _V245 + "only on a row with destination card; no field = not known: the app does not say 'refunded'."}
 S["RideInvoice"]["properties"]["refundedBeforeMinor"]["description"] += " " + _V245 + "not sent = unknown, never 0."
+# The highest cleaning fee (contract.json#pricing.cleaningFeeMax).
+S["PricingFees"]["properties"]["cleaningFee"]["description"] += " " + C["pricing"]["cleaningFeeMax"]["note"]

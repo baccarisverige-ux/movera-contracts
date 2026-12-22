@@ -1480,7 +1480,14 @@
     },
     "maxMultiplier": 6.0,
     "maxMultiplierNote": "v0.6.0: the highest surge an admin may choose is 6 (the demo's surge slider, SLIDER_MAX). v0.7.1 (owner 2026-10-27): there is no separate zone maximum: the slider's value is the maximum; pricing.surge.maxMultiplier is deprecated, may be absent and is ignored.",
-    "notInFormula": "cleaningFee (charged afterwards with an admin adjust), tollsPassThrough (no tolls priced in v0.5.1)"
+    "notInFormula": "cleaningFee (charged afterwards with an admin adjust), tollsPassThrough (no tolls priced in v0.5.1)",
+    "cleaningFeeMax": {
+      "note": "v0.18.245 (job 23, owner 2026-12-15 and 2026-12-16): the highest cleaning or damage fee (PricingFees.cleaningFee) by the currency of the pricing document: 2,000 kr in Sweden (SEK) and 150 EUR in France. No maximum was decided for Tunisia (TND). An admin's save, publish or restore with a higher fee: 400 invalid_request, reason invalid_document, nothing saved. A higher fee that is already live in the zone may stay as it is, so its other prices can still be changed; only a new or changed fee above the maximum is refused.",
+      "maxMinor": {
+        "SEK": 200000,
+        "EUR": 15000
+      }
+    }
   },
   "dispatch": {
     "note": "v0.5.1 (CONTRACT.md §3.6), owner decisions 6, 10, 22, 23, 24 and the technical defaults (2026-10-24). How the server finds a driver for a live trip in searching, from the pickup zone's dispatch document and its DispatchControl. Cases: fixtures/dispatch.json.",

@@ -40926,7 +40926,12 @@ components:
         cleaningFee:
           allOf:
           - $ref: '#/components/schemas/Money'
-          description: Charged afterwards by an admin adjust; not in the fare formula.
+          description: 'Charged afterwards by an admin adjust; not in the fare formula. v0.18.245 (job 23, owner 2026-12-15
+            and 2026-12-16): the highest cleaning or damage fee (PricingFees.cleaningFee) by the currency of the pricing document:
+            2,000 kr in Sweden (SEK) and 150 EUR in France. No maximum was decided for Tunisia (TND). An admin''s save, publish
+            or restore with a higher fee: 400 invalid_request, reason invalid_document, nothing saved. A higher fee that is
+            already live in the zone may stay as it is, so its other prices can still be changed; only a new or changed fee
+            above the maximum is refused.'
         tollsPassThrough:
           type: boolean
           description: Tolls added to the fare; no tolls are priced in v0.5.1.

@@ -60,4 +60,6 @@ assert "never says 'refunded'" in P['refundDestinationCardRow']['cardRefund'] an
 assert 'refundedBeforeMinor not sent = unknown, never 0' in c['sellerDetails']['invoice']['creditNotes'] and 'not sent = unknown, never 0.' in api
 assert 'creditNotes' in _y['components']['schemas']['Receipt']['properties'] and 'get' in _y['paths']['/trips/{tripId}/credit-notes/{creditNoteId}.pdf']
 assert set(c['sellerDetails']['texts']['invoice']['creditNoteFailed']) == {'en', 'sv', 'fr'}
+assert c['pricing']['cleaningFeeMax']['maxMinor'] == {'SEK': 200000, 'EUR': 15000} and '2,000 kr in Sweden (SEK) and 150 EUR in France' in api
+assert all(z['fees']['cleaningFee'] <= {'SE': 200000, 'FR': 15000}.get(k, z['fees']['cleaningFee']) for k, z in c['configDefaults']['pricing']['countries'].items() if isinstance(z.get('fees', {}).get('cleaningFee'), int))
 print('v0.18.245 next texts: ok')
