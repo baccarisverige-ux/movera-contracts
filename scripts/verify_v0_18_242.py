@@ -7,7 +7,7 @@ R, M, C = c['finish']['refund'], c['moveraCredit'], c['cardPayments']
 for w in ('÷ what the rider paid for the ride.', "the fare less Movera's discount and less an old fee collected with it", 'rounded once', 'all of it back = his whole share', 'Never more than he still has on the trip.'):
     assert w in R['driverShare'], w
 for w in ('only when the DRIVER carries the money back for the whole ride', 'never on top of it', 'never reverses the credit', 'At most one reversal per trip'):
-    assert w in M['reversal'], w
+    assert w in c['textsBefore0_18_244']['moveraCredit.reversal'], w  # v0.18.244 replaced the rule
 for o, k in ((R, 'existing'), (c['deepFix1'], 'refunds'), (C, 'disputes'), (C, 'disputeHold')):
     assert 'finish.refund.driverShare' in o[k] and '÷ fare)' not in o[k] and '÷ (fare' not in o[k], k
     assert o[k + 'Before0_18_242'].startswith('Replaced in v0.18.242'), k

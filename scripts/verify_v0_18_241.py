@@ -24,7 +24,7 @@ assert 'reoffer' not in spec['components']['schemas']['DispatchDocument'].get('r
 md = open('CONTRACT.md', encoding='utf-8').read()
 ch = open('CHANGELOG.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']), 'title'
-for w in ('AFTER his last no (or after his last offer ran out)', 'asked at the same moment as he was do not count', 'othersFirst counts as met; waitSeconds still applies', 'The search limit always wins too'):
+for w in ('AFTER his last no (or after his last offer ran out)', 'asked at the same moment as he was do not count', 'the number needed falls one by one until somebody can be asked; waitSeconds still applies', 'The search limit always wins too'):
     assert w in r['rule'], w
 assert '400 invalid_request' in r['save'] and 'reoffer' in c['configDocs']['keptKeys']['dispatch'] and 'reoffer' in spec['components']['schemas']['ConfigDraftUpdate']['properties']['removeKeys']['items']['enum'], 'refused; kept key'
 assert 'v0.18.190' not in r['rule'] + r['legacy']

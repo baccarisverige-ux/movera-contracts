@@ -2,6 +2,14 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.244 (last texts; Rule 21: word for word, replaced in v0.18.244):
+
+- CONTRACT.md: - **Card** (Q4): charged in full at booking; card is still "coming soon" on live, so the rule waits for the payment company.
+
+v0.18.244 (last texts; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.237 IDENTITY CHECK note (below).
+
+v0.18.237 (IDENTITY CHECK, plan job 33, owner 2026-12-22, Fable 1 GO; Rule 0; X-Api-Version stays `0.5`; additive, optional; server migration 0220; openapi part 2480; follows v0.18.236; Rule 25: the v0.18.230 B4 note moved to CHANGELOG.md word for word): `contract.json#driverOnboarding.identityCheck`, OFF per country. The driver starts a face scan (`POST /driver/identity/sessions`) and sends 4 to 6 frames (`.../finish`): `ready` (waits for a person, NOT approved), `retry` or `sent_to_support`. Admin: `GET / PUT /admin/identity/settings`, `GET /admin/identity/reviews`. New reminder `info_session_needed`, only for driver apps from 0.18.237; older apps keep today's line. Also, text only: the two return addresses of the iPhone rider app after a bank check (`appPaymentMethods.redirect`).
+
 v0.18.243 (old sentences; Rule 21: word for word, replaced in v0.18.243):
 
 - CONTRACT.md: The server starts no check itself.
