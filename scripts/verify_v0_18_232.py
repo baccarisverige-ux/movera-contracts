@@ -10,6 +10,8 @@ for w in ('expired', 'no fee', 'no_driver_found', 'withdrawn', 'card hold', 'wal
 assert 'open or closed' in X['rule'] and 'exactly one of them' in X['accept'] and 'unchanged' in X['booked']
 for w in ('the driver cancelled', 'the price was raised', 'the route was changed', 'an upgrade', 'Keep waiting', 'keeps the number it started with', 'uses 15 minutes'):
     assert w in X['clock'], w
+assert X['noRules'] == 'A zone with no published dispatch rules: 10 minutes, the same end (endedAt, no_driver_found, one push).'
+assert 'the admin warns' in X['nearbyStep']
 N = c['noDriverNearby']
 assert 'ends by itself' in N['liveNoEnd'] and 'has no end time any more' not in N['liveNoEnd']
 assert N['liveNoEndBefore'].startswith('Replaced in v0.18.232') and 'has no end time any more' in N['liveNoEndBefore'], 'old rule kept (Rule 21)'

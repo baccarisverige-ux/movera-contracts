@@ -41194,10 +41194,12 @@ components:
             by itself searchStopAfterMin minutes after its search started, with the app open or closed. A NEW search starts
             the time again: the driver cancelled, the price was raised, the route was changed, or an upgrade. Keep waiting
             (keep-waiting, answer wait) does not. A search keeps the number it started with: a changed setting counts for
-            the next search. A search started before this version uses 15 minutes from its start. DispatchDocument.searchStopAfterMin,
-            per zone (Admin › Dispatch; its own, else its country standard, else the default): a whole number of minutes.
-            Outside the range: 400 invalid_request, reason invalid_document. A kept key (configDocs.keptKeys.dispatch): a
-            save that leaves it out, from an older admin, keeps the stored value.'
+            the next search. A search started before this version uses 15 minutes from its start. A zone with no published
+            dispatch rules: 10 minutes, the same end (endedAt, no_driver_found, one push). When noDriverNearby.afterSec is
+            not below searchStopAfterMin, the step is never shown; the admin warns. DispatchDocument.searchStopAfterMin, per
+            zone (Admin › Dispatch; its own, else its country standard, else the default): a whole number of minutes. Outside
+            the range: 400 invalid_request, reason invalid_document. A kept key (configDocs.keptKeys.dispatch): a save that
+            leaves it out, from an older admin, keeps the stored value.'
       x-server-only: true
       x-ranges:
         radar.drivers:

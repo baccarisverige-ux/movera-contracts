@@ -1654,6 +1654,8 @@
       "end": "System expire: status expired, ended_by_command expire, endedAt set, no fee. TripProjection.searchStep { kind no_driver_found }. Open offers are withdrawn; the card hold, the wallet part and the promotion part are released. The rider gets ONE push, riderTripPush no_driver_found. The ride can be asked again as a new booking.",
       "accept": "An accept and this end at the same moment: the trip row lock decides, exactly one of them happens. A ride that is accepted never ends by this.",
       "clock": "A NEW search starts the time again: the driver cancelled, the price was raised, the route was changed, or an upgrade. Keep waiting (keep-waiting, answer wait) does not. A search keeps the number it started with: a changed setting counts for the next search. A search started before this version uses 15 minutes from its start.",
+      "noRules": "A zone with no published dispatch rules: 10 minutes, the same end (endedAt, no_driver_found, one push).",
+      "nearbyStep": "When noDriverNearby.afterSec is not below searchStopAfterMin, the step is never shown; the admin warns.",
       "booked": "Booked rides are unchanged (bookLater, noDriverNearby.bookedStop).",
       "texts": "The rider app shows riderTripPush.texts.no_driver_found (title and body) for a live ride. noDriverNearby.texts.no_driver_found speaks of a booked ride and stays for that one.",
       "server": "A durable timer in the database, handled with the trip row locked, so it fires once with several server copies and after a restart."
