@@ -85,4 +85,7 @@ _a = _y['components']['schemas']['DriverPayoutAccount']
 assert 'payoutPause' in _a['properties'] and 'payoutPause' not in _a['required'] and _y['components']['schemas']['DriverPayoutPause']['properties']['reason']['enum'] == ['left_company', 'admin']
 assert 'null while payouts are paused' in _a['properties']['nextPayoutAt']['description'] and "admin's own words are never sent" in P['payoutPause']
 assert 'while payouts are paused' in _a['properties']['heldBalance']['description']
+# Identity check: the rejected line and the iPhone key.
+assert 'else rejected always wins' in I['line']['order'][1] and I['line']['order'][0] == B['driverOnboarding.identityCheck.line.order'][0] and len(I['line']['order']) == 5
+assert 'After a FIRST proof, every outcome other than ready or retry' in I['attestation']['appRules'][0] and I['attestation']['appRules'][0] in api
 print('v0.18.245 next texts: ok')

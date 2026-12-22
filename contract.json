@@ -3288,7 +3288,7 @@
         "rule": "GET /driver/reminders, the info_session line, first match. No stored document status changes.",
         "order": [
           "info_session approved: no line (as today).",
-          "info_session rejected: document_rejected with the note (as today); its fix.target is info_session instead of document only for an app from `since` while the switch is on.",
+          "info_session rejected, and no newer scan waits (v0.18.245: \"no newer scan waits\" counts only for an app from `since` while the switch is on; else rejected always wins): document_rejected with the note (as today); its fix.target is info_session instead of document only for an app from `since` while the switch is on.",
           "The switch is off, or the app is older than `since`: info_session_waiting, waiting_for_movera (as today, from the start).",
           "A scan waits for a person (reviewReasons): info_session_checking, status waiting_for_movera, no fix, to apps from checkingSince; info_session_waiting, waiting_for_movera to older apps (v0.18.240).",
           "Otherwise (no scan yet, or a failed try with tries left): info_session_needed, status needed."
@@ -3315,8 +3315,8 @@
         "signed": "What is signed (32 bytes): SHA-256 of this UTF-8 text: movera-identity-scan|<sessionId>|<hash 1>|<hash 2>|..., where hash n is the SHA-256 of picture n in lower-case hex. Picture n is the n-th PICTURE part of the upload (the field attestation does not count, wherever it stands). The server hashes the bytes exactly as sent, so the app hashes the final JPEG bytes and does not change them after that. iPhone: these 32 bytes are clientDataHash. Android (classic request): their base64url text, without =, is the nonce.",
         "sessionId": "The session id is 62 characters (32 of them extra random).",
         "appRules": [
-          "The iPhone key is made once per installation and Apple vouches for it once. After ready or retry the server knows the key: the next scan sends an assertion. After sent_to_support: make a new key next time (at most 5 in 30 days).",
-          "After identity_no_answer, send the same text again.",
+          "The iPhone key is made once per installation and Apple vouches for it once. After ready or retry the server knows the key: the next scan sends an assertion. After a FIRST proof, every outcome other than ready or retry (also an error or no answer) means a new key next time (at most 5 in 30 days).",
+          "After identity_no_answer, send the same text again for the same session; a later scan follows the rule above.",
           "A phone that cannot make a proof (web, no support) leaves the field out: a person decides."
         ],
         "server": "The server checks the proof before the judge. Not good = sent_to_support, reason no_attestation; the judge is not asked. Google does not answer = identity_no_answer, not counted as a failed try."
@@ -18139,6 +18139,13 @@
     "appPaymentMethods.redirect": "Reserved for the hold step (not sent in v0.18.229): an app method that needs the rider's approval in another app answers the existing 402 conflict payment_action_required with details [\"paymentIntentId:pi_…\", \"nextAction:redirect\"]; the app finishes it with Stripe (returnURL movera-rider://stripe-redirect) and repeats with paymentMethodId = that pi_, adopted only when held. Card holds keep allow_redirects never, byte for byte. v0.18.237: the iPhone rider app registers the scheme movera-rider; two return addresses exist: movera-rider://stripe-redirect, given by the app for a bank check of a payment and for the fee sheet, and movera-rider://safepay, made by Stripe's plugin for Add card and any other confirm; both only bring the rider back, the payment's status is always read from Stripe; Android uses Stripe's own address.",
     "dispatch.radarListMax.rule": "The server never sends more than 8 Radar trips.",
     "cardPayments.moneyEvents": "Fable 2 payment review (2026-12-14): besides account.updated, the Connect endpoint acts on payout.failed (a driver's bank refused his payout: a payment_failed alert naming the driver); the platform endpoint acts on charge.refunded of a ride charge (more refunded at Stripe than Movera sent = a refund made outside Movera: an alert on the trip). A Connect transfer the card job has claimed (in flight) is never marked paid by hand (409 paid_by_card_transfer), even if the driver's account turned pending since. A Stripe answer HTTP 400 (invalid request, e.g. a capture of a hold that is gone) is a refusal, not an outage: a refused capture is charged off-session at once.",
-    "cardPayments.refundDestinationCardRow.cardRefund": "v0.18.245 (job 13, Fable 1): RiderRefund.cardRefund { state, sentAt? }, optional, only on a row with destination card: what happened to the money at Stripe, filled by the server from the answer to its refund and from Stripe's refund events. state: on_its_way = queued, or not yet confirmed by Stripe; sent = Stripe confirmed it, sentAt = when; failed = Stripe or the bank refused it; not_charged = nothing goes back to the card because it was never charged for this part (only a debt or a hold was lowered). sent may still become failed days later. No field = not known (all old refunds, an older server). The app says 'refunded' (title and days) only for sent; for on_its_way, failed, not_charged and no field it never says 'refunded'."
+    "cardPayments.refundDestinationCardRow.cardRefund": "v0.18.245 (job 13, Fable 1): RiderRefund.cardRefund { state, sentAt? }, optional, only on a row with destination card: what happened to the money at Stripe, filled by the server from the answer to its refund and from Stripe's refund events. state: on_its_way = queued, or not yet confirmed by Stripe; sent = Stripe confirmed it, sentAt = when; failed = Stripe or the bank refused it; not_charged = nothing goes back to the card because it was never charged for this part (only a debt or a hold was lowered). sent may still become failed days later. No field = not known (all old refunds, an older server). The app says 'refunded' (title and days) only for sent; for on_its_way, failed, not_charged and no field it never says 'refunded'.",
+    "driverOnboarding.identityCheck.line.order": [
+      "info_session approved: no line (as today).",
+      "info_session rejected: document_rejected with the note (as today); its fix.target is info_session instead of document only for an app from `since` while the switch is on.",
+      "The switch is off, or the app is older than `since`: info_session_waiting, waiting_for_movera (as today, from the start).",
+      "A scan waits for a person (reviewReasons): info_session_checking, status waiting_for_movera, no fix, to apps from checkingSince; info_session_waiting, waiting_for_movera to older apps (v0.18.240).",
+      "Otherwise (no scan yet, or a failed try with tries left): info_session_needed, status needed."
+    ]
   }
 }

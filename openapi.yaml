@@ -12706,17 +12706,18 @@ paths:
         is sent" would be false). The line goes once the fleet has a car (then the car''s own document / photo lines, and
         fleet_no_approved_car once the fleet is approved, as before). v0.18.237 (contract.json#driverOnboarding.identityCheck):
         info_session_needed: GET /driver/reminders, the info_session line, first match. No stored document status changes.
-        info_session approved: no line (as today). info_session rejected: document_rejected with the note (as today); its
-        fix.target is info_session instead of document only for an app from `since` while the switch is on. The switch is
-        off, or the app is older than `since`: info_session_waiting, waiting_for_movera (as today, from the start). A scan
-        waits for a person (reviewReasons): info_session_checking, status waiting_for_movera, no fix, to apps from checkingSince;
-        info_session_waiting, waiting_for_movera to older apps (v0.18.240). Otherwise (no scan yet, or a failed try with tries
-        left): info_session_needed, status needed. An app is from `since` when it sends X-Contract-Version >= since; without
-        the header it counts as older. So an old driver app never gets the new line. account_not_active (''everything is sent'')
-        is not sent while info_session_needed is. v0.18.240 (contract.json#driverOnboarding.identityCheck.line): info_session_checking:
-        v0.18.240 (driverOnboarding.identityCheck.line): waiting: an identity scan is done and a person at Movera checks it;
-        status waiting_for_movera, scope driver, documentType info_session; no fix. Sent instead of info_session_waiting only
-        to apps that send X-Contract-Version 0.18.240 or higher, in a country where the switch is on. An app from 0.18.237
+        info_session approved: no line (as today). info_session rejected, and no newer scan waits (v0.18.245: "no newer scan
+        waits" counts only for an app from `since` while the switch is on; else rejected always wins): document_rejected with
+        the note (as today); its fix.target is info_session instead of document only for an app from `since` while the switch
+        is on. The switch is off, or the app is older than `since`: info_session_waiting, waiting_for_movera (as today, from
+        the start). A scan waits for a person (reviewReasons): info_session_checking, status waiting_for_movera, no fix, to
+        apps from checkingSince; info_session_waiting, waiting_for_movera to older apps (v0.18.240). Otherwise (no scan yet,
+        or a failed try with tries left): info_session_needed, status needed. An app is from `since` when it sends X-Contract-Version
+        >= since; without the header it counts as older. So an old driver app never gets the new line. account_not_active
+        (''everything is sent'') is not sent while info_session_needed is. v0.18.240 (contract.json#driverOnboarding.identityCheck.line):
+        info_session_checking: v0.18.240 (driverOnboarding.identityCheck.line): waiting: an identity scan is done and a person
+        at Movera checks it; status waiting_for_movera, scope driver, documentType info_session; no fix. Sent instead of info_session_waiting
+        only to apps that send X-Contract-Version 0.18.240 or higher, in a country where the switch is on. An app from 0.18.237
         to 0.18.239 gets info_session_waiting, as before. v0.18.240 (Fable 1): for info_session_checking the driver app shows
         that the session is done and is being checked, never ''How to book your info session''. Its words (driverOnboarding.reminders.texts.info_session_checking,
         sv / fr / en) come with the approved design, like info_session_needed.'
@@ -65075,10 +65076,12 @@ components:
             JPEG bytes and does not change them after that. iPhone: these 32 bytes are clientDataHash. Android (classic request):
             their base64url text, without =, is the nonce. The session id is 62 characters (32 of them extra random). The
             iPhone key is made once per installation and Apple vouches for it once. After ready or retry the server knows
-            the key: the next scan sends an assertion. After sent_to_support: make a new key next time (at most 5 in 30 days).
-            After identity_no_answer, send the same text again. A phone that cannot make a proof (web, no support) leaves
-            the field out: a person decides. The server checks the proof before the judge. Not good = sent_to_support, reason
-            no_attestation; the judge is not asked. Google does not answer = identity_no_answer, not counted as a failed try.'
+            the key: the next scan sends an assertion. After a FIRST proof, every outcome other than ready or retry (also
+            an error or no answer) means a new key next time (at most 5 in 30 days). After identity_no_answer, send the same
+            text again for the same session; a later scan follows the rule above. A phone that cannot make a proof (web, no
+            support) leaves the field out: a person decides. The server checks the proof before the judge. Not good = sent_to_support,
+            reason no_attestation; the judge is not asked. Google does not answer = identity_no_answer, not counted as a failed
+            try.'
     IdentitySessionFinished:
       type: object
       description: 'v0.18.237 (contract.json#driverOnboarding.identityCheck): Counted as a failed try: wrong order or a missing
