@@ -29,4 +29,5 @@ assert 'no change without the hold' in P['routeChangeHold']
 import yaml
 _y = yaml.safe_load(open('openapi.yaml'))
 assert '402' in _y['paths']['/trips/{tripId}/raise-price']['post']['responses']
+assert c['statusWords']['families']['ticketStatus']['resolved'] == {'sv': 'Löst', 'fr': 'Résolu', 'en': 'Solved'} and 'resolved' in c['ticketStatus']['values']
 print('v0.18.245 next texts: ok')
