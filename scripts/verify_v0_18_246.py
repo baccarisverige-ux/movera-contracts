@@ -27,4 +27,5 @@ _fi = c['driverOnboarding']['fleetInvitations']
 _ca = _y['components']['schemas']['FleetInvitation']
 assert _ca['properties']['cannotAccept']['enum'] == [k for k in _fi['cannotAcceptTexts'] if k != 'note'] and 'cannotAccept' not in _ca['required']
 assert 'answers every number with the same 201' in _y['paths']['/driver/fleet/invite']['post']['description'] and '200 with it' not in _y['paths']['/driver/fleet/invite']['post']['description']
+assert 'turns grey and KEEPS the last known place' in c['liveLocation']['send'] and 'treats a dot older' not in c['liveLocation']['send']
 print('v0.18.246 chat push: ok')
