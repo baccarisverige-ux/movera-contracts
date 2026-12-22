@@ -53567,12 +53567,13 @@ components:
         with freeUntil). kindAfterFree = what feeAfterFree is (cancel or no_show), sent with feeAfterFree: on an arrived trip
         with cancelAfterArrivedIsNoShow on, kind is cancel before freeUntil and kindAfterFree is no_show (the fee becomes
         the no-show fee at freeUntil). From freeUntil on the rider sheet shows feeAfterFree with the kindAfterFree label (a
-        clock compare, no maths). Absent with feeAfterFree (an older server) → the sheet keeps the kind label. Rider app:
-        the cancel sheet shows feeNow, and from freeUntil on feeAfterFree (a clock compare, no maths); it reads the trip again
-        on every trip_projection event. It stops using its own calculator (core/contracts/cancel_fee.dart, CancelFeeCalculator)
-        for real trips; fixtures/cancel_fees.json stays for tests. Absent (no rule, an older server) → no amount on the sheet,
-        never a worked-out fee. The cancel answer (cancellation.fee) is final. Admin: the trip page may show it ("Cancel now
-        costs …"). Driver: not affected (his share stays cancellation.driverShare).'
+        clock compare, no maths). Absent with feeAfterFree (an older server) → the sheet keeps the kind label. v0.18.246:
+        freeUntil can also be the moment a fee ENDS (a chained ride at chain.freeCancelAt): then feeAfterFree is 0 and kindAfterFree
+        is cancel. Rider app: the cancel sheet shows feeNow, and from freeUntil on feeAfterFree (a clock compare, no maths);
+        it reads the trip again on every trip_projection event. It stops using its own calculator (core/contracts/cancel_fee.dart,
+        CancelFeeCalculator) for real trips; fixtures/cancel_fees.json stays for tests. Absent (no rule, an older server)
+        → no amount on the sheet, never a worked-out fee. The cancel answer (cancellation.fee) is final. Admin: the trip page
+        may show it ("Cancel now costs …"). Driver: not affected (his share stays cancellation.driverShare).'
       required:
       - feeNow
       - kind
