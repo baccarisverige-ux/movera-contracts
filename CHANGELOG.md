@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.251 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.244 LAST TEXTS note (below).
+
+v0.18.244 (LAST TEXTS, Fable 1, 2026-12-22; Rule 0; X-Api-Version stays `0.5`; TEXT ONLY: no field, value, default or enum changes; follows v0.18.243; Rule 25: the v0.18.237 note moved to CHANGELOG.md word for word): (1) a refund or a lost dispute never reverses Movera's credit, what the driver carries is one adjustment (replaces that part of v0.18.242); (2) others first: the number needed falls one by one until somebody can be asked; (3) when `exclusive.reaskAfterSeconds` is used; (4) only a Super admin changes `longRide`, and a country's Standard is never On; (5) the driver's words after the rider accepted (`longRide.texts.driverAccepted`: 8 seconds, once per askId, no push); (6) a later ride by card is held, not charged, at booking; (7) later rides: only pay in the car until the hold repairs are live (`cardPayments.laterRides`, a rule for the server). The old texts are kept in `contract.json#textsBefore0_18_244` and in CHANGELOG.md.
+
 v0.18.250 (words only; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.243 OLD SENTENCES note (below).
 
 v0.18.243 (OLD SENTENCES, Fable 1, 2026-12-22; Rule 0; X-Api-Version stays `0.5`; TEXT ONLY: no field, value, default or enum changes; follows v0.18.242; Rule 25: the v0.18.236 note moved to CHANGELOG.md word for word): sentences about the search, the ride check, the SOS, support, the info session and card debts that newer versions had made untrue now say what is true. The old texts are kept in `contract.json#textsBefore0_18_243` and in CHANGELOG.md. Nothing to build for any app or the server.

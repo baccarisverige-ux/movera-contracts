@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.250",
+  "version": "0.18.251",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -8470,7 +8470,8 @@
           "fr": "Fin anticipée : nouveau prix seulement si la course est plus courte de plus de {km} km ou {min} min",
           "en": "Ended early: new price only when the trip is more than {km} km or {min} min shorter"
         }
-      }
+      },
+      "positionOld": "v0.18.251 (leading session 2026-12-22 22:33; server: K's early-end proof): optional TripFinish.positionOld { ageSeconds, distanceMeters }, only in the admin view of TripProjection.finish (never the rider's or the driver's). When the server decides whether a trip ended before the drop-off, the driver's last position may be older than 120 seconds (dispatch's 'gone' age). Such a position says nothing about where the car is now: it counts as no position, so the trip is not ended early and its price is not lowered (the booked price stays). positionOld then keeps that position's age at the end (ageSeconds, whole seconds, above 120) and its straight distance to the drop-off (distanceMeters, whole metres), so the admin can see why the price was not lowered. Absent: the position was fresh, there was no position, or the trip ended before the server sends it. No admin setting."
     },
     "receipt": {
       "rider": "GET /trips/{tripId}/receipt (rider, own trip) → Receipt; the driver reads GET /driver/trips/{tripId}/receipt (own trip, without the rider's wallet), the admin GET /admin/trips/{tripId}/receipt (trips.read). Only for an ended trip that was paid (payment_status captured / partially_refunded / refunded) or a fee trip; else 409 invalid_transition, reason receipt_not_ready.",
@@ -16740,7 +16741,8 @@
     "cardRefundFailedAdmin": {
       "since": "0.18.247",
       "list": "GET /admin/refunds/card-failed (finance.read): { items: [{ failureId, tripId, riderId, riderName?, amount, createdAt, canLetChoose }] }. It also holds new refunds whose request Stripe refused; the admin looks in Stripe first. Only the admin's zones, at most 200 rows. The button on a ride of another zone: 403 zone_out_of_scope.",
-      "letRiderChoose": "POST /admin/refunds/card-failed/{failureId}/let-rider-choose (payments.refund, Idempotency-Key), body { reason }: the money of that failed card refund becomes the rider's to choose (cardPayments.cardRefundFailed); answer { failureId, tripId, amount, letChooseAt }. 404 not_found card_refund_failure_not_found; 409 conflict no_card_refund when no card refund of that amount is left to change. A refused request never makes the money hers to choose by itself."
+      "letRiderChoose": "POST /admin/refunds/card-failed/{failureId}/let-rider-choose (payments.refund, Idempotency-Key), body { reason }: the money of that failed card refund becomes the rider's to choose (cardPayments.cardRefundFailed); answer { failureId, tripId, amount, letChooseAt }. 404 not_found card_refund_failure_not_found; 409 conflict no_card_refund when no card refund of that amount is left to change. A refused request never makes the money hers to choose by itself.",
+      "sentAfterAll": "v0.18.251: before POST /admin/refunds/card-failed/{failureId}/let-rider-choose, and before POST /admin/refunds/{refundId}/paid for a refund whose card refund failed first, the server asks Stripe once more about that card refund. When the card got it after all (Stripe says it succeeded, or it is still open), or the card has already taken the same refund twice: 409 conflict, reason card_refund_sent, and nothing changes: the money must not be sent another way. Stripe does not answer: 503 unavailable, reason payments_unavailable (try again)."
     }
   },
   "driverPayoutDetails": {
