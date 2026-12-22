@@ -11,7 +11,7 @@ S, P = spec['components']['schemas'], spec['paths']
 
 kk = c['configDocs']['keptKeys']
 assert kk['country_rules'][:6] == ['payoutMode', 'payoutSchedule', 'maxRiderDebt', 'driverOwesLimit', 'calls.adminCallRoles', 'calls.phoneProvider'], 'country_rules kept keys (later versions add: v0.18.136 riderFeeStripe, verify_v0_18_136.py; v0.18.139 driverPayRequest, verify_v0_18_139.py)'
-assert kk['dispatch'] == ['radar.reaskAfterSeconds', 'exclusive.reaskAfterSeconds'], 'dispatch kept keys'
+assert kk['dispatch'][:2] == ['radar.reaskAfterSeconds', 'exclusive.reaskAfterSeconds'], 'dispatch kept keys (v0.18.232 adds searchStopAfterMin, verify_v0_18_232.py)'
 assert set(kk) - {'driver_app_config', 'driverAppConfigNote', 'rider_app_config', 'appUpdateNote', 'pricing', 'pricingNote'} == {'note', 'country_rules', 'dispatch', 'removeKeys'}, \
  'keptKeys: the two documents (v0.18.130 adds driver_app_config, verify_v0_18_130.py; v0.18.154 adds rider_app_config, verify_v0_18_154.py)'  # v0.18.222 adds pricing (pickupLock)
 n = kk['note']
