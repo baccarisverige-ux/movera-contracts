@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.248 (words only; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.241 COMING BACK TO A DRIVER note (below).
+
+v0.18.241 (COMING BACK TO A DRIVER, plan job 34 A1, owner 2026-11-30 "Yes, build", Fable 1; Rule 0; X-Api-Version stays `0.5`; additive, optional; no migration; openapi part 2520; follows v0.18.240; Rule 25: the v0.18.234 note moved to CHANGELOG.md word for word): optional **`DispatchDocument.reoffer`** { afterExclusive, afterRadar, as, othersFirst { on, drivers 1-10 }, waitSeconds 0-600 } per zone (`contract.json#dispatchReoffer`). Without it a zone behaves exactly as before; the release switches nothing on. "Others first" counts only drivers who got the ride after the driver's no. "Ask one driver at most" (`reaskLimit`) and the search limit always win. A kept key; wrong values are refused at save. Driver and rider apps: contract copy only.
+
 v0.18.247 (card paid; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.240 IDENTITY CHECK LINE note (below).
 
 v0.18.240 (IDENTITY CHECK LINE, plan job 33, Fable 1; Rule 0; X-Api-Version stays `0.5`; additive; openapi part 2510; follows v0.18.239; Rule 25: the v0.18.233 note moved to CHANGELOG.md word for word): new reminder `info_session_checking` (waiting for Movera, no fix), sent instead of `info_session_waiting` while an identity scan waits for a person, only to driver apps from 0.18.240 (`identityCheck.line.checkingSince`) with the country's switch on; an app from 0.18.237 to 0.18.239 gets `info_session_waiting`, as before. The app shows that the session is done and being checked. Everything else is unchanged.
