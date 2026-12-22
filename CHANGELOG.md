@@ -2,6 +2,12 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.246 (chat push; Rule 21: word for word, replaced in v0.18.246):
+
+v0.18.246 (chat push; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.239 SUPPORT SAFETY note (below).
+
+v0.18.239 (SUPPORT SAFETY, Fable 3; Rule 0; X-Api-Version stays `0.5`; additive, text only; openapi part 2500; follows v0.18.238; Rule 25: the v0.18.232 note moved to CHANGELOG.md word for word): a blocked rider keeps the SOS and the ride check of his own trip as long as any rider has them, also after the ride has ended (`riderModeration.limitedSession.runningRide.afterEnd`). A limited SMS, Apple or Google sign-in ends the Face ID of the rider's other phones, exactly as a normal rider sign-in does (biometricSignIn.revokedWhen). Like a normal one it does not end their open sessions. It links no Apple or Google identity and enrols no Face ID. (Corrected in v0.18.243.) The server never sends more than 8 Radar trips (`dispatch.radarListMax`).
+
 v0.18.245 (next texts; Rule 21: word for word, replaced in v0.18.245):
 
 - tools/openapi_parts/2310_card_payments_v0_18_223.py: null until the rider chooses; card = the card part, back to the card. 
