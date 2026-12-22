@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.246",
+  "version": "0.18.245",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -4294,10 +4294,6 @@
           "fr": "Je suis au point de prise en charge.",
           "en": "I've arrived at the pickup point."
         }
-      },
-      "awayPush": {
-        "driver": false,
-        "rider": false
       }
     },
     "emergencyNumbers": {
@@ -6514,7 +6510,7 @@
     "appStorage": {
       "note": "v0.18.5 (owner 2026-10-30: \"Never store messages between rider or driver in driver app or rider app !!!!!!' Only admin panel inside the ride details\"): the chat between rider and driver lives only during the trip.",
       "noBellNotice": "The server writes no stored notification (GET /notifications) for a chat message, so no bell line carries a message. Notices kind trip_message already stored are deleted (server migration).",
-      "liveAlert": "While the trip is open the other side learns of a message only through the trip stream (event kind message); the app may show a short 'New message' alert and play a sound, without the text and without keeping it. v0.18.246: with chat.awayPush on, a push with only the sender's first name is allowed while the reader's app is away.",
+      "liveAlert": "While the trip is open the other side learns of a message only through the trip stream (event kind message); the app may show a short 'New message' alert and play a sound, without the text and without keeping it.",
       "afterTrip": "Once the trip is terminal, GET /trips/{tripId}/messages answers { items: [], nextCursor: null, closed: true } to the rider and the driver, and their trip events (GET /trips/{tripId}/events and the stream) carry no message text. The apps clear the chat when the trip ends and keep no copy.",
       "admin": "Admins with support.reply keep the full chat in the trip details (GET /trips/{tripId}/messages as admin), within chat.retentionDays.",
       "texts": {
@@ -6539,8 +6535,7 @@
         "autoTranslate": "v0.18.64 §85 (owner 2026-11-11): true: each message from the other side arrives already translated into the reader's own app language (the app asks POST /trips/{tripId}/messages/translate with auto true as the message arrives); \"See original\" under it shows the text as written and a second tap shows the translation again. false: messages show as written and the reader taps \"Translate to <language>\" (as in v0.18.56). Works only with translation true (translation false hides both). Default true.",
         "quickRepliesOn": "Quick-reply chips in the chat and on the sheet card. Default true.",
         "quickReplies": "Lists per side: driver (chips the driver sees) and rider (chips the rider sees), each at most 8 items { id (snake_case, unique in the list), text { sv, fr, en } (1–60 characters each) }. Default: configDefaults.chat.quickReplies.",
-        "autoArrived": "{ on, text { sv, fr, en } (1–200 characters) }: see chat.autoArrived. Default on with configDefaults.chat.autoArrived.text.",
-        "awayPush": "v0.18.246: { driver, rider }: a push for a new chat message while that reader's app is closed (chat.awayPush). Default false for both. The admin shows the two switches only when the server knows the field."
+        "autoArrived": "{ on, text { sv, fr, en } (1–200 characters) }: see chat.autoArrived. Default on with configDefaults.chat.autoArrived.text."
       },
       "ranges": {
         "keepDays": [
@@ -6659,77 +6654,6 @@
       },
       "apps": "Rule 0 order: contract -> server (Message.lang, auto flag, same-language answer, per-language cache, migration 0097, autoTranslate setting with default) -> admin (Chat settings switch) -> driver app and rider app (translated by default, See original toggle, quiet fallback to the original).",
       "adminView": "v0.18.66 §87 (owner 2026-11-11 'Original + translation'; replaces 'The admin's own view of a trip chat shows messages as written' of v0.18.64 §85): GET /trips/{tripId}/messages answered to an admin (support.reply + the trip's zone) carries Message.translations [MessageTranslation { to, text }]: every translation the server already keeps for that message (trip_message_translations, chat.autoTranslate.cache), oldest first, [] when none. Read-only: an admin read never asks the provider and never makes a new translation; the admin has no translate button. Rider and driver answers never carry translations (they keep using POST /trips/{tripId}/messages/translate). Admin › Trip details › Chat shows the text as written first and, under it, each kept translation in smaller grey text with its language: 'Translation (EN)' (sv 'Översättning (EN)', fr 'Traduction (EN)'). No migration (the cache table is 0097)."
-    },
-    "awayPush": {
-      "note": "v0.18.246 (Fable 3, owner 2026-12-22): a push for a new message in the ride chat while the reader's app is closed or the phone is locked. Two switches, CountryRules.chat.awayPush { driver, rider } (the reader's side), both false by default (configDefaults.chat.awayPush). The apps get no new call and no new field.",
-      "to": "The other side of the ride: the driver for a message from the rider (also the automatic \"on my way\", chat.onTheWay), the rider for a message from the driver (not the automatic \"arrived\", chat.autoArrived: the arrival push says it already); each of them for a message that support writes in the ride chat.",
-      "when": "Only while the ride is going and has this driver, never after its end; only when the reader has no open trip stream for this ride (as inAppCalls.push), so an open app gets the stream's alert and no push; at most one push per ride and reader every perRideSeconds; not sent later than notLaterThanMinutes after the message.",
-      "perRideSeconds": 30,
-      "notLaterThanMinutes": 10,
-      "kind": "trip_message",
-      "data": "{ tripId }",
-      "deepLink": {
-        "rider": "movera://trips/{tripId}",
-        "driver": "movera-driver://trips/{tripId}"
-      },
-      "privacy": "Only the sender's first name, never the message text, in the title, the body or the data. Push only: never in GET /notifications, and an app keeps no line for this kind in any list of its own.",
-      "consent": "Always sent when the switch is on, whatever Rider.consents.rideUpdates says, like an incoming call. The phone's own permission still rules.",
-      "tap": "Opens the ride with the chat. An app that is in front shows nothing for this kind.",
-      "switchOn": "The driver side after the server is live; the rider side only after the rider app that keeps no line for this kind is out.",
-      "texts": {
-        "note": "In the reader's language. title: {name} = the sender's first name; titleNoName when none is saved (by reader); titleSupport for a message from support (both readers).",
-        "title": {
-          "en": "New message from {name}",
-          "sv": "Nytt meddelande från {name}",
-          "fr": "{name} vous a envoyé un message"
-        },
-        "titleNoName": {
-          "driver": {
-            "en": "New message from your rider",
-            "sv": "Nytt meddelande från din resenär",
-            "fr": "Votre passager vous a envoyé un message"
-          },
-          "rider": {
-            "en": "New message from your driver",
-            "sv": "Nytt meddelande från din förare",
-            "fr": "Votre chauffeur vous a envoyé un message"
-          }
-        },
-        "titleSupport": {
-          "en": "New message from Movera support",
-          "sv": "Nytt meddelande från Movera support",
-          "fr": "L'assistance Movera vous a envoyé un message"
-        },
-        "body": {
-          "driver": {
-            "en": "Open Movera Driver to read it.",
-            "sv": "Öppna Movera Driver för att läsa det.",
-            "fr": "Ouvrez Movera Driver pour le lire."
-          },
-          "rider": {
-            "en": "Open Movera to read it.",
-            "sv": "Öppna Movera för att läsa det.",
-            "fr": "Ouvrez Movera pour le lire."
-          }
-        }
-      },
-      "adminTexts": {
-        "driver": {
-          "en": "Notify the driver of a new chat message when the app is closed",
-          "sv": "Avisera föraren om nytt chattmeddelande när appen är stängd",
-          "fr": "Prévenir le chauffeur d'un nouveau message quand l'application est fermée"
-        },
-        "rider": {
-          "en": "Notify the rider of a new chat message when the app is closed",
-          "sv": "Avisera resenären om nytt chattmeddelande när appen är stängd",
-          "fr": "Prévenir le passager d'un nouveau message quand l'application est fermée"
-        },
-        "help": {
-          "en": "Only the first name is shown, never the message.",
-          "sv": "Bara förnamnet visas, aldrig meddelandet.",
-          "fr": "Seul le prénom est affiché, jamais le message."
-        }
-      }
     }
   },
   "tripPath": {
@@ -8755,7 +8679,7 @@
       "en": "Your driver"
     },
     "bell": "v0.18.14: also kept in the rider's Notifications list (bell true), shown in his current language.",
-    "consent": "Owner 2026-11-02 (driver-g13) and 2026-11-09 (START-HERE Q36-Q39, v0.18.53 §75): Rider.consents.rideUpdates false stops ONLY 'driver_found' and 'driver_arriving'. ALWAYS sent, whatever the switch: 'driver_arrived', 'driver_changed' (a new driver), 'trip_cancelled', 'no_driver_found', 'trip_failed'; also the booked-ride kinds reservation_no_driver and reservation_no_driver_found (bookLater.push), and the support answer (support.answerPush). The server applies this in ONE place, the push dispatcher (the row is always stored for the bell). v0.18.246: kind trip_message (chat.awayPush) is always sent too when its switch is on."
+    "consent": "Owner 2026-11-02 (driver-g13) and 2026-11-09 (START-HERE Q36-Q39, v0.18.53 §75): Rider.consents.rideUpdates false stops ONLY 'driver_found' and 'driver_arriving'. ALWAYS sent, whatever the switch: 'driver_arrived', 'driver_changed' (a new driver), 'trip_cancelled', 'no_driver_found', 'trip_failed'; also the booked-ride kinds reservation_no_driver and reservation_no_driver_found (bookLater.push), and the support answer (support.answerPush). The server applies this in ONE place, the push dispatcher (the row is always stored for the bell)."
   },
   "fleetShareRemoved": "v0.18.13 (owner G10-1 'Movera dont care about what fleet owner take from drivers … if there is any % u delete that'): PricingDocument.fleetCommissionPct is removed (schema, defaults, fixtures). For a fleet driver Movera pays the whole driver earnings to the fleet owner (Driver.payoutTo fleet); the owner settles with his drivers outside Movera. A document that still carries the key is accepted and the key ignored.",
   "fleetPayoutWhole": {
@@ -9220,8 +9144,7 @@
     },
     "ownerQuestions": [
       "LOW 13: the driver give-back reason 'Vehicle issue · does not count' contradicts 'every give-back counts in the cancel rate' (left as it is)."
-    ],
-    "sameAgain": "v0.18.246 (Fable 1): The same later ride booked again within 2 minutes answers with the first ride, it does not make a second one. Until the server job is live only the same Idempotency-Key with the same body answers with the first ride."
+    ]
   },
   "dispatchDriverFacts": {
     "note": "v0.18.21 (owner 2026-11-04, BASE 'real driver facts'): the admin Dispatch page reads each online driver's dispatch facts from the server instead of making them up. GET /admin/zones/{zoneId}/driver-facts (trips.read; the zone must be in the admin's scope, else 403 zone_out_of_scope). Builds on v0.18.19; additive; X-Api-Version stays 0.5. Numbered after v0.18.20 (server alerts) so the two jobs do not share a number.",
@@ -16111,7 +16034,9 @@
       "card_block_not_found": "409 conflict: admin Unblock of a rider who is not blocked (cardTestingLimits.adminRider)",
       "card_limits_invalid": "400 invalid_request: PUT /admin/payments/card-limits with perDay below perHour (cardTestingLimits.adminSetting)",
       "payout_goes_to_company": "409 conflict: the money of a company's driver who is not its owner goes to the company, so nothing changes. On two calls: (1) POST /admin/payouts/{payoutId}/paid of a payout above 0 whose period did not end before the driver joined the company (a payout from before joining is the driver's own; the week of joining waits, and so does every payout when the joining time is not known); (2) POST /driver/payout-account/onboarding-link of such a driver: only the owner can add a bank. v0.18.245; an app that does not know it shows its general text",
-      "wallet_no_higher_price": "v0.18.245: HTTP 402, code conflict: an Apple Pay or Google Pay ride without a saved agreement (walletAgreement) cannot take a price above what is held. On POST /trips/{tripId}/raise-price (only from an app that sends X-Contract-Version 0.18.245 or later) and on PATCH /trips/{tripId} with routeQuoteId. No bank is asked, nothing is counted as a refused card, and the price and the route stay."
+      "wallet_no_higher_price": "v0.18.245: HTTP 402, code conflict: an Apple Pay or Google Pay ride without a saved agreement (walletAgreement) cannot take a price above what is held. On POST /trips/{tripId}/raise-price (only from an app that sends X-Contract-Version 0.18.245 or later) and on PATCH /trips/{tripId} with routeQuoteId. No bank is asked, nothing is counted as a refused card, and the price and the route stay.",
+      "nothing_for_company": "409 conflict, POST /admin/payouts, a driver paused for left_company: everything in the range was earned after the driver left; it is the driver's own and is paid after the pause is released. v0.18.245",
+      "holds_own_money": "409 conflict, POST /admin/payouts/{payoutId}/paid, a driver paused for left_company: the payout also holds money earned after the driver left. v0.18.245"
     },
     "errorTexts": {
       "payment_declined": {
@@ -16297,8 +16222,8 @@
           168
         ]
       },
-      "counts": "What counts as one refused attempt (for the rider, whatever method or card): a Stripe setup_intent.setup_failed event of a SetupIntent whose metadata names the rider (once per Stripe event id, a repeated event counts once); POST /rider/cards naming a payment method that is not on her Stripe customer (400 card_not_found); a card hold refused by the bank (402 payment_declined) at POST /trips, at a payment switch (PATCH /trips/{tripId}), at a route change extra hold and at a same-card re-confirm; an adopted 3-D Secure hold (pi_) that does not match (402 payment_declined); and a refusal by the server's own wallet check (400 payment_method_not_available, walletBinding).",
-      "notCounted": "Not counted: a bank check asked (3-D Secure, 402 payment_action_required); Stripe not answering (an outage, a timeout, HTTP 5xx: 503 payments_unavailable); a renewal of a hold made by the server while the rider is not in the app (holdRenewal); 400 card_not_found at booking for a saved card that is no longer saved (no Stripe call is made); anything of pay in car or the wallet.",
+      "counts": "What counts as one refused attempt (for the rider, whatever method or card): a Stripe setup_intent.setup_failed event of a SetupIntent whose metadata names the rider (once per Stripe event id, a repeated event counts once); POST /rider/cards naming a payment method that is not on her Stripe customer (400 card_not_found); a card hold refused by the bank (402 payment_declined) at POST /trips, at a payment switch (PATCH /trips/{tripId}), at a route change or raised offer extra hold when the ride has no hold on its card yet and at a same-card re-confirm; an adopted 3-D Secure hold (pi_, the hold named after the bank check) that does not match (402 payment_declined), also on a route change; and a refusal by the server's own wallet check (400 payment_method_not_available, walletBinding).",
+      "notCounted": "Not counted: a bank check asked (3-D Secure, 402 payment_action_required); Stripe not answering (an outage, a timeout, HTTP 5xx: 503 payments_unavailable); a renewal of a hold made by the server while the rider is not in the app (holdRenewal); 400 card_not_found at booking for a saved card that is no longer saved (no Stripe call is made); anything of pay in car or the wallet. v0.18.245: a refused NEW extra hold (a route change or a raised offer) when the ride already has a hold on its card.",
       "blocked": "While blocked, these answer HTTP 429 rate_limited reason card_attempts_blocked with the Retry-After header = the seconds until the block ends, BEFORE any Stripe call and with nothing held or saved: POST /rider/cards/setup-intent, POST /rider/cards, POST /trips with paymentMethod card / apple_pay / google_pay, PATCH /trips/{tripId} (payment switch) to card / apple_pay / google_pay.",
       "notBlocked": "Not blocked: a same-card re-confirm of the ride's own hold (holdReconfirm, the ride is already paid by that card), a route change extra hold of a ride already held on a card, the hold renewal and the end-of-ride capture; booking or switching with cash or the wallet.",
       "cashStillWorks": "A blocked rider books with pay in car (paymentMethod cash) and the wallet exactly as before; the block never touches a ride already booked.",
@@ -16443,9 +16368,9 @@
     },
     "cardRefundFailed": "v0.18.245 (job 13, Fable 1): a card refund that Stripe or the bank refused (cardRefund.state failed) becomes the rider's to choose: that part's row has destination null and choices again (SE wallet, swish, bank; FR wallet, bank), and she picks once with the existing POST /rider/refunds/{refundId}/destination (a second time: 409 conflict, reason destination_chosen). It is never sent to the card again. When only a part failed, that part is a row of its own and the part that arrived stays destination card; together they are the refund. The refunded sum of the ride does not change, and the admin keeps the alert. The waiting row's amount is the failed part only; a part that lowered what was owed never becomes the rider's to choose. Example: before, ONE row: 80, destination card, cardRefund { amount 50 }. After the failure, TWO rows: 30, destination card, cardRefund not_charged; and a new row: 50, destination null, choices, cardRefund failed. A failed row has no cardRefund.amount. One credit note. Push and bell row: cardRefundFailedPush.",
     "payoutPause": "v0.18.245 (company stop): DriverPayoutAccount.payoutPause { reason }, optional, on GET /driver/payout-account: why the driver's payouts are paused; left out when they are not. reason: left_company = the driver left a company while money earned there was waiting (also when an admin had paused them before); admin = paused by hand (payoutHold). The admin's own words are never sent. A reason the app does not know: paused, with its general text. DriverPayoutAccount.nextPayoutAt is the real next date or null, never a made-up one: null while payouts are paused (payoutPause or bankHold), while no account is active and for a company's driver who is not its owner. That driver gets no payoutPause: Driver.payoutTo is fleet. heldBalance is the waiting sum also while payouts are paused with an active account (0 before). Words: payoutPauseTexts.",
-    "companyPaidByHand": "v0.18.245 (company stop): a payout of a driver paused for left_company (payoutPause) may be closed by hand with a reason, also with an active account; no payout notice is sent for it. POST /admin/payouts/{payoutId}/paid with reason (5-500 characters, how the company was paid); without it 400 invalid_request, reason reason_required, details [\"company\"] (so the admin page asks how the company was paid). The audit names the company. A transfer that was made, or a send that may still run: 409 conflict, reason paid_by_card_transfer, as before; a claim that only waits is closed in the same step, so it is never sent later. A payout of 0 or less is closed as before, without a reason. A driver who is still a member: 409 payout_goes_to_company, as before.",
+    "companyPaidByHand": "v0.18.245 (company stop): a payout of a driver paused for left_company (payoutPause) may be closed by hand with a reason, also with an active account; no payout notice is sent for it. POST /admin/payouts/{payoutId}/paid with reason (5-500 characters, how the company was paid); without it 400 invalid_request, reason reason_required, details [\"company\"] (so the admin page asks how the company was paid). The audit names the company. A transfer that was made, or a send that may still run: 409 conflict, reason paid_by_card_transfer, as before; a claim that only waits is closed in the same step, so it is never sent later. A payout of 0 or less is closed as before, without a reason. A driver who is still a member: 409 payout_goes_to_company, as before. Create payout (POST /admin/payouts) for a driver paused for left_company ends at the moment the driver left (409 conflict, reason nothing_for_company, when nothing in the range is from before it); Mark as paid for a payout that reaches past that moment: 409 conflict, reason holds_own_money.",
     "cardRefundFailedPush": {
-      "note": "v0.18.245 (Fable 3, final): sent once to the rider when a card refund failed, as a push and a row in the bell. {amount} = the failed part (moneyDisplay). Kind refund; the link is the rider's Wallet, not the trip receipt (the body says to choose in Wallet); data tripId and amount.",
+      "note": "v0.18.245 (Fable 3, final): sent once to the rider when a card refund failed, as a push and a row in the bell. {amount} = the failed part (moneyDisplay). Kind refund and link as every refund notice: one tap opens the choice for this refund. tripId is the trip of the NEW waiting row, and that row exists before the push is sent.",
       "title": {
         "en": "Your card could not take the refund",
         "sv": "Ditt kort kunde inte ta emot återbetalningen",
@@ -16457,7 +16382,7 @@
         "fr": "Nous n'avons pas pu rembourser {amount} sur votre carte. Choisissez dans Portefeuille où envoyer l'argent."
       },
       "kind": "refund",
-      "deepLink": "movera-rider://wallet",
+      "deepLink": "movera://trips/{tripId}/receipt",
       "data": "{ tripId, amount }"
     },
     "payoutPauseTexts": {
@@ -18239,7 +18164,7 @@
         "asRadar": "En Radar",
         "othersFirst": "D'autres chauffeurs d'abord",
         "waitSeconds": "Attente avant le retour",
-        "combine": "Comment ils se combinent : « Demander au plus » est la limite stricte et gagne toujours. Un « Non » ci-dessus arrête après la première fois. « D'autres chauffeurs d'abord » et l'attente doivent TOUS LES DEUX être remplis avant le retour."
+        "combine": "Comment ils se combinent : « Demander à un chauffeur au plus » est la limite stricte et gagne toujours. Un « Non » ci-dessus arrête après la première fois. « D'autres chauffeurs d'abord » et l'attente doivent TOUS LES DEUX être remplis avant le retour."
       }
     }
   },
@@ -18366,11 +18291,9 @@
     "finish.refund.reasons.rule": "POST /admin/trips/{tripId}/refund takes reasonCode (driver_fault | movera_fault | goodwill) next to the free-text reason. driver_fault: the driver's share of the refunded money is taken (the earnings adjustment - share of finish.refund.existing, the same cap and the same driverNotice); movera_fault and goodwill: Movera pays, the driver is never touched. The reason never changes where the rider's money goes (card part back to the card, the rest to the rider's choice), for card, pay-in-car and wallet alike. fromDriver is derived from reasonCode; both sent and not matching (fromDriver true with movera_fault / goodwill, or false with driver_fault) = 400 reason_conflict. The new admin panel always sends reasonCode; the command palette never picks one for the admin (it opens the trip's refund control).",
     "pricing.notInFormula": "cleaningFee (charged afterwards with an admin adjust), tollsPassThrough (no tolls priced in v0.5.1)",
     "longRide.rule.plan": "The plan of the price the rider has now: after a new stop or destination the UPDATED plan, which has its own price (onTrip.routeChange), so it is not counted twice.",
-    "longRide.price.final": "After Accept the rider pays the real price of the ride, never above maxPrice and never below agreedPrice. Every other answer, and no answer: agreedPrice. Example: agreed 300, accepted at most 450, real 380 = pays 380; real 520 = pays 450; real 280 = pays 300."
-  },
-  "textsBefore0_18_246": {
-    "note": "v0.18.246 (Rule 21): the old texts, by their path, word for word. Not in force.",
-    "chat.appStorage.liveAlert": "While the trip is open the other side learns of a message only through the trip stream (event kind message); the app may show a short 'New message' alert and play a sound, without the text and without keeping it.",
-    "riderTripPush.consent": "Owner 2026-11-02 (driver-g13) and 2026-11-09 (START-HERE Q36-Q39, v0.18.53 §75): Rider.consents.rideUpdates false stops ONLY 'driver_found' and 'driver_arriving'. ALWAYS sent, whatever the switch: 'driver_arrived', 'driver_changed' (a new driver), 'trip_cancelled', 'no_driver_found', 'trip_failed'; also the booked-ride kinds reservation_no_driver and reservation_no_driver_found (bookLater.push), and the support answer (support.answerPush). The server applies this in ONE place, the push dispatcher (the row is always stored for the bell)."
+    "longRide.price.final": "After Accept the rider pays the real price of the ride, never above maxPrice and never below agreedPrice. Every other answer, and no answer: agreedPrice. Example: agreed 300, accepted at most 450, real 380 = pays 380; real 520 = pays 450; real 280 = pays 300.",
+    "cardPayments.cardTestingLimits.counts": "What counts as one refused attempt (for the rider, whatever method or card): a Stripe setup_intent.setup_failed event of a SetupIntent whose metadata names the rider (once per Stripe event id, a repeated event counts once); POST /rider/cards naming a payment method that is not on her Stripe customer (400 card_not_found); a card hold refused by the bank (402 payment_declined) at POST /trips, at a payment switch (PATCH /trips/{tripId}), at a route change extra hold and at a same-card re-confirm; an adopted 3-D Secure hold (pi_) that does not match (402 payment_declined); and a refusal by the server's own wallet check (400 payment_method_not_available, walletBinding).",
+    "cardPayments.cardTestingLimits.notCounted": "Not counted: a bank check asked (3-D Secure, 402 payment_action_required); Stripe not answering (an outage, a timeout, HTTP 5xx: 503 payments_unavailable); a renewal of a hold made by the server while the rider is not in the app (holdRenewal); 400 card_not_found at booking for a saved card that is no longer saved (no Stripe call is made); anything of pay in car or the wallet.",
+    "dispatchReoffer.texts.fr.combine": "Comment ils se combinent : « Demander au plus » est la limite stricte et gagne toujours. Un « Non » ci-dessus arrête après la première fois. « D'autres chauffeurs d'abord » et l'attente doivent TOUS LES DEUX être remplis avant le retour."
   }
 }
