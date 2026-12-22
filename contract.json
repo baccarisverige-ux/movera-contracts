@@ -4294,6 +4294,10 @@
           "fr": "Je suis au point de prise en charge.",
           "en": "I've arrived at the pickup point."
         }
+      },
+      "awayPush": {
+        "driver": false,
+        "rider": false
       }
     },
     "emergencyNumbers": {
@@ -6510,7 +6514,7 @@
     "appStorage": {
       "note": "v0.18.5 (owner 2026-10-30: \"Never store messages between rider or driver in driver app or rider app !!!!!!' Only admin panel inside the ride details\"): the chat between rider and driver lives only during the trip.",
       "noBellNotice": "The server writes no stored notification (GET /notifications) for a chat message, so no bell line carries a message. Notices kind trip_message already stored are deleted (server migration).",
-      "liveAlert": "While the trip is open the other side learns of a message only through the trip stream (event kind message); the app may show a short 'New message' alert and play a sound, without the text and without keeping it.",
+      "liveAlert": "While the trip is open the other side learns of a message only through the trip stream (event kind message); the app may show a short 'New message' alert and play a sound, without the text and without keeping it. v0.18.245: with chat.awayPush on, a push with only the sender's first name is allowed while the reader's app is away.",
       "afterTrip": "Once the trip is terminal, GET /trips/{tripId}/messages answers { items: [], nextCursor: null, closed: true } to the rider and the driver, and their trip events (GET /trips/{tripId}/events and the stream) carry no message text. The apps clear the chat when the trip ends and keep no copy.",
       "admin": "Admins with support.reply keep the full chat in the trip details (GET /trips/{tripId}/messages as admin), within chat.retentionDays.",
       "texts": {
@@ -6535,7 +6539,8 @@
         "autoTranslate": "v0.18.64 §85 (owner 2026-11-11): true: each message from the other side arrives already translated into the reader's own app language (the app asks POST /trips/{tripId}/messages/translate with auto true as the message arrives); \"See original\" under it shows the text as written and a second tap shows the translation again. false: messages show as written and the reader taps \"Translate to <language>\" (as in v0.18.56). Works only with translation true (translation false hides both). Default true.",
         "quickRepliesOn": "Quick-reply chips in the chat and on the sheet card. Default true.",
         "quickReplies": "Lists per side: driver (chips the driver sees) and rider (chips the rider sees), each at most 8 items { id (snake_case, unique in the list), text { sv, fr, en } (1–60 characters each) }. Default: configDefaults.chat.quickReplies.",
-        "autoArrived": "{ on, text { sv, fr, en } (1–200 characters) }: see chat.autoArrived. Default on with configDefaults.chat.autoArrived.text."
+        "autoArrived": "{ on, text { sv, fr, en } (1–200 characters) }: see chat.autoArrived. Default on with configDefaults.chat.autoArrived.text.",
+        "awayPush": "v0.18.245: { driver, rider }: a push for a new chat message while that reader's app is closed (chat.awayPush). Default false for both. The admin shows the two switches only when the server knows the field."
       },
       "ranges": {
         "keepDays": [
@@ -6654,6 +6659,77 @@
       },
       "apps": "Rule 0 order: contract -> server (Message.lang, auto flag, same-language answer, per-language cache, migration 0097, autoTranslate setting with default) -> admin (Chat settings switch) -> driver app and rider app (translated by default, See original toggle, quiet fallback to the original).",
       "adminView": "v0.18.66 §87 (owner 2026-11-11 'Original + translation'; replaces 'The admin's own view of a trip chat shows messages as written' of v0.18.64 §85): GET /trips/{tripId}/messages answered to an admin (support.reply + the trip's zone) carries Message.translations [MessageTranslation { to, text }]: every translation the server already keeps for that message (trip_message_translations, chat.autoTranslate.cache), oldest first, [] when none. Read-only: an admin read never asks the provider and never makes a new translation; the admin has no translate button. Rider and driver answers never carry translations (they keep using POST /trips/{tripId}/messages/translate). Admin › Trip details › Chat shows the text as written first and, under it, each kept translation in smaller grey text with its language: 'Translation (EN)' (sv 'Översättning (EN)', fr 'Traduction (EN)'). No migration (the cache table is 0097)."
+    },
+    "awayPush": {
+      "note": "v0.18.245 (Fable 3, owner 2026-12-22): a push for a new message in the ride chat while the reader's app is closed or the phone is locked. Two switches, CountryRules.chat.awayPush { driver, rider } (the reader's side), both false by default (configDefaults.chat.awayPush). The apps get no new call and no new field.",
+      "to": "The other side of the ride: the driver for a message from the rider (also the automatic \"on my way\", chat.onTheWay), the rider for a message from the driver (not the automatic \"arrived\", chat.autoArrived: the arrival push says it already); each of them for a message that support writes in the ride chat.",
+      "when": "Only while the ride is going and has this driver, never after its end; only when the reader has no open trip stream for this ride (as inAppCalls.push), so an open app gets the stream's alert and no push; at most one push per ride and reader every perRideSeconds; not sent later than notLaterThanMinutes after the message.",
+      "perRideSeconds": 30,
+      "notLaterThanMinutes": 10,
+      "kind": "trip_message",
+      "data": "{ tripId }",
+      "deepLink": {
+        "rider": "movera://trips/{tripId}",
+        "driver": "movera-driver://trips/{tripId}"
+      },
+      "privacy": "Only the sender's first name, never the message text, in the title, the body or the data. Push only: never in GET /notifications, and an app keeps no line for this kind in any list of its own.",
+      "consent": "Always sent when the switch is on, whatever Rider.consents.rideUpdates says, like an incoming call. The phone's own permission still rules.",
+      "tap": "Opens the ride with the chat. An app that is in front shows nothing for this kind.",
+      "switchOn": "The driver side after the server is live; the rider side only after the rider app that keeps no line for this kind is out.",
+      "texts": {
+        "note": "In the reader's language. title: {name} = the sender's first name; titleNoName when none is saved (by reader); titleSupport for a message from support (both readers).",
+        "title": {
+          "en": "New message from {name}",
+          "sv": "Nytt meddelande från {name}",
+          "fr": "{name} vous a envoyé un message"
+        },
+        "titleNoName": {
+          "driver": {
+            "en": "New message from your rider",
+            "sv": "Nytt meddelande från din resenär",
+            "fr": "Votre passager vous a envoyé un message"
+          },
+          "rider": {
+            "en": "New message from your driver",
+            "sv": "Nytt meddelande från din förare",
+            "fr": "Votre chauffeur vous a envoyé un message"
+          }
+        },
+        "titleSupport": {
+          "en": "New message from Movera support",
+          "sv": "Nytt meddelande från Movera support",
+          "fr": "L'assistance Movera vous a envoyé un message"
+        },
+        "body": {
+          "driver": {
+            "en": "Open Movera Driver to read it.",
+            "sv": "Öppna Movera Driver för att läsa det.",
+            "fr": "Ouvrez Movera Driver pour le lire."
+          },
+          "rider": {
+            "en": "Open Movera to read it.",
+            "sv": "Öppna Movera för att läsa det.",
+            "fr": "Ouvrez Movera pour le lire."
+          }
+        }
+      },
+      "adminTexts": {
+        "driver": {
+          "en": "Notify the driver of a new chat message when the app is closed",
+          "sv": "Avisera föraren om nytt chattmeddelande när appen är stängd",
+          "fr": "Prévenir le chauffeur d'un nouveau message quand l'application est fermée"
+        },
+        "rider": {
+          "en": "Notify the rider of a new chat message when the app is closed",
+          "sv": "Avisera resenären om nytt chattmeddelande när appen är stängd",
+          "fr": "Prévenir le passager d'un nouveau message quand l'application est fermée"
+        },
+        "help": {
+          "en": "Only the first name is shown, never the message.",
+          "sv": "Bara förnamnet visas, aldrig meddelandet.",
+          "fr": "Seul le prénom est affiché, jamais le message."
+        }
+      }
     }
   },
   "tripPath": {
@@ -8679,7 +8755,7 @@
       "en": "Your driver"
     },
     "bell": "v0.18.14: also kept in the rider's Notifications list (bell true), shown in his current language.",
-    "consent": "Owner 2026-11-02 (driver-g13) and 2026-11-09 (START-HERE Q36-Q39, v0.18.53 §75): Rider.consents.rideUpdates false stops ONLY 'driver_found' and 'driver_arriving'. ALWAYS sent, whatever the switch: 'driver_arrived', 'driver_changed' (a new driver), 'trip_cancelled', 'no_driver_found', 'trip_failed'; also the booked-ride kinds reservation_no_driver and reservation_no_driver_found (bookLater.push), and the support answer (support.answerPush). The server applies this in ONE place, the push dispatcher (the row is always stored for the bell)."
+    "consent": "Owner 2026-11-02 (driver-g13) and 2026-11-09 (START-HERE Q36-Q39, v0.18.53 §75): Rider.consents.rideUpdates false stops ONLY 'driver_found' and 'driver_arriving'. ALWAYS sent, whatever the switch: 'driver_arrived', 'driver_changed' (a new driver), 'trip_cancelled', 'no_driver_found', 'trip_failed'; also the booked-ride kinds reservation_no_driver and reservation_no_driver_found (bookLater.push), and the support answer (support.answerPush). The server applies this in ONE place, the push dispatcher (the row is always stored for the bell). v0.18.245: kind trip_message (chat.awayPush) is always sent too when its switch is on."
   },
   "fleetShareRemoved": "v0.18.13 (owner G10-1 'Movera dont care about what fleet owner take from drivers … if there is any % u delete that'): PricingDocument.fleetCommissionPct is removed (schema, defaults, fixtures). For a fleet driver Movera pays the whole driver earnings to the fleet owner (Driver.payoutTo fleet); the owner settles with his drivers outside Movera. A document that still carries the key is accepted and the key ignored.",
   "fleetPayoutWhole": {
@@ -18289,6 +18365,8 @@
     "finish.refund.reasons.rule": "POST /admin/trips/{tripId}/refund takes reasonCode (driver_fault | movera_fault | goodwill) next to the free-text reason. driver_fault: the driver's share of the refunded money is taken (the earnings adjustment - share of finish.refund.existing, the same cap and the same driverNotice); movera_fault and goodwill: Movera pays, the driver is never touched. The reason never changes where the rider's money goes (card part back to the card, the rest to the rider's choice), for card, pay-in-car and wallet alike. fromDriver is derived from reasonCode; both sent and not matching (fromDriver true with movera_fault / goodwill, or false with driver_fault) = 400 reason_conflict. The new admin panel always sends reasonCode; the command palette never picks one for the admin (it opens the trip's refund control).",
     "pricing.notInFormula": "cleaningFee (charged afterwards with an admin adjust), tollsPassThrough (no tolls priced in v0.5.1)",
     "longRide.rule.plan": "The plan of the price the rider has now: after a new stop or destination the UPDATED plan, which has its own price (onTrip.routeChange), so it is not counted twice.",
-    "longRide.price.final": "After Accept the rider pays the real price of the ride, never above maxPrice and never below agreedPrice. Every other answer, and no answer: agreedPrice. Example: agreed 300, accepted at most 450, real 380 = pays 380; real 520 = pays 450; real 280 = pays 300."
+    "longRide.price.final": "After Accept the rider pays the real price of the ride, never above maxPrice and never below agreedPrice. Every other answer, and no answer: agreedPrice. Example: agreed 300, accepted at most 450, real 380 = pays 380; real 520 = pays 450; real 280 = pays 300.",
+    "chat.appStorage.liveAlert": "While the trip is open the other side learns of a message only through the trip stream (event kind message); the app may show a short 'New message' alert and play a sound, without the text and without keeping it.",
+    "riderTripPush.consent": "Owner 2026-11-02 (driver-g13) and 2026-11-09 (START-HERE Q36-Q39, v0.18.53 §75): Rider.consents.rideUpdates false stops ONLY 'driver_found' and 'driver_arriving'. ALWAYS sent, whatever the switch: 'driver_arrived', 'driver_changed' (a new driver), 'trip_cancelled', 'no_driver_found', 'trip_failed'; also the booked-ride kinds reservation_no_driver and reservation_no_driver_found (bookLater.push), and the support answer (support.answerPush). The server applies this in ONE place, the push dispatcher (the row is always stored for the bell)."
   }
 }
