@@ -49,3 +49,7 @@ for _o245 in (_rp245, PATHS["/trips/{tripId}"]["patch"]):
 PATHS["/trips/{tripId}/route-quote"]["post"]["description"] += " " + C["airportPickup"]["validation"][C["airportPickup"]["validation"].index("v0.18.245: "):] + " Not a real point: 400 invalid_request reason airport_point_invalid."
 # A company paid outside (contract.json#cardPayments.companyPaidByHand).
 PATHS["/admin/payouts/{payoutId}/paid"]["post"]["description"] += " " + _CP["companyPaidByHand"]
+# What a failed card refund looks like (contract.json#cardPayments.cardRefundFailed); written again whole, the text grew.
+_d245 = PATHS["/rider/refunds/{refundId}/destination"]["post"]
+_d245["description"] = _d245["description"].split("v0.18.245 (job 13, Fable 1): a card refund that Stripe")[0] + _CP["cardRefundFailed"]
+S["RiderCardRefund"]["properties"]["amount"]["description"] += " Never on a failed row."

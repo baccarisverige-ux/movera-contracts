@@ -109,4 +109,8 @@ assert 'route-quote' in c['airportPickup']['validation'] and 'airport_point_inva
 # A company paid outside, and the driver's words.
 assert P['companyPaidByHand'] in _y['paths']['/admin/payouts/{payoutId}/paid']['post']['description'] and 'no payout notice is sent' in P['companyPaidByHand']
 assert set(P['errorTexts']['payout_goes_to_company']) == {'en', 'sv', 'fr'} and 'driver app only' in P['errorTextsRule']
+# A failed card refund: rows and words.
+assert 'never becomes the rider\'s to choose' in P['cardRefundFailed'] and P['cardRefundFailed'] in _y['paths']['/rider/refunds/{refundId}/destination']['post']['description']
+assert all('{amount}' in t for t in P['cardRefundFailedPush']['body'].values()) and all(set(t) == {'en', 'sv', 'fr'} for t in (P['cardRefundFailedPush']['title'], P['cardRefundFailedPush']['body'], P['refundDestinationCardRow']['rest']))
+assert 'to credit at once' in c['finish']['refund']['reasons']['rule'] and 'no way to charge it is built yet' in c['pricing']['notInFormula']
 print('v0.18.245 next texts: ok')

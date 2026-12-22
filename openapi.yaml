@@ -6690,9 +6690,10 @@ paths:
         (contract.json#finish.refund.reasons): POST /admin/trips/{tripId}/refund takes reasonCode (driver_fault | movera_fault
         | goodwill) next to the free-text reason. driver_fault: the driver''s share of the refunded money is taken (the earnings
         adjustment - share of finish.refund.existing, the same cap and the same driverNotice); movera_fault and goodwill:
-        Movera pays, the driver is never touched. The reason never changes where the rider''s money goes (card part back to
-        the card, the rest to the rider''s choice), for card, pay-in-car and wallet alike. fromDriver is derived from reasonCode;
-        both sent and not matching (fromDriver true with movera_fault / goodwill, or false with driver_fault) = 400 reason_conflict.
+        Movera pays, the driver is never touched. The reason never changes where the rider''s money goes (v0.18.245: the card
+        part back to the card, the part paid with Movera credit back to credit at once; only what was paid in the car is the
+        rider''s choice). The driver''s part: finish.refund.driverShare. fromDriver is derived from reasonCode; both sent
+        and not matching (fromDriver true with movera_fault / goodwill, or false with driver_fault) = 400 reason_conflict.
         The new admin panel always sends reasonCode; the command palette never picks one for the admin (it opens the trip''s
         refund control). One handling whether or not the driver was already paid: the take-back is an earnings adjustment
         dated now, so it lowers the driver''s NEXT payout (a payout may go below 0 and is carried, olderOwes); an already-made
@@ -16909,7 +16910,11 @@ paths:
         null and choices again (SE wallet, swish, bank; FR wallet, bank), and she picks once with the existing POST /rider/refunds/{refundId}/destination
         (a second time: 409 conflict, reason destination_chosen). It is never sent to the card again. When only a part failed,
         that part is a row of its own and the part that arrived stays destination card; together they are the refund. The
-        refunded sum of the ride does not change, and the admin keeps the alert.'
+        refunded sum of the ride does not change, and the admin keeps the alert. The waiting row''s amount is the failed part
+        only; a part that lowered what was owed never becomes the rider''s to choose. Example: before, ONE row: 80, destination
+        card, cardRefund { amount 50 }. After the failure, TWO rows: 30, destination card, cardRefund not_charged; and a new
+        row: 50, destination null, choices, cardRefund failed. A failed row has no cardRefund.amount. One credit note. Push
+        and bell row: cardRefundFailedPush.'
       tags:
       - Rider · Payments
       x-actor:
@@ -62889,11 +62894,12 @@ components:
       description: 'v0.18.226 (contract.json#finish.refund.reasons): POST /admin/trips/{tripId}/refund takes reasonCode (driver_fault
         | movera_fault | goodwill) next to the free-text reason. driver_fault: the driver''s share of the refunded money is
         taken (the earnings adjustment - share of finish.refund.existing, the same cap and the same driverNotice); movera_fault
-        and goodwill: Movera pays, the driver is never touched. The reason never changes where the rider''s money goes (card
-        part back to the card, the rest to the rider''s choice), for card, pay-in-car and wallet alike. fromDriver is derived
-        from reasonCode; both sent and not matching (fromDriver true with movera_fault / goodwill, or false with driver_fault)
-        = 400 reason_conflict. The new admin panel always sends reasonCode; the command palette never picks one for the admin
-        (it opens the trip''s refund control).'
+        and goodwill: Movera pays, the driver is never touched. The reason never changes where the rider''s money goes (v0.18.245:
+        the card part back to the card, the part paid with Movera credit back to credit at once; only what was paid in the
+        car is the rider''s choice). The driver''s part: finish.refund.driverShare. fromDriver is derived from reasonCode;
+        both sent and not matching (fromDriver true with movera_fault / goodwill, or false with driver_fault) = 400 reason_conflict.
+        The new admin panel always sends reasonCode; the command palette never picks one for the admin (it opens the trip''s
+        refund control).'
     WalletAgreementAccept:
       type: object
       description: 'v0.18.226 (contract.json#cardPayments.walletAgreement): Every request that places a wallet hold from the
@@ -65313,7 +65319,7 @@ components:
           allOf:
           - $ref: '#/components/schemas/Money'
           description: What really goes back to the card; left out = the whole row. The other part lowered what was owed for
-            this ride.
+            this ride. Never on a failed row.
     DriverPayoutPause:
       type: object
       description: 'v0.18.245 (company stop): DriverPayoutAccount.payoutPause { reason }, optional, on GET /driver/payout-account:
