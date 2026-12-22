@@ -149,7 +149,7 @@
       "outstanding_fee": "an unpaid cash cancel / no-show fee from an earlier trip (FareLine.sourceTripId), added after the price step rounding; owed to Movera, never in driverEarnings (§3.7)",
       "discount": "unchanged from v0.5.0; promotions are off in the test week v0.18.209 (contract.json#moveraCredit.source): a discount line with paidBy movera is a memo line outside the total: the rider pays total − |discount| in the car and Movera credits the driver |discount| (only with CountryRules.moveraCredit.enabled).",
       "cancel_fee": "unchanged from v0.5.0",
-      "delay": "v0.18.236 (longRide.price.line): the part above the agreed price of a longer ride the rider accepted; only when above 0"
+      "delay": "v0.18.236 (longRide.price.line): the part above the agreed price of a longer ride the rider accepted; only when above 0. v0.18.245: the driver sees this line too (longRide.driverLine)"
     }
   },
   "ratings": {
@@ -18008,7 +18008,8 @@
       "403 super_admin_only": "admin: adminTexts.superAdminOnly. Rider and driver: never sent to them.",
       "409 long_ride_not_open": "rider: texts.closed; the app reads the ride again and takes the question away. Driver and admin: never sent to them.",
       "402 payment_declined": "rider, on Accept (the bank refuses or asks for a check): texts.bankSaidNo; the agreed price stays and the question is over. Driver: told nothing. Admin: the state declined in the list."
-    }
+    },
+    "driverLine": "v0.18.245 (Fable 3): the driver sees the line too: code delay, words texts.line, only when above 0; amount = the part of the fare above the agreed price. Places: Ride completed (above Trip total, before the waiting lines where they are shown) and Trip details in the trip history (under the base price it is part of: driverTripDetails.lineGroups.base). It is a part of the fare, never added to it. No reasons, no km and no minutes; Movera's fee stays its own line. No new field: the line is in TripProjection.fareLines (driver view) and in DriverTripDetails.summary.lines. An older driver app: it reads only the codes it knows and shows the server's own totals (fare, base, extras, driverTotal); it never adds the lines up. So it leaves the line out and every total stays right."
   },
   "dispatchReoffer": {
     "since": "0.18.241",
@@ -18184,6 +18185,7 @@
       "A ride booked ahead (kind scheduled).",
       "In France: a ride in a taxi category, and a ride with an airport flat fare (a fixed route price).",
       "A ride with nothing to offer: the price of the longer ride is not above the agreed price."
-    ]
+    ],
+    "fareLines.meaning.delay": "v0.18.236 (longRide.price.line): the part above the agreed price of a longer ride the rider accepted; only when above 0"
   }
 }
