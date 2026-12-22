@@ -9594,10 +9594,23 @@
           "POST /rides/{rideId}/cancel",
           "POST /trips/{tripId}/end-early",
           "POST /rider/trips/{tripId}/sos",
-          "POST /rider/trips/{tripId}/ride-check"
+          "POST /rider/trips/{tripId}/ride-check",
+          "POST /rider/trips/{tripId}/share",
+          "GET /rider/trips/{tripId}/share",
+          "DELETE /rider/trips/{tripId}/share",
+          "POST /trips/{tripId}/keep-waiting",
+          "GET /rider/trips/{tripId}/driver-profile",
+          "GET /rider/trips/{tripId}/driver-photo",
+          "PUT /trips/{tripId}/live-location",
+          "POST /trips/{tripId}/on-the-way",
+          "POST /trips/{tripId}/cancel-reason",
+          "GET /trips/{tripId}/messages/options",
+          "POST /trips/{tripId}/messages/translate",
+          "GET /trips/{tripId}/path"
         ],
         "active": "v0.18.235 (Fable 3, safety): GET /rider/trips/active gives a blocked rider the ride that is going, so an app restart or another phone finds it again. It returns that ride only (200). When no ride of his is going, also when he only has a booked ride whose driver is not on the way yet: 204, as for every rider, so the app knows for certain that nothing is going. A rider who is not blocked: unchanged.",
-        "afterEnd": "v0.18.239 (Fable 3, safety): POST /rider/trips/{tripId}/sos and POST /rider/trips/{tripId}/ride-check stay open for the rider's own trip as long as they are open for any rider, also after the ride has ended. Only the route's own time rule decides (the SOS: sosPressTime; the ride check: safety.rideCheck.riderStatuses and completedWithinMinutes), never the block."
+        "afterEnd": "v0.18.239 (Fable 3, safety): POST /rider/trips/{tripId}/sos and POST /rider/trips/{tripId}/ride-check stay open for the rider's own trip as long as they are open for any rider, also after the ride has ended. Only the route's own time rule decides (the SOS: sosPressTime; the ride check: safety.rideCheck.riderStatuses and completedWithinMinutes), never the block.",
+        "openSince0_18_245": "v0.18.245 (Fable 3): the last twelve calls of `open` (share: create, list, stop; keep-waiting, driver-profile, driver-photo, live-location, on-the-way, cancel-reason, messages/options, messages/translate, path), for the rider's own going ride. Reason: the ride is not cut off, and the rider can be found, can see who comes and can share the ride. Not open: anything that changes the ride's route, price, car type or time, and everything after the ride has ended except SOS and ride-check (afterEnd). The app hides what is not open for a blocked rider; it never shows a button that the server refuses."
       },
       "app": "The rider app shows the paused / blocked screen (riderText) with 'Contact support', which opens the support pages, and 'Sign out'."
     }
@@ -18186,6 +18199,21 @@
       "In France: a ride in a taxi category, and a ride with an airport flat fare (a fixed route price).",
       "A ride with nothing to offer: the price of the longer ride is not above the agreed price."
     ],
-    "fareLines.meaning.delay": "v0.18.236 (longRide.price.line): the part above the agreed price of a longer ride the rider accepted; only when above 0"
+    "fareLines.meaning.delay": "v0.18.236 (longRide.price.line): the part above the agreed price of a longer ride the rider accepted; only when above 0",
+    "riderModeration.limitedSession.runningRide.open": [
+      "GET /rider/trips/active",
+      "GET /trips/{tripId}",
+      "GET /rides/{rideId}",
+      "GET /trips/{tripId}/events",
+      "GET /trips/{tripId}/pin",
+      "GET /trips/{tripId}/messages",
+      "POST /trips/{tripId}/messages",
+      "POST /trips/{tripId}/call",
+      "POST /trips/{tripId}/cancel",
+      "POST /rides/{rideId}/cancel",
+      "POST /trips/{tripId}/end-early",
+      "POST /rider/trips/{tripId}/sos",
+      "POST /rider/trips/{tripId}/ride-check"
+    ]
   }
 }

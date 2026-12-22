@@ -94,4 +94,10 @@ assert 'no usable VAT rule for the line `delay`' in L['settings']['save'] and L[
 assert all(set(t) == {'en', 'sv', 'fr'} for k, t in L['adminTexts'].items() if k != 'note') and len(L['adminTexts']) == 5
 assert 'texts.closed' in L['refusals']['409 long_ride_not_open'] and 'texts.bankSaidNo' in L['refusals']['402 payment_declined'] and 'adminTexts.superAdminOnly' in L['refusals']['403 super_admin_only']
 assert 'delay' in c['fareLines']['rider'] and 'delay' in c['driverTripDetails']['lineGroups']['base'] and 'every total stays right' in L['driverLine'] and set(L['texts']['line']) == {'en', 'sv', 'fr'}
+# A blocked rider's going ride.
+_rr = c['riderModeration']['limitedSession']['runningRide']
+assert len(_rr['open']) == 25 and _rr['open'][:13] == B['riderModeration.limitedSession.runningRide.open'] and 'never shows a button that the server refuses' in _rr['openSince0_18_245']
+for _r in _rr['open']:
+    _m, _u = _r.split(' ')
+    assert _y['paths'][_u][_m.lower()]['x-limited-session'] == 'running-ride', _r
 print('v0.18.245 next texts: ok')

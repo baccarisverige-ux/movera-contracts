@@ -36,3 +36,8 @@ S["DriverPayoutAccount"]["properties"]["heldBalance"]["description"] += " " + _V
 # The categories a longer ride never asks (contract.json#longRide.settings.neverCategories).
 S["LongRideSettings"]["properties"]["neverCategories"] = {"type": "array", "uniqueItems": True, "items": {"type": "string"}, "description": C["longRide"]["settings"]["neverCategories"]}
 S["LongRideSettings"]["description"] += " " + C["longRide"]["settings"]["save"][C["longRide"]["settings"]["save"].index("v0.18.245: "):]
+# More calls of a going ride stay open for a blocked rider (contract.json#riderModeration.limitedSession.runningRide.openSince0_18_245).
+for _r245 in C["riderModeration"]["limitedSession"]["runningRide"]["open"][13:]:
+    _m245, _u245 = _r245.split(" ")
+    PATHS[_u245][_m245.lower()]["x-limited-session"] = "running-ride"
+    PATHS[_u245][_m245.lower()]["description"] = (PATHS[_u245][_m245.lower()].get("description", "") + " " + _V245 + "stays open for a blocked rider's own going ride (contract.json#riderModeration.limitedSession.runningRide).").strip()

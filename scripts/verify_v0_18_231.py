@@ -71,7 +71,8 @@ for w in ('403 forbidden', 'account_suspended', 'projection = Rider.moderation')
     assert w in R['refused'], w
 assert 'NOT for a closed, deleted or erased account' in R['note'] and "The server never trusts the token's `limited` value." in R['decidedByServer'] and '403 account_suspended, as before' in R['signIn']
 assert (R['limits']['maxOpenTickets'], R['limits']['messagesPerDay']) == (3, 20) and 'support_ticket_limit' in R['limits']['rule'] and 'support_message_limit' in R['limits']['rule']
-assert len(R['runningRide']['open']) == len(set(R['runningRide']['open'])) == 13 and 'GET /trips/{tripId}/events' in R['runningRide']['open'] and 'closed list' in R['runningRide']['rule']
+# v0.18.245 added twelve; the first 13 stay as they were.
+assert len(R['runningRide']['open']) == len(set(R['runningRide']['open'])) == 25 and R['runningRide']['open'][:13] == c['textsBefore0_18_245']['riderModeration.limitedSession.runningRide.open'] and 'GET /trips/{tripId}/events' in R['runningRide']['open'] and 'closed list' in R['runningRide']['rule']
 T = c['alertDesk']['ticketOpenRelease']
 assert 'ONCE' in T['step'] and 'audit row' in T['step'] and 'every country' in T['check']
 assert len(SD['releaseConditions']['tests']) == 3

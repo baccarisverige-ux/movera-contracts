@@ -1446,7 +1446,7 @@ paths:
         and cancellation.reasonCode is still something_else (the code a cancel-first names): sets cancellation.reasonCode
         and cancellation.note. Not a lifecycle transition: status, version, sequence, fee and fare do not change and no realtime
         event is sent. Any other state (also a reason already told) → 409 invalid_transition; a code outside the rider group
-        → 400 invalid_request.'
+        → 400 invalid_request. v0.18.245: stays open for a blocked rider''s own going ride (contract.json#riderModeration.limitedSession.runningRide).'
       tags:
       - Rider · Booking
       x-actor:
@@ -1488,6 +1488,7 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+      x-limited-session: running-ride
   /trips/{tripId}/on-the-way:
     post:
       operationId: riderOnTheWay
@@ -1498,7 +1499,8 @@ paths:
         arrived; any other state → 409 invalid_transition. No request body. v0.18.56 §78: When the rider calls POST /trips/{tripId}/on-the-way
         the server, besides the rider_on_the_way event, writes ONE chat message from the rider, Message.auto = on_my_way,
         once per trip (a repeat writes none), in the DRIVER''s app language (Driver.language, else the zone country''s language,
-        else en); kind message on the trip stream (the driver''s sheet card).'
+        else en); kind message on the trip stream (the driver''s sheet card). v0.18.245: stays open for a blocked rider''s
+        own going ride (contract.json#riderModeration.limitedSession.runningRide).'
       tags:
       - Rider · Booking
       x-actor:
@@ -1534,6 +1536,7 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+      x-limited-session: running-ride
   /trips/{tripId}/events:
     get:
       operationId: streamTripEvents
@@ -12026,7 +12029,7 @@ paths:
         "There is no question to answer now."). The once-per-step rule (409 invalid_transition) applies only to answer wait.
         A trip that is no longer searching or offered: 409 invalid_transition with the projection, as before. No body change.
         Rider app: if the stop answer still fails it falls back to POST /rides/{id}/cancel (the X › Cancel trip path), never
-        an error toast.'
+        an error toast. v0.18.245: stays open for a blocked rider''s own going ride (contract.json#riderModeration.limitedSession.runningRide).'
       tags:
       - Rider · Booking
       x-actor:
@@ -12068,6 +12071,7 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+      x-limited-session: running-ride
   /account/deletion:
     post:
       operationId: requestAccountDeletion
@@ -12157,7 +12161,7 @@ paths:
         stops, the waypoints, the asked points) is never a road line either: the server sends no geometry for it (POST /routes
         points [], GET /routes/driving coordinates [], GET /trips/{tripId}/path points [] with source estimate) and no client
         draws one. The only straight piece allowed is the short connector (at most 300 m) from the car to the nearest point
-        of a real road line.'
+        of a real road line. v0.18.245: stays open for a blocked rider''s own going ride (contract.json#riderModeration.limitedSession.runningRide).'
       tags:
       - Trips
       x-actor:
@@ -12193,6 +12197,7 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '409':
           $ref: '#/components/responses/Conflict'
+      x-limited-session: running-ride
   /driver/trips/{tripId}/complete-preview:
     get:
       operationId: previewCompleteTrip
@@ -14574,7 +14579,7 @@ paths:
       description: 'v0.18.5: GET /rider/trips/{tripId}/driver-photo (rider bearer token): the image, only for the trip''s
         rider while the trip is in tripStatus.driverAssigned, and only the approved profile_photo (never one in review, rejected
         or expired); else 404 not_found (reason driver_photo_unavailable). Cache-Control private, no-store; never a public
-        link.'
+        link. v0.18.245: stays open for a blocked rider''s own going ride (contract.json#riderModeration.limitedSession.runningRide).'
       tags:
       - Rider · Trip
       x-actor:
@@ -14616,6 +14621,7 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+      x-limited-session: running-ride
   /legal/{country}:
     get:
       operationId: getLegalTexts
@@ -19634,7 +19640,8 @@ paths:
       summary: 'Chat options of the trip: quick replies and chat settings'
       description: 'v0.18.56 §78: GET /trips/{tripId}/messages/options (the trip''s rider or driver) answers ChatOptions:
         the caller''s side quick replies (all three languages; the app shows its own), maxLength, sound, sheetAutoOpen, readAloudDefault,
-        translation, the header line. Values of the trip zone''s country_rules, else configDefaults.chat.'
+        translation, the header line. Values of the trip zone''s country_rules, else configDefaults.chat. v0.18.245: stays
+        open for a blocked rider''s own going ride (contract.json#riderModeration.limitedSession.runningRide).'
       tags:
       - Notifications & messages
       x-actor:
@@ -19668,6 +19675,7 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+      x-limited-session: running-ride
   /trips/{tripId}/messages/translate:
     post:
       operationId: translateTripMessage
@@ -19700,7 +19708,8 @@ paths:
         fails (503 unavailable coming_soon while no provider is set, 403 translation_off or auto_translate_off, 429, a network
         error, an empty answer) the app shows the original text with "Translate to <language>" under it and says nothing (no
         notice, no retry loop). After coming_soon, translation_off or auto_translate_off the app stops asking by itself for
-        that trip. A tap still asks and shows the usual one-line notice (chat.translate.texts).'
+        that trip. A tap still asks and shows the usual one-line notice (chat.translate.texts). v0.18.245: stays open for
+        a blocked rider''s own going ride (contract.json#riderModeration.limitedSession.runningRide).'
       tags:
       - Notifications & messages
       x-actor:
@@ -19740,6 +19749,7 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+      x-limited-session: running-ride
   /admin/chats:
     get:
       operationId: adminChats
@@ -20604,7 +20614,8 @@ paths:
         410 with { state: ''ended'', reason: ''share_ended'' }. (c) is kept: a link seen while the switch is off stays ended
         when the switch is turned on again. Not an end: a trip that has no driver again (public.searching). (c) is seen when
         the link is read: a switch turned off and on again with no read in between leaves the link working, and a server copy
-        may serve its cached switch for some seconds after a publish.'
+        may serve its cached switch for some seconds after a publish. v0.18.245: stays open for a blocked rider''s own going
+        ride (contract.json#riderModeration.limitedSession.runningRide).'
       tags:
       - Rider · Safety
       x-actor:
@@ -20640,12 +20651,14 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+      x-limited-session: running-ride
     get:
       operationId: riderTripShares
       summary: The trip's live links
       description: 'v0.18.116 (contract.json#shareTrip): GET /rider/trips/{tripId}/share → TripShareList { items: [TripShareItem
         { shareId, tripId, createdAt, expiresAt, endsAtDropoff }] }: the trip''s live links, oldest first, without url (the
-        app keeps the URL it got). An ended trip answers an empty list.'
+        app keeps the URL it got). An ended trip answers an empty list. v0.18.245: stays open for a blocked rider''s own going
+        ride (contract.json#riderModeration.limitedSession.runningRide).'
       tags:
       - Rider · Safety
       x-actor:
@@ -20678,11 +20691,13 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+      x-limited-session: running-ride
     delete:
       operationId: riderStopShareTrip
       summary: Stop sharing the trip
       description: 'v0.18.116 (contract.json#shareTrip): DELETE /rider/trips/{tripId}/share + Idempotency-Key → 204. ''Stop
-        sharing'': every live link of the trip ends at once; no live link is still 204.'
+        sharing'': every live link of the trip ends at once; no live link is still 204. v0.18.245: stays open for a blocked
+        rider''s own going ride (contract.json#riderModeration.limitedSession.runningRide).'
       tags:
       - Rider · Safety
       x-actor:
@@ -20714,6 +20729,7 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+      x-limited-session: running-ride
   /share/{token}:
     get:
       operationId: publicTripShare
@@ -21635,7 +21651,7 @@ paths:
         this does not change. The driver''s ''Share my location'' switch is OPT-IN like the rider''s (starts off; the driver
         taps it): it sends his own phone''s live point the same way. The app learns whether the zone allows sharing from one
         PUT { sharing: false } when the trip screen opens (200 = allowed, 409 live_location_off = hidden; 429 / 5xx / no answer
-        = asked again later).'
+        = asked again later). v0.18.245: stays open for a blocked rider''s own going ride (contract.json#riderModeration.limitedSession.runningRide).'
       tags:
       - Trips
       x-actor:
@@ -21682,6 +21698,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+      x-limited-session: running-ride
   /driver/home-badges:
     get:
       operationId: getDriverHomeBadges
@@ -22174,7 +22191,8 @@ paths:
         not_found. The zone''s profile switch off: 404 not_found, reason driver_profile_off (the card still opens the old
         simple page). LOAD RULE (owner): no new polling. The rider app reads the profile once when the sheet opens (and again
         only after 5 min); the answer carries Cache-Control: private, max-age=300 and an ETag, and If-None-Match gets 304.
-        The driver app reads GET /driver/public-profile when Min profil opens. Counts are aggregated on the server.'
+        The driver app reads GET /driver/public-profile when Min profil opens. Counts are aggregated on the server. v0.18.245:
+        stays open for a blocked rider''s own going ride (contract.json#riderModeration.limitedSession.runningRide).'
       tags:
       - Rider · Trips
       x-actor:
@@ -22215,6 +22233,7 @@ paths:
           $ref: '#/components/responses/Unavailable'
         '304':
           description: Not modified (If-None-Match matched the ETag).
+      x-limited-session: running-ride
   /driver/public-profile:
     get:
       operationId: getDriverPublicProfile
