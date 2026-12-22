@@ -5747,7 +5747,8 @@
         "riders": "riders.block",
         "system": "alerts.manage",
         "rules": "alerts.manage"
-      }
+      },
+      "ticketOpen": "v0.18.246 (Fable 3): kind ticket_open: an admin with support.reply may take the alert (take only). It is solved by an answer to the ticket, never by taking it. Solve by hand, snooze and pass need riders.block or alerts.manage, as before."
     },
     "ticketOpenBefore": "Replaced in v0.18.231 (kept, Rule 21): level info. A support ticket still open with nobody assigned. Solved when an admin takes or answers it.",
     "noZoneTickets": "v0.18.231: a ticket_open or deletion_follow_up alert of a ticket WITHOUT a zone is seen and acted on by the admins with a zone in the ticket's country (supportDesk.countryTeam; no country: supportDesk.fallbackCountry) and by Super admins. This replaces, for these two kinds only, 'an alert without zone only for a Super admin' in alertDesk.book, take, pass, done and snooze. LiveAlert and AlertRecord carry no zoneId for it. Levels already saved: alertDesk.ticketOpenRelease.",

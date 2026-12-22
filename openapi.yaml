@@ -8061,7 +8061,9 @@ paths:
         taking at once: one wins, the other gets 409 conflict, reason alert_taken. Another admin''s live owner -> 409 alert_taken.
         sos, car_lost, ride_check -> 409 invalid_transition, reason alert_in_incidents. Seeing an alert needs its group''s
         read permission; acting on it (take, done, snooze, pass) needs its group''s act permission or alerts.manage. Mutes,
-        settings and rules need alerts.manage. Quiet hours: the admin''s own (overview.read).'
+        settings and rules need alerts.manage. Quiet hours: the admin''s own (overview.read). v0.18.246 (Fable 3): kind ticket_open:
+        an admin with support.reply may take the alert (take only). It is solved by an answer to the ticket, never by taking
+        it. Solve by hand, snooze and pass need riders.block or alerts.manage, as before.'
       tags:
       - Admin · Alerts
       x-actor:

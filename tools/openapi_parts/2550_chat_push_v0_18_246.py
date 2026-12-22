@@ -11,3 +11,5 @@ _old246 = "A number already in a fleet → 409 invalid_transition (already_in_fl
 assert _inv246["description"].count(_old246) == 1
 _inv246["description"] = _inv246["description"].replace(_old246, "A member of the caller's own fleet → 409 conflict (already_in_fleet); the owner's own number → 400 (own_phone). An open invite to the same number → 409 conflict (invite_pending).") + " " + _fi246["privacyInvite"]
 S["FleetInvitation"]["properties"]["cannotAccept"] = {"type": "string", "enum": ["fleet_account", "other_fleet", "other_country"], "description": "v0.18.246: why this invitation can never be accepted. In admin views only, never sent to the owner or the driver."}
+# An admin of the support team takes a ticket alert (contract.json#alertDesk.permissions.ticketOpen).
+PATHS["/admin/alerts/{alertId}/take"]["post"]["description"] = (PATHS["/admin/alerts/{alertId}/take"]["post"].get("description", "") + " " + C["alertDesk"]["permissions"]["ticketOpen"]).strip()
