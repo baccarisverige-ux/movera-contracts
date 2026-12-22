@@ -17,3 +17,5 @@ PATHS["/admin/alerts/{alertId}/take"]["post"]["description"] = (PATHS["/admin/al
 for _r246 in C["riderModeration"]["limitedSession"]["bookedRide"]["open"]:
     _m246, _u246 = _r246.split(" ")
     PATHS[_u246][_m246.lower()]["description"] = (PATHS[_u246][_m246.lower()].get("description", "") + " v0.18.246: also open for a blocked rider's own booked ride that has not started (contract.json#riderModeration.limitedSession.bookedRide).").strip()
+# The list of a blocked rider (contract.json#riderModeration.limitedSession.bookedRide.list).
+PATHS["/rider/trips"]["get"]["description"] += " " + C["riderModeration"]["limitedSession"]["bookedRide"]["list"]["rule"]

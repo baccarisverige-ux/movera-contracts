@@ -1774,7 +1774,11 @@ paths:
       description: 'v0.18.83 (S2, owner ''Yes, 7 checks''): under overload it may answer 503 unavailable, reason server_busy,
         Retry-After 2 at once; the app keeps the last value (contract.json#fastDispatch.shedPolls). v0.18.113 (inAppCalls.callOpenUntil):
         a completed trip carries callOpenUntil while its zone''s calls are on; the apps read it once when the finished trip
-        opens and show the call button until then.'
+        opens and show the call button until then. v0.18.246 (Fable 3): a blocked rider may read the list of their own booked
+        rides that have not started: GET /rider/trips with kind=scheduled. Without kind=scheduled: 403 account_suspended.
+        The server itself leaves out every ride that has started or has ended (it answers status requested, searching, offered,
+        and accepted only while the driver holds the ride for later), whatever else the call asks for; status, from, to and
+        cursor only make the list smaller.'
   /rider/trips/active:
     get:
       operationId: getRiderActiveTrip

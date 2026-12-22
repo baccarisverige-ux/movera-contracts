@@ -35,8 +35,9 @@ assert 'refuses a value that is not off (400 invalid_document)' in _ap['notBuilt
 assert 'support.reply may take the alert (take only)' in c['alertDesk']['permissions']['ticketOpen'] and 'support.reply may take the alert (take only)' in api and c['alertDesk']['permissions']['act']['riders'] == 'riders.block'
 assert 'stays open until the look on a real iPhone' in c['cardPayments']['walletSheet']['amount']
 _lb = c['riderModeration']['limitedSession']
-assert set(_lb['bookedRide']['open']) <= set(_lb['runningRide']['open']) and len(_lb['bookedRide']['open']) == 4
-assert api.count("also open for a blocked rider's own booked ride that has not started") + api.count("also open for a blocked rider''s own booked ride that has not started") == 4
+assert set(_lb['bookedRide']['open']) <= set(_lb['runningRide']['open']) and len(_lb['bookedRide']['open']) == 4 and _lb['bookedRide']['list']['query'] == {'kind': 'scheduled'}
+assert all("also open for a blocked rider's own booked ride that has not started" in _y['paths'][r.split()[1]][r.split()[0].lower()]['description'] for r in _lb['bookedRide']['open'])
+assert 'Without kind=scheduled: 403 account_suspended' in _y['paths']['/rider/trips']['get']['description']
 assert "the neutral words, never 'cancelled'" in c['lifecycle0_18_50']['l7']['riderApp']
 _dr = c['bookLater']['texts']['driverRefusals']
 assert all(set(_dr[k]) >= {'en', 'sv', 'fr'} for k in _dr if k != 'note') and {'reservation_too_early', 'reservation_in_dispatch', 'reservations_off'} <= set(c['bookLater']['errors'])

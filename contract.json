@@ -9752,7 +9752,7 @@
       },
       "app": "The rider app shows the paused / blocked screen (riderText) with 'Contact support', which opens the support pages, and 'Sign out'.",
       "bookedRide": {
-        "rule": "v0.18.246 (Fable 3): a blocked rider's own booked ride that has not started: the rider may read it and cancel it, with exactly the calls in `open`; the normal cancel rules and fees apply. Nothing else of a booked ride is open: no change of time, route, car type or payment. Until the server opens them the calls answer 403 account_suspended for such a ride, as before, and the app hides Cancel and shows one line with Contact support.",
+        "rule": "v0.18.246 (Fable 3): a blocked rider's own booked ride that has not started: the rider may find it, read it and cancel it, with exactly the calls in `open` and the list in `list`; the normal cancel rules and fees apply. Nothing else of a booked ride is open: no change of time, route, car type or payment. Until the server opens them the calls answer 403 account_suspended for such a ride, as before, and the app hides Cancel and shows one line with Contact support.",
         "open": [
           "GET /rides/{rideId}",
           "GET /trips/{tripId}",
@@ -9773,6 +9773,25 @@
               "sv": "Din bokade resa {date} kl. {time} avbokades eftersom ditt konto är spärrat. Du betalar ingenting för den.",
               "fr": "Votre course programmée du {date} à {time} a été annulée car votre compte est bloqué. Vous ne payez rien."
             }
+          }
+        },
+        "list": {
+          "call": "GET /rider/trips",
+          "query": {
+            "kind": "scheduled"
+          },
+          "rule": "v0.18.246 (Fable 3): a blocked rider may read the list of their own booked rides that have not started: GET /rider/trips with kind=scheduled. Without kind=scheduled: 403 account_suspended. The server itself leaves out every ride that has started or has ended (it answers status requested, searching, offered, and accepted only while the driver holds the ride for later), whatever else the call asks for; status, from, to and cursor only make the list smaller."
+        },
+        "texts": {
+          "line": {
+            "en": "You have a booked ride on {date} at {time}.",
+            "sv": "Du har en bokad resa {date} kl. {time}.",
+            "fr": "Vous avez une course programmée le {date} à {time}."
+          },
+          "button": {
+            "en": "View booked ride",
+            "sv": "Visa bokad resa",
+            "fr": "Voir la course programmée"
           }
         }
       }
