@@ -27641,7 +27641,9 @@ paths:
         made outside Movera: an alert on the trip). A Connect transfer the card job has claimed (in flight) is never marked
         paid by hand (409 paid_by_card_transfer), even if the driver''s account turned pending since. A Stripe answer HTTP
         400 (invalid request, e.g. a capture of a hold that is gone) is a refusal, not an outage: a refused capture is charged
-        off-session at once.'
+        off-session at once. v0.18.245: two more alerts on the trip, when the server finds at Stripe that a hold of a ride
+        is no longer as it left it: ''A hold was captured outside the server'' (Stripe''s amount counts as taken) and ''A
+        hold was cancelled outside the server'' (nothing was taken).'
       tags:
       - System
       x-actor: []
