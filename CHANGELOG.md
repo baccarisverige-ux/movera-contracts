@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.242 (refund share; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.235 RUNNING RIDE note (below).
+
+v0.18.235 (RUNNING RIDE OF A BLOCKED RIDER, job 19, Fable 3; Rule 0; X-Api-Version stays `0.5`; additive; openapi part 2460; follows v0.18.234; Rule 25: the v0.18.228 DEBT-NEGATIVE-WALLET note moved to CHANGELOG.md word for word): `GET /rider/trips/active` is open for a blocked rider (200 while his ride is going, else 204; `contract.json#riderModeration.limitedSession.runningRide`), so an app restart or another phone does not lose the ride. The server's limited session is not deployed without it. Two support texts: a silence message is sent only for a silence that began after the message was switched on or its minutes were changed (`supportDesk.autoMessages.silenceStart`); the free time counts from the later of the oldest unanswered message and the time the chat was taken (`supportDesk.autoFree.clock`). No field changes.
+
 v0.18.241 (job 34 A1; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.234 SMALL REST note (below).
 
 v0.18.234 (SMALL REST, job 7, owner 2026-12-22, Fable 1 GO; Rule 0; X-Api-Version stays `0.5`; additive, optional; openapi part 2450; follows v0.18.233; Rule 25: the v0.18.226 P1 note moved to CHANGELOG.md word for word): a card debt under Stripe's smallest charge is dropped by Movera: `writtenOffBy` can be `system:under_minimum`. New optional `CardMoneyOverview.writtenOff`: `[{ currency, reason (erased_rider | under_minimum), count, amount }]` (`contract.json#debtWallet.erasedRider.writtenOffSums`). The admin shows it later.

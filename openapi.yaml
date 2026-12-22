@@ -1,11 +1,11 @@
-# Movera API v0.18.241 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.242 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.241
+  version: 0.18.242
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.241 in this folder; this file must agree with them.
+    v0.18.242 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.241
+  version: 0.18.242
   source: contract.json
 paths:
   /auth/otp/request:
@@ -6641,41 +6641,53 @@ paths:
         amount: Money, reason, fromDriver? } (payments.refund) → 201 Refund (or 202 PendingApproval over the role limit).
         At most what the rider paid (v0.18.99, BQ-M25b F2: the cash taken, or the card part, plus the wallet part) less earlier
         refunds (400 refund_too_large); only a paid ended trip (409 not_paid). fromDriver true (''take from driver'', owner
-        decision 31): the driver loses his share of the refunded money (an earnings adjustment − share), now also in driverTotal
-        / driverAdjustments. The rider chooses where the money goes (POST /rider/refunds/{refundId}/destination); the admin
-        marks a Swish / bank refund paid (POST /admin/refunds/{refundId}/paid, finance.edit). Lists: GET /admin/refunds/payouts.
-        v0.18.226 (contract.json#adminApproval): Counted actions (0.18.226): POST /admin/trips/{tripId}/refund (action trip.refund),
-        POST /admin/refunds/{refundId}/paid (refund.paid: a Swish / bank refund paid by hand), POST /admin/riders/{riderId}/fees/{tripId}/stripe-refund
-        (rider.fee_stripe_refund). Every other admin action runs at once as before. Part B (owner 2026-12-17, see partB):
-        also rider wallet credit, a payout made by hand, the weekly payout run, payout adjustments, a trip''s driver pay change
-        (trip.adjust and driver-pay), a driver bonus on a trip and a no-show reversal that gives the fee back. The amount
-        compared is the money that leaves Movera in that currency, and for a trip refund the TOTAL on that trip: refunds already
-        made + requests still waiting for a second admin + this one, so splitting never beats the maximum (100 + 100 over
-        150 → the second waits). A refund paid by hand compares the trip''s refunds total; a fee refund compares the fee payment''s
-        amount + its waiting requests. When no other admin could approve (no other ACTIVE admin with that right covering the
-        zone; the staging test admin ADMIN_TEST_EMAIL never counts), the requester sends secondFactor { totpCode | recoveryCode
-        } in the same call: right → the action runs at once, audited <action>.self_approved_2fa; no code → 403 forbidden reason
-        second_factor_required; not set up → 403 reason totp_not_enrolled (''Set up two-step sign-in to approve amounts over
-        the limit.''); wrong → 403 invalid_totp_code (counted for the sign-in lock). While another admin could approve, a
-        code is not enough: the request waits. v0.18.226 (contract.json#finish.refund.reasons): POST /admin/trips/{tripId}/refund
-        takes reasonCode (driver_fault | movera_fault | goodwill) next to the free-text reason. driver_fault: the driver''s
-        share of the refunded money is taken (the earnings adjustment - share of finish.refund.existing, the same cap and
-        the same driverNotice); movera_fault and goodwill: Movera pays, the driver is never touched. The reason never changes
-        where the rider''s money goes (card part back to the card, the rest to the rider''s choice), for card, pay-in-car
-        and wallet alike. fromDriver is derived from reasonCode; both sent and not matching (fromDriver true with movera_fault
-        / goodwill, or false with driver_fault) = 400 reason_conflict. The new admin panel always sends reasonCode; the command
-        palette never picks one for the admin (it opens the trip''s refund control). One handling whether or not the driver
-        was already paid: the take-back is an earnings adjustment dated now, so it lowers the driver''s NEXT payout (a payout
-        may go below 0 and is carried, olderOwes); an already-made payout, paid or not, is never reopened and no Stripe transfer
-        is reversed. A card dispute on the trip''s payment (Stripe status): while a FORMAL dispute is open (needs_response
-        or under_review, not closed) the refund is refused, 409 trip_disputed; an open INQUIRY (warning_needs_response, warning_under_review)
+        decision 31): the driver loses his share of the refunded money (how much: finish.refund.driverShare, v0.18.242; an
+        earnings adjustment − share), now also in driverTotal / driverAdjustments. The rider chooses where the money goes
+        (POST /rider/refunds/{refundId}/destination); the admin marks a Swish / bank refund paid (POST /admin/refunds/{refundId}/paid,
+        finance.edit). Lists: GET /admin/refunds/payouts. v0.18.226 (contract.json#adminApproval): Counted actions (0.18.226):
+        POST /admin/trips/{tripId}/refund (action trip.refund), POST /admin/refunds/{refundId}/paid (refund.paid: a Swish
+        / bank refund paid by hand), POST /admin/riders/{riderId}/fees/{tripId}/stripe-refund (rider.fee_stripe_refund). Every
+        other admin action runs at once as before. Part B (owner 2026-12-17, see partB): also rider wallet credit, a payout
+        made by hand, the weekly payout run, payout adjustments, a trip''s driver pay change (trip.adjust and driver-pay),
+        a driver bonus on a trip and a no-show reversal that gives the fee back. The amount compared is the money that leaves
+        Movera in that currency, and for a trip refund the TOTAL on that trip: refunds already made + requests still waiting
+        for a second admin + this one, so splitting never beats the maximum (100 + 100 over 150 → the second waits). A refund
+        paid by hand compares the trip''s refunds total; a fee refund compares the fee payment''s amount + its waiting requests.
+        When no other admin could approve (no other ACTIVE admin with that right covering the zone; the staging test admin
+        ADMIN_TEST_EMAIL never counts), the requester sends secondFactor { totpCode | recoveryCode } in the same call: right
+        → the action runs at once, audited <action>.self_approved_2fa; no code → 403 forbidden reason second_factor_required;
+        not set up → 403 reason totp_not_enrolled (''Set up two-step sign-in to approve amounts over the limit.''); wrong
+        → 403 invalid_totp_code (counted for the sign-in lock). While another admin could approve, a code is not enough: the
+        request waits. v0.18.226 (contract.json#finish.refund.reasons): POST /admin/trips/{tripId}/refund takes reasonCode
+        (driver_fault | movera_fault | goodwill) next to the free-text reason. driver_fault: the driver''s share of the refunded
+        money is taken (the earnings adjustment - share of finish.refund.existing, the same cap and the same driverNotice);
+        movera_fault and goodwill: Movera pays, the driver is never touched. The reason never changes where the rider''s money
+        goes (card part back to the card, the rest to the rider''s choice), for card, pay-in-car and wallet alike. fromDriver
+        is derived from reasonCode; both sent and not matching (fromDriver true with movera_fault / goodwill, or false with
+        driver_fault) = 400 reason_conflict. The new admin panel always sends reasonCode; the command palette never picks
+        one for the admin (it opens the trip''s refund control). One handling whether or not the driver was already paid:
+        the take-back is an earnings adjustment dated now, so it lowers the driver''s NEXT payout (a payout may go below 0
+        and is carried, olderOwes); an already-made payout, paid or not, is never reopened and no Stripe transfer is reversed.
+        A card dispute on the trip''s payment (Stripe status): while a FORMAL dispute is open (needs_response or under_review,
+        not closed) the refund is refused, 409 trip_disputed; an open INQUIRY (warning_needs_response, warning_under_review)
         does not block (refunding the rider is how an inquiry is settled) and the refund''s audit detail carries inquiryOpen
         true; a LOST dispute''s amount is taken off what can still be refunded (the rider already has that money back); WON
         and warning_closed change nothing. The driver''s trip share is taken back at most once for money going back to the
         rider: a lost dispute takes no more than the trip share left after driver_fault refunds and earlier lost disputes
         of the ride (an inquiry refunded, then escalated and lost for the same money, never takes it twice; pickup pay, bonus
         and tip are never reached). The reason pick is part of the second-approval request (adminApproval) and the approver
-        cannot change it; the approvals queue shows it; the driver''s share is taken only when the refund really runs.'
+        cannot change it; the approvals queue shows it; the driver''s share is taken only when the refund really runs. v0.18.242:
+        for money that goes back to the rider and that the driver carries (a refund ''taken from the driver'', a lost card
+        dispute), he loses his share of the ride × that money ÷ what the rider paid for the ride. What the rider paid for
+        the ride = the fare less Movera''s discount and less an old fee collected with it; the wallet part counts as paid;
+        tip, pickup pay and bonus are never part of it. It is counted over all such refunds and disputes of the ride together
+        and rounded once, so parts never add up to more or less than the whole; all of it back = his whole share. Never more
+        than he still has on the trip. v0.18.242: Reversal = one opposite entry (kind movera_credit, −credit) only; an entry
+        is never edited or deleted. It is written only when the DRIVER carries the money back for the whole ride: refunds
+        ''taken from the driver'' and lost card disputes that together cover all the rider paid for the ride. It is then a
+        part of what is taken from him, never on top of it. A refund that Movera carries, in full or in part, never reverses
+        the credit: the driver keeps his whole pay and the discount stays Movera''s cost. At most one reversal per trip. If
+        the credit was already paid out, the next payout is reduced by it; the driver''s balance may go below 0.'
       tags:
       - Admin · Trips
       x-actor:
@@ -16780,9 +16792,10 @@ paths:
         POST /admin/trips/{tripId}/refund { expectedVersion, amount: Money, reason, fromDriver? } (payments.refund) → 201
         Refund (or 202 PendingApproval over the role limit). At most what the rider paid (v0.18.99, BQ-M25b F2: the cash taken,
         or the card part, plus the wallet part) less earlier refunds (400 refund_too_large); only a paid ended trip (409 not_paid).
-        fromDriver true (''take from driver'', owner decision 31): the driver loses his share of the refunded money (an earnings
-        adjustment − share), now also in driverTotal / driverAdjustments. The rider chooses where the money goes (POST /rider/refunds/{refundId}/destination);
-        the admin marks a Swish / bank refund paid (POST /admin/refunds/{refundId}/paid, finance.edit). Lists: GET /admin/refunds/payouts.'
+        fromDriver true (''take from driver'', owner decision 31): the driver loses his share of the refunded money (how much:
+        finish.refund.driverShare, v0.18.242; an earnings adjustment − share), now also in driverTotal / driverAdjustments.
+        The rider chooses where the money goes (POST /rider/refunds/{refundId}/destination); the admin marks a Swish / bank
+        refund paid (POST /admin/refunds/{refundId}/paid, finance.edit). Lists: GET /admin/refunds/payouts.'
       tags:
       - Rider · Payments
       x-actor:
@@ -27567,19 +27580,19 @@ paths:
         follow disputeHold: while a dispute is open the driver''s share of that ride is held out of his weekly transfer; (lost:
         see below); a won dispute takes nothing and the held share is sent once the dispute closes and the money is settled.
         Lost dispute (owner, server #396 at 09524136): When Movera loses a dispute the rider gets the disputed amount back
-        through Stripe, and the driver loses ONLY his share of that amount (disputed amount × his earnings ÷ fare), never
-        the whole ride. If his share of that ride is still held back for the dispute, Movera keeps only that amount from it
-        and the rest is paid to him; anything not covered by a held share is one ''Other'' line (an adjustment) on his next
-        weekly payout (drivers.owes when none comes), recorded with its reason (card_dispute_lost) and the trip, so the driver
-        Wallet can show it. Example: a 300 kr ride, 30 kr disputed and lost, his share 80 %: 24 kr is taken, nothing else.
-        Disputes, failed refunds, reversed or failed transfers and a low Stripe balance raise a payment_failed alert for the
-        admin. v0.18.223 Fable 2 (contract.json#cardPayments): Fable 2 payment review (2026-12-14): besides account.updated,
-        the Connect endpoint acts on payout.failed (a driver''s bank refused his payout: a payment_failed alert naming the
-        driver); the platform endpoint acts on charge.refunded of a ride charge (more refunded at Stripe than Movera sent
-        = a refund made outside Movera: an alert on the trip). A Connect transfer the card job has claimed (in flight) is
-        never marked paid by hand (409 paid_by_card_transfer), even if the driver''s account turned pending since. A Stripe
-        answer HTTP 400 (invalid request, e.g. a capture of a hold that is gone) is a refusal, not an outage: a refused capture
-        is charged off-session at once.'
+        through Stripe, and the driver loses ONLY his share of that amount (finish.refund.driverShare, v0.18.242), never the
+        whole ride. If his share of that ride is still held back for the dispute, Movera keeps only that amount from it and
+        the rest is paid to him; anything not covered by a held share is one ''Other'' line (an adjustment) on his next weekly
+        payout (drivers.owes when none comes), recorded with its reason (card_dispute_lost) and the trip, so the driver Wallet
+        can show it. Example: a 300 kr ride, 30 kr disputed and lost, his share 80 %: 24 kr is taken, nothing else. Disputes,
+        failed refunds, reversed or failed transfers and a low Stripe balance raise a payment_failed alert for the admin.
+        v0.18.223 Fable 2 (contract.json#cardPayments): Fable 2 payment review (2026-12-14): besides account.updated, the
+        Connect endpoint acts on payout.failed (a driver''s bank refused his payout: a payment_failed alert naming the driver);
+        the platform endpoint acts on charge.refunded of a ride charge (more refunded at Stripe than Movera sent = a refund
+        made outside Movera: an alert on the trip). A Connect transfer the card job has claimed (in flight) is never marked
+        paid by hand (409 paid_by_card_transfer), even if the driver''s account turned pending since. A Stripe answer HTTP
+        400 (invalid request, e.g. a capture of a hold that is gone) is a refusal, not an outage: a refused capture is charged
+        off-session at once.'
       tags:
       - System
       x-actor: []
@@ -32915,11 +32928,13 @@ components:
             is true.'
         moveraCreditReversed:
           type: boolean
-          description: 'v0.18.209 (contract.json#moveraCredit): true once the credit was reversed (one opposite entry). Reversal
-            = one opposite entry (kind movera_credit, −credit) only; an entry is never edited or deleted. Causes: refund,
-            dispute, fraud (an admin''s full refund of the trip). At most one reversal per trip. If the credit was already
-            paid out, the next payout is reduced by it; the driver''s balance may go below 0 (shown in the admin and the driver
-            wallet, as any negative payout).'
+          description: 'v0.18.209 (contract.json#moveraCredit): true once the credit was reversed (one opposite entry). v0.18.242:
+            Reversal = one opposite entry (kind movera_credit, −credit) only; an entry is never edited or deleted. It is written
+            only when the DRIVER carries the money back for the whole ride: refunds ''taken from the driver'' and lost card
+            disputes that together cover all the rider paid for the ride. It is then a part of what is taken from him, never
+            on top of it. A refund that Movera carries, in full or in part, never reverses the credit: the driver keeps his
+            whole pay and the discount stays Movera''s cost. At most one reversal per trip. If the credit was already paid
+            out, the next payout is reduced by it; the driver''s balance may go below 0.'
         taximeter:
           allOf:
           - $ref: '#/components/schemas/Taximeter'
@@ -60735,24 +60750,24 @@ components:
         while a dispute is open the driver''s share of that ride is held out of his weekly transfer; (lost: see below); a
         won dispute takes nothing and the held share is sent once the dispute closes and the money is settled. Lost dispute
         (owner, server #396 at 09524136): When Movera loses a dispute the rider gets the disputed amount back through Stripe,
-        and the driver loses ONLY his share of that amount (disputed amount × his earnings ÷ fare), never the whole ride.
-        If his share of that ride is still held back for the dispute, Movera keeps only that amount from it and the rest is
-        paid to him; anything not covered by a held share is one ''Other'' line (an adjustment) on his next weekly payout
-        (drivers.owes when none comes), recorded with its reason (card_dispute_lost) and the trip, so the driver Wallet can
-        show it. Example: a 300 kr ride, 30 kr disputed and lost, his share 80 %: 24 kr is taken, nothing else. Disputes,
-        failed refunds, reversed or failed transfers and a low Stripe balance raise a payment_failed alert for the admin.
-        Drivers are paid only from settled funds. Each ride''s card money becomes available in Movera''s Stripe balance at
-        the charge''s balance_transaction.available_on (7 days assumed when Stripe does not say). A card ride whose money
-        is not yet available is held out of that week''s transfer (server-only: card_transfer_items, hold_reason unsettled)
-        and sent in a separate transfer as soon as it is available. The driver''s payout lists the ride as paid; the held
-        part stays in his money until it is sent. While a card ride has an open dispute, the driver''s share of that ride
-        is held out of his weekly transfer (hold_reason dispute). Won: the held share is sent once the dispute closes and
-        the ride''s money is settled. Lost (owner 2026-12-14): the driver loses ONLY his share of the disputed amount (disputed
-        amount × his earnings ÷ fare), never the whole held share: e.g. a 300 kr ride, 30 kr disputed and lost, his share
-        80 %: 24 kr. Movera keeps that much from his held share and the rest is sent to him; only what the held share does
-        not cover is one ''Other'' line on his next weekly payout (drivers.owes when no later payout comes). Two lost disputes
-        of one ride add up; a dispute closed again (the same dispute sent twice) changes nothing. The same money is never
-        taken twice. A ride under dispute is never sent to the driver while the dispute is open.'
+        and the driver loses ONLY his share of that amount (finish.refund.driverShare, v0.18.242), never the whole ride. If
+        his share of that ride is still held back for the dispute, Movera keeps only that amount from it and the rest is paid
+        to him; anything not covered by a held share is one ''Other'' line (an adjustment) on his next weekly payout (drivers.owes
+        when none comes), recorded with its reason (card_dispute_lost) and the trip, so the driver Wallet can show it. Example:
+        a 300 kr ride, 30 kr disputed and lost, his share 80 %: 24 kr is taken, nothing else. Disputes, failed refunds, reversed
+        or failed transfers and a low Stripe balance raise a payment_failed alert for the admin. Drivers are paid only from
+        settled funds. Each ride''s card money becomes available in Movera''s Stripe balance at the charge''s balance_transaction.available_on
+        (7 days assumed when Stripe does not say). A card ride whose money is not yet available is held out of that week''s
+        transfer (server-only: card_transfer_items, hold_reason unsettled) and sent in a separate transfer as soon as it is
+        available. The driver''s payout lists the ride as paid; the held part stays in his money until it is sent. While a
+        card ride has an open dispute, the driver''s share of that ride is held out of his weekly transfer (hold_reason dispute).
+        Won: the held share is sent once the dispute closes and the ride''s money is settled. Lost (owner 2026-12-14): the
+        driver loses ONLY his share of the disputed amount (finish.refund.driverShare, v0.18.242), never the whole held share:
+        e.g. a 300 kr ride, 30 kr disputed and lost, his share 80 %: 24 kr. Movera keeps that much from his held share and
+        the rest is sent to him; only what the held share does not cover is one ''Other'' line on his next weekly payout (drivers.owes
+        when no later payout comes). Two lost disputes of one ride add up; a dispute closed again (the same dispute sent twice)
+        changes nothing. The same money is never taken twice. A ride under dispute is never sent to the driver while the dispute
+        is open.'
       required:
       - status
       - heldBalance
