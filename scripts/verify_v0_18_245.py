@@ -106,4 +106,7 @@ for _u, _m in (('/trips/{tripId}/raise-price', 'post'), ('/trips/{tripId}', 'pat
     assert 'wallet_no_higher_price' in _y['paths'][_u][_m]['responses']['402']['description'] and P['errors']['wallet_no_higher_price'] in _y['paths'][_u][_m]['description']
 assert 'gets NO movera_credit entry on a card ride' in c['promotions']['movedToCard'] and 'promotions.movedToCard' in c['moveraCredit']['rule']
 assert 'route-quote' in c['airportPickup']['validation'] and 'airport_point_invalid' in _y['paths']['/trips/{tripId}/route-quote']['post']['description']
+# A company paid outside, and the driver's words.
+assert P['companyPaidByHand'] in _y['paths']['/admin/payouts/{payoutId}/paid']['post']['description'] and 'no payout notice is sent' in P['companyPaidByHand']
+assert set(P['errorTexts']['payout_goes_to_company']) == {'en', 'sv', 'fr'} and 'driver app only' in P['errorTextsRule']
 print('v0.18.245 next texts: ok')

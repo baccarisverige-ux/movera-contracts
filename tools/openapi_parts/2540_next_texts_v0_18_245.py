@@ -47,3 +47,5 @@ for _o245 in (_rp245, PATHS["/trips/{tripId}"]["patch"]):
     _o245["responses"]["402"]["description"] += " " + _V245 + "also reason wallet_no_higher_price."
 # A terminal on a route change (contract.json#airportPickup.validation).
 PATHS["/trips/{tripId}/route-quote"]["post"]["description"] += " " + C["airportPickup"]["validation"][C["airportPickup"]["validation"].index("v0.18.245: "):] + " Not a real point: 400 invalid_request reason airport_point_invalid."
+# A company paid outside (contract.json#cardPayments.companyPaidByHand).
+PATHS["/admin/payouts/{payoutId}/paid"]["post"]["description"] += " " + _CP["companyPaidByHand"]

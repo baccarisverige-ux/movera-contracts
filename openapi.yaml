@@ -7112,7 +7112,13 @@ paths:
         its owner goes to the company, so nothing changes. On two calls: (1) POST /admin/payouts/{payoutId}/paid of a payout
         above 0 whose period did not end before the driver joined the company (a payout from before joining is the driver''s
         own; the week of joining waits, and so does every payout when the joining time is not known); (2) POST /driver/payout-account/onboarding-link
-        of such a driver: only the owner can add a bank. v0.18.245; an app that does not know it shows its general text.'
+        of such a driver: only the owner can add a bank. v0.18.245; an app that does not know it shows its general text. v0.18.245
+        (company stop): a payout of a driver paused for left_company (payoutPause) may be closed by hand with a reason, also
+        with an active account; no payout notice is sent for it. POST /admin/payouts/{payoutId}/paid with reason (5-500 characters,
+        how the company was paid); without it 400 invalid_request, reason reason_required. The audit names the company. A
+        transfer that was made, or a send that may still run: 409 conflict, reason paid_by_card_transfer, as before; a claim
+        that only waits is closed in the same step, so it is never sent later. A payout of 0 or less is closed as before,
+        without a reason. A driver who is still a member: 409 payout_goes_to_company, as before.'
       tags:
       - Admin · Money
       x-actor:
@@ -43764,7 +43770,8 @@ components:
       description: 'v0.18.223 Fable 2 (contract.json#cardPayments): Fable 2 payment review (2026-12-14): errorTexts give every
         payment error reason in en / sv / fr; the apps show the text of the reason in the rider''s / driver''s language (never
         the server''s English message). The server''s own message is the en text. v0.18.245: {wallet} in wallet_no_higher_price
-        is the name in walletAgreement.walletNames (Apple Pay or Google Pay).'
+        is the name in walletAgreement.walletNames (Apple Pay or Google Pay). payout_goes_to_company is for the driver app
+        only (POST /driver/payout-account/onboarding-link); on Mark as paid the admin shows the server''s own message.'
     ConflictError:
       allOf:
       - $ref: '#/components/schemas/Error'
