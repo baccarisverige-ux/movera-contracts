@@ -32,7 +32,7 @@ S["CardRefundFailure"] = obj(OrderedDict([("failureId", s()), ("tripId", ref("Id
                              ["failureId", "tripId", "riderId", "amount", "createdAt", "canLetChoose"], "v0.18.247: one failed card refund. " + _cf247["list"])
 op("get", "/admin/refunds/card-failed", "adminCardRefundFailures", "Card refunds that failed", ["admin"], "Admin · Money",
    ok=(200, obj({"items": arr(ref("CardRefundFailure"))}, ["items"])), permission="finance.read", desc="v0.18.247: " + _cf247["list"])
-S["LetRiderChooseRequest"] = obj({"reason": s(minLength=1)}, ["reason"], "v0.18.247: why the admin lets the rider choose.")
+S["LetRiderChooseRequest"] = obj({"reason": s(minLength=1, maxLength=1000)}, ["reason"], "v0.18.247: why the admin lets the rider choose.")
 op("post", "/admin/refunds/card-failed/{failureId}/let-rider-choose", "adminCardRefundLetRiderChoose", "Let the rider choose where a failed card refund goes", ["admin"], "Admin · Money",
    params=[{"name": "failureId", "in": "path", "required": True, "schema": s(pattern=r"^[A-Za-z0-9_:-]{1,300}$")}], body="LetRiderChooseRequest", mutation=True, permission="payments.refund",
    ok=(200, obj(OrderedDict([("failureId", s()), ("tripId", ref("Id")), ("amount", ref("Money")), ("letChooseAt", s(format="date-time"))]), ["failureId", "tripId", "amount", "letChooseAt"])), desc="v0.18.247: " + _cf247["letRiderChoose"])
