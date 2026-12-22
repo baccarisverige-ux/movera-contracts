@@ -38,14 +38,17 @@ assert 'ea0cd91' in ls and 'SF-R2-3' in ls and 'sends again unchanged' in ls, 'l
 assert 'A gap of up to 2 x scanEverySeconds between two sends is counted; a longer one starts the count again.' in ls, 'long_stop: SF-R2-3 gap words'
 assert 'silence is never standing time' not in ls, 'long_stop: the too-strong round-2 words are not used (SF-R2-3)'
 assert 'skipped if the fix said the car was moving (moving true, or speedMps ≥ 1)' in ls, 'long_stop: skip if the fix said moving'
-assert 'only when stopMinutes is below about 10' in ls and 'accuracy ≤ 50 m' in ls, 'long_stop: 10-minute limit, accuracy'
-assert 'v0.18.118' in rc['detection']['off_route'] and 'also when the trip has no other fix in the last stopMinutes + 2 minutes' in rc['detection']['off_route'], 'off_route note'
-assert 'below about 10' in rc['settings']['fields']['stopMinutes'] and 'Keep, note at setting' in rc['settings']['fields']['stopMinutes'], 'stopMinutes 10-minute limit'
+assert 'only when stopMinutes is below about 10' in rc['detection']['long_stopBefore0_18_233'] and 'accuracy ≤ 50 m' in ls, 'long_stop: 10-minute limit, accuracy'
+_or = rc['detection']['off_routeBefore0_18_233']  # replaced in v0.18.233
+assert 'v0.18.118' in _or and 'also when the trip has no other fix in the last stopMinutes + 2 minutes' in _or, 'off_route note'
+_sm = rc['settings']['before0_18_233']['stopMinutes']  # replaced in v0.18.233
+assert 'below about 10' in _sm and 'Keep, note at setting' in _sm, 'stopMinutes 10-minute limit'
 scan = c['driverHome']['locationSend']['rideCheckScan']
 assert 'every batch with at least one fix taken books' in scan, 'v0.18.117 rideCheckScan text kept'
 assert 'with the rider on board (rider_onboard, in_trip or approaching_dropoff' in scan and 'counts as standing time for long_stop, unless the fix said the car was moving' in scan, 'rideCheckScan: on board only; same fix'
 assert list(c['driverHome']['locationSend'].keys()) == ['note', 'newFix', 'rideCheckScan', 'idempotencyKey'], 'locationSend: no key added'
-assert any('below about 10' in (s.get('properties', {}).get('stopMinutes', {}).get('description') or '') for s in S.values() if isinstance(s, dict)), 'openapi stopMinutes'
+# v0.18.233: the 10-minute limit is gone, the openapi text says that a repeated position counts too
+assert any('A repeated position of a standing car counts too' in (s.get('properties', {}).get('stopMinutes', {}).get('description') or '') for s in S.values() if isinstance(s, dict)), 'openapi stopMinutes'
 
 # --- config History / Restore take a country (country-undo)
 ph = c['pricingHistory']
@@ -80,7 +83,7 @@ tc = t + open('CHANGELOG.md', encoding='utf-8').read()  # v0.18.125: the v0.18.1
 assert t.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.118 (the contract text recent jobs owed' in tc and 'follows v0.18.117)' in tc, 'CONTRACT.md v0.18.118 note'
 assert 'v0.18.118: only while the rider is on board' in t, 'CONTRACT.md §12 scan on board'
 assert 'v0.18.118: both name exactly one of `zoneId` or `country`' in t, 'CONTRACT.md §16 History / Restore'
-assert 'found only when `stopMinutes` is below about 10' in t and 'skipped if the fix said the car was moving' in t, 'CONTRACT.md §35 long stop'
+assert 'for as long as the phone keeps sending it, also when it is too old to be stored' in t and 'skipped if the fix said the car was moving' in t, 'CONTRACT.md §35 long stop'
 assert 'v0.18.118: ties by `ticketId` ascending in the first part, descending in the second.' in t, 'CONTRACT.md §37 tie-break'
 assert t.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print("v0.18.118 owed contract text ok")
