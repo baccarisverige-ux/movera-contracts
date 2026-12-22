@@ -33847,8 +33847,8 @@ components:
             gets the notice kind finish_sign_up (GET /notifications, deepLink movera-driver://home) every everyDays days counted
             from sign-up, then from the last one. From stuckAfterDays after sign-up the admin driver view shows signUp.stuck
             true. No reminder while Movera is the one to act (documents in review, info session, activation). v0.18.243: where
-            the identity check is on and the line is info_session_needed, the reminder is sent as for any missing step; never
-            while a scan waits for a person.'
+            the identity check is on and the line is info_session_needed, the reminder is sent as for any missing step. v0.18.245:
+            a waiting scan alone never causes a reminder; a missing or rejected paper still does.'
           required:
           - since
           - stuck
@@ -46509,7 +46509,8 @@ components:
             movera-driver://home) every everyDays days counted from sign-up, then from the last one. From stuckAfterDays after
             sign-up the admin driver view shows signUp.stuck true. No reminder while Movera is the one to act (documents in
             review, info session, activation). v0.18.243: where the identity check is on and the line is info_session_needed,
-            the reminder is sent as for any missing step; never while a scan waits for a person.'
+            the reminder is sent as for any missing step. v0.18.245: a waiting scan alone never causes a reminder; a missing
+            or rejected paper still does.'
           required:
           - 'on'
           - everyDays

@@ -11,7 +11,7 @@ assert A in c['autoArrive']['stops']['apps']['server'] and A in open('CONTRACT.m
 AL = "alarm: for a ride_check case opened by no answer, the zone's noAnswerAlarm at that moment; a case that was already open keeps its own alarm. A case with need_help always rings."
 assert AL in open('CONTRACT.md', encoding='utf-8').read() and AL in open('tools/gen_openapi.py', encoding='utf-8').read()
 assert 'After a server start, a question whose time ran out while the server was away waits 60 seconds more, once, before no answer counts.' in c['onTrip']['rideCheck']['ask']['noAnswer']
-assert c['driverOnboarding']['reminders']['kinds']['account_not_active'].endswith('nor while info_session_needed or info_session_checking is sent.') and 'never while a scan waits for a person' in c['driverOnboarding']['signUpReminders']['note']
+assert c['driverOnboarding']['reminders']['kinds']['account_not_active'].endswith('nor while info_session_needed or info_session_checking is sent.') and 'never while a scan waits for a person' in c['textsBefore0_18_245']['driverOnboarding.signUpReminders.note']
 for p, old in B.items():
     if p == 'note':
         continue
