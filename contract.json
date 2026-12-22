@@ -9677,7 +9677,7 @@
         "POST /auth/sign-out"
       ],
       "openNote": "A closed list, checked in one place before any route runs: a route that is not named here, also every new one, is refused. Routes that need no sign-in are not touched. GET /rider/profile is the account status (Rider.status, Rider.moderation). The push routes are open only so that support's answer reaches the phone. The app's Idempotency-Key and all write limits count as usual. His tickets and messages are his own only, as before. v0.18.235: GET /rider/trips/active is also open (runningRide.active).",
-      "refused": "Every other call with the rider's token: 403 forbidden, reason account_suspended, projection = Rider.moderation (the existing answer). So no price, booking, ride, chat with a driver, card, payment, wallet, promotion, saved place, profile change or notification list.",
+      "refused": "Every other call with the rider's token (not in `open`, runningRide or bookedRide): 403 forbidden, reason account_suspended, projection = Rider.moderation (the existing answer). So no price, booking, ride, chat with a driver, card, payment, wallet, promotion, saved place, profile change or notification list.",
       "limits": {
         "maxOpenTickets": 3,
         "messagesPerDay": 20,
@@ -9717,7 +9717,16 @@
         "afterEnd": "v0.18.239 (Fable 3, safety): POST /rider/trips/{tripId}/sos and POST /rider/trips/{tripId}/ride-check stay open for the rider's own trip as long as they are open for any rider, also after the ride has ended. Only the route's own time rule decides (the SOS: sosPressTime; the ride check: safety.rideCheck.riderStatuses and completedWithinMinutes), never the block.",
         "openSince0_18_245": "v0.18.245 (Fable 3): the last eleven calls of `open` (share: create, list, stop; keep-waiting, driver-profile, driver-photo, live-location, on-the-way, messages/options, messages/translate, path), for the rider's own going ride. Reason: the ride is not cut off, and the rider can be found, can see who comes and can share the ride. Not open: anything that changes the ride's route, price, car type or time, and everything after the ride has ended except SOS and ride-check (afterEnd). The app hides what is not open for a blocked rider; it never shows a button that the server refuses."
       },
-      "app": "The rider app shows the paused / blocked screen (riderText) with 'Contact support', which opens the support pages, and 'Sign out'."
+      "app": "The rider app shows the paused / blocked screen (riderText) with 'Contact support', which opens the support pages, and 'Sign out'.",
+      "bookedRide": {
+        "rule": "v0.18.246 (Fable 3): a blocked rider's own booked ride that has not started: the rider may read it and cancel it, with exactly the calls in `open`; the normal cancel rules and fees apply. Nothing else of a booked ride is open: no change of time, route, car type or payment. Until the server opens them the calls answer 403 account_suspended for such a ride, as before, and the app hides Cancel and shows one line with Contact support.",
+        "open": [
+          "GET /rides/{rideId}",
+          "GET /trips/{tripId}",
+          "POST /rides/{rideId}/cancel",
+          "POST /trips/{tripId}/cancel"
+        ]
+      }
     }
   },
   "payoutHold": {
@@ -18409,6 +18418,7 @@
     "liveLocation.send": "The apps send at most every sendEverySeconds, and only while the ride screen is open and the switch is on; a switch turned off sends sharing false once. The other side treats a dot older than 3 x sendEverySeconds as gone. At pickup (rider on board) the server answers 409 live_location_not_active, so no final sharing:false frame follows: each app drops the other side's dot on that status change itself (the driver app when the trip leaves the to-pickup / arrived steps; the rider app shows no driver dot from these frames).",
     "phoneDataToServer.riderPlaces.tooMany": "409 conflict, reason too_many_places, past the country's savedPlacesPerPerson (home and work count).",
     "phoneDataToServer.driverEmergencyContacts.tooMany": "400 invalid_request, reason too_many_contacts, past the country's emergencyContactsPerPerson.",
-    "cardPayments.walletSheet.amount": "The ride price of the booking (the quote's price), marked as an estimate; never the hold (price + holdPercent)."
+    "cardPayments.walletSheet.amount": "The ride price of the booking (the quote's price), marked as an estimate; never the hold (price + holdPercent).",
+    "riderModeration.limitedSession.refused": "Every other call with the rider's token: 403 forbidden, reason account_suspended, projection = Rider.moderation (the existing answer). So no price, booking, ride, chat with a driver, card, payment, wallet, promotion, saved place, profile change or notification list."
   }
 }

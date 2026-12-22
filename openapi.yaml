@@ -1056,7 +1056,8 @@ paths:
         or zone_out_of_scope, the same answers as GET/POST /trips/{tripId}/messages with support.reply. This applies to both
         the JSON poll and the SSE stream of /events. Riders and drivers: unchanged (own trip only). x-permission applies to
         admins only. v0.18.113 (inAppCalls.callOpenUntil): a completed trip carries callOpenUntil while its zone''s calls
-        are on; the apps read it once when the finished trip opens and show the call button until then.'
+        are on; the apps read it once when the finished trip opens and show the call button until then. v0.18.246: also open
+        for a blocked rider''s own booked ride that has not started (contract.json#riderModeration.limitedSession.bookedRide).'
       x-permission: trips.read
       x-limited-session: running-ride
     patch:
@@ -1353,7 +1354,8 @@ paths:
         not set) charges the NORMAL no-show fee (the category''s waiting.noShowFee) on a booked no-show, also shown in waiting.noShowFee
         / terms.noShowFee; a rule the admin sets for the category (Admin › Cancel fees › Reservation) is used instead; (Q3)
         no special rule for a driver who arrives very early: the reservation rule''s free minutes and booking grace stay as
-        they are (a driver cannot see the booked trip that early). Live rides keep their rules.'
+        they are (a driver cannot see the booked trip that early). Live rides keep their rules. v0.18.246: also open for a
+        blocked rider''s own booked ride that has not started (contract.json#riderModeration.limitedSession.bookedRide).'
       tags:
       - Trips
       x-actor:
@@ -12543,7 +12545,8 @@ paths:
     get:
       operationId: getRideDeprecated
       summary: Deprecated alias of GET /trips/{tripId}
-      description: Removed after v0.3. Response is the TripProjection (tripId + rideId).
+      description: 'Removed after v0.3. Response is the TripProjection (tripId + rideId). v0.18.246: also open for a blocked
+        rider''s own booked ride that has not started (contract.json#riderModeration.limitedSession.bookedRide).'
       tags:
       - Deprecated
       deprecated: true
@@ -12626,6 +12629,7 @@ paths:
         '503':
           $ref: '#/components/responses/Unavailable'
       x-limited-session: running-ride
+      description: 'v0.18.246: also open for a blocked rider''s own booked ride that has not started (contract.json#riderModeration.limitedSession.bookedRide).'
   /admin/drivers/{driverId}/documents/{type}/check:
     post:
       operationId: adminCheckDocument

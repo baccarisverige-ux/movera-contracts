@@ -34,4 +34,7 @@ assert api.count('details ["max=<n>"]') >= 2 and all('details ["max=<n>"]' in x 
 assert 'refuses a value that is not off (400 invalid_document)' in _ap['notBuilt'] and 'one notice per ride AND kind' in _ap['web']
 assert 'support.reply may take the alert (take only)' in c['alertDesk']['permissions']['ticketOpen'] and 'support.reply may take the alert (take only)' in api and c['alertDesk']['permissions']['act']['riders'] == 'riders.block'
 assert 'stays open until the look on a real iPhone' in c['cardPayments']['walletSheet']['amount']
+_lb = c['riderModeration']['limitedSession']
+assert set(_lb['bookedRide']['open']) <= set(_lb['runningRide']['open']) and len(_lb['bookedRide']['open']) == 4
+assert api.count("also open for a blocked rider's own booked ride that has not started") + api.count("also open for a blocked rider''s own booked ride that has not started") == 4
 print('v0.18.246 chat push: ok')

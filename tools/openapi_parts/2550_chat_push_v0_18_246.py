@@ -13,3 +13,7 @@ _inv246["description"] = _inv246["description"].replace(_old246, "A member of th
 S["FleetInvitation"]["properties"]["cannotAccept"] = {"type": "string", "enum": ["fleet_account", "other_fleet", "other_country"], "description": "v0.18.246: why this invitation can never be accepted. In admin views only, never sent to the owner or the driver."}
 # An admin of the support team takes a ticket alert (contract.json#alertDesk.permissions.ticketOpen).
 PATHS["/admin/alerts/{alertId}/take"]["post"]["description"] = (PATHS["/admin/alerts/{alertId}/take"]["post"].get("description", "") + " " + C["alertDesk"]["permissions"]["ticketOpen"]).strip()
+# A blocked rider reads and cancels an own booked ride (contract.json#riderModeration.limitedSession.bookedRide).
+for _r246 in C["riderModeration"]["limitedSession"]["bookedRide"]["open"]:
+    _m246, _u246 = _r246.split(" ")
+    PATHS[_u246][_m246.lower()]["description"] = (PATHS[_u246][_m246.lower()].get("description", "") + " v0.18.246: also open for a blocked rider's own booked ride that has not started (contract.json#riderModeration.limitedSession.bookedRide).").strip()
