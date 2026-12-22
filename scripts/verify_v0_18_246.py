@@ -54,4 +54,9 @@ assert 'the moment a fee ENDS' in c['priceDisplay']['cancelPreview']['rule']
 assert 'while a card hold was open' in c['cardPayments']['errors']['payment_switch_limit'] and not any(ch.isdigit() for v in c['cardPayments']['errorTexts']['payment_switch_limit'].values() for ch in v)
 assert c['bookLater']['push']['texts'][_cb['kind']]['title'] == c['riderTripPush']['texts']['trip_cancelled']['title'] and 'only when the hold is gone' in _cb['rule']
 assert _ca['properties']['cannotAccept']['enum'][-1] == 'joined_other_fleet_since' and set(_fi['joinedOtherFleetSince']['acceptText']) == {'en', 'sv', 'fr'}
+# Fable 1 guard (v0.18.246): while appPaymentMethods.since is 0.18.229, no method is ready yet.
+_apm = c['appPaymentMethods']
+if _apm['since'] == '0.18.229':
+    _on = [f'{m}.{k}' for m, v in _apm['ready'].items() for k, r in v.items() if r is not False]
+    assert not _on, f'appPaymentMethods.ready must stay false while since is 0.18.229: {_on}'
 print('v0.18.246 chat push: ok')
