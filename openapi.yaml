@@ -1,11 +1,11 @@
-# Movera API v0.18.238 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.239 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.238
+  version: 0.18.239
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.238 in this folder; this file must agree with them.
+    v0.18.239 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.238
+  version: 0.18.239
   source: contract.json
 paths:
   /auth/otp/request:
@@ -9170,7 +9170,10 @@ paths:
         the trip (projection). One press = one Idempotency-Key = one case: the same key with the same body replays the first
         SosReceipt (no second incident, no second SMS), also after the trip ended; the same key with another body is 409 conflict,
         reason idempotency_key_reused. A new press, or the other side, while the trip''s sos incident is open joins it (one
-        open SOS per trip, as before).'
+        open SOS per trip, as before). v0.18.239 (contract.json#riderModeration.limitedSession.runningRide.afterEnd): v0.18.239
+        (Fable 3, safety): POST /rider/trips/{tripId}/sos and POST /rider/trips/{tripId}/ride-check stay open for the rider''s
+        own trip as long as they are open for any rider, also after the ride has ended. Only the route''s own time rule decides
+        (the SOS: sosPressTime; the ride check: safety.rideCheck.riderStatuses and completedWithinMinutes), never the block.'
       tags:
       - Safety
       x-actor:
@@ -9296,7 +9299,11 @@ paths:
         after it completed (contract.json#safety.rideCheck.riderStatuses); otherwise 409 invalid_transition with the trip.
         Without answer: the card showed; the server opens a ride_check incident without the alarm when no answer comes within
         noAnswerSeconds (120 s). answer ok: saved on the trip only. answer need_help: opens or joins the trip''s ride_check
-        incident with the alarm. Idempotent by checkId and by Idempotency-Key (contract.json#safety.rideCheck.idempotency).'
+        incident with the alarm. Idempotent by checkId and by Idempotency-Key (contract.json#safety.rideCheck.idempotency).
+        v0.18.239 (contract.json#riderModeration.limitedSession.runningRide.afterEnd): v0.18.239 (Fable 3, safety): POST /rider/trips/{tripId}/sos
+        and POST /rider/trips/{tripId}/ride-check stay open for the rider''s own trip as long as they are open for any rider,
+        also after the ride has ended. Only the route''s own time rule decides (the SOS: sosPressTime; the ride check: safety.rideCheck.riderStatuses
+        and completedWithinMinutes), never the block.'
       tags:
       - Safety
       x-actor:
@@ -39521,9 +39528,10 @@ components:
           description: 'v0.18.231 (contract.json#riderModeration.limitedSession): POST /auth/otp/verify, POST /auth/provider
             and POST /auth/biometric/refresh take the optional limitedSession true. With it a blocked rider gets 200 and tokens
             with limited true. Without it, or false (older apps): 403 account_suspended, as before (auth.signInErrors.account_suspended).
-            The code, the tries, the limits and the closed-account check are the same and come first. A limited sign-in changes
-            nothing on the account: it links no Apple / Google identity (a linkToken is not used up) and enrols no biometrics.
-            For a rider who is not blocked, and for a driver, the field changes nothing and limited is absent.'
+            The code, the tries, the limits and the closed-account check are the same and come first. v0.18.239: A limited
+            SMS or provider sign-in ends the other phones'' sessions and their Face ID exactly as a normal one. It links no
+            Apple / Google identity (a linkToken is not used up) and enrols no Face ID. For a rider who is not blocked, and
+            for a driver, the field changes nothing and limited is absent.'
           default: false
     AuthTokens:
       type: object
@@ -39605,9 +39613,10 @@ components:
           description: 'v0.18.231 (contract.json#riderModeration.limitedSession): POST /auth/otp/verify, POST /auth/provider
             and POST /auth/biometric/refresh take the optional limitedSession true. With it a blocked rider gets 200 and tokens
             with limited true. Without it, or false (older apps): 403 account_suspended, as before (auth.signInErrors.account_suspended).
-            The code, the tries, the limits and the closed-account check are the same and come first. A limited sign-in changes
-            nothing on the account: it links no Apple / Google identity (a linkToken is not used up) and enrols no biometrics.
-            For a rider who is not blocked, and for a driver, the field changes nothing and limited is absent.'
+            The code, the tries, the limits and the closed-account check are the same and come first. v0.18.239: A limited
+            SMS or provider sign-in ends the other phones'' sessions and their Face ID exactly as a normal one. It links no
+            Apple / Google identity (a linkToken is not used up) and enrols no Face ID. For a rider who is not blocked, and
+            for a driver, the field changes nothing and limited is absent.'
           default: false
     PhoneRequired:
       type: object
@@ -57034,9 +57043,10 @@ components:
           description: 'v0.18.231 (contract.json#riderModeration.limitedSession): POST /auth/otp/verify, POST /auth/provider
             and POST /auth/biometric/refresh take the optional limitedSession true. With it a blocked rider gets 200 and tokens
             with limited true. Without it, or false (older apps): 403 account_suspended, as before (auth.signInErrors.account_suspended).
-            The code, the tries, the limits and the closed-account check are the same and come first. A limited sign-in changes
-            nothing on the account: it links no Apple / Google identity (a linkToken is not used up) and enrols no biometrics.
-            For a rider who is not blocked, and for a driver, the field changes nothing and limited is absent.'
+            The code, the tries, the limits and the closed-account check are the same and come first. v0.18.239: A limited
+            SMS or provider sign-in ends the other phones'' sessions and their Face ID exactly as a normal one. It links no
+            Apple / Google identity (a linkToken is not used up) and enrols no Face ID. For a rider who is not blocked, and
+            for a driver, the field changes nothing and limited is absent.'
           default: false
       additionalProperties: false
     BiometricSignInTokens:

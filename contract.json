@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.238",
+  "version": "0.18.239",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -1662,6 +1662,11 @@
       "booked": "Booked rides are unchanged (bookLater, noDriverNearby.bookedStop).",
       "texts": "The rider app shows riderTripPush.texts.no_driver_found (title and body) for a live ride. noDriverNearby.texts.no_driver_found speaks of a booked ride and stays for that one.",
       "server": "A durable timer in the database, handled with the trip row locked, so it fires once with several server copies and after a restart."
+    },
+    "radarListMax": {
+      "since": "0.18.239",
+      "max": 8,
+      "rule": "The server never sends more than 8 Radar trips."
     }
   },
   "maps": {
@@ -9513,7 +9518,8 @@
     "limitedSession": {
       "since": "0.18.231",
       "note": "v0.18.231 (owner 2026-12-22 \"Yes, he can do that\"): a BLOCKED rider (level paused or banned, Rider.status suspended) may write to support inside the app, and nothing else. NOT for a closed, deleted or erased account (403 account_closed, as before, everywhere).",
-      "signIn": "POST /auth/otp/verify, POST /auth/provider and POST /auth/biometric/refresh take the optional limitedSession true. With it a blocked rider gets 200 and tokens with limited true. Without it, or false (older apps): 403 account_suspended, as before (auth.signInErrors.account_suspended). The code, the tries, the limits and the closed-account check are the same and come first. A limited sign-in changes nothing on the account: it links no Apple / Google identity (a linkToken is not used up) and enrols no biometrics. For a rider who is not blocked, and for a driver, the field changes nothing and limited is absent.",
+      "signIn": "POST /auth/otp/verify, POST /auth/provider and POST /auth/biometric/refresh take the optional limitedSession true. With it a blocked rider gets 200 and tokens with limited true. Without it, or false (older apps): 403 account_suspended, as before (auth.signInErrors.account_suspended). The code, the tries, the limits and the closed-account check are the same and come first. v0.18.239: A limited SMS or provider sign-in ends the other phones' sessions and their Face ID exactly as a normal one. It links no Apple / Google identity (a linkToken is not used up) and enrols no Face ID. For a rider who is not blocked, and for a driver, the field changes nothing and limited is absent.",
+      "signInBefore0_18_239": "Replaced in v0.18.239 (kept, Rule 21): POST /auth/otp/verify, POST /auth/provider and POST /auth/biometric/refresh take the optional limitedSession true. With it a blocked rider gets 200 and tokens with limited true. Without it, or false (older apps): 403 account_suspended, as before (auth.signInErrors.account_suspended). The code, the tries, the limits and the closed-account check are the same and come first. A limited sign-in changes nothing on the account: it links no Apple / Google identity (a linkToken is not used up) and enrols no biometrics. For a rider who is not blocked, and for a driver, the field changes nothing and limited is absent.",
       "decidedByServer": "The server never trusts the token's `limited` value. On every request the server looks at the rider as he is NOW. A session he already had becomes limited when he is blocked, on every server copy within 5 seconds, and his open streams end, except the live stream of a ride that is going (runningRide). When the block ends (undone, or the pause is over) the same session is a full one again, with no new sign-in.",
       "open": [
         "GET /rider/profile",
@@ -9536,8 +9542,9 @@
         "rule": "Tighter than for others, counted by the server per rider while he is blocked, over all his phones: at most maxOpenTickets open or pending tickets (one more: 409 conflict, reason support_ticket_limit) and at most messagesPerDay messages in the last 24 hours, the first text of a ticket included (one more: 429 rate_limited, reason support_message_limit, with Retry-After). The usual write limits count too. Tickets Movera opened do not count."
       },
       "runningRide": {
-        "rule": "SAFETY: a ride that is going when the rider is blocked is not cut off. While it has not ended, exactly the calls in `open` stay open, for THAT ride only (its id in the path; GET /rider/trips/active has no id and is not refused when no ride is going: see active), and its live stream (GET /trips/{tripId}/events) stays open and ends with the ride; when it has ended they are refused too. No new ride and no change of route, price or payment. A booked ride whose driver is not on the way yet is not a ride that is going. A closed list of exact method + path: a route that is not named here is refused, also another route under /trips/{tripId}.",
+        "rule": "SAFETY: a ride that is going when the rider is blocked is not cut off. While it has not ended, exactly the calls in `open` stay open, for THAT ride only (its id in the path; GET /rider/trips/active has no id and is not refused when no ride is going: see active), and its live stream (GET /trips/{tripId}/events) stays open and ends with the ride; when it has ended they are refused too, except the SOS and the ride check (afterEnd). No new ride and no change of route, price or payment. A booked ride whose driver is not on the way yet is not a ride that is going. A closed list of exact method + path: a route that is not named here is refused, also another route under /trips/{tripId}.",
         "ruleBefore0_18_235": "Replaced in v0.18.235 (kept, Rule 21): SAFETY: a ride that is going when the rider is blocked is not cut off. While it has not ended, exactly the calls in `open` stay open, for THAT ride only (its id in the path), and its live stream (GET /trips/{tripId}/events) stays open and ends with the ride; when it has ended they are refused too. No new ride and no change of route, price or payment. A booked ride whose driver is not on the way yet is not a ride that is going. A closed list of exact method + path: a route that is not named here is refused, also another route under /trips/{tripId}.",
+        "ruleBefore0_18_239": "Replaced in v0.18.239 (kept, Rule 21): SAFETY: a ride that is going when the rider is blocked is not cut off. While it has not ended, exactly the calls in `open` stay open, for THAT ride only (its id in the path; GET /rider/trips/active has no id and is not refused when no ride is going: see active), and its live stream (GET /trips/{tripId}/events) stays open and ends with the ride; when it has ended they are refused too. No new ride and no change of route, price or payment. A booked ride whose driver is not on the way yet is not a ride that is going. A closed list of exact method + path: a route that is not named here is refused, also another route under /trips/{tripId}.",
         "open": [
           "GET /rider/trips/active",
           "GET /trips/{tripId}",
@@ -9553,7 +9560,8 @@
           "POST /rider/trips/{tripId}/sos",
           "POST /rider/trips/{tripId}/ride-check"
         ],
-        "active": "v0.18.235 (Fable 3, safety): GET /rider/trips/active gives a blocked rider the ride that is going, so an app restart or another phone finds it again. It returns that ride only (200). When no ride of his is going, also when he only has a booked ride whose driver is not on the way yet: 204, as for every rider, so the app knows for certain that nothing is going. A rider who is not blocked: unchanged."
+        "active": "v0.18.235 (Fable 3, safety): GET /rider/trips/active gives a blocked rider the ride that is going, so an app restart or another phone finds it again. It returns that ride only (200). When no ride of his is going, also when he only has a booked ride whose driver is not on the way yet: 204, as for every rider, so the app knows for certain that nothing is going. A rider who is not blocked: unchanged.",
+        "afterEnd": "v0.18.239 (Fable 3, safety): POST /rider/trips/{tripId}/sos and POST /rider/trips/{tripId}/ride-check stay open for the rider's own trip as long as they are open for any rider, also after the ride has ended. Only the route's own time rule decides (the SOS: sosPressTime; the ride check: safety.rideCheck.riderStatuses and completedWithinMinutes), never the block."
       },
       "app": "The rider app shows the paused / blocked screen (riderText) with 'Contact support', which opens the support pages, and 'Sign out'."
     }
