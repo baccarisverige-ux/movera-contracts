@@ -122,6 +122,10 @@ assert set(_pp) == {'note', 'pausedLeftCompany', 'pausedByMovera', 'toCompany', 
 assert all('{name}' in v for k in ('toCompanyNamed', 'leaveQuestion') for v in _pp[k].values())
 assert 'while driving 2, while standing 8 = the standard values' in c['dispatch']['radarListMax']['rule'] and '10' in json.dumps(c['driverMotion'])
 # The last texts.
-assert (P['cardRefundFailedPush']['kind'], P['cardRefundFailedPush']['deepLink']) == ('refund', 'movera-rider://wallet') and 'details ["company"]' in P['companyPaidByHand']
+assert (P['cardRefundFailedPush']['kind'], P['cardRefundFailedPush']['deepLink']) == ('refund', 'movera://trips/{tripId}/receipt') and 'details ["company"]' in P['companyPaidByHand']
 assert 'never the old road' in c['liveTraffic']['calls']['pickupMoved'] and 'the stops or the price change' in c['adminLiveEvents']['types']['trip.changed']['when']
+# The last words before closing.
+assert all(k in P['errors'] and k in P['companyPaidByHand'] and k in api for k in ('nothing_for_company', 'holds_own_money'))
+assert 'when the ride already has a hold on its card' in P['cardTestingLimits']['notCounted'] and 'when the ride has no hold on its card yet' in P['cardTestingLimits']['counts']
+assert '« Demander à un chauffeur au plus »' in c['dispatchReoffer']['texts']['fr']['combine']
 print('v0.18.245 next texts: ok')
