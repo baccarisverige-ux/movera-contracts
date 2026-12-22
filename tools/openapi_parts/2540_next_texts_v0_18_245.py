@@ -20,3 +20,4 @@ S["RiderRefund"]["properties"]["cardRefund"] = {"allOf": [{"$ref": "#/components
 S["RideInvoice"]["properties"]["refundedBeforeMinor"]["description"] += " " + _V245 + "not sent = unknown, never 0."
 # The highest cleaning fee (contract.json#pricing.cleaningFeeMax).
 S["PricingFees"]["properties"]["cleaningFee"]["description"] += " " + C["pricing"]["cleaningFeeMax"]["note"]
+S["CardDebt"]["properties"]["nextRetryAt"]["description"] += " " + _V245 + "null today; filled from a later server version. Which text a debt shows: contract.json#debtWallet.stateTexts."

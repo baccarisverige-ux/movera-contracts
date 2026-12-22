@@ -64,4 +64,10 @@ assert c['pricing']['cleaningFeeMax']['maxMinor'] == {'SEK': 200000, 'EUR': 1500
 assert all(z['fees']['cleaningFee'] <= {'SE': 200000, 'FR': 15000}.get(k, z['fees']['cleaningFee']) for k, z in c['configDefaults']['pricing']['countries'].items() if isinstance(z.get('fees', {}).get('cleaningFee'), int))
 assert 'before the rider CHANGES the payment' in c['debtWallet']['quoteLineOnChange'] and 'Wallet.cardDebt.total' in c['debtWallet']['quoteLineOnChange']
 assert {'en', 'sv', 'fr', 'note'} == set(P['holdShownCredit']) and 'holdShownCredit is shown in its place' in P['holdShown']
+# Which debt state shows which text.
+W = c['debtWallet']
+for r in W['stateTexts']['rows']:
+    a, b = r['text'].split('.')
+    assert set(W[a][b]) == {'en', 'sv', 'fr'}, r
+assert 'null today; filled from a later server version' in api and len(W['stateTexts']['rows']) == 5 and 'max_tries' not in W['hardStopDeclineCodes'] and not set(W['offSessionStopDeclineCodes']) & set(W['hardStopDeclineCodes'] + W['hardStopAdviceCodes'])
 print('v0.18.245 next texts: ok')

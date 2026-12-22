@@ -16540,6 +16540,16 @@
         "en": "Add a card to pay this now. It is also taken with your next ride paid by card.",
         "sv": "Lägg till ett kort för att betala nu. Det dras också med din nästa resa som betalas med kort.",
         "fr": "Ajoutez une carte pour payer maintenant. Il est aussi prélevé avec votre prochaine course payée par carte."
+      },
+      "tryTomorrow": {
+        "en": "A card payment failed. We'll try again tomorrow.",
+        "sv": "En kortbetalning misslyckades. Vi försöker igen i morgon.",
+        "fr": "Un paiement par carte a échoué. Nous réessaierons demain."
+      },
+      "maxTries": {
+        "en": "We will not try again by ourselves. Pay now, or it is taken with your next ride paid by card.",
+        "sv": "Vi försöker inte igen av oss själva. Betala nu, annars dras det med din nästa resa som betalas med kort.",
+        "fr": "Nous ne réessaierons plus de nous-mêmes. Payez maintenant, sinon le montant sera prélevé avec votre prochaine course payée par carte."
       }
     },
     "errors": {
@@ -16582,7 +16592,37 @@
         "fr": "Trop de tentatives échouées. Réessayez demain ou contactez le support."
       }
     },
-    "quoteLineOnChange": "v0.18.245: texts.quoteLine is also shown before the rider CHANGES the payment of a ride to card, Apple Pay or Google Pay (cardPayments.switchMethod), with {amount} = Wallet.cardDebt.total in the currency of the ride (GET /wallet; a disputed debt is not in it). No line when cardDebt is absent or its total is 0. That ride is then a ride paid in the app, so its end takes the debt as its own charge (nextRide)."
+    "quoteLineOnChange": "v0.18.245: texts.quoteLine is also shown before the rider CHANGES the payment of a ride to card, Apple Pay or Google Pay (cardPayments.switchMethod), with {amount} = Wallet.cardDebt.total in the currency of the ride (GET /wallet; a disputed debt is not in it). No line when cardDebt is absent or its total is 0. That ride is then a ride paid in the app, so its end takes the debt as its own charge (nextRide).",
+    "stateTexts": {
+      "note": "v0.18.245: which text a card debt (CardDebt) shows in the Wallet, by its status, stopReason, tries and maxTries; never by nextRetryAt (null today; filled from a later server version). The first row that fits counts. A debt that fits no row shows only its amount and Pay now, never a promise to try again.",
+      "rows": [
+        {
+          "when": "status disputed",
+          "text": "errorTexts.card_debt_disputed",
+          "payNow": false
+        },
+        {
+          "when": "status open, no stopReason, and tries below maxTries",
+          "text": "texts.tryTomorrow",
+          "payNow": true
+        },
+        {
+          "when": "stopReason is one of offSessionStopDeclineCodes (the bank wants the rider)",
+          "text": "texts.tryNeedsYou",
+          "payNow": true
+        },
+        {
+          "when": "stopReason is max_tries",
+          "text": "texts.maxTries",
+          "payNow": true
+        },
+        {
+          "when": "stopReason is one of hardStopDeclineCodes or hardStopAdviceCodes (the card cannot be used)",
+          "text": "texts.tryStopped",
+          "payNow": true
+        }
+      ]
+    }
   },
   "documentNumbers": {
     "since": "0.18.226",

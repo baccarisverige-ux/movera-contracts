@@ -61122,7 +61122,7 @@ components:
           - $ref: '#/components/schemas/Timestamp'
           - type: 'null'
           description: 'v0.18.228 (contract.json#debtWallet): the next daily try; null when none is planned (next_payment,
-            disputed, switch off).'
+            disputed, switch off). v0.18.245: null today; filled from a later server version. Which text a debt shows: contract.json#debtWallet.stateTexts.'
         tries:
           type: integer
           minimum: 0
