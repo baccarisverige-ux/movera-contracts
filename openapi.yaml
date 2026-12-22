@@ -3070,7 +3070,12 @@ paths:
           $ref: '#/components/responses/Unavailable'
       description: 'v0.18.188 (contract.json#deletionFollowUp): account_deletion is not in support.categories and never in
         GET /support/topics or the support settings topics; POST /support/tickets with it answers 400 invalid_ticket_category
-        as before. The admin may change the topic of such a ticket like any other (the history then shows no ticket link).'
+        as before. The admin may change the topic of such a ticket like any other (the history then shows no ticket link).
+        v0.18.231 (contract.json#riderModeration.limitedSession): Tighter than for others, counted by the server per rider
+        while he is blocked, over all his phones: at most maxOpenTickets open or pending tickets (one more: 409 conflict,
+        reason support_ticket_limit) and at most messagesPerDay messages in the last 24 hours, the first text of a ticket
+        included (one more: 429 rate_limited, reason support_message_limit, with Retry-After). The usual write limits count
+        too. Tickets Movera opened do not count.'
       x-limited-session: true
   /driver/availability:
     post:
@@ -7236,7 +7241,11 @@ paths:
       operationId: writeOwnTicket
       summary: Write on an own support ticket
       description: 'v0.18.15 (owner QO-1, chat-style): the status becomes open. A solved or closed ticket takes no more messages
-        (owner: "Can''t write"): 409 invalid_transition, reason ticket_solved or ticket_closed.'
+        (owner: "Can''t write"): 409 invalid_transition, reason ticket_solved or ticket_closed. v0.18.231 (contract.json#riderModeration.limitedSession):
+        Tighter than for others, counted by the server per rider while he is blocked, over all his phones: at most maxOpenTickets
+        open or pending tickets (one more: 409 conflict, reason support_ticket_limit) and at most messagesPerDay messages
+        in the last 24 hours, the first text of a ticket included (one more: 429 rate_limited, reason support_message_limit,
+        with Retry-After). The usual write limits count too. Tickets Movera opened do not count.'
       tags:
       - Support
       x-actor:
@@ -7910,8 +7919,7 @@ paths:
         zone is seen and acted on by the admins with a zone in the ticket''s country (supportDesk.countryTeam; no country:
         supportDesk.fallbackCountry) and by Super admins. This replaces, for these two kinds only, ''an alert without zone
         only for a Super admin'' in alertDesk.book, take, pass, done and snooze. LiveAlert and AlertRecord carry no zoneId
-        for it. A level saved for ticket_open in a country''s alert settings stays as saved; the new default counts where
-        none is saved.'
+        for it. Levels already saved: alertDesk.ticketOpenRelease.'
       tags:
       - Admin · Alerts
       x-actor:
@@ -34769,12 +34777,22 @@ components:
             only): true when the ticket''s latest message is from the rider or driver (no support message after it).'
         person:
           type: object
-          description: 'v0.18.231 (contract.json#supportDesk.adminState): person { firstName? }: the rider''s or driver''s
-            first name (never a last name, phone or e-mail; absent without one or after the account was erased). riderId /
-            driverId open the person''s page.'
+          description: 'v0.18.231 (contract.json#supportDesk.adminState): person { firstName?, blocked? }: the rider''s or
+            driver''s first name (never a last name, phone or e-mail; absent without one or after the account was erased).
+            riderId / driverId open the person''s page. person.blocked true: a rider who is paused or banned now (riderModeration),
+            so staff know that he writes from a limited session; absent otherwise, and for a driver.'
           properties:
             firstName:
               type: string
+            blocked:
+              type: boolean
+        takenAt:
+          allOf:
+          - $ref: '#/components/schemas/Timestamp'
+          description: 'v0.18.231 (contract.json#supportDesk.adminState): takenAt: when the present staff member got the ticket
+            (claim, take-over, assign to him, the topic''s assignTo when the ticket was opened, or his first answer on a free
+            ticket if that takes it); sent only while the ticket is assigned. A new person = a new takenAt; the same person
+            claiming his own ticket again does not move it.'
         notFinished:
           type: boolean
           description: 'v0.18.231 (contract.json#supportDesk.adminState): notFinished true: somebody worked on this ticket
@@ -35121,20 +35139,22 @@ components:
           description: 'v0.18.231 (contract.json#supportDesk.autoMessages): v0.18.231 (job 19, owner 2026-12-22): automatic
             messages in the support chat, a LIST the admin writes, adds, changes, removes and saves per country (SupportSettings.autoMessages;
             Admin › Support › Settings › Automatic messages). Each: { id, when, on, minutes?, text { sv, fr, en } }. They
-            ship OFF in every country (on false); a Super admin or an admin with settings.edit switches each one on. PUT /admin/support/settings
-            (settings.edit) with autoMessages saves the whole list; without it the stored list is kept (an older admin tab).
-            Never saved = the defaults below. A default message the admin removed stays removed.'
+            ship OFF in every country (on false); a Super admin or an admin with settings.edit switches each one on. The default
+            texts below are approved by the owner in sv, fr and en (2026-12-22). PUT /admin/support/settings (settings.edit)
+            with autoMessages saves the whole list; without it the stored list is kept (an older admin tab). Never saved =
+            the defaults below. A default message the admin removed stays removed.'
         autoFreeMinutes:
           type: integer
           minimum: 10
           maximum: 1440
           default: 60
-          description: 'v0.18.231 (contract.json#supportDesk.autoFree): Ticket open, assigned, now >= waitingSince + autoFreeMinutes:
-            assignedTo is cleared, notFinished true, leftAt = now, leftReason auto, leftBy = the staff member who had it.
-            Checked by the alert sweep (every 30 s); at most once per claim. A ticket waiting for the person (status pending)
-            is never freed. SupportSettings.autoFreeMinutes per country. ONLY a Super admin changes it: a PUT with another
-            value than the stored one from anybody else is 403 forbidden, reason super_admin_only, and nothing is saved; without
-            the field, or with the stored value, the other settings save as today. The admin shows it read-only to the others.'
+          description: 'v0.18.231 (contract.json#supportDesk.autoFree): Ticket open, assigned, waitingSince set, and now >=
+            (the later of waitingSince and takenAt) + autoFreeMinutes: assignedTo is cleared, notFinished true, leftAt = now,
+            leftReason auto, leftBy = the staff member who had it. Checked by the alert sweep (every 30 s); at most once per
+            claim. A ticket waiting for the person (status pending) is never freed. SupportSettings.autoFreeMinutes per country.
+            ONLY a Super admin changes it: a PUT with another value than the stored one from anybody else is 403 forbidden,
+            reason super_admin_only, and nothing is saved; without the field, or with the stored value, the other settings
+            save as today. The admin shows it read-only to the others.'
     AlertEvent:
       type: object
       required:

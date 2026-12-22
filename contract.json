@@ -5156,7 +5156,7 @@
     },
     "autoMessages": {
       "since": "0.18.231",
-      "note": "v0.18.231 (job 19, owner 2026-12-22): automatic messages in the support chat, a LIST the admin writes, adds, changes, removes and saves per country (SupportSettings.autoMessages; Admin › Support › Settings › Automatic messages). Each: { id, when, on, minutes?, text { sv, fr, en } }. They ship OFF in every country (on false); a Super admin or an admin with settings.edit switches each one on.",
+      "note": "v0.18.231 (job 19, owner 2026-12-22): automatic messages in the support chat, a LIST the admin writes, adds, changes, removes and saves per country (SupportSettings.autoMessages; Admin › Support › Settings › Automatic messages). Each: { id, when, on, minutes?, text { sv, fr, en } }. They ship OFF in every country (on false); a Super admin or an admin with settings.edit switches each one on. The default texts below are approved by the owner in sv, fr and en (2026-12-22).",
       "when": [
         "person_wrote",
         "support_took",
@@ -5237,14 +5237,14 @@
     },
     "autoFree": {
       "since": "0.18.231",
-      "note": "v0.18.231 (job 19, owner 2026-12-22), replaces the \"Never\" of 2026-11-02: a chat somebody took becomes free by itself when the person wrote and no staff member has answered for SupportSettings.autoFreeMinutes.",
+      "note": "v0.18.231 (job 19, owner 2026-12-22), replaces the \"Never\" of 2026-11-02: a chat somebody took becomes free by itself when the person wrote and the staff member who has it has not answered for SupportSettings.autoFreeMinutes.",
       "minutes": {
         "default": 60,
         "min": 10,
         "max": 1440
       },
-      "clock": "SupportTicket.waitingSince (the person's OLDEST message with no staff answer after it), not the time the chat was taken. An automatic message is never an answer.",
-      "rule": "Ticket open, assigned, now >= waitingSince + autoFreeMinutes: assignedTo is cleared, notFinished true, leftAt = now, leftReason auto, leftBy = the staff member who had it. Checked by the alert sweep (every 30 s); at most once per claim. A ticket waiting for the person (status pending) is never freed.",
+      "clock": "The LATER of SupportTicket.waitingSince (the person's OLDEST message with no staff answer after it) and SupportTicket.takenAt (when the present staff member got the chat), so whoever takes a chat always has the full time. An automatic message is never an answer.",
+      "rule": "Ticket open, assigned, waitingSince set, and now >= (the later of waitingSince and takenAt) + autoFreeMinutes: assignedTo is cleared, notFinished true, leftAt = now, leftReason auto, leftBy = the staff member who had it. Checked by the alert sweep (every 30 s); at most once per claim. A ticket waiting for the person (status pending) is never freed.",
       "staffOff": "A staff account that is switched off, loses support.reply, or no longer covers the ticket (its zone, or its country for a ticket without a zone) frees all its open and pending tickets at once, in the same transaction: leftReason staff_off, else as above.",
       "after": "The team is alerted by the ticket_open rule. Nothing is sent to the rider or driver. Audited ticket.auto_free { before, reason, minutes } with adminId null (the system). The staff member can take it again (claim), or anybody else in the team.",
       "setting": "SupportSettings.autoFreeMinutes per country. ONLY a Super admin changes it: a PUT with another value than the stored one from anybody else is 403 forbidden, reason super_admin_only, and nothing is saved; without the field, or with the stored value, the other settings save as today. The admin shows it read-only to the others."
@@ -5263,14 +5263,24 @@
     "adminState": {
       "since": "0.18.231",
       "note": "v0.18.231 (job 19, owner 2026-12-22): new optional fields of SupportTicket, admin views only.",
-      "person": "person { firstName? }: the rider's or driver's first name (never a last name, phone or e-mail; absent without one or after the account was erased). riderId / driverId open the person's page.",
+      "person": "person { firstName?, blocked? }: the rider's or driver's first name (never a last name, phone or e-mail; absent without one or after the account was erased). riderId / driverId open the person's page. person.blocked true: a rider who is paused or banned now (riderModeration), so staff know that he writes from a limited session; absent otherwise, and for a driver.",
       "notFinished": "notFinished true: somebody worked on this ticket and left it, or it was freed (autoFree), and it is not solved, closed or taken again. The list and the chat show 'Not finished', so that somebody picks it up.",
       "left": "leftAt, leftReason (left = the staff member left it | auto | staff_off) and leftBy { adminId, name? (first name) }: the last time it was left; sent while notFinished is true. claim and assign to a person clear them. leave sets them and runs the alert check at once.",
+      "takenAt": "takenAt: when the present staff member got the ticket (claim, take-over, assign to him, the topic's assignTo when the ticket was opened, or his first answer on a free ticket if that takes it); sent only while the ticket is assigned. A new person = a new takenAt; the same person claiming his own ticket again does not move it.",
       "workedBefore": "workedBefore [first name]: the staff members who took or answered this ticket before, oldest first, each once, without the one who has it now."
     },
     "personUnread": {
       "since": "0.18.231",
       "rule": "SupportTicket.unread (the person's own views: GET /support/tickets and GET /support/tickets/{ticketId}): true when support wrote after the person last opened the ticket. GET /support/tickets/{ticketId} by the person marks it read (as moveraSend.readOnOpen) and answers unread false; writing on it does too. The automatic person_wrote message never makes a ticket unread. Tickets from before v0.18.231 start as read."
+    },
+    "releaseConditions": {
+      "since": "0.18.231",
+      "note": "The server release waits for these tests in BOTH apps at the main of that day. Red = no release.",
+      "tests": [
+        "A ticket, a ticket list and a ticket message with fields the app does not know (auto, unread, feedback.stars) are read as before.",
+        "A support message with no adminName and no supportName (an automatic message) shows 'Movera Support'.",
+        "Any call answered 403 account_suspended leads to the blocked screen (rider: paused / blocked; driver: Suspended) once: no loop of calls, of screens or of new sign-ins."
+      ]
     }
   },
   "alertDesk": {
@@ -5562,7 +5572,11 @@
       }
     },
     "ticketOpenBefore": "Replaced in v0.18.231 (kept, Rule 21): level info. A support ticket still open with nobody assigned. Solved when an admin takes or answers it.",
-    "noZoneTickets": "v0.18.231: a ticket_open or deletion_follow_up alert of a ticket WITHOUT a zone is seen and acted on by the admins with a zone in the ticket's country (supportDesk.countryTeam; no country: supportDesk.fallbackCountry) and by Super admins. This replaces, for these two kinds only, 'an alert without zone only for a Super admin' in alertDesk.book, take, pass, done and snooze. LiveAlert and AlertRecord carry no zoneId for it. A level saved for ticket_open in a country's alert settings stays as saved; the new default counts where none is saved."
+    "noZoneTickets": "v0.18.231: a ticket_open or deletion_follow_up alert of a ticket WITHOUT a zone is seen and acted on by the admins with a zone in the ticket's country (supportDesk.countryTeam; no country: supportDesk.fallbackCountry) and by Super admins. This replaces, for these two kinds only, 'an alert without zone only for a Super admin' in alertDesk.book, take, pass, done and snooze. LiveAlert and AlertRecord carry no zoneId for it. Levels already saved: alertDesk.ticketOpenRelease.",
+    "ticketOpenRelease": {
+      "step": "v0.18.231: with the server release, ONCE: in every country whose alert settings are saved, kinds.ticket_open.level becomes critical (nothing else in the document changes; rev + 1), with one audit row alert.settings per country, adminId null, detail { reason: 'release 0.18.231', before, after }. Running it again changes nothing. After that staff with alerts.manage can change the level as before.",
+      "check": "RELEASE CHECK, by a person in the admin, for every country: the level of 'Support ticket waiting' is Critical and the sound of Critical is on."
+    }
   },
   "incidentDesk": {
     "note": "v0.18.15 (build-all A1, Incidents): the incident settings the admin keeps (time limits per level, case-page switches, emergency numbers per country) are stored on the server for every admin; a case report download is audited; calling the rider or driver from a case is 'Calls coming soon' until Movera has a call company (owner G9 Q6, decisions/driver-g9.md).",
@@ -9346,7 +9360,7 @@
       "since": "0.18.231",
       "note": "v0.18.231 (owner 2026-12-22 \"Yes, he can do that\"): a BLOCKED rider (level paused or banned, Rider.status suspended) may write to support inside the app, and nothing else. NOT for a closed, deleted or erased account (403 account_closed, as before, everywhere).",
       "signIn": "POST /auth/otp/verify, POST /auth/provider and POST /auth/biometric/refresh take the optional limitedSession true. With it a blocked rider gets 200 and tokens with limited true. Without it, or false (older apps): 403 account_suspended, as before (auth.signInErrors.account_suspended). The code, the tries, the limits and the closed-account check are the same and come first. A limited sign-in changes nothing on the account: it links no Apple / Google identity (a linkToken is not used up) and enrols no biometrics. For a rider who is not blocked, and for a driver, the field changes nothing and limited is absent.",
-      "decidedByServer": "Not by the token: on every request the server looks at the rider as he is NOW. A session he already had becomes limited when he is blocked, on every server copy within 5 seconds, and his open streams end. When the block ends (undone, or the pause is over) the same session is a full one again, with no new sign-in.",
+      "decidedByServer": "The server never trusts the token's `limited` value. On every request the server looks at the rider as he is NOW. A session he already had becomes limited when he is blocked, on every server copy within 5 seconds, and his open streams end, except the live stream of a ride that is going (runningRide). When the block ends (undone, or the pause is over) the same session is a full one again, with no new sign-in.",
       "open": [
         "GET /rider/profile",
         "GET /support/topics",
@@ -9362,8 +9376,13 @@
       ],
       "openNote": "A closed list, checked in one place before any route runs: a route that is not named here, also every new one, is refused. Routes that need no sign-in are not touched. GET /rider/profile is the account status (Rider.status, Rider.moderation). The push routes are open only so that support's answer reaches the phone. The app's Idempotency-Key and all write limits count as usual. His tickets and messages are his own only, as before.",
       "refused": "Every other call with the rider's token: 403 forbidden, reason account_suspended, projection = Rider.moderation (the existing answer). So no price, booking, ride, chat with a driver, card, payment, wallet, promotion, saved place, profile change or notification list.",
+      "limits": {
+        "maxOpenTickets": 3,
+        "messagesPerDay": 20,
+        "rule": "Tighter than for others, counted by the server per rider while he is blocked, over all his phones: at most maxOpenTickets open or pending tickets (one more: 409 conflict, reason support_ticket_limit) and at most messagesPerDay messages in the last 24 hours, the first text of a ticket included (one more: 429 rate_limited, reason support_message_limit, with Retry-After). The usual write limits count too. Tickets Movera opened do not count."
+      },
       "runningRide": {
-        "rule": "SAFETY: a ride that is going when the rider is blocked is not cut off. While it has not ended, the calls below stay open for THAT ride only; when it has ended they are refused too. No new ride and no change of route, price or payment. A booked ride whose driver is not on the way yet is not a ride that is going.",
+        "rule": "SAFETY: a ride that is going when the rider is blocked is not cut off. While it has not ended, exactly the calls in `open` stay open, for THAT ride only (its id in the path), and its live stream (GET /trips/{tripId}/events) stays open and ends with the ride; when it has ended they are refused too. No new ride and no change of route, price or payment. A booked ride whose driver is not on the way yet is not a ride that is going. A closed list of exact method + path: a route that is not named here is refused, also another route under /trips/{tripId}.",
         "open": [
           "GET /trips/{tripId}",
           "GET /rides/{rideId}",
@@ -15746,7 +15765,7 @@
       "fr": "Un remboursement par carte revient sur la carte ; rien à choisir."
     },
     "refundDestinationCardRow": {
-      "note": "v0.18.231 (job 13, owner 2026-12-22): the row under Movera credit in Wallet & Payments for a refund that goes back to the card: title with {amount} (the refund, moneyDisplay), then the grey days line. Information only. refundDestinationCardTexts stays for the older screen.",
+      "note": "v0.18.231 (job 13, owner 2026-12-22): the row under Movera credit in Wallet & Payments for a refund that goes back to the card: title with {amount} (the refund, moneyDisplay), then the grey days line. Information only. Texts approved by the owner in sv, fr and en (2026-12-22). refundDestinationCardTexts stays for the older screen.",
       "title": {
         "sv": "{amount} har återbetalats till ditt kort.",
         "fr": "{amount} remboursés sur votre carte.",

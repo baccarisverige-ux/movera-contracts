@@ -37,7 +37,7 @@ F = SD['autoFree']
 assert F['minutes'] == {'default': 60, 'min': 10, 'max': 1440}
 q = S['SupportSettings']['properties']['autoFreeMinutes']
 assert (q['default'], q['minimum'], q['maximum']) == (60, 10, 1440)
-assert 'super_admin_only' in F['setting'] and 'OLDEST' in F['clock'] and 'pending) is never freed' in F['rule'] and 'Nothing is sent to the rider or driver' in F['after']
+assert 'super_admin_only' in F['setting'] and 'LATER of SupportTicket.waitingSince' in F['clock'] and 'takenAt' in F['clock'] and 'takenAt' in F['rule'] and 'pending) is never freed' in F['rule'] and 'Nothing is sent to the rider or driver' in F['after']
 assert 'by itself' in SD['claimedOnly'] and "'Never'" not in SD['claimedOnly'] and "'Never'" in SD['claimedOnlyBefore'], 'the old Never is kept only as Before'
 assert 'never runs out' not in SD['adminCommands']['claim'] and 'never runs out' in SD['adminCommands']['claimBefore']
 # Fallback country, finish, stars, views.
@@ -48,9 +48,9 @@ FB = S['TicketFeedback']
 assert FB['anyOf'] == [{'required': ['stars']}, {'required': ['text']}] and (FB['properties']['stars']['minimum'], FB['properties']['stars']['maximum']) == (1, 5)
 assert S['SupportTicket']['properties']['feedback']['required'] == ['text', 'at'], 'older admins read feedback.text'
 assert 'no stars' in SD['feedbackBefore']
-new = ('person', 'notFinished', 'leftAt', 'leftReason', 'leftBy', 'workedBefore', 'unread')
+new = ('person', 'takenAt', 'notFinished', 'leftAt', 'leftReason', 'leftBy', 'workedBefore', 'unread')
 assert all(f in S['SupportTicket']['properties'] and f not in S['SupportTicket']['required'] for f in new)
-assert list(S['SupportTicket']['properties']['person']['properties']) == ['firstName'], 'first name only'
+assert list(S['SupportTicket']['properties']['person']['properties']) == ['firstName', 'blocked'], 'no last name, phone or e-mail'
 # Alerts, live events, notice, chat of a finished ride.
 K = c['alertDesk']['serverDetection']['kindDefaults']
 assert K['ticket_open']['level'] == 'critical' and 'somebody assigned' in K['ticket_open']['rule']
@@ -68,7 +68,12 @@ assert marked == {**{x: True for x in R['open']}, **{x: 'running-ride' for x in 
 assert not [x for x in R['open'] + R['runningRide']['open'] if re.search(r'quote|payment|card|wallet|promotion|reservation|places|PATCH|raise|upgrade|tip', x)]
 for w in ('403 forbidden', 'account_suspended', 'projection = Rider.moderation'):
     assert w in R['refused'], w
-assert 'NOT for a closed, deleted or erased account' in R['note'] and 'Not by the token' in R['decidedByServer'] and '403 account_suspended, as before' in R['signIn']
+assert 'NOT for a closed, deleted or erased account' in R['note'] and "The server never trusts the token's `limited` value." in R['decidedByServer'] and '403 account_suspended, as before' in R['signIn']
+assert (R['limits']['maxOpenTickets'], R['limits']['messagesPerDay']) == (3, 20) and 'support_ticket_limit' in R['limits']['rule'] and 'support_message_limit' in R['limits']['rule']
+assert len(R['runningRide']['open']) == len(set(R['runningRide']['open'])) == 12 and 'GET /trips/{tripId}/events' in R['runningRide']['open'] and 'closed list' in R['runningRide']['rule']
+T = c['alertDesk']['ticketOpenRelease']
+assert 'ONCE' in T['step'] and 'audit row' in T['step'] and 'every country' in T['check']
+assert len(SD['releaseConditions']['tests']) == 3
 for n in ('OtpVerifyRequest', 'ProviderSignInRequest', 'BiometricRefreshRequest'):
     assert S[n]['properties']['limitedSession']['default'] is False and 'limitedSession' not in S[n]['required'], n
 for n in ('AuthTokens', 'BiometricSignInTokens'):

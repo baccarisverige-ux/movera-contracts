@@ -35,10 +35,11 @@ _ST231["feedback"]["properties"]["stars"] = i(_FB + "absent when the person gave
 _ST231["feedback"]["properties"]["text"]["description"] = _FB + "an empty string when the person gave only stars."
 # The admin's and the person's views.
 _AS = _SD231["adminState"]
-for _f in ("person", "notFinished", "leftAt", "leftReason", "leftBy", "workedBefore", "unread"):
+for _f in ("person", "takenAt", "notFinished", "leftAt", "leftReason", "leftBy", "workedBefore", "unread"):
     assert _f not in _ST231, "SupportTicket." + _f + " exists before v0.18.231"
 _A231 = _V231 + "adminState): "
-_ST231["person"] = obj(OrderedDict([("firstName", s())]), (), _A231 + _AS["person"])
+_ST231["person"] = obj(OrderedDict([("firstName", s()), ("blocked", b())]), (), _A231 + _AS["person"])
+_ST231["takenAt"] = {"allOf": [ref("Timestamp")], "description": _A231 + _AS["takenAt"]}
 _ST231["notFinished"] = b(_A231 + _AS["notFinished"])
 _ST231["leftAt"] = {"allOf": [ref("Timestamp")], "description": _A231 + _AS["left"]}
 _ST231["leftReason"] = s(_A231 + _AS["left"], enum=["left", "auto", "staff_off"])
@@ -70,3 +71,5 @@ for _list, _mark in ((_LS["open"], True), (_LS["runningRide"]["open"], "running-
     for _x in _list:
         _m, _p = _x.split(" ")
         PATHS[_p][_m.lower()]["x-limited-session"] = _mark
+for _p231 in ("/support/tickets", "/support/tickets/{ticketId}/messages"):
+    _add231(_p231, "post", _VLS + _LS["limits"]["rule"])
