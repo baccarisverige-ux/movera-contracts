@@ -120,4 +120,5 @@ assert all(L['texts']['line'][l] in L['adminTexts']['vatRuleMissing'][l] for l i
 _pp = P['payoutPauseTexts']
 assert set(_pp) == {'note', 'pausedLeftCompany', 'pausedByMovera', 'toCompany', 'toCompanyNamed', 'leaveQuestion'} and all(set(v) == {'en', 'sv', 'fr'} for k, v in _pp.items() if k != 'note')
 assert all('{name}' in v for k in ('toCompanyNamed', 'leaveQuestion') for v in _pp[k].values())
+assert 'while driving 2, while standing 8 = the standard values' in c['dispatch']['radarListMax']['rule'] and '10' in json.dumps(c['driverMotion'])
 print('v0.18.245 next texts: ok')

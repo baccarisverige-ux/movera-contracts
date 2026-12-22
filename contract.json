@@ -1674,7 +1674,7 @@
     "radarListMax": {
       "since": "0.18.239",
       "max": 8,
-      "rule": "The limit is the zone's offers.radarApp.full (default 8). Until the server job is live the server uses 8 in every zone."
+      "rule": "The limit is the zone's offers.radarApp.full (default 8). Until the server job is live the server uses 8 in every zone. Owner 2026-12-22: while driving 2, while standing 8 = the standard values of offers.radarApp (driving: the list is locked, at most popup cards; standing: at most full in the list). Moving and standing count only after the 10 seconds of driverMotion."
     }
   },
   "maps": {
