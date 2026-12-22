@@ -22,4 +22,11 @@ for t in (P['refundDestinationCard'], c['debtModel']['refunds'], c['finish']['re
     assert 'a refund row with destination wallet, no choices. Real money goes back first' in t and 'One refund is up to three rows (card, paid in the car, credit); each has its own credit note.' in t
 assert 'the rest (destination null' not in P['refundDestinationCard'] and 'there are TWO rows' not in P['refundDestinationCard']
 assert '`choices` is only wallet; Swish or bank: 400 invalid_request, reason method_not_available.' in P['refundDestinationCard'] and 'only with credit: only wallet.' in api
+# A raised offer on a card ride.
+for t in (c['dispatch']['raisePrice']['note'], P['routeChangeHold'], api):
+    assert 'the extra hold is placed before the raise is saved' in t and 'Another amount = a new hold, the waiting one is cancelled.' in t
+assert 'no change without the hold' in P['routeChangeHold']
+import yaml
+_y = yaml.safe_load(open('openapi.yaml'))
+assert '402' in _y['paths']['/trips/{tripId}/raise-price']['post']['responses']
 print('v0.18.245 next texts: ok')

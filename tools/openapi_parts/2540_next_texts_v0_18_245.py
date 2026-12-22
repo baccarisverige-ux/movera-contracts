@@ -1,3 +1,8 @@
 # Runs inside tools/gen_openapi.py in name order with its globals (rule 25 split). v0.18.245 (Fable 1): texts, one new
 # reason value on two existing 409 answers and one optional field (contract.json#textsBefore0_18_245 keeps every old text).
 _V245 = "v0.18.245: "
+# A raised offer on a card ride (contract.json#dispatch.raisePrice.note): the two 402 answers.
+_rp245 = PATHS["/trips/{tripId}/raise-price"]["post"]
+_rp245["description"] += " " + C["dispatch"]["raisePrice"]["note"].split("booked fare = Trip fare minus its rider_raise lines). The same in SE and FR. ")[1]
+_rp245["responses"]["402"] = {"description": _V245 + "a raised offer on a card ride: payment_declined | payment_action_required (code conflict; decide by reason); there is no raise.",
+                              **{k: v for k, v in PATHS["/trips/{tripId}"]["patch"]["responses"]["402"].items() if k != "description"}}

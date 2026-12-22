@@ -1153,19 +1153,25 @@ paths:
         is cancelled by the orphan sweep. If refused, the rider must use another card, Apple Pay or Google Pay; otherwise
         the change is not made. A change that is refused, withdrawn or expires releases its extra hold. At the end the final
         price is captured across the holds, oldest first; holds not needed are released; anything above them is charged off-session
-        (refused = card debt). Server-only: trip_card_holds. Payment method after booking (owner 2026-12-14, final): after
-        booking, a ride can NEVER switch to pay in car (cash) from card/Apple Pay/Google Pay. A pay-in-car ride CAN switch
-        to card/Apple Pay/Google Pay, and non-cash methods can switch between each other; the new method gets its hold first,
-        and if it is refused the ride keeps its old method. The server refuses a switch from card/Apple Pay/Google Pay to
-        pay in car with HTTP 400, code invalid_request, reason payment_method_locked. A ride paid from the Movera wallet balance
-        IS allowed to switch to pay in car (owner 2026-12-14); only card/Apple Pay/Google Pay rides are locked against switching
-        to cash. v0.18.223 (contract.json#cardPayments): After booking and during the ride the rider may change how the ride
-        is paid: PATCH /trips/{tripId} { expectedVersion, paymentMethod, paymentMethodId? } (without routeQuoteId or pickup).
-        To card / apple_pay / google_pay (from cash, the wallet or another non-cash method): the server first places a hold
-        of the current price (less the wallet part) × (100 + holdPercent) / 100 on the new method (made while the rider is
-        in the app; one idempotency key per switch); refused = HTTP 402 conflict reason payment_declined; the bank asks for
-        a check = HTTP 402 conflict reason payment_action_required with details ["paymentIntentId:<pi_...>"] (the app finishes
-        the check and repeats the switch with paymentMethodId = that pi_ id, adopted only for the same trip, else 402 payment_declined);
+        (refused = card debt). Server-only: trip_card_holds. v0.18.245: no change without the hold. A raised offer (POST /trips/{tripId}/raise-price)
+        has the same rule, without the field paymentIntentId: When the new price is above what is held, the extra hold is
+        placed before the raise is saved. Refused: 402 conflict, reason payment_declined; the bank wants a check: 402 conflict,
+        reason payment_action_required, details paymentIntentId:<pi_...>; in both cases there is no raise. After the check
+        the app sends the SAME raise again (no new field): the server finds its own waiting hold for this ride and this new
+        price. Another amount = a new hold, the waiting one is cancelled. Stripe cannot be asked: 503 unavailable, reason
+        payments_unavailable, no raise. Payment method after booking (owner 2026-12-14, final): after booking, a ride can
+        NEVER switch to pay in car (cash) from card/Apple Pay/Google Pay. A pay-in-car ride CAN switch to card/Apple Pay/Google
+        Pay, and non-cash methods can switch between each other; the new method gets its hold first, and if it is refused
+        the ride keeps its old method. The server refuses a switch from card/Apple Pay/Google Pay to pay in car with HTTP
+        400, code invalid_request, reason payment_method_locked. A ride paid from the Movera wallet balance IS allowed to
+        switch to pay in car (owner 2026-12-14); only card/Apple Pay/Google Pay rides are locked against switching to cash.
+        v0.18.223 (contract.json#cardPayments): After booking and during the ride the rider may change how the ride is paid:
+        PATCH /trips/{tripId} { expectedVersion, paymentMethod, paymentMethodId? } (without routeQuoteId or pickup). To card
+        / apple_pay / google_pay (from cash, the wallet or another non-cash method): the server first places a hold of the
+        current price (less the wallet part) × (100 + holdPercent) / 100 on the new method (made while the rider is in the
+        app; one idempotency key per switch); refused = HTTP 402 conflict reason payment_declined; the bank asks for a check
+        = HTTP 402 conflict reason payment_action_required with details ["paymentIntentId:<pi_...>"] (the app finishes the
+        check and repeats the switch with paymentMethodId = that pi_ id, adopted only for the same trip, else 402 payment_declined);
         in both cases the ride keeps its old method. On success Trip.paymentMethod (and the card) change, Trip.version + 1,
         and the old hold is released. The same method and card again changes nothing. To cash: never from card / apple_pay
         / google_pay (400 invalid_request reason payment_method_locked); from the wallet it is allowed. An ended ride cannot
@@ -11928,7 +11934,12 @@ paths:
         (a rider_raise fare line), the whole raise goes to the driver''s earnings, open offers are withdrawn and a new search
         starts in which drivers who already declined are asked again at the new price; version + 1. Otherwise 409 invalid_transition
         with the projection. A raise in another currency or a fare above dispatch.raisePrice.maxFactor × the quoted fare is
-        400 invalid_request.'
+        400 invalid_request. v0.18.245, a raised offer on a card ride: When the new price is above what is held, the extra
+        hold is placed before the raise is saved. Refused: 402 conflict, reason payment_declined; the bank wants a check:
+        402 conflict, reason payment_action_required, details paymentIntentId:<pi_...>; in both cases there is no raise. After
+        the check the app sends the SAME raise again (no new field): the server finds its own waiting hold for this ride and
+        this new price. Another amount = a new hold, the waiting one is cancelled. Stripe cannot be asked: 503 unavailable,
+        reason payments_unavailable, no raise.'
       tags:
       - Rider · Booking
       x-actor:
@@ -11971,6 +11982,18 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+        '402':
+          description: 'v0.18.245: a raised offer on a card ride: payment_declined | payment_action_required (code conflict;
+            decide by reason); there is no raise.'
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /trips/{tripId}/keep-waiting:
     post:
       operationId: answerKeepWaiting
@@ -40100,7 +40123,12 @@ components:
                 document at the moment of the raise. The rider app reads it as RiderAppConfig.raisePrice.maxFactor (the server
                 writes it there from the zone''s dispatch document and also sets it when it serves GET /rider/config) and
                 hides every raise button whose amount would take the fare above maxFactor × the booked fare (booked fare =
-                Trip fare minus its rider_raise lines). The same in SE and FR.'
+                Trip fare minus its rider_raise lines). The same in SE and FR. v0.18.245, a raised offer on a card ride: When
+                the new price is above what is held, the extra hold is placed before the raise is saved. Refused: 402 conflict,
+                reason payment_declined; the bank wants a check: 402 conflict, reason payment_action_required, details paymentIntentId:<pi_...>;
+                in both cases there is no raise. After the check the app sends the SAME raise again (no new field): the server
+                finds its own waiting hold for this ride and this new price. Another amount = a new hold, the waiting one
+                is cancelled. Stripe cannot be asked: 503 unavailable, reason payments_unavailable, no raise.'
         dontMatchAgain:
           allOf:
           - $ref: '#/components/schemas/DontMatchAgainSettings'
@@ -44560,7 +44588,13 @@ components:
             A check never finished is cancelled by the orphan sweep. If refused, the rider must use another card, Apple Pay
             or Google Pay; otherwise the change is not made. A change that is refused, withdrawn or expires releases its extra
             hold. At the end the final price is captured across the holds, oldest first; holds not needed are released; anything
-            above them is charged off-session (refused = card debt). Server-only: trip_card_holds.'
+            above them is charged off-session (refused = card debt). Server-only: trip_card_holds. v0.18.245: no change without
+            the hold. A raised offer (POST /trips/{tripId}/raise-price) has the same rule, without the field paymentIntentId:
+            When the new price is above what is held, the extra hold is placed before the raise is saved. Refused: 402 conflict,
+            reason payment_declined; the bank wants a check: 402 conflict, reason payment_action_required, details paymentIntentId:<pi_...>;
+            in both cases there is no raise. After the check the app sends the SAME raise again (no new field): the server
+            finds its own waiting hold for this ride and this new price. Another amount = a new hold, the waiting one is cancelled.
+            Stripe cannot be asked: 503 unavailable, reason payments_unavailable, no raise.'
         walletAgreement:
           allOf:
           - $ref: '#/components/schemas/WalletAgreementAccept'
