@@ -33015,7 +33015,8 @@ components:
             admin views) carries cardHold { amount } = the main hold while the card is held. POST /trips may send cardHoldShown
             (the Money she saw); the server refuses a hold higher than that with HTTP 409 conflict reason card_hold_changed
             (details cardHold:<amountMinor>, nothing held, nothing booked). The rider app shows holdShownTexts above the confirm
-            button (booking), on an added stop and on a payment switch.'
+            button (booking), on an added stop and on a payment switch. v0.18.245: when Movera credit covers the whole price
+            there is no reserve line: holdShownCredit is shown in its place.'
         driverRefundTaken:
           allOf:
           - $ref: '#/components/schemas/Money'
@@ -33434,7 +33435,8 @@ components:
             admin views) carries cardHold { amount } = the main hold while the card is held. POST /trips may send cardHoldShown
             (the Money she saw); the server refuses a hold higher than that with HTTP 409 conflict reason card_hold_changed
             (details cardHold:<amountMinor>, nothing held, nothing booked). The rider app shows holdShownTexts above the confirm
-            button (booking), on an added stop and on a payment switch.'
+            button (booking), on an added stop and on a payment switch. v0.18.245: when Movera credit covers the whole price
+            there is no reserve line: holdShownCredit is shown in its place.'
         cardDebt:
           allOf:
           - $ref: '#/components/schemas/Money'
@@ -33513,7 +33515,8 @@ components:
             admin views) carries cardHold { amount } = the main hold while the card is held. POST /trips may send cardHoldShown
             (the Money she saw); the server refuses a hold higher than that with HTTP 409 conflict reason card_hold_changed
             (details cardHold:<amountMinor>, nothing held, nothing booked). The rider app shows holdShownTexts above the confirm
-            button (booking), on an added stop and on a payment switch.'
+            button (booking), on an added stop and on a payment switch. v0.18.245: when Movera credit covers the whole price
+            there is no reserve line: holdShownCredit is shown in its place.'
     Rider:
       type: object
       required:
@@ -44522,7 +44525,8 @@ components:
             { amount } = the main hold while the card is held. POST /trips may send cardHoldShown (the Money she saw); the
             server refuses a hold higher than that with HTTP 409 conflict reason card_hold_changed (details cardHold:<amountMinor>,
             nothing held, nothing booked). The rider app shows holdShownTexts above the confirm button (booking), on an added
-            stop and on a payment switch.'
+            stop and on a payment switch. v0.18.245: when Movera credit covers the whole price there is no reserve line: holdShownCredit
+            is shown in its place.'
         walletAgreement:
           allOf:
           - $ref: '#/components/schemas/WalletAgreementAccept'
@@ -61692,7 +61696,8 @@ components:
         trip (TripProjection, rider and admin views) carries cardHold { amount } = the main hold while the card is held. POST
         /trips may send cardHoldShown (the Money she saw); the server refuses a hold higher than that with HTTP 409 conflict
         reason card_hold_changed (details cardHold:<amountMinor>, nothing held, nothing booked). The rider app shows holdShownTexts
-        above the confirm button (booking), on an added stop and on a payment switch.'
+        above the confirm button (booking), on an added stop and on a payment switch. v0.18.245: when Movera credit covers
+        the whole price there is no reserve line: holdShownCredit is shown in its place.'
       required:
       - amount
       properties:
