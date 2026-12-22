@@ -62,4 +62,5 @@ assert 'creditNotes' in _y['components']['schemas']['Receipt']['properties'] and
 assert set(c['sellerDetails']['texts']['invoice']['creditNoteFailed']) == {'en', 'sv', 'fr'}
 assert c['pricing']['cleaningFeeMax']['maxMinor'] == {'SEK': 200000, 'EUR': 15000} and '2,000 kr in Sweden (SEK) and 150 EUR in France' in api
 assert all(z['fees']['cleaningFee'] <= {'SE': 200000, 'FR': 15000}.get(k, z['fees']['cleaningFee']) for k, z in c['configDefaults']['pricing']['countries'].items() if isinstance(z.get('fees', {}).get('cleaningFee'), int))
+assert 'before the rider CHANGES the payment' in c['debtWallet']['quoteLineOnChange'] and 'Wallet.cardDebt.total' in c['debtWallet']['quoteLineOnChange']
 print('v0.18.245 next texts: ok')

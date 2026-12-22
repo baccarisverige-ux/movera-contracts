@@ -16575,7 +16575,8 @@
         "sv": "För många misslyckade försök. Försök igen i morgon eller kontakta supporten.",
         "fr": "Trop de tentatives échouées. Réessayez demain ou contactez le support."
       }
-    }
+    },
+    "quoteLineOnChange": "v0.18.245: texts.quoteLine is also shown before the rider CHANGES the payment of a ride to card, Apple Pay or Google Pay (cardPayments.switchMethod), with {amount} = Wallet.cardDebt.total in the currency of the ride (GET /wallet; a disputed debt is not in it). No line when cardDebt is absent or its total is 0. That ride is then a ride paid in the app, so its end takes the debt as its own charge (nextRide)."
   },
   "documentNumbers": {
     "since": "0.18.226",
