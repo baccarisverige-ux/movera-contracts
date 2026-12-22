@@ -21,3 +21,9 @@ S["RideInvoice"]["properties"]["refundedBeforeMinor"]["description"] += " " + _V
 # The highest cleaning fee (contract.json#pricing.cleaningFeeMax).
 S["PricingFees"]["properties"]["cleaningFee"]["description"] += " " + C["pricing"]["cleaningFeeMax"]["note"]
 S["CardDebt"]["properties"]["nextRetryAt"]["description"] += " " + _V245 + "null today; filled from a later server version. Which text a debt shows: contract.json#debtWallet.stateTexts."
+# A card refund (contract.json#cardPayments.refundDestinationCardRow.cardRefund, cardRefundFailed): its real amount, on the admin's Refund too, and a failed one.
+S["RiderCardRefund"]["properties"]["amount"] = {"allOf": [{"$ref": "#/components/schemas/Money"}], "description": "What really goes back to the card; left out = the whole row. The other part lowered what was owed for this ride."}
+S["RiderRefund"]["properties"]["cardRefund"]["description"] = _V245 + "only on a row that was sent to the card; a failed one waits for the rider's choice again. No field = not known: the app does not say 'refunded'."
+S["RiderRefund"]["properties"]["destination"]["description"] += " " + _V245 + "also null while a failed card refund waits for the rider's choice."
+S["Refund"]["properties"]["cardRefund"] = {"allOf": [{"$ref": "#/components/schemas/RiderCardRefund"}], "description": _V245 + "as on RiderRefund; no field = not known."}
+PATHS["/rider/refunds/{refundId}/destination"]["post"]["description"] += " " + _CP["cardRefundFailed"]

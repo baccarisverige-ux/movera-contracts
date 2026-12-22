@@ -76,4 +76,8 @@ assert all('A hold was %s outside the server' % w in P['moneyEvents'] for w in (
 # The raised offer: asked only from apps on this version.
 _n = c['dispatch']['raisePrice']['note']
 assert "an older app's raise is saved without a hold, as before" in _n and 'only a route change sends the id back' in _n and _n.split('v0.18.245, ')[1] in _y['paths']['/trips/{tripId}/raise-price']['post']['description']
+# A card refund: its real amount, on Refund too, and a failed one.
+_s = _y['components']['schemas']
+assert _s['RiderCardRefund']['required'] == ['state'] and 'amount' in _s['RiderCardRefund']['properties'] and 'cardRefund' in _s['Refund']['properties'] and 'cardRefund' not in _s['Refund']['required']
+assert 'never sent to the card again' in P['cardRefundFailed'] and 'left out = the whole row' in P['refundDestinationCardRow']['cardRefund'] and 'only on a row with destination card' not in api
 print('v0.18.245 next texts: ok')

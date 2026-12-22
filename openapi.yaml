@@ -16877,7 +16877,12 @@ paths:
     post:
       operationId: chooseRefundDestination
       summary: Choose where a refund goes (wallet, Swish, bank)
-      description: 'v0.18.13 (audit M4: served since v0.18.10, now in the paths).'
+      description: 'v0.18.13 (audit M4: served since v0.18.10, now in the paths). v0.18.245 (job 13, Fable 1): a card refund
+        that Stripe or the bank refused (cardRefund.state failed) becomes the rider''s to choose: that part''s row has destination
+        null and choices again (SE wallet, swish, bank; FR wallet, bank), and she picks once with the existing POST /rider/refunds/{refundId}/destination
+        (a second time: 409 conflict, reason destination_chosen). It is never sent to the card again. When only a part failed,
+        that part is a row of its own and the part that arrived stays destination card; together they are the refund. The
+        refunded sum of the ride does not change, and the admin keeps the alert.'
       tags:
       - Rider · Payments
       x-actor:
@@ -34696,6 +34701,10 @@ components:
           description: 'v0.18.226 (contract.json#finish.refund.reasons): the share taken from the driver (0 when none). driver_fault
             when the driver has no share left on the trip (driverTotal 0, e.g. taken by a lost dispute): the refund still
             runs, the take-back is 0 (never below the driver''s total on the trip), and the audit says driverShareMinor 0.'
+        cardRefund:
+          allOf:
+          - $ref: '#/components/schemas/RiderCardRefund'
+          description: 'v0.18.245: as on RiderRefund; no field = not known.'
     WalletEntry:
       type: object
       required:
@@ -51046,9 +51055,9 @@ components:
           oneOf:
           - $ref: '#/components/schemas/RiderRefundDestination'
           - type: 'null'
-          description: null until the rider chooses (only for what was paid in the car); card = back to the card, nothing
+          description: 'null until the rider chooses (only for what was paid in the car); card = back to the card, nothing
             to choose (no choices); wallet without a choice = the part paid with Movera credit, already back in her credit
-            (no choices).
+            (no choices). v0.18.245: also null while a failed card refund waits for the rider''s choice.'
         payoutStatus:
           oneOf:
           - type: string
@@ -51073,7 +51082,8 @@ components:
         cardRefund:
           allOf:
           - $ref: '#/components/schemas/RiderCardRefund'
-          description: 'v0.18.245: only on a row with destination card; no field = not known: the app does not say ''refunded''.'
+          description: 'v0.18.245: only on a row that was sent to the card; a failed one waits for the rider''s choice again.
+            No field = not known: the app does not say ''refunded''.'
     RiderRefundPage:
       type: object
       description: The newest 100; nextCursor is always null.
@@ -51168,9 +51178,9 @@ components:
           oneOf:
           - $ref: '#/components/schemas/RiderRefundDestination'
           - type: 'null'
-          description: null until the rider chooses (only for what was paid in the car); card = back to the card, nothing
+          description: 'null until the rider chooses (only for what was paid in the car); card = back to the card, nothing
             to choose (no choices); wallet without a choice = the part paid with Movera credit, already back in her credit
-            (no choices).
+            (no choices). v0.18.245: also null while a failed card refund waits for the rider''s choice.'
         payoutStatus:
           oneOf:
           - type: string
@@ -65205,13 +65215,15 @@ components:
       additionalProperties: false
     RiderCardRefund:
       type: object
-      description: 'v0.18.245 (job 13, Fable 1): RiderRefund.cardRefund { state, sentAt? }, optional, only on a row with destination
-        card: what happened to the money at Stripe, filled by the server from the answer to its refund and from Stripe''s
-        refund events. state: on_its_way = queued, or not yet confirmed by Stripe; sent = Stripe confirmed it, sentAt = when;
-        failed = Stripe or the bank refused it; not_charged = nothing goes back to the card because it was never charged for
-        this part (only a debt or a hold was lowered). sent may still become failed days later. No field = not known (all
-        old refunds, an older server). The app says ''refunded'' (title and days) only for sent; for on_its_way, failed, not_charged
-        and no field it never says ''refunded''.'
+      description: 'v0.18.245 (job 13, Fable 1): RiderRefund.cardRefund { state, sentAt?, amount? }, optional, only on a row
+        that was sent to the card (a failed one waits for the rider''s choice again); the admin''s Refund carries it too:
+        what happened to the money at Stripe, filled by the server from the answer to its refund and from Stripe''s refund
+        events. state: on_its_way = queued, or not yet confirmed by Stripe; sent = Stripe confirmed it, sentAt = when; failed
+        = Stripe or the bank refused it; not_charged = nothing goes back to the card because it was never charged for this
+        part (only a debt or a hold was lowered). sent may still become failed days later. No field = not known (all old refunds,
+        an older server). The app says ''refunded'' (title and days) only for sent; for on_its_way, failed, not_charged and
+        no field it never says ''refunded''. amount (Money) = what really goes back to the card; left out = the whole row.
+        The other part lowered what was owed for this ride.'
       required:
       - state
       properties:
@@ -65226,3 +65238,8 @@ components:
           allOf:
           - $ref: '#/components/schemas/Timestamp'
           description: When Stripe confirmed the refund.
+        amount:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: What really goes back to the card; left out = the whole row. The other part lowered what was owed for
+            this ride.
