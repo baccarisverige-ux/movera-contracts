@@ -11,7 +11,8 @@ for p, old in c['textsBefore0_18_249'].items():
         o = o[k]
     assert isinstance(o, str) and o.startswith(old) and o != old, p  # additive: the old text stays at the start
 d = c['onTrip']['rideCheck']['detection']['dropped_far']
-assert '1 km for each minute of its age, at most 5 km in all' in d
+assert 'endFarMeters + (1 km per minute of its age, never more than 5 km)' in d  # K (b): the cap is on the age part only
+assert 'at most 5 km in all' not in d
 assert 'No field, no number an admin sets.' in d
 assert 'farFinishMaxKm' not in json.dumps(c)  # no new field
 md = open('CONTRACT.md', encoding='utf-8').read()
