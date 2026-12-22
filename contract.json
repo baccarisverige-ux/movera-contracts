@@ -2272,7 +2272,7 @@
       "privacy": "v0.18.5 (owner G2-D5.5 \"Name after he accepts (Recommended)\"): an owner_invite shows the owner only the phone number (\"Invitation sent to +46 70…\") until the driver accepts: no driverId or driverName in the owner's view, and a decline notice names the number, not the person.",
       "homeReminder": "v0.18.5 (owner G2-D5.6 \"Show invitation (Recommended)\"): a pending owner_invite for a driver account is a Home reminder line kind fleet_invitation (level waiting) \"<Fleet> invited you\" with invitationId, fleetName and actions accept_invitation / decline_invitation (POST /driver/fleet/invitations/{invitationId}/accept | decline).",
       "oneCountry": "v0.18.109 (server BQ-FLEETCUR, owner 2026-11-15 \"What u mean fleet can earn in two currencies!\", Rules decisions/session-2026-11-06.md:1322): a fleet works in ONE country and earns in ONE currency. A driver joins only a fleet of his own country (his country, else his first zone's). Otherwise 409 conflict with reason fleet_other_country, on POST /driver/fleet/join (and fleetJoin on POST /driver/onboarding), POST /driver/fleet/invite (a number with an account), POST /driver/fleet/invitations/{invitationId}/accept and POST /admin/fleets/{fleetId}/invitations/{invitationId}/accept. POST /driver/onboarding is 409 fleet_other_country too when a fleet member changes his country away from his fleet's, or a fleet owner changes it while his fleet has other drivers. v0.18.246: POST /driver/fleet/invite no longer answers fleet_other_country (see privacyInvite); the accept calls still do.",
-      "privacyInvite": "v0.18.246 (Fable 3): POST /driver/fleet/invite answers every number with the same 201 FleetInvitation (pending, phone, expiresAt). It never tells whether the number has an account, is a fleet account, is in another fleet or of another country: the reasons fleet_account, already_in_fleet (another fleet) and fleet_other_country are not answered on this call. Still answered: own_phone, invite_pending, already_in_fleet for a member of the caller's own fleet, fleet_not_approved. An invitation that cannot be accepted runs out by itself. FleetInvitation.cannotAccept (fleet_account | other_fleet | other_country) is for admins only.",
+      "privacyInvite": "v0.18.246 (Fable 3): POST /driver/fleet/invite answers every number with the same 201 FleetInvitation (pending, phone, expiresAt). It never tells whether the number has an account, is a fleet account, is in another fleet or of another country: the reasons fleet_account, already_in_fleet (another fleet) and fleet_other_country are not answered on this call. Still answered: own_phone, invite_pending, already_in_fleet for a member of the caller's own fleet, fleet_not_approved. An invitation that cannot be accepted runs out by itself. FleetInvitation.cannotAccept (fleet_account | other_fleet | other_country | joined_other_fleet_since) is for admins only.",
       "cannotAcceptTexts": {
         "note": "v0.18.246 (Fable 3): the admin's line on an invitation with cannotAccept, on the fleet page. Never sent to the owner.",
         "fleet_account": {
@@ -2289,6 +2289,11 @@
           "en": "Cannot be accepted: driver of another country",
           "sv": "Kan inte accepteras: föraren hör till ett annat land",
           "fr": "Ne peut pas être acceptée : le chauffeur est d'un autre pays"
+        },
+        "joined_other_fleet_since": {
+          "en": "Closed for this driver: the driver joined another fleet after this invitation. Send a new invitation.",
+          "sv": "Stängd för den här föraren: föraren gick med i en annan flotta efter den här inbjudan. Skicka en ny inbjudan.",
+          "fr": "Fermée pour ce chauffeur : il a rejoint une autre flotte après cette invitation. Envoyez une nouvelle invitation."
         }
       },
       "invitedText": {
@@ -2317,7 +2322,15 @@
           "fr": "dans un instant"
         }
       },
-      "ownerList": "v0.18.246 (Fable 3): an expired invitation stays in the owner's lists for 30 days, with status expired. An invitation that ended because the driver joined another fleet stays waiting for the owner until its normal end and is then expired; only an admin sees the reason (FleetInvitation.cannotAccept)."
+      "ownerList": "v0.18.246 (Fable 3): an expired invitation stays in the owner's lists for 30 days, with status expired. An invitation that ended because the driver joined another fleet stays waiting for the owner until its normal end and is then expired; only an admin sees the reason (FleetInvitation.cannotAccept).",
+      "joinedOtherFleetSince": {
+        "rule": "v0.18.246 (Fable 3): cannotAccept joined_other_fleet_since: the driver joined another fleet after this invitation was sent, so it is closed for good, also when the driver has left that fleet again; the server remembers it on the invitation. Admins only: the owner sees waiting, then expired. An admin's Accept is refused with acceptText. 'Not signed up yet' is shown only for a number without an account.",
+        "acceptText": {
+          "en": "This invitation can no longer be accepted: the driver joined another fleet after it was sent. The fleet's owner must invite the driver again.",
+          "sv": "Den här inbjudan kan inte längre accepteras: föraren gick med i en annan flotta efter att den skickades. Flottans ägare måste bjuda in föraren igen.",
+          "fr": "Cette invitation ne peut plus être acceptée : le chauffeur a rejoint une autre flotte après son envoi. Le propriétaire de la flotte doit inviter de nouveau le chauffeur."
+        }
+      }
     },
     "settings": {
       "note": "v0.18.0 (owner decisions of 2026-10-29, driver group 2 \"Onboarding\", items 1, 3, 10, 11 and the note check \"Use admin's settings (Recommended)\"): the admin's Drivers › Onboarding and Vehicles › Rules settings are one config document per country, onboarding (configDocs.rules, configDocs.countryOnly), saved and published with GET/PUT /admin/config/onboarding?country and POST /admin/config/onboarding/publish { country } (settings.edit / settings.publish), the same draft / publish / version rule as the other documents. Until a country has one published, the server and the apps use defaults[country] (the admin's own defaults). Publishing changes at once: the documents each new and existing account needs (Driver.requiredDocuments, requiredFleetDocuments, Vehicle.requiredDocuments), the expiry warnings, the sign-up reminders and the car rules. Tunisia stays present but closed (no documents). v0.18.0 (owner item 14: \"First answer , and admin can change text and add or delete documents so must add on contract and server and admin ! Also same for Sweden\"): per country the admin also creates new document types (customTypes), changes the name and help text of any type (texts), sets which expire (expiringTypes), and adds or removes types in each list.",

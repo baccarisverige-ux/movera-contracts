@@ -25,3 +25,6 @@ _inv246["description"] += " " + _fi246["dailyLimit"]["rule"] + " " + _fi246["own
 _cs246 = S["CardPaymentState"]["properties"]
 _cs246["state"] = {**_cs246["state"], "enum": _cs246["state"]["enum"] + ["no_hold", "never_charged"], "description": "The ride's card state. " + C["cardPayments"]["cardBox"]}
 _cs246["hold"] = {**_cs246["hold"], "description": "v0.18.246: all holds of the ride together (an older server: only the main hold)."}
+# An invitation closed because the driver joined another fleet (contract.json#driverOnboarding.fleetInvitations.joinedOtherFleetSince).
+S["FleetInvitation"]["properties"]["cannotAccept"]["enum"].append("joined_other_fleet_since")
+S["FleetInvitation"]["properties"]["cannotAccept"]["description"] += " " + _fi246["joinedOtherFleetSince"]["rule"]

@@ -53,4 +53,5 @@ assert c['bookLater']['push']['texts'][_cb['kind']]['body'] == _cb['texts']['pau
 assert 'the moment a fee ENDS' in c['priceDisplay']['cancelPreview']['rule']
 assert 'while a card hold was open' in c['cardPayments']['errors']['payment_switch_limit'] and not any(ch.isdigit() for v in c['cardPayments']['errorTexts']['payment_switch_limit'].values() for ch in v)
 assert c['bookLater']['push']['texts'][_cb['kind']]['title'] == c['riderTripPush']['texts']['trip_cancelled']['title'] and 'only when the hold is gone' in _cb['rule']
+assert _ca['properties']['cannotAccept']['enum'][-1] == 'joined_other_fleet_since' and set(_fi['joinedOtherFleetSince']['acceptText']) == {'en', 'sv', 'fr'}
 print('v0.18.246 chat push: ok')
