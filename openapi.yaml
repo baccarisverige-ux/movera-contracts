@@ -1,11 +1,11 @@
-# Movera API v0.18.242 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.243 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.242
+  version: 0.18.243
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.242 in this folder; this file must agree with them.
+    v0.18.243 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.242
+  version: 0.18.243
   source: contract.json
 paths:
   /auth/otp/request:
@@ -9162,27 +9162,28 @@ paths:
         words ("others in preview"). POST /rider/trips/{tripId}/sos and POST /driver/trips/{tripId}/sos needs a trip; outside
         safety.sos.riderStatuses / driverStatuses it is 409 invalid_transition, reason trip_not_live (the rider''s list no
         longer has searching / offered: a trip counts only once a driver is assigned, accepted … approaching_dropoff; a rider
-        still searching sees only ''Call 112''). Sharing needs a live trip too. v0.18.148 (sosPressTime): While the trip is
-        live (safety.sos.riderStatuses / driverStatuses) the SOS is always taken, whatever `at` says: a wrong phone clock
-        never blocks a live SOS (unchanged). A phone clock that runs fast never refuses an SOS (review 2026-11-21, owner:
-        push the fix): the server''s press time is p = the earlier of `at` and the moment the server received the SOS (p =
-        min(at, receivedAt)). p is used for the ended-trip checks and stored as Incident.pressedAt. A phone clock that runs
-        slow makes p earlier than the real press, so the server can answer sos_too_old before the app''s own 30 minutes are
-        over, or sos_not_during_trip when p falls before the driver assignment; that refusal is final and the app shows ''SOS
-        not sent, call 112'' at once (the 112 call was already opened at the press). When the trip has ended (tripStatus.terminal;
-        its end = trips.ended_at, else the trip''s last change) the SOS is taken when BOTH hold, with p the press time of
-        `clock`: (1) the SOS arrives not more than maxAgeSeconds after p (exactly maxAgeSeconds is taken); (2) p is from the
-        driver assignment (trips.accepted_at) until afterEndSeconds after the end (both ends included). It then opens or joins
-        the trip''s sos incident exactly like a live SOS (alarm, escalation, admin feed, the driver''s emergency-contacts
-        SMS of §92) and answers the same SosReceipt. Refusals: 409 invalid_transition, reason sos_too_old: the trip has ended
-        and the SOS arrives more than maxAgeSeconds after the press time p. 409 invalid_transition, reason sos_not_during_trip:
-        the trip has ended and the press time p is before the driver assignment (or the trip never had one) or more than afterEndSeconds
-        after the end. A trip that is neither live nor ended (the rider still searching or offered, a booked ride not started)
-        stays 409 invalid_transition, reason trip_not_live; another person''s trip stays 404 trip_not_found. Each 409 carries
-        the trip (projection). One press = one Idempotency-Key = one case: the same key with the same body replays the first
-        SosReceipt (no second incident, no second SMS), also after the trip ended; the same key with another body is 409 conflict,
-        reason idempotency_key_reused. A new press, or the other side, while the trip''s sos incident is open joins it (one
-        open SOS per trip, as before). v0.18.239 (contract.json#riderModeration.limitedSession.runningRide.afterEnd): v0.18.239
+        still searching sees only ''Call 112''). Sharing needs a live trip too. v0.18.148: an SOS of a ride that has just
+        ended is still taken by its press time (sosPressTime). v0.18.148 (sosPressTime): While the trip is live (safety.sos.riderStatuses
+        / driverStatuses) the SOS is always taken, whatever `at` says: a wrong phone clock never blocks a live SOS (unchanged).
+        A phone clock that runs fast never refuses an SOS (review 2026-11-21, owner: push the fix): the server''s press time
+        is p = the earlier of `at` and the moment the server received the SOS (p = min(at, receivedAt)). p is used for the
+        ended-trip checks and stored as Incident.pressedAt. A phone clock that runs slow makes p earlier than the real press,
+        so the server can answer sos_too_old before the app''s own 30 minutes are over, or sos_not_during_trip when p falls
+        before the driver assignment; that refusal is final and the app shows ''SOS not sent, call 112'' at once (the 112
+        call was already opened at the press). When the trip has ended (tripStatus.terminal; its end = trips.ended_at, else
+        the trip''s last change) the SOS is taken when BOTH hold, with p the press time of `clock`: (1) the SOS arrives not
+        more than maxAgeSeconds after p (exactly maxAgeSeconds is taken); (2) p is from the driver assignment (trips.accepted_at)
+        until afterEndSeconds after the end (both ends included). It then opens or joins the trip''s sos incident exactly
+        like a live SOS (alarm, escalation, admin feed, the driver''s emergency-contacts SMS of §92) and answers the same
+        SosReceipt. Refusals: 409 invalid_transition, reason sos_too_old: the trip has ended and the SOS arrives more than
+        maxAgeSeconds after the press time p. 409 invalid_transition, reason sos_not_during_trip: the trip has ended and the
+        press time p is before the driver assignment (or the trip never had one) or more than afterEndSeconds after the end.
+        A trip that is neither live nor ended (the rider still searching or offered, a booked ride not started) stays 409
+        invalid_transition, reason trip_not_live; another person''s trip stays 404 trip_not_found. Each 409 carries the trip
+        (projection). One press = one Idempotency-Key = one case: the same key with the same body replays the first SosReceipt
+        (no second incident, no second SMS), also after the trip ended; the same key with another body is 409 conflict, reason
+        idempotency_key_reused. A new press, or the other side, while the trip''s sos incident is open joins it (one open
+        SOS per trip, as before). v0.18.239 (contract.json#riderModeration.limitedSession.runningRide.afterEnd): v0.18.239
         (Fable 3, safety): POST /rider/trips/{tripId}/sos and POST /rider/trips/{tripId}/ride-check stay open for the rider''s
         own trip as long as they are open for any rider, also after the ride has ended. Only the route''s own time rule decides
         (the SOS: sosPressTime; the ride check: safety.rideCheck.riderStatuses and completedWithinMinutes), never the block.'
@@ -9241,27 +9242,28 @@ paths:
         words ("others in preview"). POST /rider/trips/{tripId}/sos and POST /driver/trips/{tripId}/sos needs a trip; outside
         safety.sos.riderStatuses / driverStatuses it is 409 invalid_transition, reason trip_not_live (the rider''s list no
         longer has searching / offered: a trip counts only once a driver is assigned, accepted … approaching_dropoff; a rider
-        still searching sees only ''Call 112''). Sharing needs a live trip too. v0.18.148 (sosPressTime): While the trip is
-        live (safety.sos.riderStatuses / driverStatuses) the SOS is always taken, whatever `at` says: a wrong phone clock
-        never blocks a live SOS (unchanged). A phone clock that runs fast never refuses an SOS (review 2026-11-21, owner:
-        push the fix): the server''s press time is p = the earlier of `at` and the moment the server received the SOS (p =
-        min(at, receivedAt)). p is used for the ended-trip checks and stored as Incident.pressedAt. A phone clock that runs
-        slow makes p earlier than the real press, so the server can answer sos_too_old before the app''s own 30 minutes are
-        over, or sos_not_during_trip when p falls before the driver assignment; that refusal is final and the app shows ''SOS
-        not sent, call 112'' at once (the 112 call was already opened at the press). When the trip has ended (tripStatus.terminal;
-        its end = trips.ended_at, else the trip''s last change) the SOS is taken when BOTH hold, with p the press time of
-        `clock`: (1) the SOS arrives not more than maxAgeSeconds after p (exactly maxAgeSeconds is taken); (2) p is from the
-        driver assignment (trips.accepted_at) until afterEndSeconds after the end (both ends included). It then opens or joins
-        the trip''s sos incident exactly like a live SOS (alarm, escalation, admin feed, the driver''s emergency-contacts
-        SMS of §92) and answers the same SosReceipt. Refusals: 409 invalid_transition, reason sos_too_old: the trip has ended
-        and the SOS arrives more than maxAgeSeconds after the press time p. 409 invalid_transition, reason sos_not_during_trip:
-        the trip has ended and the press time p is before the driver assignment (or the trip never had one) or more than afterEndSeconds
-        after the end. A trip that is neither live nor ended (the rider still searching or offered, a booked ride not started)
-        stays 409 invalid_transition, reason trip_not_live; another person''s trip stays 404 trip_not_found. Each 409 carries
-        the trip (projection). One press = one Idempotency-Key = one case: the same key with the same body replays the first
-        SosReceipt (no second incident, no second SMS), also after the trip ended; the same key with another body is 409 conflict,
-        reason idempotency_key_reused. A new press, or the other side, while the trip''s sos incident is open joins it (one
-        open SOS per trip, as before).'
+        still searching sees only ''Call 112''). Sharing needs a live trip too. v0.18.148: an SOS of a ride that has just
+        ended is still taken by its press time (sosPressTime). v0.18.148 (sosPressTime): While the trip is live (safety.sos.riderStatuses
+        / driverStatuses) the SOS is always taken, whatever `at` says: a wrong phone clock never blocks a live SOS (unchanged).
+        A phone clock that runs fast never refuses an SOS (review 2026-11-21, owner: push the fix): the server''s press time
+        is p = the earlier of `at` and the moment the server received the SOS (p = min(at, receivedAt)). p is used for the
+        ended-trip checks and stored as Incident.pressedAt. A phone clock that runs slow makes p earlier than the real press,
+        so the server can answer sos_too_old before the app''s own 30 minutes are over, or sos_not_during_trip when p falls
+        before the driver assignment; that refusal is final and the app shows ''SOS not sent, call 112'' at once (the 112
+        call was already opened at the press). When the trip has ended (tripStatus.terminal; its end = trips.ended_at, else
+        the trip''s last change) the SOS is taken when BOTH hold, with p the press time of `clock`: (1) the SOS arrives not
+        more than maxAgeSeconds after p (exactly maxAgeSeconds is taken); (2) p is from the driver assignment (trips.accepted_at)
+        until afterEndSeconds after the end (both ends included). It then opens or joins the trip''s sos incident exactly
+        like a live SOS (alarm, escalation, admin feed, the driver''s emergency-contacts SMS of §92) and answers the same
+        SosReceipt. Refusals: 409 invalid_transition, reason sos_too_old: the trip has ended and the SOS arrives more than
+        maxAgeSeconds after the press time p. 409 invalid_transition, reason sos_not_during_trip: the trip has ended and the
+        press time p is before the driver assignment (or the trip never had one) or more than afterEndSeconds after the end.
+        A trip that is neither live nor ended (the rider still searching or offered, a booked ride not started) stays 409
+        invalid_transition, reason trip_not_live; another person''s trip stays 404 trip_not_found. Each 409 carries the trip
+        (projection). One press = one Idempotency-Key = one case: the same key with the same body replays the first SosReceipt
+        (no second incident, no second SMS), also after the trip ended; the same key with another body is 409 conflict, reason
+        idempotency_key_reused. A new press, or the other side, while the trip''s sos incident is open joins it (one open
+        SOS per trip, as before).'
       tags:
       - Safety
       x-actor:
@@ -11973,18 +11975,19 @@ paths:
         }: nothing else changes, the search goes on) and Cancel free (answer stop: the normal rider cancel, free because no
         driver has accepted). keep-waiting accepts searchStep.kind keep_waiting or no_driver_nearby, once per step for wait;
         v0.18.191: stop is always the free cancel while searching or offered (contract.json#cancelFreeAnyTime.keepWaitingStop).
-        No answer: the search goes on. v0.18.232: a LIVE ride''s search ends by itself after DispatchDocument.searchStopAfterMin
-        minutes (default 15, contract.json#dispatch.searchStop). Until then it goes on: radius.maxWaitMin and the busy step
-        do not end it (busy is shown as a message only, never after no_driver_nearby; keep_waiting is not shown after no_driver_nearby,
-        which already asks). Before that the trip leaves the search only when a driver accepts, the rider cancels, or an admin
-        acts. A zone with no published dispatch rules still ends after 10 min (nobody can be dispatched). For live rides this
-        replaces the ''search end'' and ''busy: the search ends'' rules of contract.json#dispatch.rules. v0.18.191 (contract.json#cancelFreeAnyTime):
-        POST /trips/{tripId}/keep-waiting { answer: stop } (Cancel free) is ALWAYS the normal free rider cancel while the
-        trip is searching or offered, even when the current search step was already answered, is not a question, or there
-        is none (before v0.18.191 it was 409 invalid_transition "There is no question to answer now."). The once-per-step
-        rule (409 invalid_transition) applies only to answer wait. A trip that is no longer searching or offered: 409 invalid_transition
-        with the projection, as before. No body change. Rider app: if the stop answer still fails it falls back to POST /rides/{id}/cancel
-        (the X › Cancel trip path), never an error toast.'
+        No answer: the search goes on until the search limit (dispatch.searchStop). v0.18.232: a LIVE ride''s search ends
+        by itself after DispatchDocument.searchStopAfterMin minutes (default 15, contract.json#dispatch.searchStop). Until
+        then it goes on: radius.maxWaitMin and the busy step do not end it (busy is shown as a message only, never after no_driver_nearby;
+        keep_waiting is not shown after no_driver_nearby, which already asks). Before that the trip leaves the search only
+        when a driver accepts, the rider cancels, or an admin acts. A zone with no published dispatch rules still ends after
+        10 min (nobody can be dispatched). For live rides this replaces the ''search end'' and ''busy: the search ends'' rules
+        of contract.json#dispatch.rules. v0.18.191 (contract.json#cancelFreeAnyTime): POST /trips/{tripId}/keep-waiting {
+        answer: stop } (Cancel free) is ALWAYS the normal free rider cancel while the trip is searching or offered, even when
+        the current search step was already answered, is not a question, or there is none (before v0.18.191 it was 409 invalid_transition
+        "There is no question to answer now."). The once-per-step rule (409 invalid_transition) applies only to answer wait.
+        A trip that is no longer searching or offered: 409 invalid_transition with the projection, as before. No body change.
+        Rider app: if the stop answer still fails it falls back to POST /rides/{id}/cancel (the X › Cancel trip path), never
+        an error toast.'
       tags:
       - Rider · Booking
       x-actor:
@@ -18308,8 +18311,8 @@ paths:
         /admin/riders/{riderId}/moderation (permission riders.block, Idempotency-Key, expectedVersion, written in the audit).
         Every level carries a reason; the admin can undo (level none). for pauseDays (1..365) set by the admin; Rider.status
         suspended until moderation.until, then active again by itself; sign-in and booking answer 403 account_suspended (projection
-        = Rider.moderation). POST /admin/riders/{riderId}/status stays: active = level none, suspended = level banned with
-        the note as reason.'
+        = Rider.moderation); since v0.18.231 a sign-in with limitedSession true lets him in for support only (limitedSession).
+        POST /admin/riders/{riderId}/status stays: active = level none, suspended = level banned with the note as reason.'
       tags:
       - Admin · People
       x-actor:
@@ -27683,37 +27686,39 @@ paths:
       summary: 'Card money: debts, disputes, held shares, transfers, Connect accounts, open card alerts'
       description: 'v0.18.223 Fable 2 (contract.json#cardPayments): Fable 2 payment review (2026-12-14, Rule 0): the admin
         sees what the server does with card money. GET /admin/payments/card (finance.read) → CardMoneyOverview: card debts
-        (open, next_payment, paid, waived), disputes (with the driver''s share taken), held driver shares (dispute / unsettled;
-        kept part and outcome), Connect transfers (with what was reversed), drivers'' Connect accounts (pending / active)
-        and the open card alerts, newest 200 each, within the admin''s zones. POST /admin/payments/card-alerts/{alertKey}/close
-        (finance.edit, body { note? }) closes a card alert (who and when kept, audited; another zone''s alert 403 zone_out_of_scope);
-        a closed alert is no longer served as a payment_failed alert. The admin trip read (GET /admin/trips/{tripId}) and
-        the admin receipt (GET /admin/trips/{tripId}/receipt) carry cardPayment (CardPaymentState) on a ride that was ever
-        held on a card: state, hold, captured, availableOn, refundQueued / refundSent / refundRefused, the card debt and the
-        number of open disputes. v0.18.228 (debtWallet.admin): each card debt also carries its tries (CardDebtTry[]: kind,
-        result, decline code, card, when), stopReason, disputedReason and the rider''s shown balance; status disputed is added;
-        negativeBalances lists the riders whose shown balance is below 0 (real balance and card debt apart); POST /admin/payments/card-debts/{tripId}/dispute
-        pauses or resumes all tries (finance.edit, reason, audited). v0.18.228 (contract.json#debtWallet): Fable 2 payment
-        review (2026-12-14, Rule 0): the admin sees what the server does with card money. GET /admin/payments/card (finance.read)
-        → CardMoneyOverview: card debts (open, next_payment, paid, waived), disputes (with the driver''s share taken), held
-        driver shares (dispute / unsettled; kept part and outcome), Connect transfers (with what was reversed), drivers''
-        Connect accounts (pending / active) and the open card alerts, newest 200 each, within the admin''s zones. POST /admin/payments/card-alerts/{alertKey}/close
-        (finance.edit, body { note? }) closes a card alert (who and when kept, audited; another zone''s alert 403 zone_out_of_scope);
-        a closed alert is no longer served as a payment_failed alert. The admin trip read (GET /admin/trips/{tripId}) and
-        the admin receipt (GET /admin/trips/{tripId}/receipt) carry cardPayment (CardPaymentState) on a ride that was ever
-        held on a card: state, hold, captured, availableOn, refundQueued / refundSent / refundRefused, the card debt and the
-        number of open disputes. v0.18.228 (debtWallet.admin): each card debt also carries its tries (CardDebtTry[]: kind,
-        result, decline code, card, when), stopReason, disputedReason and the rider''s shown balance; status disputed is added;
-        negativeBalances lists the riders whose shown balance is below 0 (real balance and card debt apart); POST /admin/payments/card-debts/{tripId}/dispute
-        pauses or resumes all tries (finance.edit, reason, audited). v0.18.230 (contract.json#debtWallet.erasedRider): Admin
-        › Payments › Card money (CardMoneyOverview.debts) and the card box of the admin trip read and the admin receipt (CardPaymentState.debt.status,
-        the raw debt status; it may also be disputed, sent since v0.18.228 and listed in the enum from v0.18.230): status
-        written_off. The Card money rows also carry writtenOffAt (Timestamp or null) and writtenOffBy (''system:erased_rider'',
-        ''system:under_minimum'' or null; v0.18.234), read only (no dispute on / off button), label adminLabel; an unknown
-        status shows the raw word. Both fields are optional and null for every other status; an older admin leaves the row
-        out and does not show the trip''s card box (no crash, read only). v0.18.234: system:under_minimum = the debt was under
-        Stripe''s smallest charge, so Movera dropped it (owner 2026-12-22); the rider need not be erased. The admin shows
-        the sums in CardMoneyOverview.writtenOff (writtenOffSums).'
+        (open, next_payment, paid, waived; disputed since v0.18.228, written_off since v0.18.230), disputes (with the driver''s
+        share taken), held driver shares (dispute / unsettled; kept part and outcome), Connect transfers (with what was reversed),
+        drivers'' Connect accounts (pending / active) and the open card alerts, newest 200 each, within the admin''s zones.
+        POST /admin/payments/card-alerts/{alertKey}/close (finance.edit, body { note? }) closes a card alert (who and when
+        kept, audited; another zone''s alert 403 zone_out_of_scope); a closed alert is no longer served as a payment_failed
+        alert. The admin trip read (GET /admin/trips/{tripId}) and the admin receipt (GET /admin/trips/{tripId}/receipt) carry
+        cardPayment (CardPaymentState) on a ride that was ever held on a card: state, hold, captured, availableOn, refundQueued
+        / refundSent / refundRefused, the card debt and the number of open disputes. v0.18.228 (debtWallet.admin): each card
+        debt also carries its tries (CardDebtTry[]: kind, result, decline code, card, when), stopReason, disputedReason and
+        the rider''s shown balance; status disputed is added; negativeBalances lists the riders whose shown balance is below
+        0 (real balance and card debt apart); POST /admin/payments/card-debts/{tripId}/dispute pauses or resumes all tries
+        (finance.edit, reason, audited). v0.18.228 (contract.json#debtWallet): Fable 2 payment review (2026-12-14, Rule 0):
+        the admin sees what the server does with card money. GET /admin/payments/card (finance.read) → CardMoneyOverview:
+        card debts (open, next_payment, paid, waived; disputed since v0.18.228, written_off since v0.18.230), disputes (with
+        the driver''s share taken), held driver shares (dispute / unsettled; kept part and outcome), Connect transfers (with
+        what was reversed), drivers'' Connect accounts (pending / active) and the open card alerts, newest 200 each, within
+        the admin''s zones. POST /admin/payments/card-alerts/{alertKey}/close (finance.edit, body { note? }) closes a card
+        alert (who and when kept, audited; another zone''s alert 403 zone_out_of_scope); a closed alert is no longer served
+        as a payment_failed alert. The admin trip read (GET /admin/trips/{tripId}) and the admin receipt (GET /admin/trips/{tripId}/receipt)
+        carry cardPayment (CardPaymentState) on a ride that was ever held on a card: state, hold, captured, availableOn, refundQueued
+        / refundSent / refundRefused, the card debt and the number of open disputes. v0.18.228 (debtWallet.admin): each card
+        debt also carries its tries (CardDebtTry[]: kind, result, decline code, card, when), stopReason, disputedReason and
+        the rider''s shown balance; status disputed is added; negativeBalances lists the riders whose shown balance is below
+        0 (real balance and card debt apart); POST /admin/payments/card-debts/{tripId}/dispute pauses or resumes all tries
+        (finance.edit, reason, audited). v0.18.230 (contract.json#debtWallet.erasedRider): Admin › Payments › Card money (CardMoneyOverview.debts)
+        and the card box of the admin trip read and the admin receipt (CardPaymentState.debt.status, the raw debt status;
+        it may also be disputed, sent since v0.18.228 and listed in the enum from v0.18.230): status written_off. The Card
+        money rows also carry writtenOffAt (Timestamp or null) and writtenOffBy (''system:erased_rider'', ''system:under_minimum''
+        or null; v0.18.234), read only (no dispute on / off button), label adminLabel; an unknown status shows the raw word.
+        Both fields are optional and null for every other status; an older admin leaves the row out and does not show the
+        trip''s card box (no crash, read only). v0.18.234: system:under_minimum = the debt was under Stripe''s smallest charge,
+        so Movera dropped it (owner 2026-12-22); the rider need not be erased. The admin shows the sums in CardMoneyOverview.writtenOff
+        (writtenOffSums).'
       tags:
       - Admin · Money
       x-actor:
@@ -27753,17 +27758,18 @@ paths:
       summary: Close a card alert
       description: 'v0.18.223 Fable 2 (contract.json#cardPayments): Fable 2 payment review (2026-12-14, Rule 0): the admin
         sees what the server does with card money. GET /admin/payments/card (finance.read) → CardMoneyOverview: card debts
-        (open, next_payment, paid, waived), disputes (with the driver''s share taken), held driver shares (dispute / unsettled;
-        kept part and outcome), Connect transfers (with what was reversed), drivers'' Connect accounts (pending / active)
-        and the open card alerts, newest 200 each, within the admin''s zones. POST /admin/payments/card-alerts/{alertKey}/close
-        (finance.edit, body { note? }) closes a card alert (who and when kept, audited; another zone''s alert 403 zone_out_of_scope);
-        a closed alert is no longer served as a payment_failed alert. The admin trip read (GET /admin/trips/{tripId}) and
-        the admin receipt (GET /admin/trips/{tripId}/receipt) carry cardPayment (CardPaymentState) on a ride that was ever
-        held on a card: state, hold, captured, availableOn, refundQueued / refundSent / refundRefused, the card debt and the
-        number of open disputes. v0.18.228 (debtWallet.admin): each card debt also carries its tries (CardDebtTry[]: kind,
-        result, decline code, card, when), stopReason, disputedReason and the rider''s shown balance; status disputed is added;
-        negativeBalances lists the riders whose shown balance is below 0 (real balance and card debt apart); POST /admin/payments/card-debts/{tripId}/dispute
-        pauses or resumes all tries (finance.edit, reason, audited).'
+        (open, next_payment, paid, waived; disputed since v0.18.228, written_off since v0.18.230), disputes (with the driver''s
+        share taken), held driver shares (dispute / unsettled; kept part and outcome), Connect transfers (with what was reversed),
+        drivers'' Connect accounts (pending / active) and the open card alerts, newest 200 each, within the admin''s zones.
+        POST /admin/payments/card-alerts/{alertKey}/close (finance.edit, body { note? }) closes a card alert (who and when
+        kept, audited; another zone''s alert 403 zone_out_of_scope); a closed alert is no longer served as a payment_failed
+        alert. The admin trip read (GET /admin/trips/{tripId}) and the admin receipt (GET /admin/trips/{tripId}/receipt) carry
+        cardPayment (CardPaymentState) on a ride that was ever held on a card: state, hold, captured, availableOn, refundQueued
+        / refundSent / refundRefused, the card debt and the number of open disputes. v0.18.228 (debtWallet.admin): each card
+        debt also carries its tries (CardDebtTry[]: kind, result, decline code, card, when), stopReason, disputedReason and
+        the rider''s shown balance; status disputed is added; negativeBalances lists the riders whose shown balance is below
+        0 (real balance and card debt apart); POST /admin/payments/card-debts/{tripId}/dispute pauses or resumes all tries
+        (finance.edit, reason, audited).'
       tags:
       - Admin · Money
       x-actor:
@@ -33807,7 +33813,9 @@ components:
             not sent, or a required file document of Driver.requiredDocuments / requiredFleetDocuments missing or rejected)
             gets the notice kind finish_sign_up (GET /notifications, deepLink movera-driver://home) every everyDays days counted
             from sign-up, then from the last one. From stuckAfterDays after sign-up the admin driver view shows signUp.stuck
-            true. No reminder while Movera is the one to act (documents in review, info session, activation).'
+            true. No reminder while Movera is the one to act (documents in review, info session, activation). v0.18.243: where
+            the identity check is on and the line is info_session_needed, the reminder is sent as for any missing step; never
+            while a scan waits for a person.'
           required:
           - since
           - stuck
@@ -36358,8 +36366,9 @@ components:
         alarm:
           type: boolean
           description: 'v0.12.0: the admin panel rings the alarm for this incident while it is open, and it escalates after
-            escalateAfterSeconds untaken. true for sos, driver_silent and a ride_check someone answered need_help; false for
-            a no-answer ride_check (cases list, no sound).'
+            escalateAfterSeconds untaken. true for sos, driver_silent and a ride_check someone answered need_help; alarm:
+            for a ride_check case opened by no answer, the zone''s noAnswerAlarm at that moment; a case that was already open
+            keeps its own alarm. A case with need_help always rings. Without it: cases list, no sound.'
         rideCheck:
           allOf:
           - $ref: '#/components/schemas/IncidentRideCheck'
@@ -39550,10 +39559,11 @@ components:
           description: 'v0.18.231 (contract.json#riderModeration.limitedSession): POST /auth/otp/verify, POST /auth/provider
             and POST /auth/biometric/refresh take the optional limitedSession true. With it a blocked rider gets 200 and tokens
             with limited true. Without it, or false (older apps): 403 account_suspended, as before (auth.signInErrors.account_suspended).
-            The code, the tries, the limits and the closed-account check are the same and come first. v0.18.239: A limited
-            SMS or provider sign-in ends the other phones'' sessions and their Face ID exactly as a normal one. It links no
-            Apple / Google identity (a linkToken is not used up) and enrols no Face ID. For a rider who is not blocked, and
-            for a driver, the field changes nothing and limited is absent.'
+            The code, the tries, the limits and the closed-account check are the same and come first. A limited SMS, Apple
+            or Google sign-in ends the Face ID of the rider''s other phones, exactly as a normal rider sign-in does (biometricSignIn.revokedWhen).
+            Like a normal one it does not end their open sessions. It links no Apple or Google identity and enrols no Face
+            ID. A linkToken is not used up. For a rider who is not blocked, and for a driver, the field changes nothing and
+            limited is absent.'
           default: false
     AuthTokens:
       type: object
@@ -39635,10 +39645,11 @@ components:
           description: 'v0.18.231 (contract.json#riderModeration.limitedSession): POST /auth/otp/verify, POST /auth/provider
             and POST /auth/biometric/refresh take the optional limitedSession true. With it a blocked rider gets 200 and tokens
             with limited true. Without it, or false (older apps): 403 account_suspended, as before (auth.signInErrors.account_suspended).
-            The code, the tries, the limits and the closed-account check are the same and come first. v0.18.239: A limited
-            SMS or provider sign-in ends the other phones'' sessions and their Face ID exactly as a normal one. It links no
-            Apple / Google identity (a linkToken is not used up) and enrols no Face ID. For a rider who is not blocked, and
-            for a driver, the field changes nothing and limited is absent.'
+            The code, the tries, the limits and the closed-account check are the same and come first. A limited SMS, Apple
+            or Google sign-in ends the Face ID of the rider''s other phones, exactly as a normal rider sign-in does (biometricSignIn.revokedWhen).
+            Like a normal one it does not end their open sessions. It links no Apple or Google identity and enrols no Face
+            ID. A linkToken is not used up. For a rider who is not blocked, and for a driver, the field changes nothing and
+            limited is absent.'
           default: false
     PhoneRequired:
       type: object
@@ -41545,13 +41556,14 @@ components:
           description: 'v0.18.39 §63: DispatchDocument.noDriverNearby { on (default true), afterSec (default 300, 60-1800),
             message (default ''No driver nearby right now. We keep searching for you.'') }, per zone (Admin › Dispatch). A
             live ride still without a driver afterSec seconds after its search started shows the rider TripProjection.searchStep
-            { kind no_driver_nearby, message } ONCE (one search step, id nd, fired once per search). The search keeps going.
-            Booked rides never get it (they have P17). v0.18.232: a LIVE ride''s search ends by itself after DispatchDocument.searchStopAfterMin
-            minutes (default 15, contract.json#dispatch.searchStop). Until then it goes on: radius.maxWaitMin and the busy
-            step do not end it (busy is shown as a message only, never after no_driver_nearby; keep_waiting is not shown after
-            no_driver_nearby, which already asks). Before that the trip leaves the search only when a driver accepts, the
-            rider cancels, or an admin acts. A zone with no published dispatch rules still ends after 10 min (nobody can be
-            dispatched). For live rides this replaces the ''search end'' and ''busy: the search ends'' rules of contract.json#dispatch.rules.'
+            { kind no_driver_nearby, message } ONCE (one search step, id nd, fired once per search). The search keeps going
+            until the search limit (dispatch.searchStop). Booked rides never get it (they have P17). v0.18.232: a LIVE ride''s
+            search ends by itself after DispatchDocument.searchStopAfterMin minutes (default 15, contract.json#dispatch.searchStop).
+            Until then it goes on: radius.maxWaitMin and the busy step do not end it (busy is shown as a message only, never
+            after no_driver_nearby; keep_waiting is not shown after no_driver_nearby, which already asks). Before that the
+            trip leaves the search only when a driver accepts, the rider cancels, or an admin acts. A zone with no published
+            dispatch rules still ends after 10 min (nobody can be dispatched). For live rides this replaces the ''search end''
+            and ''busy: the search ends'' rules of contract.json#dispatch.rules.'
           required:
           - 'on'
           - afterSec
@@ -41915,13 +41927,14 @@ components:
     SearchStep:
       type: object
       description: 'The latest rider-waiting step of the search (v0.5.1, contract.json#dispatch.searchStep). keep_waiting:
-        the app asks Keep waiting / Stop (POST /trips/{tripId}/keep-waiting); busy: the search ended. v0.18.39 §63: no_driver_nearby
-        (The rider app shows the message with two buttons: Keep waiting (POST /trips/{tripId}/keep-waiting { answer: wait
-        }: nothing else changes, the search goes on) and Cancel free (answer stop: the normal rider cancel, free because no
-        driver has accepted). keep-waiting accepts searchStep.kind keep_waiting or no_driver_nearby, once per step for wait;
-        v0.18.191: stop is always the free cancel while searching or offered (contract.json#cancelFreeAnyTime.keepWaitingStop).
-        No answer: the search goes on.) and no_driver_found (P17 (owner ''Q-P17 15 min after pickup past''): a booked ride
-        with no driver (requested, searching or offered) noDriverStopAfterMin minutes after its pickup time (DriverAppConfig.reservations.noDriverStopAfterMin,
+        the app asks Keep waiting / Stop (POST /trips/{tripId}/keep-waiting); busy: a ride now goes on searching, it is only
+        a message (noDriverNearby.liveNoEnd). v0.18.39 §63: no_driver_nearby (The rider app shows the message with two buttons:
+        Keep waiting (POST /trips/{tripId}/keep-waiting { answer: wait }: nothing else changes, the search goes on) and Cancel
+        free (answer stop: the normal rider cancel, free because no driver has accepted). keep-waiting accepts searchStep.kind
+        keep_waiting or no_driver_nearby, once per step for wait; v0.18.191: stop is always the free cancel while searching
+        or offered (contract.json#cancelFreeAnyTime.keepWaitingStop). No answer: the search goes on until the search limit
+        (dispatch.searchStop).) and no_driver_found (P17 (owner ''Q-P17 15 min after pickup past''): a booked ride with no
+        driver (requested, searching or offered) noDriverStopAfterMin minutes after its pickup time (DriverAppConfig.reservations.noDriverStopAfterMin,
         default 15, 1-240, per zone, Admin › Dispatch › Book later) is ended by the server: open offers withdrawn, system
         expire (status expired, ended_by_command expire), TripProjection.reservation.noDriverFound true, searchStep { kind
         no_driver_found, message ''No driver was found for your booked ride. You pay nothing.'' }. No fee. Nothing is charged
@@ -46445,7 +46458,8 @@ components:
             / requiredFleetDocuments missing or rejected) gets the notice kind finish_sign_up (GET /notifications, deepLink
             movera-driver://home) every everyDays days counted from sign-up, then from the last one. From stuckAfterDays after
             sign-up the admin driver view shows signUp.stuck true. No reminder while Movera is the one to act (documents in
-            review, info session, activation).'
+            review, info session, activation). v0.18.243: where the identity check is on and the line is info_session_needed,
+            the reminder is sent as for any missing step; never while a scan waits for a person.'
           required:
           - 'on'
           - everyDays
@@ -47169,35 +47183,37 @@ components:
         autoHold), else due_soon (fix: document). document_expiring: due_soon: approved, expires within the warning window
         (fix: document). document_in_review: waiting: uploaded, Movera reviews it (no fix). info_session_waiting: waiting:
         the info session (kind admin_check) is not marked held yet; status waiting_for_movera; fix: info_session (content
-        slot driver-info-session "How to book your info session"). info_session_needed: v0.18.237 (driverOnboarding.identityCheck.line):
-        blocks_online: the driver must do the identity scan; status needed, scope driver, documentType info_session; fix:
-        info_session (the app opens the scan). Only for apps from identityCheck.since in a country where the switch is on.
-        info_session_checking: v0.18.240 (driverOnboarding.identityCheck.line): waiting: an identity scan is done and a person
-        at Movera checks it; status waiting_for_movera, scope driver, documentType info_session; no fix. Sent instead of info_session_waiting
-        only to apps that send X-Contract-Version 0.18.240 or higher, in a country where the switch is on. An app from 0.18.237
+        slot driver-info-session "How to book your info session"). v0.18.237, v0.18.240: where the identity check is on, identityCheck.line
+        decides which line is sent. info_session_needed: v0.18.237 (driverOnboarding.identityCheck.line): blocks_online: the
+        driver must do the identity scan; status needed, scope driver, documentType info_session; fix: info_session (the app
+        opens the scan). Only for apps from identityCheck.since in a country where the switch is on. info_session_checking:
+        v0.18.240 (driverOnboarding.identityCheck.line): waiting: an identity scan is done and a person at Movera checks it;
+        status waiting_for_movera, scope driver, documentType info_session; no fix. Sent instead of info_session_waiting only
+        to apps that send X-Contract-Version 0.18.240 or higher, in a country where the switch is on. An app from 0.18.237
         to 0.18.239 gets info_session_waiting, as before.. account_not_active: blocks_online: the account is pending / on_hold
         / suspended and every document is done (v0.18.3 R10: no line document_needed, document_rejected, document_expired,
         document_in_review, info_session_waiting, admin_check_waiting or vehicle_photos_needed is left; v0.18.76: nor a red
         email_not_verified line actually sent in this answer, since Movera cannot approve him before the check; a driver app
         below 0.18.76 never gets that line, so it still gets account_not_active); Movera activates it (no fix) v0.18.159:
-        nor while a fleet_no_car line is sent in this answer (the fleet owner has no car yet).. fleet_not_approved: blocks_online:
-        the fleet is pending / rejected / blocked (no fix). no_fleet: v0.18.3 (owner decisions of 2026-10-30, driver group
-        2 re-check R4 "Red ''Join a fleet'' line (Recommended)"): blocks_online: an account of type driver that is in no fleet;
-        text texts.no_fleet; fix join_fleet (My fleet › Join a fleet) and actions [join_fleet, start_company] (two buttons,
-        labels texts.actions); the line goes once the driver is in a fleet (or his account becomes a fleet). fleet_no_approved_car:
-        blocks_online: the fleet has no car that can be picked (approved, every car document approved); owner fix: fleet_vehicles
-        (add / finish a car); member: no fix ("Your fleet has no approved car yet…"). no_vehicle: blocks_online: the fleet
-        has a car that can be picked but this driver has none picked (fix: pick_vehicle). admin_check_waiting: waiting: a
-        custom admin_check document not marked yet; status waiting_for_movera (no fix). vehicle_photos_needed: blocks_online:
-        a car''s four photos are not all uploaded and approved (fix: document, the first photo missing); text "Add 4 photos
-        of your car". fleet_invitation: v0.18.5 (G2-D5.6): waiting: an owner invited this driver (invitationId, fleetName);
-        actions accept_invitation and decline_invitation; text texts.fleet_invitation; the line goes when he answers or it
-        expires. email_not_verified: v0.18.76 (G30, owner Q3 "show on sheet home screen as no verify"): the driver has an
-        e-mail without emailVerifiedAt; no expiresAt; fix verify_email (Account › E-mail, the code check with his address
-        filled); the line goes once emailVerifiedAt is set. Level (owner 2026-11-12 ~14:10, S2): blocks_online (red) with
-        text texts.email_not_verified_approval ("needed for approval") when his country''s OnboardingSettings.emailVerifiedForApproval
-        is on and he was never active before (pending or on_hold, or suspended without ever having been active; contract.json#emailVerified.neverActive),
-        because Movera cannot approve him until it is verified; otherwise due_soon (orange, still works) with text texts.email_not_verified.
+        nor while a fleet_no_car line is sent in this answer (the fleet owner has no car yet). v0.18.243: nor while info_session_needed
+        or info_session_checking is sent.. fleet_not_approved: blocks_online: the fleet is pending / rejected / blocked (no
+        fix). no_fleet: v0.18.3 (owner decisions of 2026-10-30, driver group 2 re-check R4 "Red ''Join a fleet'' line (Recommended)"):
+        blocks_online: an account of type driver that is in no fleet; text texts.no_fleet; fix join_fleet (My fleet › Join
+        a fleet) and actions [join_fleet, start_company] (two buttons, labels texts.actions); the line goes once the driver
+        is in a fleet (or his account becomes a fleet). fleet_no_approved_car: blocks_online: the fleet has no car that can
+        be picked (approved, every car document approved); owner fix: fleet_vehicles (add / finish a car); member: no fix
+        ("Your fleet has no approved car yet…"). no_vehicle: blocks_online: the fleet has a car that can be picked but this
+        driver has none picked (fix: pick_vehicle). admin_check_waiting: waiting: a custom admin_check document not marked
+        yet; status waiting_for_movera (no fix). vehicle_photos_needed: blocks_online: a car''s four photos are not all uploaded
+        and approved (fix: document, the first photo missing); text "Add 4 photos of your car". fleet_invitation: v0.18.5
+        (G2-D5.6): waiting: an owner invited this driver (invitationId, fleetName); actions accept_invitation and decline_invitation;
+        text texts.fleet_invitation; the line goes when he answers or it expires. email_not_verified: v0.18.76 (G30, owner
+        Q3 "show on sheet home screen as no verify"): the driver has an e-mail without emailVerifiedAt; no expiresAt; fix
+        verify_email (Account › E-mail, the code check with his address filled); the line goes once emailVerifiedAt is set.
+        Level (owner 2026-11-12 ~14:10, S2): blocks_online (red) with text texts.email_not_verified_approval ("needed for
+        approval") when his country''s OnboardingSettings.emailVerifiedForApproval is on and he was never active before (pending
+        or on_hold, or suspended without ever having been active; contract.json#emailVerified.neverActive), because Movera
+        cannot approve him until it is verified; otherwise due_soon (orange, still works) with text texts.email_not_verified.
         Sent only to driver apps whose X-Contract-Version is 0.18.76 or higher (an older app would show an unknown line).
         The line itself never blocks going online: a red one is only sent to a driver who is not active yet.. owes_movera_over_limit:
         v0.18.84 (owner Q-S5-1 ''Both'' + 2026-11-13 14:54, contract.json#debtModel.driverOwes.homeLine): due_soon (orange
@@ -48844,9 +48860,9 @@ components:
         Without repeat: 409 no_free_driver when nobody is free inside. With repeat: when the offers run out and nobody accepted,
         the server sends again to whoever is free inside the area then (newcomers included; drivers who still hold an open
         offer of this trip are skipped), every rule.seconds, until a driver accepts, an admin stops it (POST /admin/trips/{tripId}/radar-zone/stop),
-        the rider''s search ends (8 min) or the trip ends; a round with nobody free inside waits for the next. A new radar-zone
-        send on the same trip replaces the running one. GET /admin/dispatch/radar-zones/{radarZoneId}/free?categoryId= → {
-        radarZoneId, free, at } counts the free drivers inside now. A radar zone used by a rule''s list cannot be deleted
+        the rider''s search ends (a ride now: dispatch.searchStop) or the trip ends; a round with nobody free inside waits
+        for the next. A new radar-zone send on the same trip replaces the running one. GET /admin/dispatch/radar-zones/{radarZoneId}/free?categoryId=
+        → { radarZoneId, free, at } counts the free drivers inside now. A radar zone used by a rule''s list cannot be deleted
         (409 conflict, reason radar_zone_in_use).'
       required:
       - radarZoneId
@@ -51798,7 +51814,9 @@ components:
       description: none = no moderation; Rider.status active; warning = the rider can ride and sees the notice (Rider.moderation
         on GET /rider/profile); Rider.status active; paused = for pauseDays (1..365) set by the admin; Rider.status suspended
         until moderation.until, then active again by itself; sign-in and booking answer 403 account_suspended (projection
-        = Rider.moderation); banned = until the admin undoes it; Rider.status suspended; 403 account_suspended
+        = Rider.moderation); since v0.18.231 a sign-in with limitedSession true lets him in for support only (limitedSession);
+        banned = until the admin undoes it; Rider.status suspended; 403 account_suspended; since v0.18.231 a sign-in with
+        limitedSession true lets him in for support only (limitedSession)
     RiderModeration:
       type: object
       description: 'v0.18.29 (A2, owner G16 Q16-1 + Q16-2 ''Warn → Pause → Ban''): the admin sets a rider''s level with POST
@@ -57130,10 +57148,11 @@ components:
           description: 'v0.18.231 (contract.json#riderModeration.limitedSession): POST /auth/otp/verify, POST /auth/provider
             and POST /auth/biometric/refresh take the optional limitedSession true. With it a blocked rider gets 200 and tokens
             with limited true. Without it, or false (older apps): 403 account_suspended, as before (auth.signInErrors.account_suspended).
-            The code, the tries, the limits and the closed-account check are the same and come first. v0.18.239: A limited
-            SMS or provider sign-in ends the other phones'' sessions and their Face ID exactly as a normal one. It links no
-            Apple / Google identity (a linkToken is not used up) and enrols no Face ID. For a rider who is not blocked, and
-            for a driver, the field changes nothing and limited is absent.'
+            The code, the tries, the limits and the closed-account check are the same and come first. A limited SMS, Apple
+            or Google sign-in ends the Face ID of the rider''s other phones, exactly as a normal rider sign-in does (biometricSignIn.revokedWhen).
+            Like a normal one it does not end their open sessions. It links no Apple or Google identity and enrols no Face
+            ID. A linkToken is not used up. For a rider who is not blocked, and for a driver, the field changes nothing and
+            limited is absent.'
           default: false
       additionalProperties: false
     BiometricSignInTokens:
@@ -61075,17 +61094,18 @@ components:
       type: object
       description: 'v0.18.223 Fable 2 (contract.json#cardPayments): Fable 2 payment review (2026-12-14, Rule 0): the admin
         sees what the server does with card money. GET /admin/payments/card (finance.read) → CardMoneyOverview: card debts
-        (open, next_payment, paid, waived), disputes (with the driver''s share taken), held driver shares (dispute / unsettled;
-        kept part and outcome), Connect transfers (with what was reversed), drivers'' Connect accounts (pending / active)
-        and the open card alerts, newest 200 each, within the admin''s zones. POST /admin/payments/card-alerts/{alertKey}/close
-        (finance.edit, body { note? }) closes a card alert (who and when kept, audited; another zone''s alert 403 zone_out_of_scope);
-        a closed alert is no longer served as a payment_failed alert. The admin trip read (GET /admin/trips/{tripId}) and
-        the admin receipt (GET /admin/trips/{tripId}/receipt) carry cardPayment (CardPaymentState) on a ride that was ever
-        held on a card: state, hold, captured, availableOn, refundQueued / refundSent / refundRefused, the card debt and the
-        number of open disputes. v0.18.228 (debtWallet.admin): each card debt also carries its tries (CardDebtTry[]: kind,
-        result, decline code, card, when), stopReason, disputedReason and the rider''s shown balance; status disputed is added;
-        negativeBalances lists the riders whose shown balance is below 0 (real balance and card debt apart); POST /admin/payments/card-debts/{tripId}/dispute
-        pauses or resumes all tries (finance.edit, reason, audited).'
+        (open, next_payment, paid, waived; disputed since v0.18.228, written_off since v0.18.230), disputes (with the driver''s
+        share taken), held driver shares (dispute / unsettled; kept part and outcome), Connect transfers (with what was reversed),
+        drivers'' Connect accounts (pending / active) and the open card alerts, newest 200 each, within the admin''s zones.
+        POST /admin/payments/card-alerts/{alertKey}/close (finance.edit, body { note? }) closes a card alert (who and when
+        kept, audited; another zone''s alert 403 zone_out_of_scope); a closed alert is no longer served as a payment_failed
+        alert. The admin trip read (GET /admin/trips/{tripId}) and the admin receipt (GET /admin/trips/{tripId}/receipt) carry
+        cardPayment (CardPaymentState) on a ride that was ever held on a card: state, hold, captured, availableOn, refundQueued
+        / refundSent / refundRefused, the card debt and the number of open disputes. v0.18.228 (debtWallet.admin): each card
+        debt also carries its tries (CardDebtTry[]: kind, result, decline code, card, when), stopReason, disputedReason and
+        the rider''s shown balance; status disputed is added; negativeBalances lists the riders whose shown balance is below
+        0 (real balance and card debt apart); POST /admin/payments/card-debts/{tripId}/dispute pauses or resumes all tries
+        (finance.edit, reason, audited).'
       required:
       - state
       - hold
@@ -61212,32 +61232,32 @@ components:
       type: object
       description: 'v0.18.223 Fable 2 (contract.json#cardPayments): Fable 2 payment review (2026-12-14, Rule 0): the admin
         sees what the server does with card money. GET /admin/payments/card (finance.read) → CardMoneyOverview: card debts
-        (open, next_payment, paid, waived), disputes (with the driver''s share taken), held driver shares (dispute / unsettled;
-        kept part and outcome), Connect transfers (with what was reversed), drivers'' Connect accounts (pending / active)
-        and the open card alerts, newest 200 each, within the admin''s zones. POST /admin/payments/card-alerts/{alertKey}/close
-        (finance.edit, body { note? }) closes a card alert (who and when kept, audited; another zone''s alert 403 zone_out_of_scope);
-        a closed alert is no longer served as a payment_failed alert. The admin trip read (GET /admin/trips/{tripId}) and
-        the admin receipt (GET /admin/trips/{tripId}/receipt) carry cardPayment (CardPaymentState) on a ride that was ever
-        held on a card: state, hold, captured, availableOn, refundQueued / refundSent / refundRefused, the card debt and the
-        number of open disputes. v0.18.228 (debtWallet.admin): each card debt also carries its tries (CardDebtTry[]: kind,
-        result, decline code, card, when), stopReason, disputedReason and the rider''s shown balance; status disputed is added;
-        negativeBalances lists the riders whose shown balance is below 0 (real balance and card debt apart); POST /admin/payments/card-debts/{tripId}/dispute
-        pauses or resumes all tries (finance.edit, reason, audited). v0.18.228 (contract.json#debtWallet): Admin › Payments
-        › Card money: the card debts with their tries and results (kind, result, decline code, card, when), stopReason, disputed
-        + reason, the rider''s shown balance; a negative-balance list (CardMoneyOverview.negativeBalances: rider, currency,
-        real balance, card debt (open + next_payment), disputed amount, shown balance); a dispute on / off button with a reason;
-        settings in Dispatch › Card & Apple Pay of the zone: Card debt retries on / off, tries per day (1-3, default 1), max
-        tries (1-8, default 8). Texts en / sv / fr. v0.18.230 (contract.json#debtWallet.erasedRider): A server sweep step
-        (the card sweep, AFTER Movera credit pays card debts and BEFORE the card-data erase) writes off a debt of an erased
-        rider when, and only when: (a) status next_payment; or (b) status open and tries >= maxTries; or (c) status open and
-        no try can ever happen (no payment_method_id, the card is gone): at once; or (d) status open and the day-N clock (clock)
-        has passed. A TEMPORARY block (cardDebtRetry.enabled false in the zone, the networkGuard skipping the card) is not
-        a reason to write off at once: tries may resume, so it falls under (d) only. Never while a card op (outbox) for that
-        debt is pending or a try is out. Never written off automatically: disputed (an admin paused it; it waits for the admin:
-        the server writes ONE card alert per debt, alert key erased_disputed:<debtId>, with the zone and the trip of the debt,
-        detail = only the debt id and the amount, no person data (no rider id, name, phone, e-mail or card); a replay writes
-        no second alert), paid, waived, written_off, and every debt of a rider who is not erased (a live rider at max tries
-        stays next_payment).'
+        (open, next_payment, paid, waived; disputed since v0.18.228, written_off since v0.18.230), disputes (with the driver''s
+        share taken), held driver shares (dispute / unsettled; kept part and outcome), Connect transfers (with what was reversed),
+        drivers'' Connect accounts (pending / active) and the open card alerts, newest 200 each, within the admin''s zones.
+        POST /admin/payments/card-alerts/{alertKey}/close (finance.edit, body { note? }) closes a card alert (who and when
+        kept, audited; another zone''s alert 403 zone_out_of_scope); a closed alert is no longer served as a payment_failed
+        alert. The admin trip read (GET /admin/trips/{tripId}) and the admin receipt (GET /admin/trips/{tripId}/receipt) carry
+        cardPayment (CardPaymentState) on a ride that was ever held on a card: state, hold, captured, availableOn, refundQueued
+        / refundSent / refundRefused, the card debt and the number of open disputes. v0.18.228 (debtWallet.admin): each card
+        debt also carries its tries (CardDebtTry[]: kind, result, decline code, card, when), stopReason, disputedReason and
+        the rider''s shown balance; status disputed is added; negativeBalances lists the riders whose shown balance is below
+        0 (real balance and card debt apart); POST /admin/payments/card-debts/{tripId}/dispute pauses or resumes all tries
+        (finance.edit, reason, audited). v0.18.228 (contract.json#debtWallet): Admin › Payments › Card money: the card debts
+        with their tries and results (kind, result, decline code, card, when), stopReason, disputed + reason, the rider''s
+        shown balance; a negative-balance list (CardMoneyOverview.negativeBalances: rider, currency, real balance, card debt
+        (open + next_payment), disputed amount, shown balance); a dispute on / off button with a reason; settings in Dispatch
+        › Card & Apple Pay of the zone: Card debt retries on / off, tries per day (1-3, default 1), max tries (1-8, default
+        8). Texts en / sv / fr. v0.18.230 (contract.json#debtWallet.erasedRider): A server sweep step (the card sweep, AFTER
+        Movera credit pays card debts and BEFORE the card-data erase) writes off a debt of an erased rider when, and only
+        when: (a) status next_payment; or (b) status open and tries >= maxTries; or (c) status open and no try can ever happen
+        (no payment_method_id, the card is gone): at once; or (d) status open and the day-N clock (clock) has passed. A TEMPORARY
+        block (cardDebtRetry.enabled false in the zone, the networkGuard skipping the card) is not a reason to write off at
+        once: tries may resume, so it falls under (d) only. Never while a card op (outbox) for that debt is pending or a try
+        is out. Never written off automatically: disputed (an admin paused it; it waits for the admin: the server writes ONE
+        card alert per debt, alert key erased_disputed:<debtId>, with the zone and the trip of the debt, detail = only the
+        debt id and the amount, no person data (no rider id, name, phone, e-mail or card); a replay writes no second alert),
+        paid, waived, written_off, and every debt of a rider who is not erased (a live rider at max tries stays next_payment).'
       required:
       - debts
       - disputes

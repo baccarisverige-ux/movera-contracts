@@ -7,7 +7,8 @@ L = c['riderModeration']['limitedSession']
 R = L['runningRide']
 assert "as long as they are open for any rider, also after the ride has ended" in R['afterEnd'] and "Only the route's own time rule decides" in R['afterEnd']
 assert 'except the SOS and the ride check (afterEnd)' in R['rule'] and R['ruleBefore0_18_239'].startswith('Replaced in v0.18.239')
-assert "ends the other phones' sessions and their Face ID exactly as a normal one" in L['signIn'] and 'enrols no Face ID' in L['signIn'] and 'changes nothing on the account' not in L['signIn']
+# v0.18.243 corrected the sentence: only the Face ID of the other phones ends
+assert "ends the Face ID of the rider's other phones, exactly as a normal rider sign-in does" in L['signIn'] and 'does not end their open sessions' in L['signIn'] and 'enrols no Face ID' in L['signIn'] and 'changes nothing on the account' not in L['signIn']
 assert L['signInBefore0_18_239'].startswith('Replaced in v0.18.239')
 assert c['dispatch']['radarListMax']['rule'] == 'The server never sends more than 8 Radar trips.' and c['dispatch']['radarListMax']['max'] == 8 == c['configDefaults']['offers']['radarApp']['full']
 Y = yaml.safe_load(open('openapi.yaml'))

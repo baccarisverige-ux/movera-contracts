@@ -2,6 +2,26 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.243 (old sentences; Rule 21: word for word, replaced in v0.18.243):
+
+- CONTRACT.md: The server starts no check itself.
+- CONTRACT.md: `rideCheck.answer: no_answer`, `alarm: false`): it shows in the cases list without sound and never escalates.
+- CONTRACT.md: Every `Incident` now has `alarm` (`true` for `sos` and `driver_silent`):
+- CONTRACT.md: the server refuses SOS outside a live trip (`409 trip_not_live`), and
+- CONTRACT.md: Paused / banned answer sign-in and booking with 403 `account_suspended` carrying `Rider.moderation`.
+- CONTRACT.md: | solve | reopen | case` → `SupportTicket`
+- CONTRACT.md: solving ends the claim, so any support admin of the country can reopen.
+- CONTRACT.md: "How to book your info session" is the content slot `driver-info-session`. France has one too
+- CONTRACT.md: (the §-ride-check "not at a tapped middle stop" now means arrived, tap or auto, and not away).
+- CONTRACT.md: A limited SMS or provider sign-in ends the other phones' sessions and their Face ID exactly as a normal one; it links nothing and enrols no Face ID.
+- tools/gen_openapi.py: busy: the search ended.")
+- tools/gen_openapi.py: false for a no-answer ride_check (cases list, no sound)."
+- README.md: Current version: **0.18.204**
+
+v0.18.243 (old sentences; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.236 LONG RIDE note (below).
+
+v0.18.236 (LONG RIDE, plan job 21, owner 2026-12-22; Rule 0; X-Api-Version stays `0.5`; additive, optional; openapi part 2470; follows v0.18.235; Rule 25: the v0.18.229 P2b note moved to CHANGELOG.md word for word): `contract.json#longRide`, OFF by default. When a ride gets MORE than 35 minutes or MORE than 10 km longer than booked, whatever the reason, the rider is asked once: accept a price up to X (at most +50 %, a hard ceiling at save), continue at the agreed price, or end the ride. No answer = the agreed price. Never for a ride booked ahead; in France never for taxis and airport flat fares. Per zone `DriverAppConfig.longRide` with `mode` off / measure / on; measure only counts (`GET /admin/long-rides`). `TripProjection.longRide`, `POST /trips/{tripId}/long-ride/answer`, fare line `delay`. Mode on waits for the lawyer and the owner.
+
 v0.18.242 (refund share; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.235 RUNNING RIDE note (below).
 
 v0.18.235 (RUNNING RIDE OF A BLOCKED RIDER, job 19, Fable 3; Rule 0; X-Api-Version stays `0.5`; additive; openapi part 2460; follows v0.18.234; Rule 25: the v0.18.228 DEBT-NEGATIVE-WALLET note moved to CHANGELOG.md word for word): `GET /rider/trips/active` is open for a blocked rider (200 while his ride is going, else 204; `contract.json#riderModeration.limitedSession.runningRide`), so an app restart or another phone does not lose the ride. The server's limited session is not deployed without it. Two support texts: a silence message is sent only for a silence that began after the message was switched on or its minutes were changed (`supportDesk.autoMessages.silenceStart`); the free time counts from the later of the oldest unanswered message and the time the chat was taken (`supportDesk.autoFree.clock`). No field changes.
