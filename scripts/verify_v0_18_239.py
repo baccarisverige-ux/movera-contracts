@@ -10,7 +10,7 @@ assert 'except the SOS and the ride check (afterEnd)' in R['rule'] and R['ruleBe
 # v0.18.243 corrected the sentence: only the Face ID of the other phones ends
 assert "ends the Face ID of the rider's other phones, exactly as a normal rider sign-in does" in L['signIn'] and 'does not end their open sessions' in L['signIn'] and 'enrols no Face ID' in L['signIn'] and 'changes nothing on the account' not in L['signIn']
 assert L['signInBefore0_18_239'].startswith('Replaced in v0.18.239')
-assert c['dispatch']['radarListMax']['rule'] == 'The server never sends more than 8 Radar trips.' and c['dispatch']['radarListMax']['max'] == 8 == c['configDefaults']['offers']['radarApp']['full']
+assert c['textsBefore0_18_245']['dispatch.radarListMax.rule'] == 'The server never sends more than 8 Radar trips.' and c['dispatch']['radarListMax']['max'] == 8 == c['configDefaults']['offers']['radarApp']['full']
 Y = yaml.safe_load(open('openapi.yaml'))
 for p in ('sos', 'ride-check'):
     o = Y['paths']['/rider/trips/{tripId}/' + p]['post']
