@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.234",
+  "version": "0.18.235",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -5257,7 +5257,8 @@
             "en": "Your conversation is now finished. Thank you for contacting Movera. If you need more help, you are welcome to write to us again."
           }
         }
-      ]
+      ],
+      "silenceStart": "v0.18.235 (Fable 3): A silence message is sent only for a silence that began after the message was switched on or its minutes were changed. (support_silent and person_silent; the server keeps that time for itself, nothing new in the API.)"
     },
     "autoFree": {
       "since": "0.18.231",
@@ -5267,7 +5268,7 @@
         "min": 10,
         "max": 1440
       },
-      "clock": "The LATER of SupportTicket.waitingSince (the person's OLDEST message with no staff answer after it) and SupportTicket.takenAt (when the present staff member got the chat), so whoever takes a chat always has the full time. An automatic message is never an answer.",
+      "clock": "The LATER of SupportTicket.waitingSince (the person's OLDEST message with no staff answer after it) and SupportTicket.takenAt (when the present staff member got the chat), so whoever takes a chat always has the full time. An automatic message is never an answer. v0.18.235 (text correction, Fable 3): the free time counts from the LATER of the oldest unanswered message and the time the chat was taken, never from the oldest message alone; wherever an earlier text of 0.18.231 says otherwise, this is the rule.",
       "rule": "Ticket open, assigned, waitingSince set, and now >= (the later of waitingSince and takenAt) + autoFreeMinutes: assignedTo is cleared, notFinished true, leftAt = now, leftReason auto, leftBy = the staff member who had it. Checked by the alert sweep (every 30 s); at most once per claim. A ticket waiting for the person (status pending) is never freed.",
       "staffOff": "A staff account that is switched off, loses support.reply, or no longer covers the ticket (its zone, or its country for a ticket without a zone) frees all its open and pending tickets at once, in the same transaction: leftReason staff_off, else as above.",
       "after": "The team is alerted by the ticket_open rule. Nothing is sent to the rider or driver. Audited ticket.auto_free { before, reason, minutes } with adminId null (the system). The staff member can take it again (claim), or anybody else in the team.",
@@ -9440,7 +9441,7 @@
         "POST /auth/refresh",
         "POST /auth/sign-out"
       ],
-      "openNote": "A closed list, checked in one place before any route runs: a route that is not named here, also every new one, is refused. Routes that need no sign-in are not touched. GET /rider/profile is the account status (Rider.status, Rider.moderation). The push routes are open only so that support's answer reaches the phone. The app's Idempotency-Key and all write limits count as usual. His tickets and messages are his own only, as before.",
+      "openNote": "A closed list, checked in one place before any route runs: a route that is not named here, also every new one, is refused. Routes that need no sign-in are not touched. GET /rider/profile is the account status (Rider.status, Rider.moderation). The push routes are open only so that support's answer reaches the phone. The app's Idempotency-Key and all write limits count as usual. His tickets and messages are his own only, as before. v0.18.235: GET /rider/trips/active is also open (runningRide.active).",
       "refused": "Every other call with the rider's token: 403 forbidden, reason account_suspended, projection = Rider.moderation (the existing answer). So no price, booking, ride, chat with a driver, card, payment, wallet, promotion, saved place, profile change or notification list.",
       "limits": {
         "maxOpenTickets": 3,
@@ -9448,8 +9449,10 @@
         "rule": "Tighter than for others, counted by the server per rider while he is blocked, over all his phones: at most maxOpenTickets open or pending tickets (one more: 409 conflict, reason support_ticket_limit) and at most messagesPerDay messages in the last 24 hours, the first text of a ticket included (one more: 429 rate_limited, reason support_message_limit, with Retry-After). The usual write limits count too. Tickets Movera opened do not count."
       },
       "runningRide": {
-        "rule": "SAFETY: a ride that is going when the rider is blocked is not cut off. While it has not ended, exactly the calls in `open` stay open, for THAT ride only (its id in the path), and its live stream (GET /trips/{tripId}/events) stays open and ends with the ride; when it has ended they are refused too. No new ride and no change of route, price or payment. A booked ride whose driver is not on the way yet is not a ride that is going. A closed list of exact method + path: a route that is not named here is refused, also another route under /trips/{tripId}.",
+        "rule": "SAFETY: a ride that is going when the rider is blocked is not cut off. While it has not ended, exactly the calls in `open` stay open, for THAT ride only (its id in the path; GET /rider/trips/active has no id and is not refused when no ride is going: see active), and its live stream (GET /trips/{tripId}/events) stays open and ends with the ride; when it has ended they are refused too. No new ride and no change of route, price or payment. A booked ride whose driver is not on the way yet is not a ride that is going. A closed list of exact method + path: a route that is not named here is refused, also another route under /trips/{tripId}.",
+        "ruleBefore0_18_235": "Replaced in v0.18.235 (kept, Rule 21): SAFETY: a ride that is going when the rider is blocked is not cut off. While it has not ended, exactly the calls in `open` stay open, for THAT ride only (its id in the path), and its live stream (GET /trips/{tripId}/events) stays open and ends with the ride; when it has ended they are refused too. No new ride and no change of route, price or payment. A booked ride whose driver is not on the way yet is not a ride that is going. A closed list of exact method + path: a route that is not named here is refused, also another route under /trips/{tripId}.",
         "open": [
+          "GET /rider/trips/active",
           "GET /trips/{tripId}",
           "GET /rides/{rideId}",
           "GET /trips/{tripId}/events",
@@ -9462,7 +9465,8 @@
           "POST /trips/{tripId}/end-early",
           "POST /rider/trips/{tripId}/sos",
           "POST /rider/trips/{tripId}/ride-check"
-        ]
+        ],
+        "active": "v0.18.235 (Fable 3, safety): GET /rider/trips/active gives a blocked rider the ride that is going, so an app restart or another phone finds it again. It returns that ride only (200). When no ride of his is going, also when he only has a booked ride whose driver is not on the way yet: 204, as for every rider, so the app knows for certain that nothing is going. A rider who is not blocked: unchanged."
       },
       "app": "The rider app shows the paused / blocked screen (riderText) with 'Contact support', which opens the support pages, and 'Sign out'."
     }

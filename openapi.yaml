@@ -1,11 +1,11 @@
-# Movera API v0.18.234 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.235 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.234
+  version: 0.18.235
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.234 in this folder; this file must agree with them.
+    v0.18.235 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.234
+  version: 0.18.235
   source: contract.json
 paths:
   /auth/otp/request:
@@ -1752,7 +1752,11 @@ paths:
         also a booked trip in searching, offered or accepted that no list driver holds or ever held (its search started: 30
         min before the pickup, or at once when booked under 30 min ahead): the rider app shows the normal Finding driver and
         driver screens, the driver at accept. A ride a list driver holds, or gave back before driving, is not returned before
-        driver_to_pickup.'
+        driver_to_pickup. v0.18.235 (contract.json#riderModeration.limitedSession.runningRide): v0.18.235 (Fable 3, safety):
+        GET /rider/trips/active gives a blocked rider the ride that is going, so an app restart or another phone finds it
+        again. It returns that ride only (200). When no ride of his is going, also when he only has a booked ride whose driver
+        is not on the way yet: 204, as for every rider, so the app knows for certain that nothing is going. A rider who is
+        not blocked: unchanged.'
       tags:
       - Rider · Booking
       x-actor:
@@ -1791,6 +1795,7 @@ paths:
               description: Echo of the request id (server-generated if absent).
               schema:
                 type: string
+      x-limited-session: running-ride
   /rider/nearby-vehicles:
     get:
       operationId: getRiderNearbyVehicles
@@ -7846,7 +7851,9 @@ paths:
         kept (an older admin tab). Never saved = the defaults below. A default message the admin removed stays removed. At
         most 30 messages per country; id 1-40 characters A-Z a-z 0-9 _ - and unique; text 1-1000 characters in each of sv,
         fr and en (all three needed); minutes 1-10080, needed for support_silent and person_silent and refused on the others.
-        Wrong: 400 invalid_request, reason auto_message_invalid, details name the message id.'
+        Wrong: 400 invalid_request, reason auto_message_invalid, details name the message id. v0.18.235 (Fable 3): A silence
+        message is sent only for a silence that began after the message was switched on or its minutes were changed. (support_silent
+        and person_silent; the server keeps that time for itself, nothing new in the API.)'
       tags:
       - Admin · Support
       x-actor:
@@ -35163,7 +35170,12 @@ components:
             claim. A ticket waiting for the person (status pending) is never freed. SupportSettings.autoFreeMinutes per country.
             ONLY a Super admin changes it: a PUT with another value than the stored one from anybody else is 403 forbidden,
             reason super_admin_only, and nothing is saved; without the field, or with the stored value, the other settings
-            save as today. The admin shows it read-only to the others.'
+            save as today. The admin shows it read-only to the others. The LATER of SupportTicket.waitingSince (the person''s
+            OLDEST message with no staff answer after it) and SupportTicket.takenAt (when the present staff member got the
+            chat), so whoever takes a chat always has the full time. An automatic message is never an answer. v0.18.235 (text
+            correction, Fable 3): the free time counts from the LATER of the oldest unanswered message and the time the chat
+            was taken, never from the oldest message alone; wherever an earlier text of 0.18.231 says otherwise, this is the
+            rule.'
     AlertEvent:
       type: object
       required:
