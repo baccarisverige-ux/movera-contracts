@@ -129,4 +129,7 @@ assert all(k in P['errors'] and k in P['companyPaidByHand'] and k in api for k i
 assert 'when the ride already has a hold on its card' in P['cardTestingLimits']['notCounted'] and 'when the ride has no hold on its card yet' in P['cardTestingLimits']['counts']
 assert '« Demander à un chauffeur au plus »' in c['dispatchReoffer']['texts']['fr']['combine']
 assert 'starts no earlier than the moment the driver joined that company (when that time is known)' in P['companyPaidByHand'] and 'starts no earlier than the moment the driver joined that company' in api
+# Every payment reason has words in three languages (the server's tests ask the same).
+_no = [k for k in P['errors'] if not all(isinstance(P['errorTexts'].get(k, {}).get(l), str) and P['errorTexts'][k][l].strip() for l in ('en', 'sv', 'fr'))]
+assert not _no, f'cardPayments.errors without words in errorTexts: {_no}'
 print('v0.18.245 next texts: ok')
