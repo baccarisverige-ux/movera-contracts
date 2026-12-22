@@ -53,8 +53,3 @@ PATHS["/admin/payouts/{payoutId}/paid"]["post"]["description"] += " " + _CP["com
 _d245 = PATHS["/rider/refunds/{refundId}/destination"]["post"]
 _d245["description"] = _d245["description"].split("v0.18.245 (job 13, Fable 1): a card refund that Stripe")[0] + _CP["cardRefundFailed"]
 S["RiderCardRefund"]["properties"]["amount"]["description"] += " Never on a failed row."
-# A push for a new chat message while the reader's app is away (contract.json#chat.awayPush).
-S["ChatSettings"]["properties"]["awayPush"] = {"type": "object", "description": C["chat"]["settings"]["fields"]["awayPush"], "default": C["configDefaults"]["chat"]["awayPush"],
-                                               "properties": {k: {"type": "boolean", "default": False, "description": "Push to the " + k + "."} for k in ("driver", "rider")}}
-# Create payout for a driver who left a company (contract.json#cardPayments.companyPaidByHand).
-PATHS["/admin/payouts"]["post"]["description"] += " " + _V245 + "for a driver paused for left_company the payout ends at the moment the driver left: 409 " + _CP["errors"]["nothing_for_company"].split("409 ", 1)[1]
