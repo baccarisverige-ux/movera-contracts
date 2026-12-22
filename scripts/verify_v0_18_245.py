@@ -45,4 +45,7 @@ assert I['defaults']['attestationMaxBytes'] == 16 * 1024 and 'or Google gave no 
 assert P['errors']['payout_goes_to_company'].startswith('409 conflict: ')
 for q in ('/admin/payouts/{payoutId}/paid', '/driver/payout-account/onboarding-link'):
     assert q in P['errors']['payout_goes_to_company'] and 'payout_goes_to_company' in _y['paths'][q]['post']['description'] and '409' in _y['paths'][q]['post']['responses'], q
+# Longer ride: three rider texts.
+for k, ph in (('bankSaidNo', '{agreed}'), ('closed', '{agreed}'), ('accepted', '{max}')):
+    assert set(L['texts'][k]) == {'en', 'sv', 'fr'} and all(ph in t for t in L['texts'][k].values()), k
 print('v0.18.245 next texts: ok')

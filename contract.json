@@ -17898,6 +17898,21 @@
         "en": "Longer ride",
         "sv": "Längre resa",
         "fr": "Trajet plus long"
+      },
+      "bankSaidNo": {
+        "en": "Your bank did not approve the higher amount. Your price stays {agreed}.",
+        "sv": "Banken godkände inte det högre beloppet. Ditt pris är fortfarande {agreed}.",
+        "fr": "Votre banque n'a pas accepté le montant plus élevé. Votre prix reste {agreed}."
+      },
+      "closed": {
+        "en": "This question is closed. Your price stays {agreed}.",
+        "sv": "Frågan är stängd. Ditt pris är fortfarande {agreed}.",
+        "fr": "Cette question est fermée. Votre prix reste {agreed}."
+      },
+      "accepted": {
+        "en": "You accepted a price up to {max}. The final price shows at the end.",
+        "sv": "Du har godkänt ett pris upp till {max}. Slutpriset visas i slutet.",
+        "fr": "Vous avez accepté un prix jusqu'à {max}. Le prix final s'affiche à la fin."
       }
     }
   },
