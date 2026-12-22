@@ -121,4 +121,11 @@ _pp = P['payoutPauseTexts']
 assert set(_pp) == {'note', 'pausedLeftCompany', 'pausedByMovera', 'toCompany', 'toCompanyNamed', 'leaveQuestion'} and all(set(v) == {'en', 'sv', 'fr'} for k, v in _pp.items() if k != 'note')
 assert all('{name}' in v for k in ('toCompanyNamed', 'leaveQuestion') for v in _pp[k].values())
 assert 'while driving 2, while standing 8 = the standard values' in c['dispatch']['radarListMax']['rule'] and '10' in json.dumps(c['driverMotion'])
+# A push for a new chat message.
+_ap = c['chat']['awayPush']
+assert set(c['configDefaults']['chat']['awayPush']) == {'driver', 'rider'} and not any(c['configDefaults']['chat']['awayPush'].values())
+assert (_ap['kind'], _ap['perRideSeconds'], _ap['notLaterThanMinutes']) == ('trip_message', 30, 10) and _ap['deepLink'] == {'rider': c['riderTripPush']['deepLink'], 'driver': c['driverTripPush']['deepLink']}
+for _t in [_ap['texts']['title'], _ap['texts']['titleSupport'], *_ap['texts']['titleNoName'].values(), *_ap['texts']['body'].values(), *_ap['adminTexts'].values()]:
+    assert set(_t) == {'en', 'sv', 'fr'} and all(_t.values())
+assert all('{name}' in v for v in _ap['texts']['title'].values()) and _y['components']['schemas']['ChatSettings']['properties']['awayPush']['default'] == {'driver': False, 'rider': False}
 print('v0.18.245 next texts: ok')
