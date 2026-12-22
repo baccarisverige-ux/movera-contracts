@@ -12,6 +12,7 @@ A = SD['autoMessages']
 assert A['when'] == ['person_wrote', 'support_took', 'support_silent', 'person_silent', 'finished'] == list(A['whenRules'])
 D = A['defaults']
 assert [m['when'] for m in D] == A['when'] and len({m['id'] for m in D}) == len(D)
+assert all(m['id'] == m['when'] for m in D) and 'have their `when` as their id' in A['ids'] and 'another id' in A['ids']
 for m in D:
     assert m['on'] is False, 'off until switched on in the admin'
     assert set(m['text']) == L and all(1 <= len(t) <= 1000 for t in m['text'].values())

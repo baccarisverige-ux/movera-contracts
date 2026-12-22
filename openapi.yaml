@@ -34792,7 +34792,8 @@ components:
           description: 'v0.18.231 (contract.json#supportDesk.adminState): takenAt: when the present staff member got the ticket
             (claim, take-over, assign to him, the topic''s assignTo when the ticket was opened, or his first answer on a free
             ticket if that takes it); sent only while the ticket is assigned. A new person = a new takenAt; the same person
-            claiming his own ticket again does not move it.'
+            claiming his own ticket again does not move it. A claim after the ticket was left or freed sets a new takenAt,
+            also by the same person.'
         notFinished:
           type: boolean
           description: 'v0.18.231 (contract.json#supportDesk.adminState): notFinished true: somebody worked on this ticket
@@ -63850,6 +63851,10 @@ components:
         id:
           type: string
           pattern: ^[A-Za-z0-9_-]{1,40}$
+          description: 'The five standard messages (defaults) have their `when` as their id: person_wrote, support_took, support_silent,
+            person_silent, finished. These five ids belong to them only: a message with one of these ids has the same word
+            as its `when`, and a message the admin adds has another id, whatever its `when`. The admin page tells standard
+            from added messages by this. Otherwise 400 invalid_request, reason auto_message_invalid.'
         when:
           type: string
           enum:
