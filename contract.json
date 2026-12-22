@@ -10569,7 +10569,7 @@
     },
     "l7": {
       "rule": "A trip a driver gives back before boarding (his cancel, and the server's take-backs counted as his cancel: not heading, booked late) is told to the rider's stream with the event kind driver_cancelled (with the projection, as trip_projection); an admin reassign stays trip_projection. realtime.kinds already lists it.",
-      "riderApp": "driver_cancelled → the 'Your driver cancelled, we are finding you another one' notice; trip_projection to searching → silent (admin reassign).",
+      "riderApp": "driver_cancelled → the 'Your driver cancelled, we are finding you another one' notice; trip_projection to searching → silent (admin reassign). v0.18.246 (Fable 3): learned from a read and not from the driver_cancelled event: the neutral words, never 'cancelled'.",
       "driverApp": "driver_cancelled on his own former trip is his own echo: ignore it like trip_projection."
     },
     "l10": {
@@ -18419,6 +18419,7 @@
     "phoneDataToServer.riderPlaces.tooMany": "409 conflict, reason too_many_places, past the country's savedPlacesPerPerson (home and work count).",
     "phoneDataToServer.driverEmergencyContacts.tooMany": "400 invalid_request, reason too_many_contacts, past the country's emergencyContactsPerPerson.",
     "cardPayments.walletSheet.amount": "The ride price of the booking (the quote's price), marked as an estimate; never the hold (price + holdPercent).",
-    "riderModeration.limitedSession.refused": "Every other call with the rider's token: 403 forbidden, reason account_suspended, projection = Rider.moderation (the existing answer). So no price, booking, ride, chat with a driver, card, payment, wallet, promotion, saved place, profile change or notification list."
+    "riderModeration.limitedSession.refused": "Every other call with the rider's token: 403 forbidden, reason account_suspended, projection = Rider.moderation (the existing answer). So no price, booking, ride, chat with a driver, card, payment, wallet, promotion, saved place, profile change or notification list.",
+    "lifecycle0_18_50.l7.riderApp": "driver_cancelled → the 'Your driver cancelled, we are finding you another one' notice; trip_projection to searching → silent (admin reassign)."
   }
 }

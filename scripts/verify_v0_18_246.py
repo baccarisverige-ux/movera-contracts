@@ -37,4 +37,5 @@ assert 'stays open until the look on a real iPhone' in c['cardPayments']['wallet
 _lb = c['riderModeration']['limitedSession']
 assert set(_lb['bookedRide']['open']) <= set(_lb['runningRide']['open']) and len(_lb['bookedRide']['open']) == 4
 assert api.count("also open for a blocked rider's own booked ride that has not started") + api.count("also open for a blocked rider''s own booked ride that has not started") == 4
+assert "the neutral words, never 'cancelled'" in c['lifecycle0_18_50']['l7']['riderApp']
 print('v0.18.246 chat push: ok')
