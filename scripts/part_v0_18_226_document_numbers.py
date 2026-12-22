@@ -85,5 +85,5 @@ canon = lambda v: re.sub(r'[\s.-]+', '', v).upper()
 assert canon('987 654 321') == canon('987654321') and canon('556611-2222') == canon('5566112222') and canon('tst001') == canon('TST 001')
 assert canon('AB-123-CD') != canon('AB-123-CE')
 md = open('CONTRACT.md', encoding='utf-8').read()
-assert md.startswith('# Movera shared contract v') and '\nv0.18.226 (DOCUMENT-NUMBERS' in md
+assert md.startswith('# Movera shared contract v') and '\nv0.18.226 (DOCUMENT-NUMBERS' in md + open('CHANGELOG.md', encoding='utf-8').read()  # v0.18.231 moved the note to CHANGELOG.md
 assert md.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
