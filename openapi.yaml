@@ -51048,6 +51048,10 @@ components:
             $ref: '#/components/schemas/RefundDestination'
           description: 'While destination is null: what the rider may choose (SE wallet, swish, bank; FR wallet, bank). v0.18.245:
             an old refund that still waits on a ride paid only with credit: only wallet.'
+        cardRefund:
+          allOf:
+          - $ref: '#/components/schemas/RiderCardRefund'
+          description: 'v0.18.245: only on a row with destination card; no field = not known: the app does not say ''refunded''.'
     RiderRefundPage:
       type: object
       description: The newest 100; nextCursor is always null.
@@ -65174,3 +65178,26 @@ components:
         issuedAt:
           $ref: '#/components/schemas/Timestamp'
       additionalProperties: false
+    RiderCardRefund:
+      type: object
+      description: 'v0.18.245 (job 13, Fable 1): RiderRefund.cardRefund { state, sentAt? }, optional, only on a row with destination
+        card: what happened to the money at Stripe, filled by the server from the answer to its refund and from Stripe''s
+        refund events. state: on_its_way = queued, or not yet confirmed by Stripe; sent = Stripe confirmed it, sentAt = when;
+        failed = Stripe or the bank refused it; not_charged = nothing goes back to the card because it was never charged for
+        this part (only a debt or a hold was lowered). sent may still become failed days later. No field = not known (all
+        old refunds, an older server). The app says ''refunded'' (title and days) only for sent; for on_its_way, failed, not_charged
+        and no field it never says ''refunded''.'
+      required:
+      - state
+      properties:
+        state:
+          type: string
+          enum:
+          - on_its_way
+          - sent
+          - failed
+          - not_charged
+        sentAt:
+          allOf:
+          - $ref: '#/components/schemas/Timestamp'
+          description: When Stripe confirmed the refund.

@@ -15962,7 +15962,7 @@
       "fr": "Un remboursement par carte revient sur la carte ; rien à choisir."
     },
     "refundDestinationCardRow": {
-      "note": "v0.18.231 (job 13, owner 2026-12-22): the row under Movera credit in Wallet & Payments for a refund that goes back to the card: title with {amount} (the refund, moneyDisplay), then the grey days line. Information only. Texts approved by the owner in sv, fr and en (2026-12-22). refundDestinationCardTexts stays for the older screen.",
+      "note": "v0.18.231 (job 13, owner 2026-12-22): the row under Movera credit in Wallet & Payments for a refund that goes back to the card: title with {amount} (the refund, moneyDisplay), then the grey days line. v0.18.245: shown only when cardRefund.state is sent. Information only. Texts approved by the owner in sv, fr and en (2026-12-22). refundDestinationCardTexts stays for the older screen.",
       "title": {
         "sv": "{amount} har återbetalats till ditt kort.",
         "fr": "{amount} remboursés sur votre carte.",
@@ -15972,7 +15972,8 @@
         "sv": "Det kan ta 5–10 dagar.",
         "fr": "Cela peut prendre 5 à 10 jours.",
         "en": "It can take 5–10 days."
-      }
+      },
+      "cardRefund": "v0.18.245 (job 13, Fable 1): RiderRefund.cardRefund { state, sentAt? }, optional, only on a row with destination card: what happened to the money at Stripe, filled by the server from the answer to its refund and from Stripe's refund events. state: on_its_way = queued, or not yet confirmed by Stripe; sent = Stripe confirmed it, sentAt = when; failed = Stripe or the bank refused it; not_charged = nothing goes back to the card because it was never charged for this part (only a debt or a hold was lowered). sent may still become failed days later. No field = not known (all old refunds, an older server). The app says 'refunded' (title and days) only for sent; for on_its_way, failed, not_charged and no field it never says 'refunded'."
     },
     "refundsBefore": "Replaced in v0.18.223 (Fable 2 M1; kept, Rule 21): Admin only (existing refund flow); the rider's card is refunded by Movera. The driver's share is taken back only when the admin ticks 'Take from driver': it is then a line on his next weekly payout (subtracted from the transfer); with no later payout it becomes a drivers.owes debt. Never a Stripe transfer reversal.",
     "disputes": "Disputes follow disputeHold: while a dispute is open the driver's share of that ride is held out of his weekly transfer; (lost: see below); a won dispute takes nothing and the held share is sent once the dispute closes and the money is settled. Lost dispute (owner, server #396 at 09524136): When Movera loses a dispute the rider gets the disputed amount back through Stripe, and the driver loses ONLY his share of that amount (finish.refund.driverShare, v0.18.242), never the whole ride. If his share of that ride is still held back for the dispute, Movera keeps only that amount from it and the rest is paid to him; anything not covered by a held share is one 'Other' line (an adjustment) on his next weekly payout (drivers.owes when none comes), recorded with its reason (card_dispute_lost) and the trip, so the driver Wallet can show it. Example: a 300 kr ride, 30 kr disputed and lost, his share 80 %: 24 kr is taken, nothing else. Disputes, failed refunds, reversed or failed transfers and a low Stripe balance raise a payment_failed alert for the admin.",
@@ -16282,7 +16283,8 @@
           "charge.dispute.updated",
           "charge.dispute.closed",
           "setup_intent.setup_failed",
-          "transfer.reversed"
+          "transfer.reversed",
+          "refund.updated"
         ],
         "connect": [
           "account.updated",
@@ -16292,7 +16294,7 @@
           "payout.failed"
         ]
       },
-      "eventsChecked": "The events the server acts on, to enable on each endpoint in the Stripe dashboard (owner step). Checked 2026-12-17 against Stripe's API event list (docs.stripe.com/api/events/types): every name exists; refund.failed, setup_intent.setup_failed and transfer.reversed were read from a shortened copy of that page, so those three are to be checked by the owner in the dashboard when enabling them. Other event types reaching an endpoint are answered 200 and change nothing.",
+      "eventsChecked": "The events the server acts on, to enable on each endpoint in the Stripe dashboard (owner step). Checked 2026-12-17 against Stripe's API event list (docs.stripe.com/api/events/types): every name exists; refund.failed, setup_intent.setup_failed and transfer.reversed were read from a shortened copy of that page, so those three are to be checked by the owner in the dashboard when enabling them. Other event types reaching an endpoint are answered 200 and change nothing. v0.18.245: refund.updated is new on the platform endpoint (RiderRefund.cardRefund): Stripe's page says that charge.refund.updated comes only for selected payment methods and refund.updated for all refunds (read 2026-12-22). The owner enables it in the Stripe dashboard before the release of the server that uses it.",
       "ignored": "The server also has a case for transfer.failed, which is not in Stripe's current event list: it never arrives and is kept as a harmless dead case (no event to enable).",
       "owner": "Owner steps (named only; a builder never does them): enable the events above on both endpoints; create the Connect endpoint if it does not exist; set STRIPE_CONNECT_WEBHOOK_SECRET on the production host; follow rotation when a secret is rolled. No new environment variable: both names already exist."
     },
@@ -18053,6 +18055,22 @@
     "driverOnboarding.identityCheck.finish": "POST /driver/identity/sessions/{sessionId}/finish (driver, Idempotency-Key, multipart/form-data): 4 to 6 JPEG file parts, at most frames.maxBytes each, in the order taken; the part's NAME says what it shows (frameLabels). front may be sent anywhere; the turns must be the asked ones. Text field attestation: the app attestation token made for this sessionId, at most attestationMaxBytes. → 200 IdentitySessionFinished.",
     "driverOnboarding.identityCheck.failures": "Counted as a failed try: wrong order or a missing turn, not live, different faces, not the face on the ID. NOT counted: expired, frames not valid, no answer from the judge. No attestation, or a bad one: straight to support, at the first try.",
     "driverOnboarding.identityCheck.errors.identity_no_answer": "503 unavailable (retryable): the judge gave no answer; not counted as a failure",
-    "riderModeration.limitedSession.runningRide.rule": "SAFETY: a ride that is going when the rider is blocked is not cut off. While it has not ended, exactly the calls in `open` stay open, for THAT ride only (its id in the path; GET /rider/trips/active has no id and is not refused when no ride is going: see active), and its live stream (GET /trips/{tripId}/events) stays open and ends with the ride; when it has ended they are refused too, except the SOS and the ride check (afterEnd). No new ride and no change of route, price or payment. A booked ride whose driver is not on the way yet is not a ride that is going. A closed list of exact method + path: a route that is not named here is refused, also another route under /trips/{tripId}."
+    "riderModeration.limitedSession.runningRide.rule": "SAFETY: a ride that is going when the rider is blocked is not cut off. While it has not ended, exactly the calls in `open` stay open, for THAT ride only (its id in the path; GET /rider/trips/active has no id and is not refused when no ride is going: see active), and its live stream (GET /trips/{tripId}/events) stays open and ends with the ride; when it has ended they are refused too, except the SOS and the ride check (afterEnd). No new ride and no change of route, price or payment. A booked ride whose driver is not on the way yet is not a ride that is going. A closed list of exact method + path: a route that is not named here is refused, also another route under /trips/{tripId}.",
+    "cardPayments.refundDestinationCardRow.note": "v0.18.231 (job 13, owner 2026-12-22): the row under Movera credit in Wallet & Payments for a refund that goes back to the card: title with {amount} (the refund, moneyDisplay), then the grey days line. Information only. Texts approved by the owner in sv, fr and en (2026-12-22). refundDestinationCardTexts stays for the older screen.",
+    "cardPayments.webhooks.events.platform": [
+      "payment_intent.succeeded",
+      "payment_intent.payment_failed",
+      "payment_intent.processing",
+      "payment_intent.canceled",
+      "charge.refunded",
+      "charge.refund.updated",
+      "refund.failed",
+      "charge.dispute.created",
+      "charge.dispute.updated",
+      "charge.dispute.closed",
+      "setup_intent.setup_failed",
+      "transfer.reversed"
+    ],
+    "cardPayments.webhooks.eventsChecked": "The events the server acts on, to enable on each endpoint in the Stripe dashboard (owner step). Checked 2026-12-17 against Stripe's API event list (docs.stripe.com/api/events/types): every name exists; refund.failed, setup_intent.setup_failed and transfer.reversed were read from a shortened copy of that page, so those three are to be checked by the owner in the dashboard when enabling them. Other event types reaching an endpoint are answered 200 and change nothing."
   }
 }

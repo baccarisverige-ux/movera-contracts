@@ -12,3 +12,8 @@ S["IdentityFinishUpload"]["properties"]["attestation"]["description"] += " " + _
 # A company's money (contract.json#cardPayments.errors.payout_goes_to_company): one new reason on two existing 409 answers.
 for _p245 in ("/admin/payouts/{payoutId}/paid", "/driver/payout-account/onboarding-link"):
     PATHS[_p245]["post"]["description"] += " " + _V245 + "reason payout_goes_to_company = " + _CP["errors"]["payout_goes_to_company"] + "."
+# What happened to a card refund at Stripe (contract.json#cardPayments.refundDestinationCardRow.cardRefund).
+S["RiderCardRefund"] = {"type": "object", "description": _CP["refundDestinationCardRow"]["cardRefund"], "required": ["state"],
+                        "properties": {"state": {"type": "string", "enum": ["on_its_way", "sent", "failed", "not_charged"]},
+                                       "sentAt": {"allOf": [{"$ref": "#/components/schemas/Timestamp"}], "description": "When Stripe confirmed the refund."}}}
+S["RiderRefund"]["properties"]["cardRefund"] = {"allOf": [{"$ref": "#/components/schemas/RiderCardRefund"}], "description": _V245 + "only on a row with destination card; no field = not known: the app does not say 'refunded'."}

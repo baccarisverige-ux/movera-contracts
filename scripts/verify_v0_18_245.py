@@ -51,4 +51,9 @@ for k, ph in (('bankSaidNo', '{agreed}'), ('closed', '{agreed}'), ('accepted', '
 assert 'a route without a ride id that is added to `open` opens for blocked riders by itself' in c['riderModeration']['limitedSession']['runningRide']['rule']
 assert 'Sent again without paymentIntentId, the server also finds its own waiting hold for this route price. A refused extra hold may be tried again with the same price (a new key).' in P['routeChangeHold'] and 'repeats PATCH /trips/{tripId} { expectedVersion, routeQuoteId, paymentIntentId }' in P['routeChangeHold']
 assert 'was never charged: a refund gives back only the credit that was used, as credit.' in P['refundDestinationCard']
+# The card refund row.
+_r = _y['components']['schemas']['RiderRefund']
+assert 'cardRefund' in _r['properties'] and 'cardRefund' not in _r['required'] and _y['components']['schemas']['RiderCardRefund']['properties']['state']['enum'] == ['on_its_way', 'sent', 'failed', 'not_charged']
+assert set(P['webhooks']['events']['platform']) - set(B['cardPayments.webhooks.events.platform']) == {'refund.updated'}
+assert "never says 'refunded'" in P['refundDestinationCardRow']['cardRefund'] and 'may still become failed' in P['refundDestinationCardRow']['cardRefund']
 print('v0.18.245 next texts: ok')
