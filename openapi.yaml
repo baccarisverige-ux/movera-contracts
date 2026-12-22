@@ -1,11 +1,11 @@
-# Movera API v0.18.237 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.238 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.237
+  version: 0.18.238
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.237 in this folder; this file must agree with them.
+    v0.18.238 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.237
+  version: 0.18.238
   source: contract.json
 paths:
   /auth/otp/request:
@@ -29216,19 +29216,19 @@ paths:
         (trips.read, the trip''s zone; audited invoice.download with format pdf), siblings of the JSON routes, which are unchanged.
         The first read of either makes the invoice like the JSON route (one invoice, one number). Errors are JSON error bodies
         with the same 409 reasons as the JSON route (no_invoice_for_trip, invoice_vat_rules_missing, invoice_seller_vat_unknown,
-        invoice_seller_details_missing). The credit note PDF is admin only for now: GET /admin/trips/{tripId}/credit-notes/{creditNoteId}.pdf
-        (trips.read, audited creditnote.download; a credit note id that is not one of this trip''s: 404 credit_note_not_found);
-        the rider cannot get a credit note himself yet (the admin sends it) — open item. ?lang other than sv, fr or en: 400.
-        200 answers: Content-Type application/pdf; Content-Disposition attachment; filename="<number>.pdf" (the invoice or
-        credit note NUMBER only; no rider or company name); Cache-Control private, no-store. Owner 2026-12-16 (replaces the
-        earlier fee rule): an invoice exists ONLY for a ride where the PICKUP HAPPENED (trips.boarded_at set, else trips.started_at
-        set: the rider was in the car — so a ride ended early or cancelled by the driver with the rider on board counts) AND
-        whose own price is above 0 (the invoice lines add up to more than 0; a ride with a positive price paid 100 % by a
-        Movera promotion keeps its invoice). No invoice for a ride cancelled before pickup, also when a cancel or no-show
-        fee was charged, whoever keeps it (receipt only), and none when the price is 0. The seller is then the driver''s fleet;
-        a driver in no fleet at the end (old account) gives no invoice either. Such trips answer 409 invalid_transition, reason
-        no_invoice_for_trip. The seller snapshot is still written for every paid or fee end (record), with pickedUp. Also
-        none when no line is left after the country''s line rules (every line ''not on invoice''): 409 no_invoice_for_trip,
+        invoice_seller_details_missing). The credit note PDF: GET /trips/{tripId}/credit-notes/{creditNoteId}.pdf (v0.18.238;
+        rider, own trip; another rider''s trip: 404 trip_not_found) and GET /admin/trips/{tripId}/credit-notes/{creditNoteId}.pdf
+        (trips.read, audited creditnote.download); on both a credit note id that is not one of this trip''s: 404 credit_note_not_found.
+        ?lang other than sv, fr or en: 400. 200 answers: Content-Type application/pdf; Content-Disposition attachment; filename="<number>.pdf"
+        (the invoice or credit note NUMBER only; no rider or company name); Cache-Control private, no-store. Owner 2026-12-16
+        (replaces the earlier fee rule): an invoice exists ONLY for a ride where the PICKUP HAPPENED (trips.boarded_at set,
+        else trips.started_at set: the rider was in the car — so a ride ended early or cancelled by the driver with the rider
+        on board counts) AND whose own price is above 0 (the invoice lines add up to more than 0; a ride with a positive price
+        paid 100 % by a Movera promotion keeps its invoice). No invoice for a ride cancelled before pickup, also when a cancel
+        or no-show fee was charged, whoever keeps it (receipt only), and none when the price is 0. The seller is then the
+        driver''s fleet; a driver in no fleet at the end (old account) gives no invoice either. Such trips answer 409 invalid_transition,
+        reason no_invoice_for_trip. The seller snapshot is still written for every paid or fee end (record), with pickedUp.
+        Also none when no line is left after the country''s line rules (every line ''not on invoice''): 409 no_invoice_for_trip,
         no number used (Fable 2C n1). Reasons: no_invoice_for_trip, invoice_vat_rules_missing, invoice_seller_vat_unknown,
         invoice_seller_details_missing, country_unknown, reason_required, version_mismatch.'
       tags:
@@ -29292,19 +29292,19 @@ paths:
         (trips.read, the trip''s zone; audited invoice.download with format pdf), siblings of the JSON routes, which are unchanged.
         The first read of either makes the invoice like the JSON route (one invoice, one number). Errors are JSON error bodies
         with the same 409 reasons as the JSON route (no_invoice_for_trip, invoice_vat_rules_missing, invoice_seller_vat_unknown,
-        invoice_seller_details_missing). The credit note PDF is admin only for now: GET /admin/trips/{tripId}/credit-notes/{creditNoteId}.pdf
-        (trips.read, audited creditnote.download; a credit note id that is not one of this trip''s: 404 credit_note_not_found);
-        the rider cannot get a credit note himself yet (the admin sends it) — open item. ?lang other than sv, fr or en: 400.
-        200 answers: Content-Type application/pdf; Content-Disposition attachment; filename="<number>.pdf" (the invoice or
-        credit note NUMBER only; no rider or company name); Cache-Control private, no-store. Owner 2026-12-16 (replaces the
-        earlier fee rule): an invoice exists ONLY for a ride where the PICKUP HAPPENED (trips.boarded_at set, else trips.started_at
-        set: the rider was in the car — so a ride ended early or cancelled by the driver with the rider on board counts) AND
-        whose own price is above 0 (the invoice lines add up to more than 0; a ride with a positive price paid 100 % by a
-        Movera promotion keeps its invoice). No invoice for a ride cancelled before pickup, also when a cancel or no-show
-        fee was charged, whoever keeps it (receipt only), and none when the price is 0. The seller is then the driver''s fleet;
-        a driver in no fleet at the end (old account) gives no invoice either. Such trips answer 409 invalid_transition, reason
-        no_invoice_for_trip. The seller snapshot is still written for every paid or fee end (record), with pickedUp. Also
-        none when no line is left after the country''s line rules (every line ''not on invoice''): 409 no_invoice_for_trip,
+        invoice_seller_details_missing). The credit note PDF: GET /trips/{tripId}/credit-notes/{creditNoteId}.pdf (v0.18.238;
+        rider, own trip; another rider''s trip: 404 trip_not_found) and GET /admin/trips/{tripId}/credit-notes/{creditNoteId}.pdf
+        (trips.read, audited creditnote.download); on both a credit note id that is not one of this trip''s: 404 credit_note_not_found.
+        ?lang other than sv, fr or en: 400. 200 answers: Content-Type application/pdf; Content-Disposition attachment; filename="<number>.pdf"
+        (the invoice or credit note NUMBER only; no rider or company name); Cache-Control private, no-store. Owner 2026-12-16
+        (replaces the earlier fee rule): an invoice exists ONLY for a ride where the PICKUP HAPPENED (trips.boarded_at set,
+        else trips.started_at set: the rider was in the car — so a ride ended early or cancelled by the driver with the rider
+        on board counts) AND whose own price is above 0 (the invoice lines add up to more than 0; a ride with a positive price
+        paid 100 % by a Movera promotion keeps its invoice). No invoice for a ride cancelled before pickup, also when a cancel
+        or no-show fee was charged, whoever keeps it (receipt only), and none when the price is 0. The seller is then the
+        driver''s fleet; a driver in no fleet at the end (old account) gives no invoice either. Such trips answer 409 invalid_transition,
+        reason no_invoice_for_trip. The seller snapshot is still written for every paid or fee end (record), with pickedUp.
+        Also none when no line is left after the country''s line rules (every line ''not on invoice''): 409 no_invoice_for_trip,
         no number used (Fable 2C n1). Reasons: no_invoice_for_trip, invoice_vat_rules_missing, invoice_seller_vat_unknown,
         invoice_seller_details_missing, country_unknown, reason_required, version_mismatch.'
       tags:
@@ -29369,19 +29369,19 @@ paths:
         (trips.read, the trip''s zone; audited invoice.download with format pdf), siblings of the JSON routes, which are unchanged.
         The first read of either makes the invoice like the JSON route (one invoice, one number). Errors are JSON error bodies
         with the same 409 reasons as the JSON route (no_invoice_for_trip, invoice_vat_rules_missing, invoice_seller_vat_unknown,
-        invoice_seller_details_missing). The credit note PDF is admin only for now: GET /admin/trips/{tripId}/credit-notes/{creditNoteId}.pdf
-        (trips.read, audited creditnote.download; a credit note id that is not one of this trip''s: 404 credit_note_not_found);
-        the rider cannot get a credit note himself yet (the admin sends it) — open item. ?lang other than sv, fr or en: 400.
-        200 answers: Content-Type application/pdf; Content-Disposition attachment; filename="<number>.pdf" (the invoice or
-        credit note NUMBER only; no rider or company name); Cache-Control private, no-store. Owner 2026-12-16 (replaces the
-        earlier fee rule): an invoice exists ONLY for a ride where the PICKUP HAPPENED (trips.boarded_at set, else trips.started_at
-        set: the rider was in the car — so a ride ended early or cancelled by the driver with the rider on board counts) AND
-        whose own price is above 0 (the invoice lines add up to more than 0; a ride with a positive price paid 100 % by a
-        Movera promotion keeps its invoice). No invoice for a ride cancelled before pickup, also when a cancel or no-show
-        fee was charged, whoever keeps it (receipt only), and none when the price is 0. The seller is then the driver''s fleet;
-        a driver in no fleet at the end (old account) gives no invoice either. Such trips answer 409 invalid_transition, reason
-        no_invoice_for_trip. The seller snapshot is still written for every paid or fee end (record), with pickedUp. Also
-        none when no line is left after the country''s line rules (every line ''not on invoice''): 409 no_invoice_for_trip,
+        invoice_seller_details_missing). The credit note PDF: GET /trips/{tripId}/credit-notes/{creditNoteId}.pdf (v0.18.238;
+        rider, own trip; another rider''s trip: 404 trip_not_found) and GET /admin/trips/{tripId}/credit-notes/{creditNoteId}.pdf
+        (trips.read, audited creditnote.download); on both a credit note id that is not one of this trip''s: 404 credit_note_not_found.
+        ?lang other than sv, fr or en: 400. 200 answers: Content-Type application/pdf; Content-Disposition attachment; filename="<number>.pdf"
+        (the invoice or credit note NUMBER only; no rider or company name); Cache-Control private, no-store. Owner 2026-12-16
+        (replaces the earlier fee rule): an invoice exists ONLY for a ride where the PICKUP HAPPENED (trips.boarded_at set,
+        else trips.started_at set: the rider was in the car — so a ride ended early or cancelled by the driver with the rider
+        on board counts) AND whose own price is above 0 (the invoice lines add up to more than 0; a ride with a positive price
+        paid 100 % by a Movera promotion keeps its invoice). No invoice for a ride cancelled before pickup, also when a cancel
+        or no-show fee was charged, whoever keeps it (receipt only), and none when the price is 0. The seller is then the
+        driver''s fleet; a driver in no fleet at the end (old account) gives no invoice either. Such trips answer 409 invalid_transition,
+        reason no_invoice_for_trip. The seller snapshot is still written for every paid or fee end (record), with pickedUp.
+        Also none when no line is left after the country''s line rules (every line ''not on invoice''): 409 no_invoice_for_trip,
         no number used (Fable 2C n1). Reasons: no_invoice_for_trip, invoice_vat_rules_missing, invoice_seller_vat_unknown,
         invoice_seller_details_missing, country_unknown, reason_required, version_mismatch.'
       tags:
@@ -30766,6 +30766,83 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /trips/{tripId}/credit-notes/{creditNoteId}.pdf:
+    get:
+      operationId: getRiderTripCreditNotePdf
+      summary: A credit note of his own ride as a PDF
+      description: 'v0.18.238 (contract.json#sellerDetails.invoice.creditNotes): v0.18.238 (owner 2026-12-21: a refund is
+        never written on the invoice): EVERY refund of a ride that has an invoice gets its own credit note, also a refund
+        done BEFORE the invoice was made. The credit note has its own number from the same seller series and names the invoice
+        number and date and the reduction ex VAT, VAT and total (the same rates as the invoice, pro rata over its VAT lines,
+        the same rounding). The invoice shows only what the ride cost and is never rewritten; RideInvoice.refundedBeforeMinor
+        is not sent any more. When: a refund after the invoice makes its credit note in the refund''s own transaction; a refund
+        before the invoice gets it together with the invoice (the invoice takes the first number, then the credit notes, the
+        oldest refund first). A ride with a refund and no invoice yet has no credit note yet. A refund and a first read of
+        the invoice at the same moment wait for each other: never a missing note and never two for one refund. One credit
+        note per refund row: a refund split into a card part and a rest (cardPayments.refundDestinationCard) gives two. The
+        credit notes of an invoice never add up to more than the invoice (a refund may also cover the tip or lines not on
+        the invoice; what is above is not a credit to it), and a credit note is never more than the money refunded, so together
+        never more than the rider paid. issuedAt is the day the note is made, never back-dated; CreditNote.refundedAt is when
+        the refund was made. An invoice made before v0.18.238 with an earlier refund gets the missing credit note the next
+        time it is read. GET /trips/{tripId}/invoice.pdf (rider, own trip) and GET /admin/trips/{tripId}/invoice.pdf (trips.read,
+        the trip''s zone; audited invoice.download with format pdf), siblings of the JSON routes, which are unchanged. The
+        first read of either makes the invoice like the JSON route (one invoice, one number). Errors are JSON error bodies
+        with the same 409 reasons as the JSON route (no_invoice_for_trip, invoice_vat_rules_missing, invoice_seller_vat_unknown,
+        invoice_seller_details_missing). The credit note PDF: GET /trips/{tripId}/credit-notes/{creditNoteId}.pdf (v0.18.238;
+        rider, own trip; another rider''s trip: 404 trip_not_found) and GET /admin/trips/{tripId}/credit-notes/{creditNoteId}.pdf
+        (trips.read, audited creditnote.download); on both a credit note id that is not one of this trip''s: 404 credit_note_not_found.
+        ?lang other than sv, fr or en: 400. 200 answers: Content-Type application/pdf; Content-Disposition attachment; filename="<number>.pdf"
+        (the invoice or credit note NUMBER only; no rider or company name); Cache-Control private, no-store.'
+      tags:
+      - Rider · Booking
+      x-actor:
+      - rider
+      parameters:
+      - $ref: '#/components/parameters/TripId'
+      - name: creditNoteId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: lang
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - sv
+          - fr
+          - en
+        description: The PDF's language (sellerDetails.invoice.pdf.note).
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: The credit note PDF
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '409':
+          $ref: '#/components/responses/Conflict'
 components:
   securitySchemes:
     bearerAuth:
@@ -50344,7 +50421,13 @@ components:
         as in fields226. The app builds the line from the existing Receipt.paymentMethod: apple_pay -> "Apple Pay", google_pay
         -> "Google Pay", then " · " and the brand (named as the app''s card rows already name it) with "•••• " and last4 when
         Receipt.payment is present (e.g. "Apple Pay · Visa •••• 4242"); without Receipt.payment only "Apple Pay" / "Google
-        Pay". A card ride is unchanged.'
+        Pay". A card ride is unchanged. v0.18.238 (owner 2026-12-22, design B): Receipt.creditNotes (rider view only, optional):
+        the credit notes that EXIST for this ride, oldest refund first: [{ creditNoteId, number, refundId, amount, refundedAt,
+        issuedAt }]; absent when there is none. Reading the receipt never makes an invoice or a credit note. The rider app
+        shows one button per entry under ''Download invoice'' (sellerDetails.texts.invoice.downloadCreditNote, second line
+        refundLine) that opens GET /trips/{tripId}/credit-notes/{creditNoteId}.pdf. The app never calls GET /trips/{tripId}/invoice
+        only to look for credit notes: that call makes the invoice. After ''Download invoice'' it reads the receipt again,
+        so a note made with the invoice shows at once.'
       required:
       - tripId
       - issuedAt
@@ -50532,6 +50615,17 @@ components:
               minimum: 1
               maximum: 5
           additionalProperties: false
+        creditNotes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReceiptCreditNote'
+          description: 'v0.18.238 (owner 2026-12-22, design B): Receipt.creditNotes (rider view only, optional): the credit
+            notes that EXIST for this ride, oldest refund first: [{ creditNoteId, number, refundId, amount, refundedAt, issuedAt
+            }]; absent when there is none. Reading the receipt never makes an invoice or a credit note. The rider app shows
+            one button per entry under ''Download invoice'' (sellerDetails.texts.invoice.downloadCreditNote, second line refundLine)
+            that opens GET /trips/{tripId}/credit-notes/{creditNoteId}.pdf. The app never calls GET /trips/{tripId}/invoice
+            only to look for credit notes: that call makes the invoice. After ''Download invoice'' it reads the receipt again,
+            so a note made with the invoice shows at once.'
     ReceiptResendCommand:
       type: object
       required:
@@ -63271,6 +63365,8 @@ components:
         refundedBeforeMinor:
           type: integer
           minimum: 0
+          description: 'v0.18.238 (contract.json#sellerDetails.invoice.creditNotes): not sent any more (a refund is never
+            on the invoice); kept in the schema for older answers.'
         exemptText:
           type: object
           required:
@@ -63308,13 +63404,20 @@ components:
       additionalProperties: false
     CreditNote:
       type: object
-      description: 'v0.18.226 (contract.json#sellerDetails.invoice): A refund done AFTER the invoice was made -> a credit
-        note with its own number from the same seller series, naming the invoice number and date and the reduction ex VAT,
-        VAT and total (the same rates as the invoice, pro rata over its VAT lines, the same rounding). The invoice is never
-        rewritten. A refund done BEFORE the invoice was made -> no credit note; the invoice shows refundedBefore. The credit
-        notes of an invoice never add up to more than the invoice (a refund may also cover the tip or lines not on the invoice;
-        what is above is not a credit to it). In this version credit notes are made when the invoice is next read (rider or
-        admin) and are listed with it; one server function makes them so the refund can call it later.'
+      description: 'v0.18.226 (contract.json#sellerDetails.invoice): v0.18.238 (owner 2026-12-21: a refund is never written
+        on the invoice): EVERY refund of a ride that has an invoice gets its own credit note, also a refund done BEFORE the
+        invoice was made. The credit note has its own number from the same seller series and names the invoice number and
+        date and the reduction ex VAT, VAT and total (the same rates as the invoice, pro rata over its VAT lines, the same
+        rounding). The invoice shows only what the ride cost and is never rewritten; RideInvoice.refundedBeforeMinor is not
+        sent any more. When: a refund after the invoice makes its credit note in the refund''s own transaction; a refund before
+        the invoice gets it together with the invoice (the invoice takes the first number, then the credit notes, the oldest
+        refund first). A ride with a refund and no invoice yet has no credit note yet. A refund and a first read of the invoice
+        at the same moment wait for each other: never a missing note and never two for one refund. One credit note per refund
+        row: a refund split into a card part and a rest (cardPayments.refundDestinationCard) gives two. The credit notes of
+        an invoice never add up to more than the invoice (a refund may also cover the tip or lines not on the invoice; what
+        is above is not a credit to it), and a credit note is never more than the money refunded, so together never more than
+        the rider paid. issuedAt is the day the note is made, never back-dated; CreditNote.refundedAt is when the refund was
+        made. An invoice made before v0.18.238 with an earlier refund gets the missing credit note the next time it is read.'
       required:
       - creditNoteId
       - number
@@ -63355,6 +63458,11 @@ components:
             amountMinor:
               type: integer
           additionalProperties: false
+        refundedAt:
+          allOf:
+          - $ref: '#/components/schemas/Timestamp'
+          description: 'v0.18.238 (contract.json#sellerDetails.invoice.creditNotes): when the refund was made (issuedAt =
+            the day the note was made).'
       additionalProperties: false
     RideInvoiceView:
       type: object
@@ -64837,3 +64945,28 @@ components:
           type:
           - string
           - 'null'
+    ReceiptCreditNote:
+      type: object
+      description: 'v0.18.238 (contract.json#finish.receipt.fields238): one credit note of the ride; amount = its total incl.
+        VAT, positive.'
+      required:
+      - creditNoteId
+      - number
+      - refundId
+      - amount
+      - refundedAt
+      - issuedAt
+      properties:
+        creditNoteId:
+          $ref: '#/components/schemas/Id'
+        number:
+          type: string
+        refundId:
+          $ref: '#/components/schemas/Id'
+        amount:
+          $ref: '#/components/schemas/Money'
+        refundedAt:
+          $ref: '#/components/schemas/Timestamp'
+        issuedAt:
+          $ref: '#/components/schemas/Timestamp'
+      additionalProperties: false
