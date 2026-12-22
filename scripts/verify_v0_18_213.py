@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # v0.18.213 DRAFT (rider promotions + wallet vouchers; Lane B job 2, Rules plan/PROMOTIONS-STEPS-S2.md a2): one automatic
 # discount per ride (promotion or invite credit, never stacked), Movera pays (driver earns the full fare, credited the
-# discount), fraud limits required, holds, price lock, enrolment, look defaults black / #2563EB, CountryRules.promotions
+# discount), fraud limits required, holds, price lock, enrolment, look defaults black / #347F54 (v0.18.231; was #2563EB), CountryRules.promotions
 # .enabled per country document, default false; vouchers credit the rider wallet (owner 2026-12-09), never a ride
 # discount (contract.json#promotions, fixtures/promotions.json, openapi part 2270). Fails on main, passes here.
 import json, yaml
@@ -26,7 +26,7 @@ F = P['fraud']
 assert F['required'] == ['capMinor', 'ridesPerRider', 'budgetMinor'] and F['refused'] == ['shared_phone', 'shared_account', 'shared_device']
 assert 'everyone' in F['everyoneNeedsBudget'] and 'minDistanceMeters' in F['minDistance']
 L = P['look']
-assert (L['bandColour'], L['tagColour'], L['textContrastMin']) == ('#000000', '#2563EB', 4.5)
+assert (L['bandColour'], L['tagColour'], L['textContrastMin']) == ('#000000', '#347F54', 4.5)  # v0.18.231: green (was #2563EB)
 assert c['configDefaults']['promotions'] == {'enabled': False}, 'default OFF in every country document'
 R = P['roles']
 assert R == {'draft': 'riders.promotions', 'senior': 'riders.promotions.start', 'look': 'riders.promotions.look'}
@@ -97,7 +97,7 @@ assert st['properties']['enabled']['default'] is False and st['required'] == ['e
 pc = S['PromotionCreate']
 for k in F['required']:
     assert k in pc['required'], k
-assert pc['properties']['bandColour']['default'] == '#000000' and pc['properties']['tagColour']['default'] == '#2563EB'
+assert pc['properties']['bandColour']['default'] == '#000000' and pc['properties']['tagColour']['default'] == '#347F54'
 d = S['PromotionDesignInput']
 assert d['required'] == ['mediaId'] and d['additionalProperties'] is False and 'url' not in d['properties']
 paths = spec['paths']
