@@ -2295,7 +2295,28 @@
         "en": "Invitation sent to {number}. It stays open for {days} days.",
         "sv": "Inbjudan skickad till {number}. Den gäller i {days} dagar.",
         "fr": "Invitation envoyée au {number}. Elle reste valable {days} jours."
-      }
+      },
+      "dailyLimit": {
+        "rule": "v0.18.246: at most 20 invitations per fleet in 24 hours (the last 24 hours, POST /driver/fleet/invite); above it 429 rate_limited, reason fleet_invite_limit, details [\"max=<n>\"] and retryAfterSeconds. The app shows the server's number.",
+        "perFleetIn24Hours": 20,
+        "textNote": "The app writes {time} from retryAfterSeconds; without the seconds: textNoTime; under a minute: {time} = soon, in place of 'after {time}' / 'efter {time}' / 'après {time}'.",
+        "text": {
+          "en": "Your fleet has sent {max} invitations in the last 24 hours. Try again after {time}.",
+          "sv": "Ditt åkeri har skickat {max} inbjudningar det senaste dygnet. Försök igen efter {time}.",
+          "fr": "Votre flotte a envoyé {max} invitations au cours des dernières 24 heures. Réessayez après {time}."
+        },
+        "textNoTime": {
+          "en": "Your fleet has sent {max} invitations in the last 24 hours. Try again later.",
+          "sv": "Ditt åkeri har skickat {max} inbjudningar det senaste dygnet. Försök igen senare.",
+          "fr": "Votre flotte a envoyé {max} invitations au cours des dernières 24 heures. Réessayez plus tard."
+        },
+        "soon": {
+          "en": "in a moment",
+          "sv": "om en stund",
+          "fr": "dans un instant"
+        }
+      },
+      "ownerList": "v0.18.246 (Fable 3): an expired invitation stays in the owner's lists for 30 days, with status expired. An invitation that ended because the driver joined another fleet stays waiting for the owner until its normal end and is then expired; only an admin sees the reason (FleetInvitation.cannotAccept)."
     },
     "settings": {
       "note": "v0.18.0 (owner decisions of 2026-10-29, driver group 2 \"Onboarding\", items 1, 3, 10, 11 and the note check \"Use admin's settings (Recommended)\"): the admin's Drivers › Onboarding and Vehicles › Rules settings are one config document per country, onboarding (configDocs.rules, configDocs.countryOnly), saved and published with GET/PUT /admin/config/onboarding?country and POST /admin/config/onboarding/publish { country } (settings.edit / settings.publish), the same draft / publish / version rule as the other documents. Until a country has one published, the server and the apps use defaults[country] (the admin's own defaults). Publishing changes at once: the documents each new and existing account needs (Driver.requiredDocuments, requiredFleetDocuments, Vehicle.requiredDocuments), the expiry warnings, the sign-up reminders and the car rules. Tunisia stays present but closed (no documents). v0.18.0 (owner item 14: \"First answer , and admin can change text and add or delete documents so must add on contract and server and admin ! Also same for Sweden\"): per country the admin also creates new document types (customTypes), changes the name and help text of any type (texts), sets which expire (expiringTypes), and adds or removes types in each list.",
