@@ -128,4 +128,5 @@ assert 'never the old road' in c['liveTraffic']['calls']['pickupMoved'] and 'the
 assert all(k in P['errors'] and k in P['companyPaidByHand'] and k in api for k in ('nothing_for_company', 'holds_own_money'))
 assert 'when the ride already has a hold on its card' in P['cardTestingLimits']['notCounted'] and 'when the ride has no hold on its card yet' in P['cardTestingLimits']['counts']
 assert '« Demander à un chauffeur au plus »' in c['dispatchReoffer']['texts']['fr']['combine']
+assert 'starts no earlier than the moment the driver joined that company (when that time is known)' in P['companyPaidByHand'] and 'starts no earlier than the moment the driver joined that company' in api
 print('v0.18.245 next texts: ok')
