@@ -14849,7 +14849,7 @@
   "moveraCredit": {
     "since": "0.18.209",
     "note": "v0.18.209 (Lane B job 1, pay-in-car Movera credit ledger; owner 2026-12-08 \"Movera pays (Recommended)\" (Rules decisions/session-2026-12-08-answers.md:219), Fable plan round 2 condition 4 and round 3 fixes (Rules plan/LANE-B-JOB1-STEPS-S2.md); Rule 0; X-Api-Version stays `0.5`; additive, optional; server migration 0162; openapi part 2230; ships OFF in every country). This job builds only the money base: there is no discount source yet (promotions, badge discounts and vouchers come in later jobs); it is tested with an injected discount line.",
-    "rule": "A rider discount paid by Movera on a pay-in-car trip: the driver earns as if the rider paid the full price (driverEarnings, commission and the trip entry's gross are computed on the full fare); the rider pays fare − discount in the car; Movera credits the driver the discount as one earnings entry of kind movera_credit (+discount). The credit lowers what the driver owes Movera; if it is more than he owes, Movera owes him the rest, paid out by the existing payout (no new payout path).",
+    "rule": "A rider discount paid by Movera on a pay-in-car trip: the driver earns as if the rider paid the full price (driverEarnings, commission and the trip entry's gross are computed on the full fare); the rider pays fare − discount in the car; Movera credits the driver the discount as one earnings entry of kind movera_credit (+discount). The credit lowers what the driver owes Movera; if it is more than he owes, Movera owes him the rest, paid out by the existing payout (no new payout path). v0.18.245: a pay-in-car ride moved to card keeps the discount, without an earnings entry: promotions.movedToCard.",
     "source": "The only source is a FareLine with code discount and paidBy movera (FareLine.paidBy; absent = rider, today's meaning). Such a line is a memo line: it is NOT part of the total (total stays the full price the driver earns on); its amount is negative (−discount). A discount line paidBy rider (or without paidBy) keeps today's meaning. paidBy is allowed on the discount line only.",
     "switch": {
       "key": "money.moveraCredit.enabled",
@@ -15292,7 +15292,8 @@
           "one": "warningText.one"
         }
       }
-    }
+    },
+    "movedToCard": "v0.18.245 (plan job 3): a ride booked with pay in the car and a promotion keeps its discount when the rider moves it to card, Apple Pay or Google Pay. The fare stays the full price; the card pays the fare less the wallet part less Movera's discount line (code discount, paidBy movera), never below 0. The same number for the hold, an extra hold, the capture, a debt after a refused charge and the most that can be refunded. The driver is paid on the full price as before and gets NO movera_credit entry on a card ride: Movera pays the discount by receiving less from the card. The promotion's budget counts it. A ride BOOKED by card gets no discount, as before (wiring.quote)."
   },
   "riderGroups": {
     "since": "0.18.210",
@@ -18221,6 +18222,7 @@
       "POST /rider/trips/{tripId}/sos",
       "POST /rider/trips/{tripId}/ride-check"
     ],
-    "cardPayments.errorTextsRule": "Fable 2 payment review (2026-12-14): errorTexts give every payment error reason in en / sv / fr; the apps show the text of the reason in the rider's / driver's language (never the server's English message). The server's own message is the en text."
+    "cardPayments.errorTextsRule": "Fable 2 payment review (2026-12-14): errorTexts give every payment error reason in en / sv / fr; the apps show the text of the reason in the rider's / driver's language (never the server's English message). The server's own message is the en text.",
+    "moveraCredit.rule": "A rider discount paid by Movera on a pay-in-car trip: the driver earns as if the rider paid the full price (driverEarnings, commission and the trip entry's gross are computed on the full fare); the rider pays fare − discount in the car; Movera credits the driver the discount as one earnings entry of kind movera_credit (+discount). The credit lowers what the driver owes Movera; if it is more than he owes, Movera owes him the rest, paid out by the existing payout (no new payout path)."
   }
 }

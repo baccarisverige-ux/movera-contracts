@@ -104,4 +104,5 @@ for _r in _rr['open']:
 assert set(P['errorTexts']['wallet_no_higher_price']) == {'en', 'sv', 'fr'} and all('{wallet}' in t for t in P['errorTexts']['wallet_no_higher_price'].values())
 for _u, _m in (('/trips/{tripId}/raise-price', 'post'), ('/trips/{tripId}', 'patch')):
     assert 'wallet_no_higher_price' in _y['paths'][_u][_m]['responses']['402']['description'] and P['errors']['wallet_no_higher_price'] in _y['paths'][_u][_m]['description']
+assert 'gets NO movera_credit entry on a card ride' in c['promotions']['movedToCard'] and 'promotions.movedToCard' in c['moveraCredit']['rule']
 print('v0.18.245 next texts: ok')
