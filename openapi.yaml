@@ -65329,7 +65329,7 @@ components:
         The admin''s own words are never sent. A reason the app does not know: paused, with its general text. DriverPayoutAccount.nextPayoutAt
         is the real next date or null, never a made-up one: null while payouts are paused (payoutPause or bankHold), while
         no account is active and for a company''s driver who is not its owner. That driver gets no payoutPause: Driver.payoutTo
-        is fleet. heldBalance is the waiting sum also while payouts are paused with an active account (0 before).'
+        is fleet. heldBalance is the waiting sum also while payouts are paused with an active account (0 before). Words: payoutPauseTexts.'
       required:
       - reason
       properties:

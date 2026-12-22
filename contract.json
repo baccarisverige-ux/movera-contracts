@@ -16364,7 +16364,7 @@
       "fr": "Si le prix dépasse votre crédit Movera pendant la course, le reste est réservé sur votre carte."
     },
     "cardRefundFailed": "v0.18.245 (job 13, Fable 1): a card refund that Stripe or the bank refused (cardRefund.state failed) becomes the rider's to choose: that part's row has destination null and choices again (SE wallet, swish, bank; FR wallet, bank), and she picks once with the existing POST /rider/refunds/{refundId}/destination (a second time: 409 conflict, reason destination_chosen). It is never sent to the card again. When only a part failed, that part is a row of its own and the part that arrived stays destination card; together they are the refund. The refunded sum of the ride does not change, and the admin keeps the alert. The waiting row's amount is the failed part only; a part that lowered what was owed never becomes the rider's to choose. Example: before, ONE row: 80, destination card, cardRefund { amount 50 }. After the failure, TWO rows: 30, destination card, cardRefund not_charged; and a new row: 50, destination null, choices, cardRefund failed. A failed row has no cardRefund.amount. One credit note. Push and bell row: cardRefundFailedPush.",
-    "payoutPause": "v0.18.245 (company stop): DriverPayoutAccount.payoutPause { reason }, optional, on GET /driver/payout-account: why the driver's payouts are paused; left out when they are not. reason: left_company = the driver left a company while money earned there was waiting (also when an admin had paused them before); admin = paused by hand (payoutHold). The admin's own words are never sent. A reason the app does not know: paused, with its general text. DriverPayoutAccount.nextPayoutAt is the real next date or null, never a made-up one: null while payouts are paused (payoutPause or bankHold), while no account is active and for a company's driver who is not its owner. That driver gets no payoutPause: Driver.payoutTo is fleet. heldBalance is the waiting sum also while payouts are paused with an active account (0 before).",
+    "payoutPause": "v0.18.245 (company stop): DriverPayoutAccount.payoutPause { reason }, optional, on GET /driver/payout-account: why the driver's payouts are paused; left out when they are not. reason: left_company = the driver left a company while money earned there was waiting (also when an admin had paused them before); admin = paused by hand (payoutHold). The admin's own words are never sent. A reason the app does not know: paused, with its general text. DriverPayoutAccount.nextPayoutAt is the real next date or null, never a made-up one: null while payouts are paused (payoutPause or bankHold), while no account is active and for a company's driver who is not its owner. That driver gets no payoutPause: Driver.payoutTo is fleet. heldBalance is the waiting sum also while payouts are paused with an active account (0 before). Words: payoutPauseTexts.",
     "companyPaidByHand": "v0.18.245 (company stop): a payout of a driver paused for left_company (payoutPause) may be closed by hand with a reason, also with an active account; no payout notice is sent for it. POST /admin/payouts/{payoutId}/paid with reason (5-500 characters, how the company was paid); without it 400 invalid_request, reason reason_required. The audit names the company. A transfer that was made, or a send that may still run: 409 conflict, reason paid_by_card_transfer, as before; a claim that only waits is closed in the same step, so it is never sent later. A payout of 0 or less is closed as before, without a reason. A driver who is still a member: 409 payout_goes_to_company, as before.",
     "cardRefundFailedPush": {
       "note": "v0.18.245 (Fable 3, final): sent once to the rider when a card refund failed, as a push and a row in the bell. {amount} = the failed part (moneyDisplay).",
@@ -16377,6 +16377,34 @@
         "en": "We could not give {amount} back to your card. Choose in Wallet where it should go.",
         "sv": "Vi kunde inte betala tillbaka {amount} till ditt kort. Välj i Plånbok vart pengarna ska gå.",
         "fr": "Nous n'avons pas pu rembourser {amount} sur votre carte. Choisissez dans Portefeuille où envoyer l'argent."
+      }
+    },
+    "payoutPauseTexts": {
+      "note": "v0.18.245 (Fable 3): what the driver app shows in My bank and Wallet. pausedLeftCompany: payoutPause.reason left_company; a driver who now runs a company reads pausedByMovera instead. pausedByMovera: reason admin, or one the app does not know. No date and no \"next payout\" while payouts are paused; payoutPause comes before the bank change pause. toCompany / toCompanyNamed: a company's driver who is not its owner (Driver.payoutTo fleet), {name} = the company, instead of \"paid every week\". leaveQuestion: the question before POST /driver/fleet/leave. Without payoutPause the app shows what it did before.",
+      "pausedLeftCompany": {
+        "en": "Your payouts are paused. You are no longer in the fleet. The money from your card rides there goes to the fleet, and Movera is checking it first. Questions? Contact Movera support.",
+        "sv": "Dina utbetalningar är pausade. Du är inte längre med i åkeriet. Pengarna från dina kortresor där går till åkeriet, och Movera kontrollerar det först. Frågor? Kontakta Movera support.",
+        "fr": "Vos versements sont suspendus. Vous ne faites plus partie de la flotte. L'argent de vos courses par carte dans cette flotte revient à la flotte, et Movera le vérifie d'abord. Des questions ? Contactez l'assistance Movera."
+      },
+      "pausedByMovera": {
+        "en": "Your payouts are paused. Contact Movera support.",
+        "sv": "Dina utbetalningar är pausade. Kontakta Movera support.",
+        "fr": "Vos versements sont suspendus. Contactez l'assistance Movera."
+      },
+      "toCompany": {
+        "en": "The money from your card rides goes to your fleet.",
+        "sv": "Pengarna från dina kortresor går till ditt åkeri.",
+        "fr": "L'argent de vos courses par carte revient à votre flotte."
+      },
+      "toCompanyNamed": {
+        "en": "The money from your card rides goes to your fleet, {name}.",
+        "sv": "Pengarna från dina kortresor går till ditt åkeri, {name}.",
+        "fr": "L'argent de vos courses par carte revient à votre flotte, {name}."
+      },
+      "leaveQuestion": {
+        "en": "Leave {name}? The money from your card rides here stays with the fleet. If a payout is still open, your payouts are paused until Movera has checked it. To join another fleet you need a new code.",
+        "sv": "Lämna {name}? Pengarna från dina kortresor här stannar hos åkeriet. Om en utbetalning fortfarande är öppen pausas dina utbetalningar tills Movera har kontrollerat den. För att gå med i ett annat åkeri behöver du en ny kod.",
+        "fr": "Quitter {name} ? L'argent de vos courses par carte ici reste à la flotte. Si un versement est encore en cours, vos versements sont suspendus jusqu'à ce que Movera l'ait vérifié. Pour rejoindre une autre flotte, il vous faut un nouveau code."
       }
     }
   },

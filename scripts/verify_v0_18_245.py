@@ -116,4 +116,8 @@ assert 'to credit at once' in c['finish']['refund']['reasons']['rule'] and 'no w
 assert 'A ride with that line and no rule cannot get an invoice (409); this cannot arise while the rule above holds.' in L['price']['line'] and 'Mode on is refused while the country has no rule' in L['price']['line']
 assert 'What was driven before is never counted' in L['rule']['plan'] and 'only the delay AFTER the change is paid' in L['price']['final'] and 'never added on top' in L['driverLine'] and set(L['driverLineTexts']) == {'en', 'sv', 'fr'}
 assert all(L['texts']['line'][l] in L['adminTexts']['vatRuleMissing'][l] for l in ('en', 'sv', 'fr'))
+# What the driver reads while payouts are paused.
+_pp = P['payoutPauseTexts']
+assert set(_pp) == {'note', 'pausedLeftCompany', 'pausedByMovera', 'toCompany', 'toCompanyNamed', 'leaveQuestion'} and all(set(v) == {'en', 'sv', 'fr'} for k, v in _pp.items() if k != 'note')
+assert all('{name}' in v for k in ('toCompanyNamed', 'leaveQuestion') for v in _pp[k].values())
 print('v0.18.245 next texts: ok')
