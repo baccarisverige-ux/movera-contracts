@@ -6700,7 +6700,7 @@
       },
       "privacy": "Only the sender's first name, never the message text, in the title, the body or the data. Push only: never in GET /notifications, and an app keeps no line for this kind in any list of its own.",
       "consent": "Always sent when the switch is on, whatever Rider.consents.rideUpdates says, like an incoming call. The phone's own permission still rules.",
-      "tap": "Opens the ride with the chat. An app that is in front shows nothing for this kind.",
+      "tap": "Opens the ride with the chat. An app that is in front shows nothing for this kind (the phone apps; the web may show it).",
       "switchOn": "The driver side after the server is live; the rider side only after the rider app that keeps no line for this kind is out.",
       "texts": {
         "note": "In the reader's language. title: {name} = the sender's first name; titleNoName when none is saved (by reader); titleSupport for a message from support (both readers).",
@@ -9244,6 +9244,39 @@
         "sv": "Du kan ha högst {n} bokade resor. Avboka en för att boka en ny.",
         "fr": "Vous pouvez avoir au maximum {n} courses programmées. Annulez-en une pour en réserver une autre.",
         "en": "You can have at most {n} booked rides. Cancel one to book another."
+      },
+      "driverRefusals": {
+        "note": "v0.18.246 (Fable 3): what the driver reads when the server refuses, by reason. reservation_too_early, driver_on_trip, driver_not_available: POST /driver/reservations/{tripId}/start. reservation_in_dispatch, reservations_off: taking a booked ride. startFrom is added to the first only when the app already knows the time from which the start is allowed; the app never works it out.",
+        "reservation_too_early": {
+          "en": "It is too early to start this ride.",
+          "sv": "Det är för tidigt att starta den här resan.",
+          "fr": "Il est trop tôt pour commencer cette course."
+        },
+        "startFrom": {
+          "en": "You can start from {time}.",
+          "sv": "Du kan starta från {time}.",
+          "fr": "Vous pourrez la commencer à partir de {time}."
+        },
+        "driver_on_trip": {
+          "en": "Finish your current trip first.",
+          "sv": "Avsluta din pågående resa först.",
+          "fr": "Terminez d'abord votre course en cours."
+        },
+        "driver_not_available": {
+          "en": "Go online to start the ride.",
+          "sv": "Gå online för att starta resan.",
+          "fr": "Passez en ligne pour commencer la course."
+        },
+        "reservation_in_dispatch": {
+          "en": "This ride is being sent to drivers now. It may come to you as an offer.",
+          "sv": "Den här resan skickas ut till förare nu. Den kan komma till dig som ett erbjudande.",
+          "fr": "Cette course est en cours d'envoi aux chauffeurs. Elle peut vous arriver comme une offre."
+        },
+        "reservations_off": {
+          "en": "Booked rides are switched off in your area.",
+          "sv": "Bokade resor är avstängda i ditt område.",
+          "fr": "Les courses réservées sont désactivées dans votre zone."
+        }
       }
     },
     "ownerQuestions": [
@@ -9725,7 +9758,23 @@
           "GET /trips/{tripId}",
           "POST /rides/{rideId}/cancel",
           "POST /trips/{tripId}/cancel"
-        ]
+        ],
+        "cancelledByBlock": {
+          "rule": "v0.18.246 (Fable 3): a rider who is still blocked at the ride's planned search time: the booked ride is cancelled then, also when a driver has already taken it. The driver is told at once with the notice of a cancelled booked ride; no fee and no mark against the driver. A pause that ends before that moment changes nothing: the ride stays. The rider pays no cancel fee, and a card hold for the ride is released in the same step, before the push says so. Until the server job is live nothing cancels such a ride.",
+          "push": "To the rider, push only (the notification list is closed while blocked), in the rider's language.",
+          "texts": {
+            "paused": {
+              "en": "Your booked ride on {date} at {time} was cancelled because your account is paused. You pay nothing for it.",
+              "sv": "Din bokade resa {date} kl. {time} avbokades eftersom ditt konto är pausat. Du betalar ingenting för den.",
+              "fr": "Votre course réservée du {date} à {time} a été annulée car votre compte est suspendu. Vous ne payez rien."
+            },
+            "blocked": {
+              "en": "Your booked ride on {date} at {time} was cancelled because your account is blocked. You pay nothing for it.",
+              "sv": "Din bokade resa {date} kl. {time} avbokades eftersom ditt konto är spärrat. Du betalar ingenting för den.",
+              "fr": "Votre course réservée du {date} à {time} a été annulée car votre compte est bloqué. Vous ne payez rien."
+            }
+          }
+        }
       }
     }
   },

@@ -38,4 +38,8 @@ _lb = c['riderModeration']['limitedSession']
 assert set(_lb['bookedRide']['open']) <= set(_lb['runningRide']['open']) and len(_lb['bookedRide']['open']) == 4
 assert api.count("also open for a blocked rider's own booked ride that has not started") + api.count("also open for a blocked rider''s own booked ride that has not started") == 4
 assert "the neutral words, never 'cancelled'" in c['lifecycle0_18_50']['l7']['riderApp']
+_dr = c['bookLater']['texts']['driverRefusals']
+assert all(set(_dr[k]) >= {'en', 'sv', 'fr'} for k in _dr if k != 'note') and {'reservation_too_early', 'reservation_in_dispatch', 'reservations_off'} <= set(c['bookLater']['errors'])
+assert all('{date}' in v and '{time}' in v for t in _lb['bookedRide']['cancelledByBlock']['texts'].values() for v in t.values())
+assert '(the phone apps; the web may show it)' in _ap['tap']
 print('v0.18.246 chat push: ok')
