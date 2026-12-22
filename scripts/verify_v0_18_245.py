@@ -49,4 +49,5 @@ for q in ('/admin/payouts/{payoutId}/paid', '/driver/payout-account/onboarding-l
 for k, ph in (('bankSaidNo', '{agreed}'), ('closed', '{agreed}'), ('accepted', '{max}')):
     assert set(L['texts'][k]) == {'en', 'sv', 'fr'} and all(ph in t for t in L['texts'][k].values()), k
 assert 'a route without a ride id that is added to `open` opens for blocked riders by itself' in c['riderModeration']['limitedSession']['runningRide']['rule']
+assert 'Sent again without paymentIntentId, the server also finds its own waiting hold for this route price. A refused extra hold may be tried again with the same price (a new key).' in P['routeChangeHold'] and 'repeats PATCH /trips/{tripId} { expectedVersion, routeQuoteId, paymentIntentId }' in P['routeChangeHold']
 print('v0.18.245 next texts: ok')

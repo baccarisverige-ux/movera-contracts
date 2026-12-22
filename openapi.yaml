@@ -1159,12 +1159,14 @@ paths:
         reason payment_action_required, details paymentIntentId:<pi_...>; in both cases there is no raise. After the check
         the app sends the SAME raise again (no new field): the server finds its own waiting hold for this ride and this new
         price. Another amount = a new hold, the waiting one is cancelled. Stripe cannot be asked: 503 unavailable, reason
-        payments_unavailable, no raise. Payment method after booking (owner 2026-12-14, final): after booking, a ride can
-        NEVER switch to pay in car (cash) from card/Apple Pay/Google Pay. A pay-in-car ride CAN switch to card/Apple Pay/Google
-        Pay, and non-cash methods can switch between each other; the new method gets its hold first, and if it is refused
-        the ride keeps its old method. The server refuses a switch from card/Apple Pay/Google Pay to pay in car with HTTP
-        400, code invalid_request, reason payment_method_locked. A ride paid from the Movera wallet balance IS allowed to
-        switch to pay in car (owner 2026-12-14); only card/Apple Pay/Google Pay rides are locked against switching to cash.
+        payments_unavailable, no raise. v0.18.245, a dearer route change: Sent again without paymentIntentId, the server also
+        finds its own waiting hold for this route price. A refused extra hold may be tried again with the same price (a new
+        key). Sending paymentIntentId stays as it is. Payment method after booking (owner 2026-12-14, final): after booking,
+        a ride can NEVER switch to pay in car (cash) from card/Apple Pay/Google Pay. A pay-in-car ride CAN switch to card/Apple
+        Pay/Google Pay, and non-cash methods can switch between each other; the new method gets its hold first, and if it
+        is refused the ride keeps its old method. The server refuses a switch from card/Apple Pay/Google Pay to pay in car
+        with HTTP 400, code invalid_request, reason payment_method_locked. A ride paid from the Movera wallet balance IS allowed
+        to switch to pay in car (owner 2026-12-14); only card/Apple Pay/Google Pay rides are locked against switching to cash.
         v0.18.223 (contract.json#cardPayments): After booking and during the ride the rider may change how the ride is paid:
         PATCH /trips/{tripId} { expectedVersion, paymentMethod, paymentMethodId? } (without routeQuoteId or pickup). To card
         / apple_pay / google_pay (from cash, the wallet or another non-cash method): the server first places a hold of the
@@ -44603,7 +44605,9 @@ components:
             reason payment_declined; the bank wants a check: 402 conflict, reason payment_action_required, details paymentIntentId:<pi_...>;
             in both cases there is no raise. After the check the app sends the SAME raise again (no new field): the server
             finds its own waiting hold for this ride and this new price. Another amount = a new hold, the waiting one is cancelled.
-            Stripe cannot be asked: 503 unavailable, reason payments_unavailable, no raise.'
+            Stripe cannot be asked: 503 unavailable, reason payments_unavailable, no raise. v0.18.245, a dearer route change:
+            Sent again without paymentIntentId, the server also finds its own waiting hold for this route price. A refused
+            extra hold may be tried again with the same price (a new key). Sending paymentIntentId stays as it is.'
         walletAgreement:
           allOf:
           - $ref: '#/components/schemas/WalletAgreementAccept'
