@@ -50236,7 +50236,7 @@ components:
         = total − current fare (may be negative). The driver''s new earnings = current earnings + (his share of the new route
         − his share of the current route); raises stay. Cash: the difference is only shown. v0.18.248 (F18, owner 2026-12-22):
         an earlier half line is not part of the current fare: before the half rule the server takes the trip''s earlier half
-        line (minimum_adjust that holds the half) off the current fare, so going back to the same route gives that route''s
+        line (the adjustment line that holds the half) off the current fare, so going back to the same route gives that route''s
         price (long, short, long again = the long ride booked plainly); paid waiting stays on top of the half.'
       required:
       - changeId

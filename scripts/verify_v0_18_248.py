@@ -11,6 +11,8 @@ for p, old in c['textsBefore0_18_248'].items():
         o = o[k]
     assert isinstance(o, str) and o.startswith(old) and o != old, p  # additive: the old text stays at the start
 assert 'an earlier half line is not part of the current fare' in c['onTrip']['routeChange']['price']
+assert '(the adjustment line that holds the half)' in c['onTrip']['routeChange']['price']  # K: the server's half line code is adjustment
+assert 'minimum_adjust that holds the half' not in c['onTrip']['routeChange']['price']
 assert 'receipt_not_ready' in c['sellerDetails']['invoice']['routes'] and 'receipt_not_ready' in c['sellerDetails']['invoice']['pdf']['routes']
 e = c['promotions']['engine']
 assert 'waiting' not in e['discountableLines'] and 'stop_waiting' not in e['discountableLines']
