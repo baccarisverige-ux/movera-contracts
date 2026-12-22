@@ -30,4 +30,5 @@ import yaml
 _y = yaml.safe_load(open('openapi.yaml'))
 assert '402' in _y['paths']['/trips/{tripId}/raise-price']['post']['responses']
 assert c['statusWords']['families']['ticketStatus']['resolved'] == {'sv': 'Löst', 'fr': 'Résolu', 'en': 'Solved'} and 'resolved' in c['ticketStatus']['values']
+assert 'the VAT rule for the line `delay` cannot be removed while a zone of the country is On. A missing rule refuses only the invoice of a ride that has that line.' in L['price']['line']
 print('v0.18.245 next texts: ok')
