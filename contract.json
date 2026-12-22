@@ -17809,8 +17809,9 @@
           "on"
         ]
       },
-      "save": "A value outside its range or values: 400 invalid_request, reason invalid_document, nothing saved. So a maxRaisePercent above 50 can never be saved. A field left out reads as its default; a stored longRide with a wrong value reads as mode off, and a stored maxRaisePercent above 50 counts as 50 at most. All three limits null = never asked. Only a Super admin changes longRide (403 forbidden, reason super_admin_only; unchanged values pass). A country's Standard is never On (400 invalid_document); Off and Measure only are allowed.",
-      "kept": "A kept key of the driver document (configDocs.keptKeys.driver_app_config: longRide): an older admin's save cannot wipe it."
+      "save": "A value outside its range or values: 400 invalid_request, reason invalid_document, nothing saved. So a maxRaisePercent above 50 can never be saved. A field left out reads as its default; a stored longRide with a wrong value reads as mode off, and a stored maxRaisePercent above 50 counts as 50 at most. All three limits null = never asked. Only a Super admin changes longRide (403 forbidden, reason super_admin_only; unchanged values pass). A country's Standard is never On (400 invalid_document); Off and Measure only are allowed. v0.18.245: mode on is refused with 400 invalid_request, reason invalid_document, on save, publish, restore and use-standard, when (a) the country has no usable VAT rule for the line `delay` (no invoice settings at all, no rule, or the country rate without a rate), or (b) the zone is in France and neverCategories is missing. An id in neverCategories that is not a known category is refused the same way, in every mode. The VAT rule can be taken away only after every zone of the country is off or measure: PUT /admin/invoice-settings/{country} without it answers 400 invalid_request, nothing saved. Words: longRide.adminTexts.",
+      "kept": "A kept key of the driver document (configDocs.keptKeys.driver_app_config: longRide): an older admin's save cannot wipe it. v0.18.245: neverCategories is part of it.",
+      "neverCategories": "v0.18.245: DriverAppConfig.longRide.neverCategories, optional: the category ids whose rides are never asked, a list. [] = filled in, none. Missing = not filled in: in a French zone mode on is refused until it is filled in (the taxi categories go here); elsewhere it is optional and missing = none. No default."
     },
     "rule": {
       "when": "Checked by the server while the rider is on board (rider_onboard, in_trip, approaching_dropoff). The first limit passed is enough. Only time and distance count, whatever the reason: a jam ahead or behind, an accident, a breakdown, a slow driver, a detour.",
@@ -17822,7 +17823,8 @@
       "never": [
         "A ride booked ahead (kind scheduled).",
         "In France: a ride in a taxi category, and a ride with an airport flat fare (a fixed route price).",
-        "A ride with nothing to offer: the price of the longer ride is not above the agreed price."
+        "A ride with nothing to offer: the price of the longer ride is not above the agreed price.",
+        "v0.18.245: a ride in a category of settings.neverCategories, in every country. In France this list says which categories are taxi."
       ],
       "driverLeftRoute": "When the car left the planned route the server writes it down for the admin (admin.list). It blocks nothing and triggers nothing."
     },
@@ -17831,7 +17833,7 @@
       "max": "maxPrice = the normal price of the longer ride (the ride's own pricing document, car type and surge, the real and remaining km and minutes, without the booked-price limit), but never above agreedPrice + maxRaisePercent percent. Rounded down, never above that limit.",
       "final": "After Accept the rider pays the real price of the ride, never above maxPrice and never below agreedPrice. Every other answer, and no answer: agreedPrice. Example: agreed 300, accepted at most 450, real 380 = pays 380; real 520 = pays 450; real 280 = pays 300.",
       "notCounted": "Waiting, stop waiting, an old unpaid fee and the tip keep their own rules and lines, before and after the question.",
-      "line": "The part above the agreed price is one fare line, code delay (fareLines.rider), in fareLines, the complete preview, the finish, the receipt and the invoice. It is there only when it is above 0. Its VAT is the country's own rule (sellerDetails.invoice lineRules.delay); it must be set before mode on, or the invoice of such a ride answers 409 invoice_vat_rules_missing. v0.18.245: the VAT rule for the line `delay` cannot be removed while a zone of the country is On. A missing rule refuses only the invoice of a ride that has that line.",
+      "line": "The part above the agreed price is one fare line, code delay (fareLines.rider), in fareLines, the complete preview, the finish, the receipt and the invoice. It is there only when it is above 0. Its VAT is the country's own rule (sellerDetails.invoice lineRules.delay); it must be set before mode on, or the invoice of such a ride answers 409 invoice_vat_rules_missing. v0.18.245: the VAT rule for the line `delay` cannot be removed while a zone of the country is On. A missing rule refuses only the invoice of a ride that has that line. Mode on is refused while the country has no rule for the line `delay`, or no invoice settings at all (settings.save).",
       "promotion": "The discount stays the same amount; no new percent. (Advice, waits for the owner.)",
       "commission": "The zone's normal rule on the final price. (Advice, waits for the owner.)",
       "routeChange": "A route change by the rider while the question is open closes it (state closed): the agreed price is then the new route's price. After an Accept, maxPrice moves by the same difference as the fare.",
@@ -17976,6 +17978,29 @@
         "en": "You accepted a price up to {max}. The final price shows at the end.",
         "sv": "Du har godkänt ett pris upp till {max}. Slutpriset visas i slutet.",
         "fr": "Vous avez accepté un prix jusqu'à {max}. Le prix final s'affiche à la fin."
+      }
+    },
+    "adminTexts": {
+      "note": "v0.18.245: the admin's words. superAdminOnly and vatRuleMissing: the words of the admin panel. neverCategoriesMissing and neverCategoryUnknown: new.",
+      "superAdminOnly": {
+        "en": "Long ride: only a Super admin can change these settings. Nothing was saved.",
+        "sv": "Lång resa: bara en Super admin kan ändra de här inställningarna. Inget sparades.",
+        "fr": "Course longue : seul un Super admin peut changer ces réglages. Rien n'a été enregistré."
+      },
+      "vatRuleMissing": {
+        "en": "Long ride: On needs the country's VAT rule for the invoice line Long ride (Settings › Invoices). Nothing was saved.",
+        "sv": "Lång resa: På behöver landets momsregel för fakturaraden Lång resa (Inställningar › Fakturor). Inget sparades.",
+        "fr": "Course longue : Activé demande la règle de TVA du pays pour la ligne de facture Course longue (Paramètres › Factures). Rien n'a été enregistré."
+      },
+      "neverCategoriesMissing": {
+        "en": "Long ride: before On in France, choose the categories that are never asked, or choose none. Nothing was saved.",
+        "sv": "Lång resa: innan På i Frankrike, välj kategorierna som aldrig får frågan, eller välj inga. Inget sparades.",
+        "fr": "Course longue : avant Activé en France, choisissez les catégories jamais interrogées, ou aucune. Rien n'a été enregistré."
+      },
+      "neverCategoryUnknown": {
+        "en": "Long ride: one of the categories that are never asked does not exist. Nothing was saved.",
+        "sv": "Lång resa: en av kategorierna som aldrig får frågan finns inte. Inget sparades.",
+        "fr": "Course longue : une des catégories jamais interrogées n'existe pas. Rien n'a été enregistré."
       }
     }
   },
@@ -18146,6 +18171,13 @@
       "The switch is off, or the app is older than `since`: info_session_waiting, waiting_for_movera (as today, from the start).",
       "A scan waits for a person (reviewReasons): info_session_checking, status waiting_for_movera, no fix, to apps from checkingSince; info_session_waiting, waiting_for_movera to older apps (v0.18.240).",
       "Otherwise (no scan yet, or a failed try with tries left): info_session_needed, status needed."
+    ],
+    "longRide.settings.save": "A value outside its range or values: 400 invalid_request, reason invalid_document, nothing saved. So a maxRaisePercent above 50 can never be saved. A field left out reads as its default; a stored longRide with a wrong value reads as mode off, and a stored maxRaisePercent above 50 counts as 50 at most. All three limits null = never asked. Only a Super admin changes longRide (403 forbidden, reason super_admin_only; unchanged values pass). A country's Standard is never On (400 invalid_document); Off and Measure only are allowed.",
+    "longRide.settings.kept": "A kept key of the driver document (configDocs.keptKeys.driver_app_config: longRide): an older admin's save cannot wipe it.",
+    "longRide.rule.never": [
+      "A ride booked ahead (kind scheduled).",
+      "In France: a ride in a taxi category, and a ride with an airport flat fare (a fixed route price).",
+      "A ride with nothing to offer: the price of the longer ride is not above the agreed price."
     ]
   }
 }

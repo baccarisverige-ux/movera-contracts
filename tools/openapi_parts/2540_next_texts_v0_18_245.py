@@ -33,3 +33,6 @@ S["DriverPayoutPause"] = {"type": "object", "description": _CP["payoutPause"], "
 S["DriverPayoutAccount"]["properties"]["payoutPause"] = {"allOf": [{"$ref": "#/components/schemas/DriverPayoutPause"}], "description": _V245 + "only while the payouts are paused; an older app ignores it."}
 S["DriverPayoutAccount"]["properties"]["nextPayoutAt"]["description"] += " " + _V245 + "null while payouts are paused, and for a company's driver who is not its owner; never a made-up date."
 S["DriverPayoutAccount"]["properties"]["heldBalance"]["description"] += " " + _V245 + "also the waiting sum while payouts are paused with an active account (0 before)."
+# The categories a longer ride never asks (contract.json#longRide.settings.neverCategories).
+S["LongRideSettings"]["properties"]["neverCategories"] = {"type": "array", "uniqueItems": True, "items": {"type": "string"}, "description": C["longRide"]["settings"]["neverCategories"]}
+S["LongRideSettings"]["description"] += " " + C["longRide"]["settings"]["save"][C["longRide"]["settings"]["save"].index("v0.18.245: "):]

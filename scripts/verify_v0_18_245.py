@@ -88,4 +88,8 @@ assert 'while payouts are paused' in _a['properties']['heldBalance']['descriptio
 # Identity check: the rejected line and the iPhone key.
 assert 'else rejected always wins' in I['line']['order'][1] and I['line']['order'][0] == B['driverOnboarding.identityCheck.line.order'][0] and len(I['line']['order']) == 5
 assert 'After a FIRST proof, every outcome other than ready or retry' in I['attestation']['appRules'][0] and I['attestation']['appRules'][0] in api
+# Longer ride: before On.
+assert 'neverCategories' in _y['components']['schemas']['LongRideSettings']['properties'] and 'neverCategories' in L['settings'] and 'neverCategories' not in c['configDefaults']['longRide']
+assert 'no usable VAT rule for the line `delay`' in L['settings']['save'] and L['rule']['never'][:3] == B['longRide.rule.never'] and len(L['rule']['never']) == 4
+assert all(set(t) == {'en', 'sv', 'fr'} for k, t in L['adminTexts'].items() if k != 'note') and len(L['adminTexts']) == 5
 print('v0.18.245 next texts: ok')

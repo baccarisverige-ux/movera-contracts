@@ -64789,7 +64789,17 @@ components:
         above 50 can never be saved. A field left out reads as its default; a stored longRide with a wrong value reads as
         mode off, and a stored maxRaisePercent above 50 counts as 50 at most. All three limits null = never asked. Only a
         Super admin changes longRide (403 forbidden, reason super_admin_only; unchanged values pass). A country''s Standard
-        is never On (400 invalid_document); Off and Measure only are allowed.'
+        is never On (400 invalid_document); Off and Measure only are allowed. v0.18.245: mode on is refused with 400 invalid_request,
+        reason invalid_document, on save, publish, restore and use-standard, when (a) the country has no usable VAT rule for
+        the line `delay` (no invoice settings at all, no rule, or the country rate without a rate), or (b) the zone is in
+        France and neverCategories is missing. An id in neverCategories that is not a known category is refused the same way,
+        in every mode. The VAT rule can be taken away only after every zone of the country is off or measure: PUT /admin/invoice-settings/{country}
+        without it answers 400 invalid_request, nothing saved. Words: longRide.adminTexts. v0.18.245: mode on is refused with
+        400 invalid_request, reason invalid_document, on save, publish, restore and use-standard, when (a) the country has
+        no usable VAT rule for the line `delay` (no invoice settings at all, no rule, or the country rate without a rate),
+        or (b) the zone is in France and neverCategories is missing. An id in neverCategories that is not a known category
+        is refused the same way, in every mode. The VAT rule can be taken away only after every zone of the country is off
+        or measure: PUT /admin/invoice-settings/{country} without it answers 400 invalid_request, nothing saved. Words: longRide.adminTexts.'
       properties:
         mode:
           type: string
@@ -64845,6 +64855,14 @@ components:
           maximum: 30
           default: 3
           description: One reminder this many minutes after the question when the rider has not answered (default 3; 1–30).
+        neverCategories:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+          description: 'v0.18.245: DriverAppConfig.longRide.neverCategories, optional: the category ids whose rides are never
+            asked, a list. [] = filled in, none. Missing = not filled in: in a French zone mode on is refused until it is
+            filled in (the taxi categories go here); elsewhere it is optional and missing = none. No default.'
     TripLongRide:
       type: object
       description: 'v0.18.236 (contract.json#longRide): TripProjection.longRide, only in mode on and only once asked. Rider:
