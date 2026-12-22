@@ -186,7 +186,7 @@ assert di['status']['enum'] == ST
 assert S['CardDebtTry']['properties']['kind']['enum'] == ['daily', 'next_ride', 'pay_now']
 
 t = open('CONTRACT.md', encoding='utf-8').read()
-assert t.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.228 (DEBT-NEGATIVE-WALLET' in t
+assert t.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.228 (DEBT-NEGATIVE-WALLET' in t + open('CHANGELOG.md', encoding='utf-8').read()  # v0.18.235 moved the note to CHANGELOG.md
 assert t.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 ch = open('CHANGELOG.md', encoding='utf-8').read()
 assert '\nv0.18.224 (airport terminal pickup' in ch and '\nv0.18.224 (airport terminal pickup' not in t, 'the v0.18.224 note was moved by P1b (v0.18.226)'

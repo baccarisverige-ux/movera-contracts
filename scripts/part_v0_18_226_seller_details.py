@@ -114,7 +114,7 @@ assert 'vatUnknown' in S['Fleet']['properties'] and 'vatUnknown' not in S['Fleet
 assert 'fleet_vat_unknown' not in S['DriverReminder']['properties']['kind']['enum']
 assert 'fleet_address_missing' not in S['DriverReminder']['properties']['kind']['enum'] and 'fleet_seller_details' not in S['ReminderFix']['properties']['target']['enum']
 t = open('CONTRACT.md', encoding='utf-8').read()
-assert t.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.226 P1b (SELLER-DETAILS' in t
+assert t.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.226 P1b (SELLER-DETAILS' in t + open('CHANGELOG.md', encoding='utf-8').read()  # v0.18.232 moved the note to CHANGELOG.md
 assert t.count('\n') <= 1500, 'CONTRACT.md over 1,500 lines'
 print('v0.18.226 seller details: ok')
 

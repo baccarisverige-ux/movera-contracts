@@ -9,7 +9,7 @@ assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 130), 'version 0.18.1
 kk = c['configDocs']['keptKeys']
 assert kk['driver_app_config'][:1] == ['realtime.oneStream'], 'driver_app_config kept keys (v0.18.150 adds realtime.oneStreamFallback, verify_v0_18_150.py; v0.18.154 adds appUpdate.minVersion, appUpdate.storeUrls, verify_v0_18_154.py)'
 assert kk['country_rules'][:6] == ['payoutMode', 'payoutSchedule', 'maxRiderDebt', 'driverOwesLimit', 'calls.adminCallRoles', 'calls.phoneProvider'], 'country_rules unchanged (v0.18.136 adds riderFeeStripe, v0.18.139 adds driverPayRequest)'
-assert kk['dispatch'] == ['radar.reaskAfterSeconds', 'exclusive.reaskAfterSeconds'], 'dispatch unchanged'
+assert kk['dispatch'][:2] == ['radar.reaskAfterSeconds', 'exclusive.reaskAfterSeconds'], 'dispatch unchanged (v0.18.232 adds searchStopAfterMin)'
 assert set(kk) - {'rider_app_config', 'appUpdateNote', 'pricing', 'pricingNote'} == {'note', 'country_rules', 'dispatch', 'driver_app_config', 'driverAppConfigNote', 'removeKeys'}, 'keptKeys keys (v0.18.154 adds rider_app_config, appUpdateNote)'  # v0.18.222 adds pricing (pickupLock)
 assert kk['driverAppConfigNote'].startswith('v0.18.130 (') and 'offers.autoOffline is not listed' in kk['driverAppConfigNote'], 'driverAppConfigNote'
 assert c['configDefaults']['driverOneStream'] is False, 'default off unchanged'

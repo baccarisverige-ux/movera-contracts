@@ -57,7 +57,7 @@ def commission(fare, debt, earnings): return max(0, fare - debt - earnings)
 assert commission(11000, 0, 8250) == 2750 and commission(10000, 0, 8000) == 2000 and commission(30000, 5000, 20000) == 5000
 assert commission(9500, 0, 6922) == 2578 and commission(5000, 0, 6000) == 0
 t = open('CONTRACT.md', encoding='utf-8').read()
-assert t.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.226 P1c (DRIVER-TRIP-DETAILS' in t
+assert t.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.226 P1c (DRIVER-TRIP-DETAILS' in t + open('CHANGELOG.md', encoding='utf-8').read()  # v0.18.233 moved the note to CHANGELOG.md
 ch = open('CHANGELOG.md', encoding='utf-8').read()
 assert '\nv0.4.2: owner decision 1, the `reservations.leaveNow` switch is removed.' in ch and '\nv0.4.2: owner decision 1' not in t, 'v0.4.2 note moved word for word'
 assert 'the v0.4.2 note moved in v0.18.226' in t and 'moved in v0.18.226 (P1c)' in ch
