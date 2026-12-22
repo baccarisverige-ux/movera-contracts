@@ -16251,7 +16251,7 @@
       "card_setup_rate_limited": "429 rate_limited: more than 5 setup-intents per rider per hour or 20 per IP",
       "card_limit_reached": "409 conflict: the rider already has 10 saved cards",
       "payment_method_locked": "400 invalid_request: a ride paid by card / apple_pay / google_pay cannot switch to cash (methodLocked); the message never offers paying in the car",
-      "payment_switch_limit": "409 conflict: the ride's payment method was already switched to a card method 3 times (switchLimit)",
+      "payment_switch_limit": "409 conflict: the ride's payment method was already switched to a card method 3 times while a card hold was open (switchLimit)",
       "business_profile_card_only": "400 invalid_request: a business ride (rideProfile business) is paid by card, Apple Pay or Google Pay only, never cash or the wallet (businessProfile); not sent from v0.18.227 (BUSINESS-ALL-METHODS: a business ride may be paid with every zone method except Klarna), kept for older servers and apps",
       "payout_country_not_supported": "409 conflict: Stripe payouts are not offered to drivers in this country (Tunisia: cash only)",
       "card_attempts_blocked": "429 rate_limited: card methods are blocked for this rider after too many refused card attempts (cardTestingLimits); Retry-After header = seconds until the block ends; nothing is held or saved",
@@ -16345,9 +16345,9 @@
         "fr": "Le paiement par carte ne peut pas être activé dans un pays uniquement en espèces."
       },
       "payment_switch_limit": {
-        "en": "The payment method of a ride can be changed at most 3 times.",
-        "sv": "Betalsättet för en resa kan ändras högst 3 gånger.",
-        "fr": "Le moyen de paiement d'une course peut être changé 3 fois au maximum."
+        "en": "The payment method of this ride cannot be changed again.",
+        "sv": "Betalsättet för den här resan kan inte ändras fler gånger.",
+        "fr": "Le moyen de paiement de cette course ne peut plus être changé."
       },
       "business_profile_card_only": {
         "en": "A business ride is paid by card, Apple Pay or Google Pay.",
@@ -18546,6 +18546,12 @@
     "cardPayments.errors.nothing_for_company": "409 conflict, POST /admin/payouts, a driver paused for left_company: everything in the range was earned after the driver left; it is the driver's own and is paid after the pause is released. v0.18.245",
     "cardPayments.errors.holds_own_money": "409 conflict, POST /admin/payouts/{payoutId}/paid, a driver paused for left_company: the payout also holds money earned after the driver left. v0.18.245",
     "cardPayments.companyPaidByHand": "v0.18.245 (company stop): a payout of a driver paused for left_company (payoutPause) may be closed by hand with a reason, also with an active account; no payout notice is sent for it. POST /admin/payouts/{payoutId}/paid with reason (5-500 characters, how the company was paid); without it 400 invalid_request, reason reason_required, details [\"company\"] (so the admin page asks how the company was paid). The audit names the company. A transfer that was made, or a send that may still run: 409 conflict, reason paid_by_card_transfer, as before; a claim that only waits is closed in the same step, so it is never sent later. A payout of 0 or less is closed as before, without a reason. A driver who is still a member: 409 payout_goes_to_company, as before. Create payout (POST /admin/payouts) for a driver paused for left_company ends at the moment the driver left and starts no earlier than the moment the driver joined that company (when that time is known) (409 conflict, reason nothing_for_company, when nothing in the range is from before it); Mark as paid for a payout that reaches past that moment: 409 conflict, reason holds_own_money.",
-    "priceDisplay.cancelPreview.rule": "feeNow = the fee POST /trips/{tripId}/cancel would charge if sent at the projection's time: riderCancelFee() with the trip's terms.cancelRule (live: minutes since accept; booked: minutes before pickup; chain.freeCancelAt and a queued trip stay free), or, after arrival with cancelAfterArrivedIsNoShow on and the free minutes passed, the no-show fee (kind no_show); 0 while free. freeUntil = when the free cancel ends (absent once it has ended, or when cancelling stays free); feeAfterFree = the fee charged from freeUntil on (absent with freeUntil). kindAfterFree = what feeAfterFree is (cancel or no_show), sent with feeAfterFree: on an arrived trip with cancelAfterArrivedIsNoShow on, kind is cancel before freeUntil and kindAfterFree is no_show (the fee becomes the no-show fee at freeUntil). From freeUntil on the rider sheet shows feeAfterFree with the kindAfterFree label (a clock compare, no maths). Absent with feeAfterFree (an older server) → the sheet keeps the kind label."
+    "priceDisplay.cancelPreview.rule": "feeNow = the fee POST /trips/{tripId}/cancel would charge if sent at the projection's time: riderCancelFee() with the trip's terms.cancelRule (live: minutes since accept; booked: minutes before pickup; chain.freeCancelAt and a queued trip stay free), or, after arrival with cancelAfterArrivedIsNoShow on and the free minutes passed, the no-show fee (kind no_show); 0 while free. freeUntil = when the free cancel ends (absent once it has ended, or when cancelling stays free); feeAfterFree = the fee charged from freeUntil on (absent with freeUntil). kindAfterFree = what feeAfterFree is (cancel or no_show), sent with feeAfterFree: on an arrived trip with cancelAfterArrivedIsNoShow on, kind is cancel before freeUntil and kindAfterFree is no_show (the fee becomes the no-show fee at freeUntil). From freeUntil on the rider sheet shows feeAfterFree with the kindAfterFree label (a clock compare, no maths). Absent with feeAfterFree (an older server) → the sheet keeps the kind label.",
+    "cardPayments.errors.payment_switch_limit": "409 conflict: the ride's payment method was already switched to a card method 3 times (switchLimit)",
+    "cardPayments.errorTexts.payment_switch_limit": {
+      "en": "The payment method of a ride can be changed at most 3 times.",
+      "sv": "Betalsättet för en resa kan ändras högst 3 gånger.",
+      "fr": "Le moyen de paiement d'une course peut être changé 3 fois au maximum."
+    }
   }
 }

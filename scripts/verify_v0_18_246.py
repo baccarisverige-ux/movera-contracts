@@ -51,4 +51,5 @@ _cb = _lb['bookedRide']['cancelledByBlock']
 assert _cb['reasonCode'] in c['cancelReasons']['system'] and _cb['kind'] in c['bookLater']['push']['kinds'] and any(t['command'] == _cb['command'] and t['actor'] == 'system' and t['to'] == 'cancelled_by_system' for t in c['transitions'])
 assert c['bookLater']['push']['texts'][_cb['kind']]['body'] == _cb['texts']['paused'] and set(c['bookLater']['push']['kinds']) == set(c['bookLater']['push']['texts'])
 assert 'the moment a fee ENDS' in c['priceDisplay']['cancelPreview']['rule']
+assert 'while a card hold was open' in c['cardPayments']['errors']['payment_switch_limit'] and not any(ch.isdigit() for v in c['cardPayments']['errorTexts']['payment_switch_limit'].values() for ch in v)
 print('v0.18.246 chat push: ok')
