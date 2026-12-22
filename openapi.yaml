@@ -1,11 +1,11 @@
-# Movera API v0.18.245 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.246 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.245
+  version: 0.18.246
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.245 in this folder; this file must agree with them.
+    v0.18.246 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.245
+  version: 0.18.246
   source: contract.json
 paths:
   /auth/otp/request:
@@ -1009,7 +1009,9 @@ paths:
         whatever the header says (an older app cannot send an id it does not know, and the viewer rule protects every read;
         Fable K2a ruling). A business ride (rideProfile business) with klarna is 400 invalid_request reason payment_method_not_for_business
         (Klarna is for consumers only; owner 2026-12-15 ''Klarna hidden in Business''). business_profile_card_only is never
-        reused: it meant the opposite rule and is not sent since v0.18.227.'
+        reused: it meant the opposite rule and is not sent since v0.18.227. v0.18.246 (Fable 1): The same later ride booked
+        again within 2 minutes answers with the first ride, it does not make a second one. Until the server job is live only
+        the same Idempotency-Key with the same body answers with the first ride.'
   /trips/{tripId}:
     get:
       operationId: getTrip
@@ -1054,7 +1056,8 @@ paths:
         or zone_out_of_scope, the same answers as GET/POST /trips/{tripId}/messages with support.reply. This applies to both
         the JSON poll and the SSE stream of /events. Riders and drivers: unchanged (own trip only). x-permission applies to
         admins only. v0.18.113 (inAppCalls.callOpenUntil): a completed trip carries callOpenUntil while its zone''s calls
-        are on; the apps read it once when the finished trip opens and show the call button until then.'
+        are on; the apps read it once when the finished trip opens and show the call button until then. v0.18.246: also open
+        for a blocked rider''s own booked ride that has not started (contract.json#riderModeration.limitedSession.bookedRide).'
       x-permission: trips.read
       x-limited-session: running-ride
     patch:
@@ -1351,7 +1354,8 @@ paths:
         not set) charges the NORMAL no-show fee (the category''s waiting.noShowFee) on a booked no-show, also shown in waiting.noShowFee
         / terms.noShowFee; a rule the admin sets for the category (Admin › Cancel fees › Reservation) is used instead; (Q3)
         no special rule for a driver who arrives very early: the reservation rule''s free minutes and booking grace stay as
-        they are (a driver cannot see the booked trip that early). Live rides keep their rules.'
+        they are (a driver cannot see the booked trip that early). Live rides keep their rules. v0.18.246: also open for a
+        blocked rider''s own booked ride that has not started (contract.json#riderModeration.limitedSession.bookedRide).'
       tags:
       - Trips
       x-actor:
@@ -1770,7 +1774,11 @@ paths:
       description: 'v0.18.83 (S2, owner ''Yes, 7 checks''): under overload it may answer 503 unavailable, reason server_busy,
         Retry-After 2 at once; the app keeps the last value (contract.json#fastDispatch.shedPolls). v0.18.113 (inAppCalls.callOpenUntil):
         a completed trip carries callOpenUntil while its zone''s calls are on; the apps read it once when the finished trip
-        opens and show the call button until then.'
+        opens and show the call button until then. v0.18.246 (Fable 3): a blocked rider may read the list of their own booked
+        rides that have not started: GET /rider/trips with kind=scheduled. Without kind=scheduled: 403 account_suspended.
+        The server itself leaves out every ride that has started or has ended (it answers status requested, searching, offered,
+        and accepted only while the driver holds the ride for later), whatever else the call asks for; status, from, to and
+        cursor only make the list smaller.'
   /rider/trips/active:
     get:
       operationId: getRiderActiveTrip
@@ -2138,11 +2146,13 @@ paths:
       description: 'v0.18.26: GET /rider/places -> SavedPlacePage (every place, nextCursor null); POST /rider/places SavedPlaceRequest
         -> 201 SavedPlace; PUT /rider/places/{placeId} SavedPlaceRequest -> 200 SavedPlace; DELETE /rider/places/{placeId}
         -> 204; POST /rider/places/import SavedPlaceImport -> 200 SavedPlacePage. 409 conflict, reason too_many_places, past
-        the country''s savedPlacesPerPerson (home and work count). Each list is read and changed only by its owner (the signed-in
-        rider for places, the signed-in driver for preferences and contacts); another rider or driver never sees it and an
-        id of someone else''s place is 404 place_not_found. Admins only read (never edit): emergency contacts through an OPEN
-        safety case of that driver, saved places and ride preferences on the rider / driver profile page; every admin view
-        is written to the admin audit without the addresses, names or numbers. Logs never carry them.'
+        the country''s savedPlacesPerPerson (home and work count). v0.18.246: the refusal carries the country''s limit as
+        a detail, details ["max=<n>"] (as pickup_move_too_far carries maxMeters=<n>); without it (an older server) the app
+        says it without a number. Each list is read and changed only by its owner (the signed-in rider for places, the signed-in
+        driver for preferences and contacts); another rider or driver never sees it and an id of someone else''s place is
+        404 place_not_found. Admins only read (never edit): emergency contacts through an OPEN safety case of that driver,
+        saved places and ride preferences on the rider / driver profile page; every admin view is written to the admin audit
+        without the addresses, names or numbers. Logs never carry them.'
     post:
       operationId: createSavedPlace
       summary: Save a place
@@ -2189,11 +2199,13 @@ paths:
       description: 'v0.18.26: GET /rider/places -> SavedPlacePage (every place, nextCursor null); POST /rider/places SavedPlaceRequest
         -> 201 SavedPlace; PUT /rider/places/{placeId} SavedPlaceRequest -> 200 SavedPlace; DELETE /rider/places/{placeId}
         -> 204; POST /rider/places/import SavedPlaceImport -> 200 SavedPlacePage. 409 conflict, reason too_many_places, past
-        the country''s savedPlacesPerPerson (home and work count). Each list is read and changed only by its owner (the signed-in
-        rider for places, the signed-in driver for preferences and contacts); another rider or driver never sees it and an
-        id of someone else''s place is 404 place_not_found. Admins only read (never edit): emergency contacts through an OPEN
-        safety case of that driver, saved places and ride preferences on the rider / driver profile page; every admin view
-        is written to the admin audit without the addresses, names or numbers. Logs never carry them. v0.18.129 (contract.json#phoneDataToServer.riderPlaces.preferredCategory):
+        the country''s savedPlacesPerPerson (home and work count). v0.18.246: the refusal carries the country''s limit as
+        a detail, details ["max=<n>"] (as pickup_move_too_far carries maxMeters=<n>); without it (an older server) the app
+        says it without a number. Each list is read and changed only by its owner (the signed-in rider for places, the signed-in
+        driver for preferences and contacts); another rider or driver never sees it and an id of someone else''s place is
+        404 place_not_found. Admins only read (never edit): emergency contacts through an OPEN safety case of that driver,
+        saved places and ride preferences on the rider / driver profile page; every admin view is written to the admin audit
+        without the addresses, names or numbers. Logs never carry them. v0.18.129 (contract.json#phoneDataToServer.riderPlaces.preferredCategory):
         SavedPlaceRequest.preferredCategoryId (optional, CategoryId | null): on POST a new place without it gets null; a POST
         that replaces home / work and a PUT without the field keep the stored value (older apps never clear it by accident);
         null clears it; a category id sets it. An item of POST /rider/places/import may carry it too, checked the same way.
@@ -4508,8 +4520,9 @@ paths:
         on POST /driver/onboarding), POST /driver/fleet/invite (a number with an account), POST /driver/fleet/invitations/{invitationId}/accept
         and POST /admin/fleets/{fleetId}/invitations/{invitationId}/accept. POST /driver/onboarding is 409 fleet_other_country
         too when a fleet member changes his country away from his fleet''s, or a fleet owner changes it while his fleet has
-        other drivers. v0.18.162 (contract.json#driverCountryFirst): POST /driver/onboarding still carries country (older
-        apps send it from the form); before approval it may still change it under the same fleet rules (409 fleet_other_country),
+        other drivers. v0.18.246: POST /driver/fleet/invite no longer answers fleet_other_country (see privacyInvite); the
+        accept calls still do. v0.18.162 (contract.json#driverCountryFirst): POST /driver/onboarding still carries country
+        (older apps send it from the form); before approval it may still change it under the same fleet rules (409 fleet_other_country),
         as the step. The new driver app shows the country read-only in the form and changes it only through the step (PUT
         /driver/country) before approval. v0.18.166 (contract.json#signupV2): OnboardingSettings.signUpFields (optional, per
         country): { dateOfBirth, personalNumber, taxiLicenseNumber, language, address } each { on, required }. Missing = the
@@ -4609,7 +4622,8 @@ paths:
         POST /driver/fleet/invite (a number with an account), POST /driver/fleet/invitations/{invitationId}/accept and POST
         /admin/fleets/{fleetId}/invitations/{invitationId}/accept. POST /driver/onboarding is 409 fleet_other_country too
         when a fleet member changes his country away from his fleet''s, or a fleet owner changes it while his fleet has other
-        drivers.'
+        drivers. v0.18.246: POST /driver/fleet/invite no longer answers fleet_other_country (see privacyInvite); the accept
+        calls still do.'
       tags:
       - Driver · Fleet
       x-actor:
@@ -4654,18 +4668,29 @@ paths:
     post:
       operationId: inviteFleetDriver
       summary: 'Owner: invite a driver by phone number'
-      description: 'v0.5.3. Owner of an approved fleet only (else 403 / 409 fleet_not_approved). A number already in a fleet
-        → 409 invalid_transition (already_in_fleet); the owner''s own number → 400. An open invite to the same number → 200
-        with it. v0.18.5: v0.18.5 (owner G2-D5.5 "Name after he accepts (Recommended)"): an owner_invite shows the owner only
-        the phone number ("Invitation sent to +46 70…") until the driver accepts: no driverId or driverName in the owner''s
-        view, and a decline notice names the number, not the person. v0.18.109 (server BQ-FLEETCUR, owner 2026-11-15 "What
-        u mean fleet can earn in two currencies!", Rules decisions/session-2026-11-06.md:1322): a fleet works in ONE country
-        and earns in ONE currency. A driver joins only a fleet of his own country (his country, else his first zone''s). Otherwise
-        409 conflict with reason fleet_other_country, on POST /driver/fleet/join (and fleetJoin on POST /driver/onboarding),
-        POST /driver/fleet/invite (a number with an account), POST /driver/fleet/invitations/{invitationId}/accept and POST
-        /admin/fleets/{fleetId}/invitations/{invitationId}/accept. POST /driver/onboarding is 409 fleet_other_country too
-        when a fleet member changes his country away from his fleet''s, or a fleet owner changes it while his fleet has other
-        drivers.'
+      description: 'v0.5.3. Owner of an approved fleet only (else 403 / 409 fleet_not_approved). A member of the caller''s
+        own fleet → 409 conflict (already_in_fleet); the owner''s own number → 400 (own_phone). An open invite to the same
+        number → 409 conflict (invite_pending). v0.18.5: v0.18.5 (owner G2-D5.5 "Name after he accepts (Recommended)"): an
+        owner_invite shows the owner only the phone number ("Invitation sent to +46 70…") until the driver accepts: no driverId
+        or driverName in the owner''s view, and a decline notice names the number, not the person. v0.18.109 (server BQ-FLEETCUR,
+        owner 2026-11-15 "What u mean fleet can earn in two currencies!", Rules decisions/session-2026-11-06.md:1322): a fleet
+        works in ONE country and earns in ONE currency. A driver joins only a fleet of his own country (his country, else
+        his first zone''s). Otherwise 409 conflict with reason fleet_other_country, on POST /driver/fleet/join (and fleetJoin
+        on POST /driver/onboarding), POST /driver/fleet/invite (a number with an account), POST /driver/fleet/invitations/{invitationId}/accept
+        and POST /admin/fleets/{fleetId}/invitations/{invitationId}/accept. POST /driver/onboarding is 409 fleet_other_country
+        too when a fleet member changes his country away from his fleet''s, or a fleet owner changes it while his fleet has
+        other drivers. v0.18.246: POST /driver/fleet/invite no longer answers fleet_other_country (see privacyInvite); the
+        accept calls still do. v0.18.246 (Fable 3): POST /driver/fleet/invite answers every number with the same 201 FleetInvitation
+        (pending, phone, expiresAt). It never tells whether the number has an account, is a fleet account, is in another fleet
+        or of another country: the reasons fleet_account, already_in_fleet (another fleet) and fleet_other_country are not
+        answered on this call. Still answered: own_phone, invite_pending, already_in_fleet for a member of the caller''s own
+        fleet, fleet_not_approved. An invitation that cannot be accepted runs out by itself. FleetInvitation.cannotAccept
+        (fleet_account | other_fleet | other_country | joined_other_fleet_since) is for admins only. v0.18.246: at most 20
+        invitations per fleet in 24 hours (the last 24 hours, POST /driver/fleet/invite); above it 429 rate_limited, reason
+        fleet_invite_limit, details ["max=<n>"] and retryAfterSeconds = seconds until the next invitation is allowed. The
+        app shows the server''s number. v0.18.246 (Fable 3): an expired invitation stays in the owner''s lists for 30 days,
+        with status expired. An invitation that ended because the driver joined another fleet stays waiting for the owner
+        until its normal end and is then expired; only an admin sees the reason (FleetInvitation.cannotAccept).'
       tags:
       - Driver · Fleet
       x-actor:
@@ -4755,7 +4780,8 @@ paths:
         on POST /driver/onboarding), POST /driver/fleet/invite (a number with an account), POST /driver/fleet/invitations/{invitationId}/accept
         and POST /admin/fleets/{fleetId}/invitations/{invitationId}/accept. POST /driver/onboarding is 409 fleet_other_country
         too when a fleet member changes his country away from his fleet''s, or a fleet owner changes it while his fleet has
-        other drivers.'
+        other drivers. v0.18.246: POST /driver/fleet/invite no longer answers fleet_other_country (see privacyInvite); the
+        accept calls still do.'
       tags:
       - Driver · Fleet
       x-actor:
@@ -5784,8 +5810,8 @@ paths:
         (The flag is retired later, when the admin panel''s contract-version header exists; nothing to do now.) v0.18.245:
         for a driver paused for left_company the payout ends at the moment the driver left and starts no earlier than the
         moment the driver joined that company (when that time is known): 409 conflict, POST /admin/payouts, a driver paused
-        for left_company: everything in the range was earned after the driver left; it is the driver''s own and is paid after
-        the pause is released. v0.18.245'
+        for left_company: v0.18.246: everything in the range was earned before the driver joined or after the driver left;
+        it is the driver''s own and is paid after the pause is released. v0.18.245'
       tags:
       - Admin · Money
       x-actor:
@@ -7128,7 +7154,8 @@ paths:
         409 payout_goes_to_company, as before. Create payout (POST /admin/payouts) for a driver paused for left_company ends
         at the moment the driver left and starts no earlier than the moment the driver joined that company (when that time
         is known) (409 conflict, reason nothing_for_company, when nothing in the range is from before it); Mark as paid for
-        a payout that reaches past that moment: 409 conflict, reason holds_own_money.'
+        a payout that reaches past that moment: 409 conflict, reason holds_own_money. v0.18.246: both reasons are answered
+        for money from before the joining too.'
       tags:
       - Admin · Money
       x-actor:
@@ -8046,7 +8073,9 @@ paths:
         taking at once: one wins, the other gets 409 conflict, reason alert_taken. Another admin''s live owner -> 409 alert_taken.
         sos, car_lost, ride_check -> 409 invalid_transition, reason alert_in_incidents. Seeing an alert needs its group''s
         read permission; acting on it (take, done, snooze, pass) needs its group''s act permission or alerts.manage. Mutes,
-        settings and rules need alerts.manage. Quiet hours: the admin''s own (overview.read).'
+        settings and rules need alerts.manage. Quiet hours: the admin''s own (overview.read). v0.18.246 (Fable 3): kind ticket_open:
+        an admin with support.reply may take the alert (take only). It is solved by an answer to the ticket, never by taking
+        it. Solve by hand, snooze and pass need riders.block or alerts.manage, as before.'
       tags:
       - Admin · Alerts
       x-actor:
@@ -10195,7 +10224,8 @@ paths:
         on POST /driver/onboarding), POST /driver/fleet/invite (a number with an account), POST /driver/fleet/invitations/{invitationId}/accept
         and POST /admin/fleets/{fleetId}/invitations/{invitationId}/accept. POST /driver/onboarding is 409 fleet_other_country
         too when a fleet member changes his country away from his fleet''s, or a fleet owner changes it while his fleet has
-        other drivers.'
+        other drivers. v0.18.246: POST /driver/fleet/invite no longer answers fleet_other_country (see privacyInvite); the
+        accept calls still do.'
       tags:
       - Admin · People
       x-actor:
@@ -12525,7 +12555,8 @@ paths:
     get:
       operationId: getRideDeprecated
       summary: Deprecated alias of GET /trips/{tripId}
-      description: Removed after v0.3. Response is the TripProjection (tripId + rideId).
+      description: 'Removed after v0.3. Response is the TripProjection (tripId + rideId). v0.18.246: also open for a blocked
+        rider''s own booked ride that has not started (contract.json#riderModeration.limitedSession.bookedRide).'
       tags:
       - Deprecated
       deprecated: true
@@ -12608,6 +12639,7 @@ paths:
         '503':
           $ref: '#/components/responses/Unavailable'
       x-limited-session: running-ride
+      description: 'v0.18.246: also open for a blocked rider''s own booked ride that has not started (contract.json#riderModeration.limitedSession.bookedRide).'
   /admin/drivers/{driverId}/documents/{type}/check:
     post:
       operationId: adminCheckDocument
@@ -19039,7 +19071,8 @@ paths:
       summary: Save own emergency contacts
       description: 'v0.18.26: GET /driver/emergency-contacts -> EmergencyContactList; PUT /driver/emergency-contacts EmergencyContactListUpdate
         -> EmergencyContactList (the whole list each time). 400 invalid_request, reason too_many_contacts, past the country''s
-        emergencyContactsPerPerson.'
+        emergencyContactsPerPerson. v0.18.246: the refusal carries the country''s limit as a detail, details ["max=<n>"] (as
+        pickup_move_too_far carries maxMeters=<n>); without it (an older server) the app says it without a number.'
       tags:
       - Driver · Account
       x-actor:
@@ -31945,6 +31978,7 @@ components:
       - system_payment_failed
       - system_zone_closed
       - system_error
+      - system_rider_blocked
       x-groups:
         rider:
         - pickup_incorrect
@@ -31998,6 +32032,7 @@ components:
         - system_payment_failed
         - system_zone_closed
         - system_error
+        - system_rider_blocked
       description: Union of every cancel reason code in contract.json#cancelReasons. The server validates the code against
         the caller's actor/group (x-groups).
     RiderCancelReasonCode:
@@ -32075,6 +32110,7 @@ components:
       - system_payment_failed
       - system_zone_closed
       - system_error
+      - system_rider_blocked
       description: contract.json#cancelReasons.system
     ErrorCode:
       type: string
@@ -34515,6 +34551,18 @@ components:
         version:
           type: integer
           minimum: 1
+        cannotAccept:
+          type: string
+          enum:
+          - fleet_account
+          - other_fleet
+          - other_country
+          - joined_other_fleet_since
+          description: 'v0.18.246: why this invitation can never be accepted. In admin views only, never sent to the owner
+            or the driver. v0.18.246 (Fable 3): cannotAccept joined_other_fleet_since: the driver joined another fleet after
+            this invitation was sent, so it is closed for good, also when the driver has left that fleet again; the server
+            remembers it on the invitation. Admins only: the owner sees waiting, then expired. An admin''s Accept is refused
+            with acceptText. ''Not signed up yet'' is shown only for a number without an account.'
     FleetInvitationList:
       type: object
       required:
@@ -52398,7 +52446,9 @@ components:
           description: null until saved once on the server; the app then uploads its phone list once (one-time upload).
     EmergencyContactListUpdate:
       type: object
-      description: 400 invalid_request, reason too_many_contacts, past the country's emergencyContactsPerPerson.
+      description: '400 invalid_request, reason too_many_contacts, past the country''s emergencyContactsPerPerson. v0.18.246:
+        the refusal carries the country''s limit as a detail, details ["max=<n>"] (as pickup_move_too_far carries maxMeters=<n>);
+        without it (an older server) the app says it without a number.'
       required:
       - items
       properties:
@@ -53046,6 +53096,24 @@ components:
             false: messages show as written and the reader taps "Translate to <language>" (as in v0.18.56). Works only with
             translation true (translation false hides both). Default true.'
           default: true
+        awayPush:
+          type: object
+          description: 'v0.18.246: { driver, rider }: a push for a new chat message while that reader''s app is closed (chat.awayPush).
+            Default false for both. The admin shows the two switches only when the server knows the field. A server that knows
+            the setting but has no code for it yet refuses a value that is not off (400 invalid_document), so no switch stands
+            on without doing anything.'
+          default:
+            driver: false
+            rider: false
+          properties:
+            driver:
+              type: boolean
+              default: false
+              description: Push to the driver.
+            rider:
+              type: boolean
+              default: false
+              description: Push to the rider.
     ChatOptions:
       type: object
       description: 'v0.18.56 §78: GET /trips/{tripId}/messages/options (the trip''s rider or driver) answers ChatOptions:
@@ -53504,12 +53572,13 @@ components:
         with freeUntil). kindAfterFree = what feeAfterFree is (cancel or no_show), sent with feeAfterFree: on an arrived trip
         with cancelAfterArrivedIsNoShow on, kind is cancel before freeUntil and kindAfterFree is no_show (the fee becomes
         the no-show fee at freeUntil). From freeUntil on the rider sheet shows feeAfterFree with the kindAfterFree label (a
-        clock compare, no maths). Absent with feeAfterFree (an older server) → the sheet keeps the kind label. Rider app:
-        the cancel sheet shows feeNow, and from freeUntil on feeAfterFree (a clock compare, no maths); it reads the trip again
-        on every trip_projection event. It stops using its own calculator (core/contracts/cancel_fee.dart, CancelFeeCalculator)
-        for real trips; fixtures/cancel_fees.json stays for tests. Absent (no rule, an older server) → no amount on the sheet,
-        never a worked-out fee. The cancel answer (cancellation.fee) is final. Admin: the trip page may show it ("Cancel now
-        costs …"). Driver: not affected (his share stays cancellation.driverShare).'
+        clock compare, no maths). Absent with feeAfterFree (an older server) → the sheet keeps the kind label. v0.18.246:
+        freeUntil can also be the moment a fee ENDS (a chained ride at chain.freeCancelAt): then feeAfterFree is 0 and kindAfterFree
+        is cancel. Rider app: the cancel sheet shows feeNow, and from freeUntil on feeAfterFree (a clock compare, no maths);
+        it reads the trip again on every trip_projection event. It stops using its own calculator (core/contracts/cancel_fee.dart,
+        CancelFeeCalculator) for real trips; fixtures/cancel_fees.json stays for tests. Absent (no rule, an older server)
+        → no amount on the sheet, never a worked-out fee. The cancel answer (cancellation.fee) is final. Admin: the trip page
+        may show it ("Cancel now costs …"). Driver: not affected (his share stays cancellation.driverShare).'
       required:
       - feeNow
       - kind
@@ -54793,10 +54862,13 @@ components:
     LiveLocationAnswer:
       type: object
       description: 'v0.18.144 (contract.json#liveLocation): The apps send at most every sendEverySeconds, and only while the
-        ride screen is open and the switch is on; a switch turned off sends sharing false once. The other side treats a dot
-        older than 3 x sendEverySeconds as gone. At pickup (rider on board) the server answers 409 live_location_not_active,
-        so no final sharing:false frame follows: each app drops the other side''s dot on that status change itself (the driver
-        app when the trip leaves the to-pickup / arrived steps; the rider app shows no driver dot from these frames).'
+        ride screen is open and the switch is on; a switch turned off sends sharing false once. v0.18.246 (owner 2026-12-22):
+        when the rider''s location stops (no point for 3 x sendEverySeconds, also when the rider switches sharing off on purpose),
+        the driver''s pin of the rider turns grey and KEEPS the last known place until the pickup, the ride''s end or a new
+        point. It is kept only in the app''s memory. The rider''s side: a driver''s dot older than 3 x sendEverySeconds counts
+        as gone, as before. At pickup (rider on board) the server answers 409 live_location_not_active, so no final sharing:false
+        frame follows: each app drops the other side''s dot on that status change itself (the driver app when the trip leaves
+        the to-pickup / arrived steps; the rider app shows no driver dot from these frames).'
       required:
       - sharing
       - sendEverySeconds
@@ -61299,12 +61371,18 @@ components:
           - captured
           - released
           - debt
-          description: The ride's card state.
+          - no_hold
+          - never_charged
+          description: 'The ride''s card state. v0.18.246 (Fable 1): CardPaymentState.state also: no_hold = a card, Apple
+            Pay or Google Pay ride on which nothing is held yet and nothing was charged; never_charged = such a ride that
+            has ended and will not be charged any more. With them the admin''s card box is there on every card ride, also
+            one that was never held. hold = all holds of the ride together, not only the main one. An admin page that does
+            not know a state leaves it out.'
         hold:
           oneOf:
           - $ref: '#/components/schemas/Money'
           - type: 'null'
-          description: The main hold.
+          description: 'v0.18.246: all holds of the ride together (an older server: only the main hold).'
         captured:
           oneOf:
           - $ref: '#/components/schemas/Money'
