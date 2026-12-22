@@ -1,11 +1,11 @@
-# Movera API v0.18.233 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.234 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.233
+  version: 0.18.234
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.233 in this folder; this file must agree with them.
+    v0.18.234 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.233
+  version: 0.18.234
   source: contract.json
 paths:
   /auth/otp/request:
@@ -27662,10 +27662,12 @@ paths:
         pauses or resumes all tries (finance.edit, reason, audited). v0.18.230 (contract.json#debtWallet.erasedRider): Admin
         › Payments › Card money (CardMoneyOverview.debts) and the card box of the admin trip read and the admin receipt (CardPaymentState.debt.status,
         the raw debt status; it may also be disputed, sent since v0.18.228 and listed in the enum from v0.18.230): status
-        written_off. The Card money rows also carry writtenOffAt (Timestamp or null) and writtenOffBy (''system:erased_rider''
-        or null), read only (no dispute on / off button), label adminLabel; an unknown status shows the raw word. Both fields
-        are optional and null for every other status; an older admin leaves the row out and does not show the trip''s card
-        box (no crash, read only).'
+        written_off. The Card money rows also carry writtenOffAt (Timestamp or null) and writtenOffBy (''system:erased_rider'',
+        ''system:under_minimum'' or null; v0.18.234), read only (no dispute on / off button), label adminLabel; an unknown
+        status shows the raw word. Both fields are optional and null for every other status; an older admin leaves the row
+        out and does not show the trip''s card box (no crash, read only). v0.18.234: system:under_minimum = the debt was under
+        Stripe''s smallest charge, so Movera dropped it (owner 2026-12-22); the rider need not be erased. The admin shows
+        the sums in CardMoneyOverview.writtenOff (writtenOffSums).'
       tags:
       - Admin · Money
       x-actor:
@@ -60546,10 +60548,12 @@ components:
                   disputed and written_off added in v0.18.230. Admin › Payments › Card money (CardMoneyOverview.debts) and
                   the card box of the admin trip read and the admin receipt (CardPaymentState.debt.status, the raw debt status;
                   it may also be disputed, sent since v0.18.228 and listed in the enum from v0.18.230): status written_off.
-                  The Card money rows also carry writtenOffAt (Timestamp or null) and writtenOffBy (''system:erased_rider''
-                  or null), read only (no dispute on / off button), label adminLabel; an unknown status shows the raw word.
-                  Both fields are optional and null for every other status; an older admin leaves the row out and does not
-                  show the trip''s card box (no crash, read only).'
+                  The Card money rows also carry writtenOffAt (Timestamp or null) and writtenOffBy (''system:erased_rider'',
+                  ''system:under_minimum'' or null; v0.18.234), read only (no dispute on / off button), label adminLabel;
+                  an unknown status shows the raw word. Both fields are optional and null for every other status; an older
+                  admin leaves the row out and does not show the trip''s card box (no crash, read only). v0.18.234: system:under_minimum
+                  = the debt was under Stripe''s smallest charge, so Movera dropped it (owner 2026-12-22); the rider need
+                  not be erased. The admin shows the sums in CardMoneyOverview.writtenOff (writtenOffSums).'
             additionalProperties: false
           - type: 'null'
         openDisputes:
@@ -60670,10 +60674,12 @@ components:
                   an erased rider (read only, no dispute button). Admin › Payments › Card money (CardMoneyOverview.debts)
                   and the card box of the admin trip read and the admin receipt (CardPaymentState.debt.status, the raw debt
                   status; it may also be disputed, sent since v0.18.228 and listed in the enum from v0.18.230): status written_off.
-                  The Card money rows also carry writtenOffAt (Timestamp or null) and writtenOffBy (''system:erased_rider''
-                  or null), read only (no dispute on / off button), label adminLabel; an unknown status shows the raw word.
-                  Both fields are optional and null for every other status; an older admin leaves the row out and does not
-                  show the trip''s card box (no crash, read only).'
+                  The Card money rows also carry writtenOffAt (Timestamp or null) and writtenOffBy (''system:erased_rider'',
+                  ''system:under_minimum'' or null; v0.18.234), read only (no dispute on / off button), label adminLabel;
+                  an unknown status shows the raw word. Both fields are optional and null for every other status; an older
+                  admin leaves the row out and does not show the trip''s card box (no crash, read only). v0.18.234: system:under_minimum
+                  = the debt was under Stripe''s smallest charge, so Movera dropped it (owner 2026-12-22); the rider need
+                  not be erased. The admin shows the sums in CardMoneyOverview.writtenOff (writtenOffSums).'
               retries:
                 type: integer
                 minimum: 0
@@ -60719,8 +60725,9 @@ components:
                 type:
                 - string
                 - 'null'
-                description: 'v0.18.230 (contract.json#debtWallet.erasedRider): who wrote it off: ''system:erased_rider'';
-                  null for every other status.'
+                description: 'v0.18.230 (contract.json#debtWallet.erasedRider): who wrote it off: ''system:erased_rider''
+                  or ''system:under_minimum'' (v0.18.234: under Stripe''s smallest charge, dropped by Movera); null for every
+                  other status.'
             additionalProperties: false
         disputes:
           type: array
@@ -60922,6 +60929,37 @@ components:
             amount, shown balance); a dispute on / off button with a reason; settings in Dispatch › Card & Apple Pay of the
             zone: Card debt retries on / off, tries per day (1-3, default 1), max tries (1-8, default 8). Texts en / sv /
             fr.'
+        writtenOff:
+          type: array
+          items:
+            type: object
+            required:
+            - currency
+            - reason
+            - count
+            - amount
+            properties:
+              currency:
+                type: string
+                description: The currency of the debts and of amount.
+              reason:
+                type: string
+                enum:
+                - erased_rider
+                - under_minimum
+                description: Why they were written off.
+              count:
+                type: integer
+                minimum: 1
+                description: How many debts.
+              amount:
+                $ref: '#/components/schemas/Money'
+          description: 'v0.18.234 (contract.json#debtWallet.erasedRider.writtenOffSums): v0.18.234 (Fable 1, small rest):
+            CardMoneyOverview.writtenOff, optional: a list of { currency, reason, count, amount }, one row per currency and
+            reason. reason: erased_rider (writtenOffBy system:erased_rider) or under_minimum (writtenOffBy system:under_minimum).
+            count = how many debts have status written_off, amount = their sum (Money, the same currency), within the admin''s
+            zones, counted over all of them, not only the newest 200 rows of debts. No row when there is none. An admin that
+            does not know a reason shows the raw word; an older server leaves the list out. Read only.'
       additionalProperties: false
     CloseCardAlertRequest:
       type: object
