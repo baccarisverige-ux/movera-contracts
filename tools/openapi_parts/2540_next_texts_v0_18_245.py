@@ -17,3 +17,4 @@ S["RiderCardRefund"] = {"type": "object", "description": _CP["refundDestinationC
                         "properties": {"state": {"type": "string", "enum": ["on_its_way", "sent", "failed", "not_charged"]},
                                        "sentAt": {"allOf": [{"$ref": "#/components/schemas/Timestamp"}], "description": "When Stripe confirmed the refund."}}}
 S["RiderRefund"]["properties"]["cardRefund"] = {"allOf": [{"$ref": "#/components/schemas/RiderCardRefund"}], "description": _V245 + "only on a row with destination card; no field = not known: the app does not say 'refunded'."}
+S["RideInvoice"]["properties"]["refundedBeforeMinor"]["description"] += " " + _V245 + "not sent = unknown, never 0."

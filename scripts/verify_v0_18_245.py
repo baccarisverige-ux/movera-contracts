@@ -56,4 +56,8 @@ _r = _y['components']['schemas']['RiderRefund']
 assert 'cardRefund' in _r['properties'] and 'cardRefund' not in _r['required'] and _y['components']['schemas']['RiderCardRefund']['properties']['state']['enum'] == ['on_its_way', 'sent', 'failed', 'not_charged']
 assert set(P['webhooks']['events']['platform']) - set(B['cardPayments.webhooks.events.platform']) == {'refund.updated'}
 assert "never says 'refunded'" in P['refundDestinationCardRow']['cardRefund'] and 'may still become failed' in P['refundDestinationCardRow']['cardRefund']
+# Credit notes: the list and the route of v0.18.238 are there; not sent = unknown.
+assert 'refundedBeforeMinor not sent = unknown, never 0' in c['sellerDetails']['invoice']['creditNotes'] and 'not sent = unknown, never 0.' in api
+assert 'creditNotes' in _y['components']['schemas']['Receipt']['properties'] and 'get' in _y['paths']['/trips/{tripId}/credit-notes/{creditNoteId}.pdf']
+assert set(c['sellerDetails']['texts']['invoice']['creditNoteFailed']) == {'en', 'sv', 'fr'}
 print('v0.18.245 next texts: ok')

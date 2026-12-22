@@ -30862,15 +30862,17 @@ paths:
         the invoice; what is above is not a credit to it), and a credit note is never more than the money refunded, so together
         never more than the rider paid. issuedAt is the day the note is made, never back-dated; CreditNote.refundedAt is when
         the refund was made. An invoice made before v0.18.238 with an earlier refund gets the missing credit note the next
-        time it is read. GET /trips/{tripId}/invoice.pdf (rider, own trip) and GET /admin/trips/{tripId}/invoice.pdf (trips.read,
-        the trip''s zone; audited invoice.download with format pdf), siblings of the JSON routes, which are unchanged. The
-        first read of either makes the invoice like the JSON route (one invoice, one number). Errors are JSON error bodies
-        with the same 409 reasons as the JSON route (no_invoice_for_trip, invoice_vat_rules_missing, invoice_seller_vat_unknown,
-        invoice_seller_details_missing). The credit note PDF: GET /trips/{tripId}/credit-notes/{creditNoteId}.pdf (v0.18.238;
-        rider, own trip; another rider''s trip: 404 trip_not_found) and GET /admin/trips/{tripId}/credit-notes/{creditNoteId}.pdf
-        (trips.read, audited creditnote.download); on both a credit note id that is not one of this trip''s: 404 credit_note_not_found.
-        ?lang other than sv, fr or en: 400. 200 answers: Content-Type application/pdf; Content-Disposition attachment; filename="<number>.pdf"
-        (the invoice or credit note NUMBER only; no rider or company name); Cache-Control private, no-store.'
+        time it is read. v0.18.245: refundedBeforeMinor not sent = unknown, never 0: a client shows nothing about it and never
+        says that nothing was refunded; the refunds of a ride are on the receipt (Receipt.refunds, creditNotes). GET /trips/{tripId}/invoice.pdf
+        (rider, own trip) and GET /admin/trips/{tripId}/invoice.pdf (trips.read, the trip''s zone; audited invoice.download
+        with format pdf), siblings of the JSON routes, which are unchanged. The first read of either makes the invoice like
+        the JSON route (one invoice, one number). Errors are JSON error bodies with the same 409 reasons as the JSON route
+        (no_invoice_for_trip, invoice_vat_rules_missing, invoice_seller_vat_unknown, invoice_seller_details_missing). The
+        credit note PDF: GET /trips/{tripId}/credit-notes/{creditNoteId}.pdf (v0.18.238; rider, own trip; another rider''s
+        trip: 404 trip_not_found) and GET /admin/trips/{tripId}/credit-notes/{creditNoteId}.pdf (trips.read, audited creditnote.download);
+        on both a credit note id that is not one of this trip''s: 404 credit_note_not_found. ?lang other than sv, fr or en:
+        400. 200 answers: Content-Type application/pdf; Content-Disposition attachment; filename="<number>.pdf" (the invoice
+        or credit note NUMBER only; no rider or company name); Cache-Control private, no-store.'
       tags:
       - Rider · Booking
       x-actor:
@@ -50604,7 +50606,8 @@ components:
         shows one button per entry under ''Download invoice'' (sellerDetails.texts.invoice.downloadCreditNote, second line
         refundLine) that opens GET /trips/{tripId}/credit-notes/{creditNoteId}.pdf. The app never calls GET /trips/{tripId}/invoice
         only to look for credit notes: that call makes the invoice. After ''Download invoice'' it reads the receipt again,
-        so a note made with the invoice shows at once.'
+        so a note made with the invoice shows at once. v0.18.245: a refund made before the invoice gets its credit note when
+        the invoice is first read, so the app reads the receipt again after a downloaded invoice. A download that fails: sellerDetails.texts.invoice.creditNoteFailed.'
       required:
       - tripId
       - issuedAt
@@ -50802,7 +50805,9 @@ components:
             one button per entry under ''Download invoice'' (sellerDetails.texts.invoice.downloadCreditNote, second line refundLine)
             that opens GET /trips/{tripId}/credit-notes/{creditNoteId}.pdf. The app never calls GET /trips/{tripId}/invoice
             only to look for credit notes: that call makes the invoice. After ''Download invoice'' it reads the receipt again,
-            so a note made with the invoice shows at once.'
+            so a note made with the invoice shows at once. v0.18.245: a refund made before the invoice gets its credit note
+            when the invoice is first read, so the app reads the receipt again after a downloaded invoice. A download that
+            fails: sellerDetails.texts.invoice.creditNoteFailed.'
     ReceiptResendCommand:
       type: object
       required:
@@ -63558,7 +63563,7 @@ components:
           type: integer
           minimum: 0
           description: 'v0.18.238 (contract.json#sellerDetails.invoice.creditNotes): not sent any more (a refund is never
-            on the invoice); kept in the schema for older answers.'
+            on the invoice); kept in the schema for older answers. v0.18.245: not sent = unknown, never 0.'
         exemptText:
           type: object
           required:
@@ -63609,7 +63614,9 @@ components:
         an invoice never add up to more than the invoice (a refund may also cover the tip or lines not on the invoice; what
         is above is not a credit to it), and a credit note is never more than the money refunded, so together never more than
         the rider paid. issuedAt is the day the note is made, never back-dated; CreditNote.refundedAt is when the refund was
-        made. An invoice made before v0.18.238 with an earlier refund gets the missing credit note the next time it is read.'
+        made. An invoice made before v0.18.238 with an earlier refund gets the missing credit note the next time it is read.
+        v0.18.245: refundedBeforeMinor not sent = unknown, never 0: a client shows nothing about it and never says that nothing
+        was refunded; the refunds of a ride are on the receipt (Receipt.refunds, creditNotes).'
       required:
       - creditNoteId
       - number
