@@ -53035,22 +53035,6 @@ components:
             false: messages show as written and the reader taps "Translate to <language>" (as in v0.18.56). Works only with
             translation true (translation false hides both). Default true.'
           default: true
-        awayPush:
-          type: object
-          description: 'v0.18.245: { driver, rider }: a push for a new chat message while that reader''s app is closed (chat.awayPush).
-            Default false for both. The admin shows the two switches only when the server knows the field.'
-          default:
-            driver: false
-            rider: false
-          properties:
-            driver:
-              type: boolean
-              default: false
-              description: Push to the driver.
-            rider:
-              type: boolean
-              default: false
-              description: Push to the rider.
     ChatOptions:
       type: object
       description: 'v0.18.56 §78: GET /trips/{tripId}/messages/options (the trip''s rider or driver) answers ChatOptions:
