@@ -48,4 +48,5 @@ for q in ('/admin/payouts/{payoutId}/paid', '/driver/payout-account/onboarding-l
 # Longer ride: three rider texts.
 for k, ph in (('bankSaidNo', '{agreed}'), ('closed', '{agreed}'), ('accepted', '{max}')):
     assert set(L['texts'][k]) == {'en', 'sv', 'fr'} and all(ph in t for t in L['texts'][k].values()), k
+assert 'a route without a ride id that is added to `open` opens for blocked riders by itself' in c['riderModeration']['limitedSession']['runningRide']['rule']
 print('v0.18.245 next texts: ok')
