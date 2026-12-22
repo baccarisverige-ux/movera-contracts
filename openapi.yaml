@@ -1009,7 +1009,9 @@ paths:
         whatever the header says (an older app cannot send an id it does not know, and the viewer rule protects every read;
         Fable K2a ruling). A business ride (rideProfile business) with klarna is 400 invalid_request reason payment_method_not_for_business
         (Klarna is for consumers only; owner 2026-12-15 ''Klarna hidden in Business''). business_profile_card_only is never
-        reused: it meant the opposite rule and is not sent since v0.18.227.'
+        reused: it meant the opposite rule and is not sent since v0.18.227. v0.18.246 (Fable 1): The same later ride booked
+        again within 2 minutes answers with the first ride, it does not make a second one. Until the server job is live only
+        the same Idempotency-Key with the same body answers with the first ride.'
   /trips/{tripId}:
     get:
       operationId: getTrip

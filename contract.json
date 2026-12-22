@@ -9220,7 +9220,8 @@
     },
     "ownerQuestions": [
       "LOW 13: the driver give-back reason 'Vehicle issue · does not count' contradicts 'every give-back counts in the cancel rate' (left as it is)."
-    ]
+    ],
+    "sameAgain": "v0.18.246 (Fable 1): The same later ride booked again within 2 minutes answers with the first ride, it does not make a second one. Until the server job is live only the same Idempotency-Key with the same body answers with the first ride."
   },
   "dispatchDriverFacts": {
     "note": "v0.18.21 (owner 2026-11-04, BASE 'real driver facts'): the admin Dispatch page reads each online driver's dispatch facts from the server instead of making them up. GET /admin/zones/{zoneId}/driver-facts (trips.read; the zone must be in the admin's scope, else 403 zone_out_of_scope). Builds on v0.18.19; additive; X-Api-Version stays 0.5. Numbered after v0.18.20 (server alerts) so the two jobs do not share a number.",
