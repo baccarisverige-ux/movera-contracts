@@ -73,4 +73,7 @@ assert 'null today; filled from a later server version' in api and len(W['stateT
 assert 'movera-driver://stripe-redirect' in c['appPaymentMethods']['redirect'] and 'movera-rider://safepay' in c['appPaymentMethods']['redirect']
 assert c['dispatch']['radarListMax']['max'] == 8 and "the zone's offers.radarApp.full (default 8)" in c['dispatch']['radarListMax']['rule']
 assert all('A hold was %s outside the server' % w in P['moneyEvents'] for w in ('captured', 'cancelled'))
+# The raised offer: asked only from apps on this version.
+_n = c['dispatch']['raisePrice']['note']
+assert "an older app's raise is saved without a hold, as before" in _n and 'only a route change sends the id back' in _n and _n.split('v0.18.245, ')[1] in _y['paths']['/trips/{tripId}/raise-price']['post']['description']
 print('v0.18.245 next texts: ok')

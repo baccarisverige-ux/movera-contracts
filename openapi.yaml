@@ -11943,10 +11943,12 @@ paths:
         with the projection. A raise in another currency or a fare above dispatch.raisePrice.maxFactor × the quoted fare is
         400 invalid_request. v0.18.245, a raised offer on a card ride: When the new price is above what is held, the extra
         hold is placed before the raise is saved. Refused: 402 conflict, reason payment_declined; the bank wants a check:
-        402 conflict, reason payment_action_required, details paymentIntentId:<pi_...>; in both cases there is no raise. After
-        the check the app sends the SAME raise again (no new field): the server finds its own waiting hold for this ride and
-        this new price. Another amount = a new hold, the waiting one is cancelled. Stripe cannot be asked: 503 unavailable,
-        reason payments_unavailable, no raise.'
+        402 conflict, reason payment_action_required, details paymentIntentId:<pi_...>; in both cases there is no raise. paymentIntentId
+        is only there to open the check. After the check the app sends the SAME raise again (no new field; only a route change
+        sends the id back): the server finds its own waiting hold for this ride and this new price. Another amount = a new
+        hold, the waiting one is cancelled. Stripe cannot be asked: 503 unavailable, reason payments_unavailable, no raise.
+        The hold is asked only from an app that sends X-Contract-Version 0.18.245 or later; an older app''s raise is saved
+        without a hold, as before.'
       tags:
       - Rider · Booking
       x-actor:
@@ -40146,9 +40148,12 @@ components:
                 Trip fare minus its rider_raise lines). The same in SE and FR. v0.18.245, a raised offer on a card ride: When
                 the new price is above what is held, the extra hold is placed before the raise is saved. Refused: 402 conflict,
                 reason payment_declined; the bank wants a check: 402 conflict, reason payment_action_required, details paymentIntentId:<pi_...>;
-                in both cases there is no raise. After the check the app sends the SAME raise again (no new field): the server
-                finds its own waiting hold for this ride and this new price. Another amount = a new hold, the waiting one
-                is cancelled. Stripe cannot be asked: 503 unavailable, reason payments_unavailable, no raise.'
+                in both cases there is no raise. paymentIntentId is only there to open the check. After the check the app
+                sends the SAME raise again (no new field; only a route change sends the id back): the server finds its own
+                waiting hold for this ride and this new price. Another amount = a new hold, the waiting one is cancelled.
+                Stripe cannot be asked: 503 unavailable, reason payments_unavailable, no raise. The hold is asked only from
+                an app that sends X-Contract-Version 0.18.245 or later; an older app''s raise is saved without a hold, as
+                before.'
         dontMatchAgain:
           allOf:
           - $ref: '#/components/schemas/DontMatchAgainSettings'
