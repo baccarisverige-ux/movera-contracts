@@ -5809,8 +5809,8 @@ paths:
         (The flag is retired later, when the admin panel''s contract-version header exists; nothing to do now.) v0.18.245:
         for a driver paused for left_company the payout ends at the moment the driver left and starts no earlier than the
         moment the driver joined that company (when that time is known): 409 conflict, POST /admin/payouts, a driver paused
-        for left_company: everything in the range was earned after the driver left; it is the driver''s own and is paid after
-        the pause is released. v0.18.245'
+        for left_company: v0.18.246: everything in the range was earned before the driver joined or after the driver left;
+        it is the driver''s own and is paid after the pause is released. v0.18.245'
       tags:
       - Admin · Money
       x-actor:
@@ -7153,7 +7153,8 @@ paths:
         409 payout_goes_to_company, as before. Create payout (POST /admin/payouts) for a driver paused for left_company ends
         at the moment the driver left and starts no earlier than the moment the driver joined that company (when that time
         is known) (409 conflict, reason nothing_for_company, when nothing in the range is from before it); Mark as paid for
-        a payout that reaches past that moment: 409 conflict, reason holds_own_money.'
+        a payout that reaches past that moment: 409 conflict, reason holds_own_money. v0.18.246: both reasons are answered
+        for money from before the joining too.'
       tags:
       - Admin · Money
       x-actor:
