@@ -17,4 +17,8 @@ md, ch = open('CONTRACT.md', encoding='utf-8').read(), open('CHANGELOG.md', enco
 assert md.startswith('# Movera shared contract v' + c['version']) and md.count('\n') <= 1500 and '\nv0.18.245 (NEXT TEXTS' in md + ch
 _k = '\nv0.18.238 (CREDIT NOTE FOR EVERY REFUND'
 assert _k in ch and _k not in md and 'the v0.18.238 CREDIT NOTE note moved in v0.18.245' in md
+# A refund of Movera credit.
+for t in (P['refundDestinationCard'], c['debtModel']['refunds'], c['finish']['refund']['existing'], api):
+    assert 'a refund row with destination wallet, no choices. Real money goes back first' in t and 'One refund is up to three rows (card, paid in the car, credit); each has its own credit note.' in t
+assert 'the rest (destination null' not in P['refundDestinationCard'] and 'there are TWO rows' not in P['refundDestinationCard']
 print('v0.18.245 next texts: ok')

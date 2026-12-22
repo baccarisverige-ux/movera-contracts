@@ -6645,52 +6645,56 @@ paths:
         At most what the rider paid (v0.18.99, BQ-M25b F2: the cash taken, or the card part, plus the wallet part) less earlier
         refunds (400 refund_too_large); only a paid ended trip (409 not_paid). fromDriver true (''take from driver'', owner
         decision 31): the driver loses his share of the refunded money (how much: finish.refund.driverShare, v0.18.242; an
-        earnings adjustment − share), now also in driverTotal / driverAdjustments. The rider chooses where the money goes
-        (POST /rider/refunds/{refundId}/destination); the admin marks a Swish / bank refund paid (POST /admin/refunds/{refundId}/paid,
-        finance.edit). Lists: GET /admin/refunds/payouts. v0.18.226 (contract.json#adminApproval): Counted actions (0.18.226):
-        POST /admin/trips/{tripId}/refund (action trip.refund), POST /admin/refunds/{refundId}/paid (refund.paid: a Swish
-        / bank refund paid by hand), POST /admin/riders/{riderId}/fees/{tripId}/stripe-refund (rider.fee_stripe_refund). Every
-        other admin action runs at once as before. Part B (owner 2026-12-17, see partB): also rider wallet credit, a payout
-        made by hand, the weekly payout run, payout adjustments, a trip''s driver pay change (trip.adjust and driver-pay),
-        a driver bonus on a trip and a no-show reversal that gives the fee back. The amount compared is the money that leaves
-        Movera in that currency, and for a trip refund the TOTAL on that trip: refunds already made + requests still waiting
-        for a second admin + this one, so splitting never beats the maximum (100 + 100 over 150 → the second waits). A refund
-        paid by hand compares the trip''s refunds total; a fee refund compares the fee payment''s amount + its waiting requests.
-        When no other admin could approve (no other ACTIVE admin with that right covering the zone; the staging test admin
-        ADMIN_TEST_EMAIL never counts), the requester sends secondFactor { totpCode | recoveryCode } in the same call: right
-        → the action runs at once, audited <action>.self_approved_2fa; no code → 403 forbidden reason second_factor_required;
-        not set up → 403 reason totp_not_enrolled (''Set up two-step sign-in to approve amounts over the limit.''); wrong
-        → 403 invalid_totp_code (counted for the sign-in lock). While another admin could approve, a code is not enough: the
-        request waits. v0.18.226 (contract.json#finish.refund.reasons): POST /admin/trips/{tripId}/refund takes reasonCode
-        (driver_fault | movera_fault | goodwill) next to the free-text reason. driver_fault: the driver''s share of the refunded
-        money is taken (the earnings adjustment - share of finish.refund.existing, the same cap and the same driverNotice);
-        movera_fault and goodwill: Movera pays, the driver is never touched. The reason never changes where the rider''s money
-        goes (card part back to the card, the rest to the rider''s choice), for card, pay-in-car and wallet alike. fromDriver
-        is derived from reasonCode; both sent and not matching (fromDriver true with movera_fault / goodwill, or false with
-        driver_fault) = 400 reason_conflict. The new admin panel always sends reasonCode; the command palette never picks
-        one for the admin (it opens the trip''s refund control). One handling whether or not the driver was already paid:
-        the take-back is an earnings adjustment dated now, so it lowers the driver''s NEXT payout (a payout may go below 0
-        and is carried, olderOwes); an already-made payout, paid or not, is never reopened and no Stripe transfer is reversed.
-        A card dispute on the trip''s payment (Stripe status): while a FORMAL dispute is open (needs_response or under_review,
-        not closed) the refund is refused, 409 trip_disputed; an open INQUIRY (warning_needs_response, warning_under_review)
-        does not block (refunding the rider is how an inquiry is settled) and the refund''s audit detail carries inquiryOpen
-        true; a LOST dispute''s amount is taken off what can still be refunded (the rider already has that money back); WON
-        and warning_closed change nothing. The driver''s trip share is taken back at most once for money going back to the
-        rider: a lost dispute takes no more than the trip share left after driver_fault refunds and earlier lost disputes
-        of the ride (an inquiry refunded, then escalated and lost for the same money, never takes it twice; pickup pay, bonus
-        and tip are never reached). The reason pick is part of the second-approval request (adminApproval) and the approver
-        cannot change it; the approvals queue shows it; the driver''s share is taken only when the refund really runs. v0.18.242:
-        for money that goes back to the rider and that the driver carries (a refund ''taken from the driver'', a lost card
-        dispute), he loses his share of the ride × that money ÷ what the rider paid for the ride. What the rider paid for
-        the ride = the fare less Movera''s discount and less an old fee collected with it; the wallet part counts as paid;
-        tip, pickup pay and bonus are never part of it. It is counted over all such refunds and disputes of the ride together
-        and rounded once, so parts never add up to more or less than the whole; all of it back = his whole share. Never more
-        than he still has on the trip. A refund or a lost dispute never reverses the credit; what the driver carries is one
-        adjustment. v0.18.244: A refund or a lost dispute never reverses the credit; what the driver carries is one adjustment.
-        That adjustment is his share of the money (finish.refund.driverShare), for the whole ride or a part of it; the discount
-        stays Movera''s cost. A reversal entry that exists (an older server wrote one on a full refund) stays as it is: one
-        opposite entry (kind movera_credit, −credit), never edited or deleted, at most one reversal per trip; if the credit
-        was already paid out, the next payout is reduced by it and the driver''s balance may go below 0.'
+        earnings adjustment − share), now also in driverTotal / driverAdjustments. What was paid in the car: the rider chooses
+        where the money goes (POST /rider/refunds/{refundId}/destination). v0.18.245 (cardPayments.refundDestinationCard):
+        The part of a refund that was paid with Movera credit goes back to her credit at once: a refund row with destination
+        wallet, no choices. Real money goes back first (the card, or what was paid in the car), then credit; never more credit
+        than was used on the ride, less what already went back. One refund is up to three rows (card, paid in the car, credit);
+        each has its own credit note. The admin marks a Swish / bank refund paid (POST /admin/refunds/{refundId}/paid, finance.edit).
+        Lists: GET /admin/refunds/payouts. v0.18.226 (contract.json#adminApproval): Counted actions (0.18.226): POST /admin/trips/{tripId}/refund
+        (action trip.refund), POST /admin/refunds/{refundId}/paid (refund.paid: a Swish / bank refund paid by hand), POST
+        /admin/riders/{riderId}/fees/{tripId}/stripe-refund (rider.fee_stripe_refund). Every other admin action runs at once
+        as before. Part B (owner 2026-12-17, see partB): also rider wallet credit, a payout made by hand, the weekly payout
+        run, payout adjustments, a trip''s driver pay change (trip.adjust and driver-pay), a driver bonus on a trip and a
+        no-show reversal that gives the fee back. The amount compared is the money that leaves Movera in that currency, and
+        for a trip refund the TOTAL on that trip: refunds already made + requests still waiting for a second admin + this
+        one, so splitting never beats the maximum (100 + 100 over 150 → the second waits). A refund paid by hand compares
+        the trip''s refunds total; a fee refund compares the fee payment''s amount + its waiting requests. When no other admin
+        could approve (no other ACTIVE admin with that right covering the zone; the staging test admin ADMIN_TEST_EMAIL never
+        counts), the requester sends secondFactor { totpCode | recoveryCode } in the same call: right → the action runs at
+        once, audited <action>.self_approved_2fa; no code → 403 forbidden reason second_factor_required; not set up → 403
+        reason totp_not_enrolled (''Set up two-step sign-in to approve amounts over the limit.''); wrong → 403 invalid_totp_code
+        (counted for the sign-in lock). While another admin could approve, a code is not enough: the request waits. v0.18.226
+        (contract.json#finish.refund.reasons): POST /admin/trips/{tripId}/refund takes reasonCode (driver_fault | movera_fault
+        | goodwill) next to the free-text reason. driver_fault: the driver''s share of the refunded money is taken (the earnings
+        adjustment - share of finish.refund.existing, the same cap and the same driverNotice); movera_fault and goodwill:
+        Movera pays, the driver is never touched. The reason never changes where the rider''s money goes (card part back to
+        the card, the rest to the rider''s choice), for card, pay-in-car and wallet alike. fromDriver is derived from reasonCode;
+        both sent and not matching (fromDriver true with movera_fault / goodwill, or false with driver_fault) = 400 reason_conflict.
+        The new admin panel always sends reasonCode; the command palette never picks one for the admin (it opens the trip''s
+        refund control). One handling whether or not the driver was already paid: the take-back is an earnings adjustment
+        dated now, so it lowers the driver''s NEXT payout (a payout may go below 0 and is carried, olderOwes); an already-made
+        payout, paid or not, is never reopened and no Stripe transfer is reversed. A card dispute on the trip''s payment (Stripe
+        status): while a FORMAL dispute is open (needs_response or under_review, not closed) the refund is refused, 409 trip_disputed;
+        an open INQUIRY (warning_needs_response, warning_under_review) does not block (refunding the rider is how an inquiry
+        is settled) and the refund''s audit detail carries inquiryOpen true; a LOST dispute''s amount is taken off what can
+        still be refunded (the rider already has that money back); WON and warning_closed change nothing. The driver''s trip
+        share is taken back at most once for money going back to the rider: a lost dispute takes no more than the trip share
+        left after driver_fault refunds and earlier lost disputes of the ride (an inquiry refunded, then escalated and lost
+        for the same money, never takes it twice; pickup pay, bonus and tip are never reached). The reason pick is part of
+        the second-approval request (adminApproval) and the approver cannot change it; the approvals queue shows it; the driver''s
+        share is taken only when the refund really runs. v0.18.242: for money that goes back to the rider and that the driver
+        carries (a refund ''taken from the driver'', a lost card dispute), he loses his share of the ride × that money ÷ what
+        the rider paid for the ride. What the rider paid for the ride = the fare less Movera''s discount and less an old fee
+        collected with it; the wallet part counts as paid; tip, pickup pay and bonus are never part of it. It is counted over
+        all such refunds and disputes of the ride together and rounded once, so parts never add up to more or less than the
+        whole; all of it back = his whole share. Never more than he still has on the trip. A refund or a lost dispute never
+        reverses the credit; what the driver carries is one adjustment. v0.18.244: A refund or a lost dispute never reverses
+        the credit; what the driver carries is one adjustment. That adjustment is his share of the money (finish.refund.driverShare),
+        for the whole ride or a part of it; the discount stays Movera''s cost. A reversal entry that exists (an older server
+        wrote one on a full refund) stays as it is: one opposite entry (kind movera_credit, −credit), never edited or deleted,
+        at most one reversal per trip; if the credit was already paid out, the next payout is reduced by it and the driver''s
+        balance may go below 0.'
       tags:
       - Admin · Trips
       x-actor:
@@ -16800,8 +16804,12 @@ paths:
         or the card part, plus the wallet part) less earlier refunds (400 refund_too_large); only a paid ended trip (409 not_paid).
         fromDriver true (''take from driver'', owner decision 31): the driver loses his share of the refunded money (how much:
         finish.refund.driverShare, v0.18.242; an earnings adjustment − share), now also in driverTotal / driverAdjustments.
-        The rider chooses where the money goes (POST /rider/refunds/{refundId}/destination); the admin marks a Swish / bank
-        refund paid (POST /admin/refunds/{refundId}/paid, finance.edit). Lists: GET /admin/refunds/payouts.'
+        What was paid in the car: the rider chooses where the money goes (POST /rider/refunds/{refundId}/destination). v0.18.245
+        (cardPayments.refundDestinationCard): The part of a refund that was paid with Movera credit goes back to her credit
+        at once: a refund row with destination wallet, no choices. Real money goes back first (the card, or what was paid
+        in the car), then credit; never more credit than was used on the ride, less what already went back. One refund is
+        up to three rows (card, paid in the car, credit); each has its own credit note. The admin marks a Swish / bank refund
+        paid (POST /admin/refunds/{refundId}/paid, finance.edit). Lists: GET /admin/refunds/payouts.'
       tags:
       - Rider · Payments
       x-actor:
@@ -34619,15 +34627,18 @@ components:
           oneOf:
           - $ref: '#/components/schemas/RiderRefundDestination'
           - type: 'null'
-          description: 'null until the rider chooses; card = the card part, back to the card. Fable security C1 (2026-12-15):
-            the card part of a refund always goes back to the card; the rider chooses nothing for it. The server queues the
-            card part first (it lowers the ride''s open card debt, then is sent back over the card payments) and writes the
-            refund row with destination card. When the card covers the whole refund there is ONE row, destination card, no
-            choices. When the card covers only part (e.g. the wallet paid the rest), there are TWO rows: the card part (destination
-            card) and the rest (destination null, the rider chooses wallet / Swish / bank as before). A refund row with destination
-            card has no choices; POST /rider/refunds/{refundId}/destination on it is 409 conflict reason destination_chosen
-            and nothing is credited. Pay-in-car and wallet refunds are unchanged. The admin answer is the card row when there
-            is one.'
+          description: 'null until the rider chooses (only for what was paid in the car); card = the card part, back to the
+            card; wallet without a choice = the part paid with Movera credit. Fable security C1 (2026-12-15): the card part
+            of a refund always goes back to the card; the rider chooses nothing for it. The server queues the card part first
+            (it lowers the ride''s open card debt, then is sent back over the card payments) and writes the refund row with
+            destination card. When the card covers the whole refund there is ONE row, destination card, no choices. v0.18.245:
+            The part of a refund that was paid with Movera credit goes back to her credit at once: a refund row with destination
+            wallet, no choices. Real money goes back first (the card, or what was paid in the car), then credit; never more
+            credit than was used on the ride, less what already went back. One refund is up to three rows (card, paid in the
+            car, credit); each has its own credit note. For what was paid in the car the rider chooses wallet / Swish / bank
+            as before (destination null until then). A refund row with destination card, or the credit row (destination wallet),
+            has no choices; POST /rider/refunds/{refundId}/destination on it is 409 conflict reason destination_chosen and
+            nothing is credited. Pay-in-car refunds are unchanged. The admin answer is the card row when there is one.'
         reasonCode:
           allOf:
           - $ref: '#/components/schemas/RefundReasonCode'
@@ -50933,8 +50944,8 @@ components:
       - swish
       - bank
       - card
-      description: 'wallet, swish, bank (the rider''s choice) or card (set by the server: the card part of a refund goes back
-        to the card; never a choice).'
+      description: 'wallet, swish, bank (the rider''s choice; wallet is set by the server for the part paid with Movera credit)
+        or card (set by the server: the card part of a refund goes back to the card; never a choice).'
     RiderRefund:
       type: object
       description: The rider's view of a refund done for one of his trips.
@@ -50962,7 +50973,9 @@ components:
           oneOf:
           - $ref: '#/components/schemas/RiderRefundDestination'
           - type: 'null'
-          description: null until the rider chooses; card = back to the card, nothing to choose (no choices).
+          description: null until the rider chooses (only for what was paid in the car); card = back to the card, nothing
+            to choose (no choices); wallet without a choice = the part paid with Movera credit, already back in her credit
+            (no choices).
         payoutStatus:
           oneOf:
           - type: string
@@ -51077,7 +51090,9 @@ components:
           oneOf:
           - $ref: '#/components/schemas/RiderRefundDestination'
           - type: 'null'
-          description: null until the rider chooses; card = back to the card, nothing to choose (no choices).
+          description: null until the rider chooses (only for what was paid in the car); card = back to the card, nothing
+            to choose (no choices); wallet without a choice = the part paid with Movera credit, already back in her credit
+            (no choices).
         payoutStatus:
           oneOf:
           - type: string
