@@ -128,4 +128,5 @@ assert (_ap['kind'], _ap['perRideSeconds'], _ap['notLaterThanMinutes']) == ('tri
 for _t in [_ap['texts']['title'], _ap['texts']['titleSupport'], *_ap['texts']['titleNoName'].values(), *_ap['texts']['body'].values(), *_ap['adminTexts'].values()]:
     assert set(_t) == {'en', 'sv', 'fr'} and all(_t.values())
 assert all('{name}' in v for v in _ap['texts']['title'].values()) and _y['components']['schemas']['ChatSettings']['properties']['awayPush']['default'] == {'driver': False, 'rider': False}
+assert (P['cardRefundFailedPush']['kind'], P['cardRefundFailedPush']['deepLink']) == ('refund', 'movera-rider://wallet')
 print('v0.18.245 next texts: ok')
