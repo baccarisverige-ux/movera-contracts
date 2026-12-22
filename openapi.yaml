@@ -7092,7 +7092,11 @@ paths:
         while a bank hold runs for that driver needs confirmBankHold: true, else 409 conflict reason bank_hold_active with
         details ["until:<ISO time>", "newLast4:<4 digits>", "oldLast4:<4 digits>" (absent when unknown)] (nothing changes;
         the admin shows the warning with both last 4 and asks to confirm); the audit line keeps bankHoldActive true and the
-        hold''s until.'
+        hold''s until. v0.18.245: reason payout_goes_to_company = 409 conflict: the money of a company''s driver who is not
+        its owner goes to the company, so nothing changes. On two calls: (1) POST /admin/payouts/{payoutId}/paid of a payout
+        above 0 whose period did not end before the driver joined the company (a payout from before joining is the driver''s
+        own; the week of joining waits, and so does every payout when the joining time is not known); (2) POST /driver/payout-account/onboarding-link
+        of such a driver: only the owner can add a bank. v0.18.245; an app that does not know it shows its general text.'
       tags:
       - Admin · Money
       x-actor:
@@ -27265,7 +27269,12 @@ paths:
       description: 'v0.18.223 (contract.json#cardPayments): 503 payout_onboarding_unavailable when Stripe is not configured
         on this server. v0.18.223 Fable 2 (contract.json#cardPayments): Fable 2 payment review (2026-12-14): Stripe Connect
         payouts are for drivers of card-payment countries only: a driver of a cash-only country (Tunisia) cannot start Stripe
-        onboarding (POST /driver/payout-account/onboarding-link → 409 conflict reason payout_country_not_supported).'
+        onboarding (POST /driver/payout-account/onboarding-link → 409 conflict reason payout_country_not_supported). v0.18.245:
+        reason payout_goes_to_company = 409 conflict: the money of a company''s driver who is not its owner goes to the company,
+        so nothing changes. On two calls: (1) POST /admin/payouts/{payoutId}/paid of a payout above 0 whose period did not
+        end before the driver joined the company (a payout from before joining is the driver''s own; the week of joining waits,
+        and so does every payout when the joining time is not known); (2) POST /driver/payout-account/onboarding-link of such
+        a driver: only the owner can add a bank. v0.18.245; an app that does not know it shows its general text.'
       tags:
       - Driver · Money
       x-actor:

@@ -41,4 +41,8 @@ for k, want in (('iosFirst', ['platform', 'keyId', 'attestation']), ('iosLater',
 assert 'movera-identity-scan|<sessionId>|<hash 1>|<hash 2>|...' in A['signed'] and 'without =, is the nonce' in A['signed'] and '62 characters' in A['sessionId']
 assert 'Google does not answer = identity_no_answer, not counted' in A['server'] and 'at most 5 in 30 days' in A['appRules'][0]
 assert I['defaults']['attestationMaxBytes'] == 16 * 1024 and 'or Google gave no answer' in I['errors']['identity_no_answer'] and A['signed'] in api
+# A company's money: the one new reason value.
+assert P['errors']['payout_goes_to_company'].startswith('409 conflict: ')
+for q in ('/admin/payouts/{payoutId}/paid', '/driver/payout-account/onboarding-link'):
+    assert q in P['errors']['payout_goes_to_company'] and 'payout_goes_to_company' in _y['paths'][q]['post']['description'] and '409' in _y['paths'][q]['post']['responses'], q
 print('v0.18.245 next texts: ok')

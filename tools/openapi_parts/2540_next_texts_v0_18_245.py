@@ -9,3 +9,6 @@ _rp245["responses"]["402"] = {"description": _V245 + "a raised offer on a card r
 # The app proof (contract.json#driverOnboarding.identityCheck.attestation).
 _AT245 = C["driverOnboarding"]["identityCheck"]["attestation"]
 S["IdentityFinishUpload"]["properties"]["attestation"]["description"] += " " + _V245 + " ".join(list(_AT245["shapes"].values()) + [_AT245["signed"], _AT245["sessionId"]] + _AT245["appRules"] + [_AT245["server"]])
+# A company's money (contract.json#cardPayments.errors.payout_goes_to_company): one new reason on two existing 409 answers.
+for _p245 in ("/admin/payouts/{payoutId}/paid", "/driver/payout-account/onboarding-link"):
+    PATHS[_p245]["post"]["description"] += " " + _V245 + "reason payout_goes_to_company = " + _CP["errors"]["payout_goes_to_company"] + "."

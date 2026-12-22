@@ -16004,7 +16004,8 @@
       "card_attempts_blocked": "429 rate_limited: card methods are blocked for this rider after too many refused card attempts (cardTestingLimits); Retry-After header = seconds until the block ends; nothing is held or saved",
       "payment_method_not_available": "400 invalid_request: (walletBinding, 0.18.226) the apple_pay / google_pay payment method is not a wallet of that type or belongs to another customer; also the zone's general reason when a method is not offered",
       "card_block_not_found": "409 conflict: admin Unblock of a rider who is not blocked (cardTestingLimits.adminRider)",
-      "card_limits_invalid": "400 invalid_request: PUT /admin/payments/card-limits with perDay below perHour (cardTestingLimits.adminSetting)"
+      "card_limits_invalid": "400 invalid_request: PUT /admin/payments/card-limits with perDay below perHour (cardTestingLimits.adminSetting)",
+      "payout_goes_to_company": "409 conflict: the money of a company's driver who is not its owner goes to the company, so nothing changes. On two calls: (1) POST /admin/payouts/{payoutId}/paid of a payout above 0 whose period did not end before the driver joined the company (a payout from before joining is the driver's own; the week of joining waits, and so does every payout when the joining time is not known); (2) POST /driver/payout-account/onboarding-link of such a driver: only the owner can add a bank. v0.18.245; an app that does not know it shows its general text"
     },
     "errorTexts": {
       "payment_declined": {
