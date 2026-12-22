@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.247 (card paid; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.240 IDENTITY CHECK LINE note (below).
+
+v0.18.240 (IDENTITY CHECK LINE, plan job 33, Fable 1; Rule 0; X-Api-Version stays `0.5`; additive; openapi part 2510; follows v0.18.239; Rule 25: the v0.18.233 note moved to CHANGELOG.md word for word): new reminder `info_session_checking` (waiting for Movera, no fix), sent instead of `info_session_waiting` while an identity scan waits for a person, only to driver apps from 0.18.240 (`identityCheck.line.checkingSince`) with the country's switch on; an app from 0.18.237 to 0.18.239 gets `info_session_waiting`, as before. The app shows that the session is done and being checked. Everything else is unchanged.
+
 v0.18.246 (chat push; Rule 21: word for word, replaced in v0.18.246):
 
 - openapi.yaml, POST /driver/fleet/invite: A number already in a fleet → 409 invalid_transition (already_in_fleet); the owner's own number → 400. An open invite to the same number → 200 with it.
