@@ -1456,7 +1456,7 @@ paths:
         and cancellation.reasonCode is still something_else (the code a cancel-first names): sets cancellation.reasonCode
         and cancellation.note. Not a lifecycle transition: status, version, sequence, fee and fare do not change and no realtime
         event is sent. Any other state (also a reason already told) → 409 invalid_transition; a code outside the rider group
-        → 400 invalid_request. v0.18.245: stays open for a blocked rider''s own going ride (contract.json#riderModeration.limitedSession.runningRide).'
+        → 400 invalid_request.'
       tags:
       - Rider · Booking
       x-actor:
@@ -1498,7 +1498,6 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
-      x-limited-session: running-ride
   /trips/{tripId}/on-the-way:
     post:
       operationId: riderOnTheWay
@@ -7116,10 +7115,11 @@ paths:
         of such a driver: only the owner can add a bank. v0.18.245; an app that does not know it shows its general text. v0.18.245
         (company stop): a payout of a driver paused for left_company (payoutPause) may be closed by hand with a reason, also
         with an active account; no payout notice is sent for it. POST /admin/payouts/{payoutId}/paid with reason (5-500 characters,
-        how the company was paid); without it 400 invalid_request, reason reason_required. The audit names the company. A
-        transfer that was made, or a send that may still run: 409 conflict, reason paid_by_card_transfer, as before; a claim
-        that only waits is closed in the same step, so it is never sent later. A payout of 0 or less is closed as before,
-        without a reason. A driver who is still a member: 409 payout_goes_to_company, as before.'
+        how the company was paid); without it 400 invalid_request, reason reason_required, details ["company"] (so the admin
+        page asks how the company was paid). The audit names the company. A transfer that was made, or a send that may still
+        run: 409 conflict, reason paid_by_card_transfer, as before; a claim that only waits is closed in the same step, so
+        it is never sent later. A payout of 0 or less is closed as before, without a reason. A driver who is still a member:
+        409 payout_goes_to_company, as before.'
       tags:
       - Admin · Money
       x-actor:

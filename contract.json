@@ -9191,7 +9191,7 @@
     "types": {
       "trip.changed": {
         "permission": "trips.read",
-        "when": "a trip is created, or its status, driver, zone or payment status changes"
+        "when": "a trip is created, or its status, driver, zone or payment status changes; v0.18.245: also when the pickup, the destination, the stops or the price change"
       },
       "driver.status": {
         "permission": "drivers.read",
@@ -9310,7 +9310,8 @@
     "replayMax": 500,
     "replayNote": "v0.18.47 proven cause: on staging every new admin stream (page open, sign-in, reload) replayed the last 24 h, 5571 events in 5 s, and the panel reloaded lists for each: the database pool filled (20/20, 204 waiting) and the server shed requests with 503.",
     "rule33": "The cursor and the stream start are database sequences of the one admin_live_events table, so a Last-Event-ID from one server copy is valid on every copy; each copy LISTENs once and reads the newest sequence from the database when a stream opens; no shared in-memory state.",
-    "noZoneTickets": "v0.18.231: a ticket.changed or alert.changed event of a ticket without a zone has zoneId null and the optional country (the ticket's, else supportDesk.fallbackCountry); it also reaches the admins with a zone in that country who have the type's permission. Every other event with zoneId null reaches only '*' admins, as before."
+    "noZoneTickets": "v0.18.231: a ticket.changed or alert.changed event of a ticket without a zone has zoneId null and the optional country (the ticket's, else supportDesk.fallbackCountry); it also reaches the admins with a zone in that country who have the type's permission. Every other event with zoneId null reaches only '*' admins, as before.",
+    "tripChangedWhenBefore0_18_245": "Replaced in v0.18.245 (kept, Rule 21): a trip is created, or its status, driver, zone or payment status changes"
   },
   "rateLimit": {
     "version": "0.18.24",
@@ -9603,14 +9604,13 @@
           "GET /rider/trips/{tripId}/driver-photo",
           "PUT /trips/{tripId}/live-location",
           "POST /trips/{tripId}/on-the-way",
-          "POST /trips/{tripId}/cancel-reason",
           "GET /trips/{tripId}/messages/options",
           "POST /trips/{tripId}/messages/translate",
           "GET /trips/{tripId}/path"
         ],
         "active": "v0.18.235 (Fable 3, safety): GET /rider/trips/active gives a blocked rider the ride that is going, so an app restart or another phone finds it again. It returns that ride only (200). When no ride of his is going, also when he only has a booked ride whose driver is not on the way yet: 204, as for every rider, so the app knows for certain that nothing is going. A rider who is not blocked: unchanged.",
         "afterEnd": "v0.18.239 (Fable 3, safety): POST /rider/trips/{tripId}/sos and POST /rider/trips/{tripId}/ride-check stay open for the rider's own trip as long as they are open for any rider, also after the ride has ended. Only the route's own time rule decides (the SOS: sosPressTime; the ride check: safety.rideCheck.riderStatuses and completedWithinMinutes), never the block.",
-        "openSince0_18_245": "v0.18.245 (Fable 3): the last twelve calls of `open` (share: create, list, stop; keep-waiting, driver-profile, driver-photo, live-location, on-the-way, cancel-reason, messages/options, messages/translate, path), for the rider's own going ride. Reason: the ride is not cut off, and the rider can be found, can see who comes and can share the ride. Not open: anything that changes the ride's route, price, car type or time, and everything after the ride has ended except SOS and ride-check (afterEnd). The app hides what is not open for a blocked rider; it never shows a button that the server refuses."
+        "openSince0_18_245": "v0.18.245 (Fable 3): the last eleven calls of `open` (share: create, list, stop; keep-waiting, driver-profile, driver-photo, live-location, on-the-way, messages/options, messages/translate, path), for the rider's own going ride. Reason: the ride is not cut off, and the rider can be found, can see who comes and can share the ride. Not open: anything that changes the ride's route, price, car type or time, and everything after the ride has ended except SOS and ride-check (afterEnd). The app hides what is not open for a blocked rider; it never shows a button that the server refuses."
       },
       "app": "The rider app shows the paused / blocked screen (riderText) with 'Contact support', which opens the support pages, and 'Sign out'."
     }
@@ -12895,7 +12895,8 @@
       "offer": "2. The trip, its offers (Offer.tripSeconds) and its price reuse the stored quote: no new call.",
       "accept": "3. One call after accept for the driver to the pickup (the first ETA tick of the trip): its polyline is the ETA route to the pickup.",
       "duringTrip": "4. During the trip NO calls: each ETA tick works out the remaining distance along the stored polyline from the driver's position, times the route's average speed (Google duration / distance). To the drop-off the trip's quote polyline is used from boarding (no call).",
-      "recall": "5. Google is asked again only when the driver left the route (more than recall.offRouteMeters from it for more than recall.offRouteSeconds) or is more than recall.behindMinutes behind the route's planned arrival; and once for a route change (its price and its new route)."
+      "recall": "5. Google is asked again only when the driver left the route (more than recall.offRouteMeters from it for more than recall.offRouteSeconds) or is more than recall.behindMinutes behind the route's planned arrival; and once for a route change (its price and its new route).",
+      "pickupMoved": "v0.18.245: After the rider moves the pickup (PATCH /trips/{tripId}) the stored road to the pickup is dropped; the next road or ETA reading asks once for the road to the new pickup, counted in the ride's cap and the daily budget; at the cap the estimate to the new pickup is used, never the old road."
     },
     "callsFrom171": "From v0.18.171 see googleRoadLines.calls (at most 4 per trip, the quote included); the text above is kept as it was (Rule 21).",
     "navigation": "Replaced by contract.json#googleRoadLines.navigation and, from v0.18.194, contract.json#routeEtaEverywhere (navigationMatch, neverStraight): GET /routes/driving may ask Google for the caller's active trip leg (pickup, next stop or drop-off); with no road line it answers no geometry (source estimate), never a straight line, except to an app older than 0.18.194 (routeEtaEverywhere.oldApps). The old text is kept as navigationBefore194 (Rule 21).",
@@ -16365,9 +16366,9 @@
     },
     "cardRefundFailed": "v0.18.245 (job 13, Fable 1): a card refund that Stripe or the bank refused (cardRefund.state failed) becomes the rider's to choose: that part's row has destination null and choices again (SE wallet, swish, bank; FR wallet, bank), and she picks once with the existing POST /rider/refunds/{refundId}/destination (a second time: 409 conflict, reason destination_chosen). It is never sent to the card again. When only a part failed, that part is a row of its own and the part that arrived stays destination card; together they are the refund. The refunded sum of the ride does not change, and the admin keeps the alert. The waiting row's amount is the failed part only; a part that lowered what was owed never becomes the rider's to choose. Example: before, ONE row: 80, destination card, cardRefund { amount 50 }. After the failure, TWO rows: 30, destination card, cardRefund not_charged; and a new row: 50, destination null, choices, cardRefund failed. A failed row has no cardRefund.amount. One credit note. Push and bell row: cardRefundFailedPush.",
     "payoutPause": "v0.18.245 (company stop): DriverPayoutAccount.payoutPause { reason }, optional, on GET /driver/payout-account: why the driver's payouts are paused; left out when they are not. reason: left_company = the driver left a company while money earned there was waiting (also when an admin had paused them before); admin = paused by hand (payoutHold). The admin's own words are never sent. A reason the app does not know: paused, with its general text. DriverPayoutAccount.nextPayoutAt is the real next date or null, never a made-up one: null while payouts are paused (payoutPause or bankHold), while no account is active and for a company's driver who is not its owner. That driver gets no payoutPause: Driver.payoutTo is fleet. heldBalance is the waiting sum also while payouts are paused with an active account (0 before). Words: payoutPauseTexts.",
-    "companyPaidByHand": "v0.18.245 (company stop): a payout of a driver paused for left_company (payoutPause) may be closed by hand with a reason, also with an active account; no payout notice is sent for it. POST /admin/payouts/{payoutId}/paid with reason (5-500 characters, how the company was paid); without it 400 invalid_request, reason reason_required. The audit names the company. A transfer that was made, or a send that may still run: 409 conflict, reason paid_by_card_transfer, as before; a claim that only waits is closed in the same step, so it is never sent later. A payout of 0 or less is closed as before, without a reason. A driver who is still a member: 409 payout_goes_to_company, as before.",
+    "companyPaidByHand": "v0.18.245 (company stop): a payout of a driver paused for left_company (payoutPause) may be closed by hand with a reason, also with an active account; no payout notice is sent for it. POST /admin/payouts/{payoutId}/paid with reason (5-500 characters, how the company was paid); without it 400 invalid_request, reason reason_required, details [\"company\"] (so the admin page asks how the company was paid). The audit names the company. A transfer that was made, or a send that may still run: 409 conflict, reason paid_by_card_transfer, as before; a claim that only waits is closed in the same step, so it is never sent later. A payout of 0 or less is closed as before, without a reason. A driver who is still a member: 409 payout_goes_to_company, as before.",
     "cardRefundFailedPush": {
-      "note": "v0.18.245 (Fable 3, final): sent once to the rider when a card refund failed, as a push and a row in the bell. {amount} = the failed part (moneyDisplay).",
+      "note": "v0.18.245 (Fable 3, final): sent once to the rider when a card refund failed, as a push and a row in the bell. {amount} = the failed part (moneyDisplay). Kind refund; the link is the rider's Wallet, not the trip receipt (the body says to choose in Wallet); data tripId and amount.",
       "title": {
         "en": "Your card could not take the refund",
         "sv": "Ditt kort kunde inte ta emot återbetalningen",
@@ -16377,7 +16378,10 @@
         "en": "We could not give {amount} back to your card. Choose in Wallet where it should go.",
         "sv": "Vi kunde inte betala tillbaka {amount} till ditt kort. Välj i Plånbok vart pengarna ska gå.",
         "fr": "Nous n'avons pas pu rembourser {amount} sur votre carte. Choisissez dans Portefeuille où envoyer l'argent."
-      }
+      },
+      "kind": "refund",
+      "deepLink": "movera-rider://wallet",
+      "data": "{ tripId, amount }"
     },
     "payoutPauseTexts": {
       "note": "v0.18.245 (Fable 3): what the driver app shows in My bank and Wallet. pausedLeftCompany: payoutPause.reason left_company; a driver who now runs a company reads pausedByMovera instead. pausedByMovera: reason admin, or one the app does not know. No date and no \"next payout\" while payouts are paused; payoutPause comes before the bank change pause. toCompany / toCompanyNamed: a company's driver who is not its owner (Driver.payoutTo fleet), {name} = the company, instead of \"paid every week\". leaveQuestion: the question before POST /driver/fleet/leave. Without payoutPause the app shows what it did before.",

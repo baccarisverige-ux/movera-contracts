@@ -96,7 +96,7 @@ assert 'texts.closed' in L['refusals']['409 long_ride_not_open'] and 'texts.bank
 assert 'delay' in c['fareLines']['rider'] and 'delay' in c['driverTripDetails']['lineGroups']['base'] and 'every total stays right' in L['driverLine'] and set(L['texts']['line']) == {'en', 'sv', 'fr'}
 # A blocked rider's going ride.
 _rr = c['riderModeration']['limitedSession']['runningRide']
-assert len(_rr['open']) == 25 and _rr['open'][:13] == B['riderModeration.limitedSession.runningRide.open'] and 'never shows a button that the server refuses' in _rr['openSince0_18_245']
+assert len(_rr['open']) == 24 and 'POST /trips/{tripId}/cancel-reason' not in _rr['open'] and _rr['open'][:13] == B['riderModeration.limitedSession.runningRide.open'] and 'never shows a button that the server refuses' in _rr['openSince0_18_245']
 for _r in _rr['open']:
     _m, _u = _r.split(' ')
     assert _y['paths'][_u][_m.lower()]['x-limited-session'] == 'running-ride', _r
@@ -121,4 +121,7 @@ _pp = P['payoutPauseTexts']
 assert set(_pp) == {'note', 'pausedLeftCompany', 'pausedByMovera', 'toCompany', 'toCompanyNamed', 'leaveQuestion'} and all(set(v) == {'en', 'sv', 'fr'} for k, v in _pp.items() if k != 'note')
 assert all('{name}' in v for k in ('toCompanyNamed', 'leaveQuestion') for v in _pp[k].values())
 assert 'while driving 2, while standing 8 = the standard values' in c['dispatch']['radarListMax']['rule'] and '10' in json.dumps(c['driverMotion'])
+# The last texts.
+assert (P['cardRefundFailedPush']['kind'], P['cardRefundFailedPush']['deepLink']) == ('refund', 'movera-rider://wallet') and 'details ["company"]' in P['companyPaidByHand']
+assert 'never the old road' in c['liveTraffic']['calls']['pickupMoved'] and 'the stops or the price change' in c['adminLiveEvents']['types']['trip.changed']['when']
 print('v0.18.245 next texts: ok')
