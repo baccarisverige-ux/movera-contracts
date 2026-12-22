@@ -17861,7 +17861,7 @@
       "when": "Checked by the server while the rider is on board (rider_onboard, in_trip, approaching_dropoff). The first limit passed is enough. Only time and distance count, whatever the reason: a jam ahead or behind, an accident, a breakdown, a slow driver, a detour.",
       "time": "(time on board so far, minus the waiting the rider caused, plus the time left) minus the planned time.",
       "distance": "(km driven on board so far plus the km left) minus the planned km.",
-      "plan": "The plan of the price the rider has now: after a new stop or destination the UPDATED plan, which has its own price (onTrip.routeChange), so it is not counted twice.",
+      "plan": "The plan of the price the rider has now (onTrip.routeChange), so nothing is counted twice. v0.18.245: After a route change with the rider on board, longer is measured from the ride as it stood at the first live map answer after the change (the way so far + the way left). What was driven before is never counted. No map answer yet = not asked. A change before boarding: the updated plan.",
       "known": "What is left comes from the live map route of the ride. A number that is not known, or only an estimate or a straight line, takes out its own limit only; nothing known = not asked.",
       "once": "At most one question per ride, whatever the answer.",
       "never": [
@@ -17875,9 +17875,9 @@
     "price": {
       "agreed": "agreedPrice = what the rider would pay with no question asked: the ride's fare now (TripProjection.fare), raises included.",
       "max": "maxPrice = the normal price of the longer ride (the ride's own pricing document, car type and surge, the real and remaining km and minutes, without the booked-price limit), but never above agreedPrice + maxRaisePercent percent. Rounded down, never above that limit.",
-      "final": "After Accept the rider pays the real price of the ride, never above maxPrice and never below agreedPrice. Every other answer, and no answer: agreedPrice. Example: agreed 300, accepted at most 450, real 380 = pays 380; real 520 = pays 450; real 280 = pays 300.",
+      "final": "After Accept the rider pays the real price of the ride, never above maxPrice and never below agreedPrice. Every other answer, and no answer: agreedPrice. Example: agreed 300, accepted at most 450, real 380 = pays 380; real 520 = pays 450; real 280 = pays 300. v0.18.245: after an Accept and then a route change, only the delay AFTER the change is paid; no map answer after the change = the agreed price.",
       "notCounted": "Waiting, stop waiting, an old unpaid fee and the tip keep their own rules and lines, before and after the question.",
-      "line": "The part above the agreed price is one fare line, code delay (fareLines.rider), in fareLines, the complete preview, the finish, the receipt and the invoice. It is there only when it is above 0. Its VAT is the country's own rule (sellerDetails.invoice lineRules.delay); it must be set before mode on, or the invoice of such a ride answers 409 invoice_vat_rules_missing. v0.18.245: the VAT rule for the line `delay` cannot be removed while a zone of the country is On. A missing rule refuses only the invoice of a ride that has that line. Mode on is refused while the country has no rule for the line `delay`, or no invoice settings at all (settings.save).",
+      "line": "The part above the agreed price is one fare line, code delay (fareLines.rider), in fareLines, the complete preview, the finish, the receipt and the invoice. It is there only when it is above 0. Its VAT is the country's own rule (sellerDetails.invoice lineRules.delay); it must be set before mode on, or the invoice of such a ride answers 409 invoice_vat_rules_missing. v0.18.245: the VAT rule for the line `delay` cannot be removed while a zone of the country is On. Mode on is refused while the country has no rule for the line `delay`, or no invoice settings at all (settings.save). A ride with that line and no rule cannot get an invoice (409); this cannot arise while the rule above holds.",
       "promotion": "The discount stays the same amount; no new percent. (Advice, waits for the owner.)",
       "commission": "The zone's normal rule on the final price. (Advice, waits for the owner.)",
       "routeChange": "A route change by the rider while the question is open closes it (state closed): the agreed price is then the new route's price. After an Accept, maxPrice moves by the same difference as the fare.",
@@ -18025,26 +18025,26 @@
       }
     },
     "adminTexts": {
-      "note": "v0.18.245: the admin's words. superAdminOnly and vatRuleMissing: the words of the admin panel. neverCategoriesMissing and neverCategoryUnknown: new.",
+      "note": "v0.18.245: the admin's words. vatRuleMissing names the line as the line is named (texts.line). neverCategoriesMissing is for the French rule only: elsewhere the list is optional.",
       "superAdminOnly": {
         "en": "Long ride: only a Super admin can change these settings. Nothing was saved.",
         "sv": "Lång resa: bara en Super admin kan ändra de här inställningarna. Inget sparades.",
         "fr": "Course longue : seul un Super admin peut changer ces réglages. Rien n'a été enregistré."
       },
       "vatRuleMissing": {
-        "en": "Long ride: On needs the country's VAT rule for the invoice line Long ride (Settings › Invoices). Nothing was saved.",
-        "sv": "Lång resa: På behöver landets momsregel för fakturaraden Lång resa (Inställningar › Fakturor). Inget sparades.",
-        "fr": "Course longue : Activé demande la règle de TVA du pays pour la ligne de facture Course longue (Paramètres › Factures). Rien n'a été enregistré."
+        "en": "Long ride: On needs the country's VAT rule for the invoice line Longer ride (Settings › Invoices). Nothing was saved.",
+        "sv": "Lång resa: På behöver landets momsregel för fakturaraden Längre resa (Inställningar › Fakturor). Inget sparades.",
+        "fr": "Course longue : Activé demande la règle de TVA du pays pour la ligne de facture Trajet plus long (Paramètres › Factures). Rien n'a été enregistré."
       },
       "neverCategoriesMissing": {
         "en": "Long ride: before On in France, choose the categories that are never asked, or choose none. Nothing was saved.",
-        "sv": "Lång resa: innan På i Frankrike, välj kategorierna som aldrig får frågan, eller välj inga. Inget sparades.",
-        "fr": "Course longue : avant Activé en France, choisissez les catégories jamais interrogées, ou aucune. Rien n'a été enregistré."
+        "sv": "Lång resa: innan På kan väljas i Frankrike måste du välja vilka kategorier som aldrig får frågan, eller välja inga. Inget sparades.",
+        "fr": "Course longue : avant de choisir Activé en France, choisissez les catégories auxquelles la question n'est jamais posée, ou aucune. Rien n'a été enregistré."
       },
       "neverCategoryUnknown": {
         "en": "Long ride: one of the categories that are never asked does not exist. Nothing was saved.",
         "sv": "Lång resa: en av kategorierna som aldrig får frågan finns inte. Inget sparades.",
-        "fr": "Course longue : une des catégories jamais interrogées n'existe pas. Rien n'a été enregistré."
+        "fr": "Course longue : une des catégories auxquelles la question n'est jamais posée n'existe pas. Rien n'a été enregistré."
       }
     },
     "refusals": {
@@ -18053,7 +18053,12 @@
       "409 long_ride_not_open": "rider: texts.closed; the app reads the ride again and takes the question away. Driver and admin: never sent to them.",
       "402 payment_declined": "rider, on Accept (the bank refuses or asks for a check): texts.bankSaidNo; the agreed price stays and the question is over. Driver: told nothing. Admin: the state declined in the list."
     },
-    "driverLine": "v0.18.245 (Fable 3): the driver sees the line too: code delay, words texts.line, only when above 0; amount = the part of the fare above the agreed price. Places: Ride completed (above Trip total, before the waiting lines where they are shown) and Trip details in the trip history (under the base price it is part of: driverTripDetails.lineGroups.base). It is a part of the fare, never added to it. No reasons, no km and no minutes; Movera's fee stays its own line. No new field: the line is in TripProjection.fareLines (driver view) and in DriverTripDetails.summary.lines. An older driver app: it reads only the codes it knows and shows the server's own totals (fare, base, extras, driverTotal); it never adds the lines up. So it leaves the line out and every total stays right."
+    "driverLine": "v0.18.245 (Fable 3): the driver sees the line too: code delay, words driverLineTexts, only when above 0; amount = the part of the fare above the agreed price. Places: Ride completed, UNDER the trip total, and Trip details in the trip history, UNDER the base price (driverTripDetails.lineGroups.base). In both places it is a part of the amount above it, never added on top. No reasons, no km and no minutes; Movera's fee stays its own line. No new field: the line is in TripProjection.fareLines (driver view) and in DriverTripDetails.summary.lines. An older driver app: it reads only the codes it knows and shows the server's own totals (fare, base, extras, driverTotal); it never adds the lines up. So it leaves the line out and every total stays right.",
+    "driverLineTexts": {
+      "en": "of which longer ride",
+      "sv": "varav längre resa",
+      "fr": "dont trajet plus long"
+    }
   },
   "dispatchReoffer": {
     "since": "0.18.241",
@@ -18250,6 +18255,8 @@
     "moveraCredit.rule": "A rider discount paid by Movera on a pay-in-car trip: the driver earns as if the rider paid the full price (driverEarnings, commission and the trip entry's gross are computed on the full fare); the rider pays fare − discount in the car; Movera credits the driver the discount as one earnings entry of kind movera_credit (+discount). The credit lowers what the driver owes Movera; if it is more than he owes, Movera owes him the rest, paid out by the existing payout (no new payout path).",
     "airportPickup.validation": "POST /quotes and POST /trips: a pickup or drop-off with airportPointId must name a point of an enabled airport and lie within 30 m (haversine) of it, else 400 invalid_request reason airport_point_invalid. A place without airportPointId is unchanged (today exactly).",
     "finish.refund.reasons.rule": "POST /admin/trips/{tripId}/refund takes reasonCode (driver_fault | movera_fault | goodwill) next to the free-text reason. driver_fault: the driver's share of the refunded money is taken (the earnings adjustment - share of finish.refund.existing, the same cap and the same driverNotice); movera_fault and goodwill: Movera pays, the driver is never touched. The reason never changes where the rider's money goes (card part back to the card, the rest to the rider's choice), for card, pay-in-car and wallet alike. fromDriver is derived from reasonCode; both sent and not matching (fromDriver true with movera_fault / goodwill, or false with driver_fault) = 400 reason_conflict. The new admin panel always sends reasonCode; the command palette never picks one for the admin (it opens the trip's refund control).",
-    "pricing.notInFormula": "cleaningFee (charged afterwards with an admin adjust), tollsPassThrough (no tolls priced in v0.5.1)"
+    "pricing.notInFormula": "cleaningFee (charged afterwards with an admin adjust), tollsPassThrough (no tolls priced in v0.5.1)",
+    "longRide.rule.plan": "The plan of the price the rider has now: after a new stop or destination the UPDATED plan, which has its own price (onTrip.routeChange), so it is not counted twice.",
+    "longRide.price.final": "After Accept the rider pays the real price of the ride, never above maxPrice and never below agreedPrice. Every other answer, and no answer: agreedPrice. Example: agreed 300, accepted at most 450, real 380 = pays 380; real 520 = pays 450; real 280 = pays 300."
   }
 }

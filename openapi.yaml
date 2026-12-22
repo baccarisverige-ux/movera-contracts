@@ -30527,10 +30527,11 @@ paths:
         same 409. Accept and the end of the ride at the same moment: the ride''s row lock decides, one of them is first. After
         Accept the rider pays the real price of the ride, never above maxPrice and never below agreedPrice. Every other answer,
         and no answer: agreedPrice. Example: agreed 300, accepted at most 450, real 380 = pays 380; real 520 = pays 450; real
-        280 = pays 300. card, apple_pay, google_pay: Accept first places an EXTRA hold for the part of maxPrice the ride''s
-        holds do not cover, made as in cardPayments.routeChangeHold. The bank refuses, or asks for a check: HTTP 402, code
-        conflict, reason payment_declined; the hold is released, the state is declined, the agreed price stays and the rider
-        is not asked again. (Advice, waits for the owner.) Never a switch to pay in the car.'
+        280 = pays 300. v0.18.245: after an Accept and then a route change, only the delay AFTER the change is paid; no map
+        answer after the change = the agreed price. card, apple_pay, google_pay: Accept first places an EXTRA hold for the
+        part of maxPrice the ride''s holds do not cover, made as in cardPayments.routeChangeHold. The bank refuses, or asks
+        for a check: HTTP 402, code conflict, reason payment_declined; the hold is released, the state is declined, the agreed
+        price stays and the rider is not asked again. (Advice, waits for the owner.) Never a switch to pay in the car.'
       tags:
       - Trips
       x-actor:
