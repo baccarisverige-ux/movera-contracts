@@ -824,7 +824,8 @@
       "system_no_driver",
       "system_payment_failed",
       "system_zone_closed",
-      "system_error"
+      "system_error",
+      "system_rider_blocked"
     ]
   },
   "adminDispatch": {
@@ -8970,7 +8971,8 @@
         "reservation_leave_now",
         "reservation_late_risk",
         "reservation_taken_back",
-        "reservation_no_driver_found"
+        "reservation_no_driver_found",
+        "reservation_rider_blocked"
       ],
       "note": "Push and Notifications list (bell), in the person's language (else the zone country's, else English); {time} is the pickup time HH:MM in the zone's time zone, {driver} the driver's first name. Deep links: rider movera://trips/{tripId}, driver movera-driver://reservations/{tripId}. v0.18.53 §75: reservation_no_driver and reservation_no_driver_found to the rider are always sent, whatever Rider.consents.rideUpdates (riderTripPush.consent).",
       "texts": {
@@ -9176,6 +9178,23 @@
             "sv": "Vi hittade ingen förare till din resa kl. {time}. Du betalar ingenting.",
             "fr": "Nous n’avons trouvé aucun chauffeur pour votre course de {time}. Vous ne payez rien.",
             "en": "We found no driver for your {time} ride. You pay nothing."
+          }
+        },
+        "reservation_rider_blocked": {
+          "title": {
+            "sv": "Resan är avbokad",
+            "fr": "Course annulée",
+            "en": "Trip cancelled"
+          },
+          "body": {
+            "en": "Your booked ride on {date} at {time} was cancelled because your account is paused. You pay nothing for it.",
+            "sv": "Din bokade resa {date} kl. {time} avbokades eftersom ditt konto är pausat. Du betalar ingenting för den.",
+            "fr": "Votre course programmée du {date} à {time} a été annulée car votre compte est suspendu. Vous ne payez rien."
+          },
+          "bodyBlocked": {
+            "en": "Your booked ride on {date} at {time} was cancelled because your account is blocked. You pay nothing for it.",
+            "sv": "Din bokade resa {date} kl. {time} avbokades eftersom ditt konto är spärrat. Du betalar ingenting för den.",
+            "fr": "Votre course programmée du {date} à {time} a été annulée car votre compte est bloqué. Vous ne payez rien."
           }
         }
       }
@@ -9782,7 +9801,7 @@
         ],
         "cancelledByBlock": {
           "rule": "v0.18.246 (Fable 3): a rider who is still blocked at the ride's planned search time: the booked ride is cancelled then, also when a driver has already taken it. The driver is told at once with the notice of a cancelled booked ride; no fee and no mark against the driver. A pause that ends before that moment changes nothing: the ride stays. The rider pays no cancel fee, and a card hold for the ride is released in the same step, before the push says so. Until the server job is live nothing cancels such a ride.",
-          "push": "To the rider, push only (the notification list is closed while blocked), in the rider's language.",
+          "push": "Kind reservation_rider_blocked, to the rider, in place of trip_cancelled; push only (the notification list is closed while blocked), always sent, in the rider's language. body for a paused account, bodyBlocked for a blocked one.",
           "texts": {
             "paused": {
               "en": "Your booked ride on {date} at {time} was cancelled because your account is paused. You pay nothing for it.",
@@ -9794,7 +9813,10 @@
               "sv": "Din bokade resa {date} kl. {time} avbokades eftersom ditt konto är spärrat. Du betalar ingenting för den.",
               "fr": "Votre course programmée du {date} à {time} a été annulée car votre compte est bloqué. Vous ne payez rien."
             }
-          }
+          },
+          "command": "system_cancel",
+          "reasonCode": "system_rider_blocked",
+          "kind": "reservation_rider_blocked"
         },
         "list": {
           "call": "GET /rider/trips",

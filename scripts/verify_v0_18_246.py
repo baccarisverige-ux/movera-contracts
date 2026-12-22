@@ -47,4 +47,7 @@ assert _fi['dailyLimit']['perFleetIn24Hours'] == 20 and 'reason fleet_invite_lim
 _cs = _y['components']['schemas']['CardPaymentState']['properties']
 assert _cs['state']['enum'] == ['held', 'captured', 'released', 'debt', 'no_hold', 'never_charged'] and 'all holds of the ride together' in _cs['hold']['description']
 assert all('before the driver joined' in c['cardPayments']['errors'][k] for k in ('nothing_for_company', 'holds_own_money'))
+_cb = _lb['bookedRide']['cancelledByBlock']
+assert _cb['reasonCode'] in c['cancelReasons']['system'] and _cb['kind'] in c['bookLater']['push']['kinds'] and any(t['command'] == _cb['command'] and t['actor'] == 'system' and t['to'] == 'cancelled_by_system' for t in c['transitions'])
+assert c['bookLater']['push']['texts'][_cb['kind']]['body'] == _cb['texts']['paused'] and set(c['bookLater']['push']['kinds']) == set(c['bookLater']['push']['texts'])
 print('v0.18.246 chat push: ok')

@@ -31977,6 +31977,7 @@ components:
       - system_payment_failed
       - system_zone_closed
       - system_error
+      - system_rider_blocked
       x-groups:
         rider:
         - pickup_incorrect
@@ -32030,6 +32031,7 @@ components:
         - system_payment_failed
         - system_zone_closed
         - system_error
+        - system_rider_blocked
       description: Union of every cancel reason code in contract.json#cancelReasons. The server validates the code against
         the caller's actor/group (x-groups).
     RiderCancelReasonCode:
@@ -32107,6 +32109,7 @@ components:
       - system_payment_failed
       - system_zone_closed
       - system_error
+      - system_rider_blocked
       description: contract.json#cancelReasons.system
     ErrorCode:
       type: string
