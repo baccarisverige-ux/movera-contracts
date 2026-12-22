@@ -80,4 +80,9 @@ assert "an older app's raise is saved without a hold, as before" in _n and 'only
 _s = _y['components']['schemas']
 assert _s['RiderCardRefund']['required'] == ['state'] and 'amount' in _s['RiderCardRefund']['properties'] and 'cardRefund' in _s['Refund']['properties'] and 'cardRefund' not in _s['Refund']['required']
 assert 'never sent to the card again' in P['cardRefundFailed'] and 'left out = the whole row' in P['refundDestinationCardRow']['cardRefund'] and 'only on a row with destination card' not in api
+# Why a driver's payouts are paused.
+_a = _y['components']['schemas']['DriverPayoutAccount']
+assert 'payoutPause' in _a['properties'] and 'payoutPause' not in _a['required'] and _y['components']['schemas']['DriverPayoutPause']['properties']['reason']['enum'] == ['left_company', 'admin']
+assert 'null while payouts are paused' in _a['properties']['nextPayoutAt']['description'] and "admin's own words are never sent" in P['payoutPause']
+assert 'while payouts are paused' in _a['properties']['heldBalance']['description']
 print('v0.18.245 next texts: ok')

@@ -27,3 +27,9 @@ S["RiderRefund"]["properties"]["cardRefund"]["description"] = _V245 + "only on a
 S["RiderRefund"]["properties"]["destination"]["description"] += " " + _V245 + "also null while a failed card refund waits for the rider's choice."
 S["Refund"]["properties"]["cardRefund"] = {"allOf": [{"$ref": "#/components/schemas/RiderCardRefund"}], "description": _V245 + "as on RiderRefund; no field = not known."}
 PATHS["/rider/refunds/{refundId}/destination"]["post"]["description"] += " " + _CP["cardRefundFailed"]
+# Why a driver's payouts are paused (contract.json#cardPayments.payoutPause).
+S["DriverPayoutPause"] = {"type": "object", "description": _CP["payoutPause"], "required": ["reason"],
+                          "properties": {"reason": {"type": "string", "enum": ["left_company", "admin"], "description": "Read an unknown reason as paused."}}}
+S["DriverPayoutAccount"]["properties"]["payoutPause"] = {"allOf": [{"$ref": "#/components/schemas/DriverPayoutPause"}], "description": _V245 + "only while the payouts are paused; an older app ignores it."}
+S["DriverPayoutAccount"]["properties"]["nextPayoutAt"]["description"] += " " + _V245 + "null while payouts are paused, and for a company's driver who is not its owner; never a made-up date."
+S["DriverPayoutAccount"]["properties"]["heldBalance"]["description"] += " " + _V245 + "also the waiting sum while payouts are paused with an active account (0 before)."

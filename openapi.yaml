@@ -60909,18 +60909,23 @@ components:
         heldBalance:
           allOf:
           - $ref: '#/components/schemas/Money'
-          description: Card-ride money kept for the driver until his account is active (paid in full in the first weekly payout
-            after).
+          description: 'Card-ride money kept for the driver until his account is active (paid in full in the first weekly
+            payout after). v0.18.245: also the waiting sum while payouts are paused with an active account (0 before).'
         nextPayoutAt:
           oneOf:
           - $ref: '#/components/schemas/Timestamp'
           - type: 'null'
-          description: Next weekly payout; null while status is not active.
+          description: 'Next weekly payout; null while status is not active. v0.18.245: null while payouts are paused, and
+            for a company''s driver who is not its owner; never a made-up date.'
         bankHold:
           allOf:
           - $ref: '#/components/schemas/DriverBankHold'
           description: 'v0.18.226 (contract.json#payoutHold.bankChange): only while a bank hold runs; an older app ignores
             it.'
+        payoutPause:
+          allOf:
+          - $ref: '#/components/schemas/DriverPayoutPause'
+          description: 'v0.18.245: only while the payouts are paused; an older app ignores it.'
       additionalProperties: false
     DriverPayoutOnboardingLink:
       type: object
@@ -65243,3 +65248,21 @@ components:
           - $ref: '#/components/schemas/Money'
           description: What really goes back to the card; left out = the whole row. The other part lowered what was owed for
             this ride.
+    DriverPayoutPause:
+      type: object
+      description: 'v0.18.245 (company stop): DriverPayoutAccount.payoutPause { reason }, optional, on GET /driver/payout-account:
+        why the driver''s payouts are paused; left out when they are not. reason: left_company = the driver left a company
+        while money earned there was waiting (also when an admin had paused them before); admin = paused by hand (payoutHold).
+        The admin''s own words are never sent. A reason the app does not know: paused, with its general text. DriverPayoutAccount.nextPayoutAt
+        is the real next date or null, never a made-up one: null while payouts are paused (payoutPause or bankHold), while
+        no account is active and for a company''s driver who is not its owner. That driver gets no payoutPause: Driver.payoutTo
+        is fleet. heldBalance is the waiting sum also while payouts are paused with an active account (0 before).'
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          enum:
+          - left_company
+          - admin
+          description: Read an unknown reason as paused.
