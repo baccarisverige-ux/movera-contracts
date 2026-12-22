@@ -30595,8 +30595,8 @@ paths:
         is still being judged); identity_session_expired (409 conflict: more than challengeSeconds; not counted as a failure);
         identity_session_not_found (404 not_found: no such check of this driver); identity_frames_invalid (400 invalid_request:
         not 4 to 6 small JPEGs with known names; not counted as a failure); identity_too_many_checks (429 rate_limited: more
-        than maxStartsPerDay starts in 24 hours); identity_no_answer (503 unavailable (retryable): the judge gave no answer;
-        not counted as a failure).'
+        than maxStartsPerDay starts in 24 hours); identity_no_answer (503 unavailable (retryable): the judge or Google gave
+        no answer; not counted as a failure).'
       tags:
       - Driver · Account
       x-actor:
@@ -30638,20 +30638,20 @@ paths:
       description: 'v0.18.237 (contract.json#driverOnboarding.identityCheck): POST /driver/identity/sessions/{sessionId}/finish
         (driver, Idempotency-Key, multipart/form-data): 4 to 6 JPEG file parts, at most frames.maxBytes each, in the order
         taken; the part''s NAME says what it shows (frameLabels). front may be sent anywhere; the turns must be the asked
-        ones. Text field attestation: the app attestation token made for this sessionId, at most attestationMaxBytes. → 200
-        IdentitySessionFinished. ready = the scan is ready and waits for a person; it is NOT approved. retry = a failed try,
-        tries are left (triesLeft). sent_to_support = a person must look (three failures, or no good attestation). Counted
-        as a failed try: wrong order or a missing turn, not live, different faces, not the face on the ID. NOT counted: expired,
-        frames not valid, no answer from the judge. No attestation, or a bad one: straight to support, at the first try. Errors:
-        identity_check_off (403 forbidden: the switch is off (the app shows today''s page)); identity_already_approved (409
-        conflict: info_session is already approved); identity_waiting_for_review (409 conflict: a scan is ready, staff have
-        not answered); identity_sent_to_support (409 conflict: sent to support, staff have not answered); identity_session_closed
-        (409 conflict: an admin answered after this check was started); identity_session_used (409 conflict: the check was
-        already used, or its first upload is still being judged); identity_session_expired (409 conflict: more than challengeSeconds;
-        not counted as a failure); identity_session_not_found (404 not_found: no such check of this driver); identity_frames_invalid
-        (400 invalid_request: not 4 to 6 small JPEGs with known names; not counted as a failure); identity_too_many_checks
-        (429 rate_limited: more than maxStartsPerDay starts in 24 hours); identity_no_answer (503 unavailable (retryable):
-        the judge gave no answer; not counted as a failure).'
+        ones. Text field attestation: the app proof made for this sessionId and these pictures, at most attestationMaxBytes
+        (v0.18.245: attestation below). → 200 IdentitySessionFinished. ready = the scan is ready and waits for a person; it
+        is NOT approved. retry = a failed try, tries are left (triesLeft). sent_to_support = a person must look (three failures,
+        or no good attestation). Counted as a failed try: wrong order or a missing turn, not live, different faces, not the
+        face on the ID. NOT counted: expired, frames not valid, no answer from the judge or from Google. No attestation, or
+        a bad one: straight to support, at the first try. Errors: identity_check_off (403 forbidden: the switch is off (the
+        app shows today''s page)); identity_already_approved (409 conflict: info_session is already approved); identity_waiting_for_review
+        (409 conflict: a scan is ready, staff have not answered); identity_sent_to_support (409 conflict: sent to support,
+        staff have not answered); identity_session_closed (409 conflict: an admin answered after this check was started);
+        identity_session_used (409 conflict: the check was already used, or its first upload is still being judged); identity_session_expired
+        (409 conflict: more than challengeSeconds; not counted as a failure); identity_session_not_found (404 not_found: no
+        such check of this driver); identity_frames_invalid (400 invalid_request: not 4 to 6 small JPEGs with known names;
+        not counted as a failure); identity_too_many_checks (429 rate_limited: more than maxStartsPerDay starts in 24 hours);
+        identity_no_answer (503 unavailable (retryable): the judge or Google gave no answer; not counted as a failure).'
       tags:
       - Driver · Account
       x-actor:
@@ -64965,8 +64965,8 @@ components:
       description: 'v0.18.237 (contract.json#driverOnboarding.identityCheck): POST /driver/identity/sessions/{sessionId}/finish
         (driver, Idempotency-Key, multipart/form-data): 4 to 6 JPEG file parts, at most frames.maxBytes each, in the order
         taken; the part''s NAME says what it shows (frameLabels). front may be sent anywhere; the turns must be the asked
-        ones. Text field attestation: the app attestation token made for this sessionId, at most attestationMaxBytes. → 200
-        IdentitySessionFinished.'
+        ones. Text field attestation: the app proof made for this sessionId and these pictures, at most attestationMaxBytes
+        (v0.18.245: attestation below). → 200 IdentitySessionFinished.'
       required:
       - right
       - left
@@ -65006,12 +65006,26 @@ components:
         attestation:
           type: string
           maxLength: 16384
-          description: 'The app attestation token made for this sessionId. Missing or bad: straight to support.'
+          description: 'The app proof made for this sessionId and these pictures (JSON text). Missing or bad: straight to
+            support. v0.18.245: The field is JSON text, at most attestationMaxBytes (16 KB), one of: iPhone, first scan of
+            an installation: {"platform":"ios","keyId":"...","attestation":"..."} iPhone, every later scan: {"platform":"ios","keyId":"...","assertion":"..."}
+            Android, every scan: {"platform":"android","token":"..."} keyId, attestation and assertion are standard base64
+            (+ and /, with =), not base64url; keyId is always 44 characters. token is Google''s text as it is. What is signed
+            (32 bytes): SHA-256 of this UTF-8 text: movera-identity-scan|<sessionId>|<hash 1>|<hash 2>|..., where hash n is
+            the SHA-256 of picture n in lower-case hex. Picture n is the n-th PICTURE part of the upload (the field attestation
+            does not count, wherever it stands). The server hashes the bytes exactly as sent, so the app hashes the final
+            JPEG bytes and does not change them after that. iPhone: these 32 bytes are clientDataHash. Android (classic request):
+            their base64url text, without =, is the nonce. The session id is 62 characters (32 of them extra random). The
+            iPhone key is made once per installation and Apple vouches for it once. After ready or retry the server knows
+            the key: the next scan sends an assertion. After sent_to_support: make a new key next time (at most 5 in 30 days).
+            After identity_no_answer, send the same text again. A phone that cannot make a proof (web, no support) leaves
+            the field out: a person decides. The server checks the proof before the judge. Not good = sent_to_support, reason
+            no_attestation; the judge is not asked. Google does not answer = identity_no_answer, not counted as a failed try.'
     IdentitySessionFinished:
       type: object
       description: 'v0.18.237 (contract.json#driverOnboarding.identityCheck): Counted as a failed try: wrong order or a missing
         turn, not live, different faces, not the face on the ID. NOT counted: expired, frames not valid, no answer from the
-        judge. No attestation, or a bad one: straight to support, at the first try.'
+        judge or from Google. No attestation, or a bad one: straight to support, at the first try.'
       required:
       - sessionId
       - result

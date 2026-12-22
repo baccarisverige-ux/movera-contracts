@@ -6,3 +6,6 @@ _rp245 = PATHS["/trips/{tripId}/raise-price"]["post"]
 _rp245["description"] += " " + C["dispatch"]["raisePrice"]["note"].split("booked fare = Trip fare minus its rider_raise lines). The same in SE and FR. ")[1]
 _rp245["responses"]["402"] = {"description": _V245 + "a raised offer on a card ride: payment_declined | payment_action_required (code conflict; decide by reason); there is no raise.",
                               **{k: v for k, v in PATHS["/trips/{tripId}"]["patch"]["responses"]["402"].items() if k != "description"}}
+# The app proof (contract.json#driverOnboarding.identityCheck.attestation).
+_AT245 = C["driverOnboarding"]["identityCheck"]["attestation"]
+S["IdentityFinishUpload"]["properties"]["attestation"]["description"] += " " + _V245 + " ".join(list(_AT245["shapes"].values()) + [_AT245["signed"], _AT245["sessionId"]] + _AT245["appRules"] + [_AT245["server"]])

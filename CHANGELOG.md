@@ -8,6 +8,7 @@ v0.18.245 (next texts; Rule 21: word for word, replaced in v0.18.245):
 - tools/openapi_parts/0500_paths_v0_18_9_to_v0_18_14.py: null until the rider chooses; card = back to the card, nothing to choose (no choices).
 - tools/openapi_parts/0500_paths_v0_18_9_to_v0_18_14.py: wallet, swish, bank (the rider's choice) or card (set by the server: the card part of a refund goes back to the card; never a choice).
 - tools/openapi_parts/0500_paths_v0_18_9_to_v0_18_14.py: While destination is null: what the rider may choose (SE wallet, swish, bank; FR wallet, bank).
+- tools/openapi_parts/2480_identity_check_v0_18_237.py: The app attestation token made for this sessionId. Missing or bad: straight to support.
 
 v0.18.245 (next texts; Rule 21 / Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.238 CREDIT NOTE note (below).
 

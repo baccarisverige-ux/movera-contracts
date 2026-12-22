@@ -33,4 +33,12 @@ assert c['statusWords']['families']['ticketStatus']['resolved'] == {'sv': 'Löst
 assert 'the VAT rule for the line `delay` cannot be removed while a zone of the country is On. A missing rule refuses only the invoice of a ride that has that line.' in L['price']['line']
 assert 'a waiting scan alone never causes a reminder; a missing or rejected paper still does.' in c['driverOnboarding']['signUpReminders']['note']
 assert c['pickupWaiting']['headingCheck']['notHeadingNotice']['title']['sv'] == 'Du kör inte mot resenären'
+# The app proof of the identity check.
+A = I['attestation']
+for k, want in (('iosFirst', ['platform', 'keyId', 'attestation']), ('iosLater', ['platform', 'keyId', 'assertion']), ('android', ['platform', 'token'])):
+    t = A['shapes'][k]
+    assert list(json.loads(t[t.index('{'):])) == want, k
+assert 'movera-identity-scan|<sessionId>|<hash 1>|<hash 2>|...' in A['signed'] and 'without =, is the nonce' in A['signed'] and '62 characters' in A['sessionId']
+assert 'Google does not answer = identity_no_answer, not counted' in A['server'] and 'at most 5 in 30 days' in A['appRules'][0]
+assert I['defaults']['attestationMaxBytes'] == 16 * 1024 and 'or Google gave no answer' in I['errors']['identity_no_answer'] and A['signed'] in api
 print('v0.18.245 next texts: ok')
