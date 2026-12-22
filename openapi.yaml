@@ -910,17 +910,17 @@ paths:
         legal and every read. v0.18.213 (contract.json#promotions.wiring): v0.18.213 wiring (server movera-server#388, claude/promotions-wire-s,
         2026-12-11): POST /trips answers 409 conflict reason discount_not_available when the quote''s discount can no longer
         be held (promotion paused or ended, budget or the rider''s rides used, a switch went off, not pay-in-car). The app
-        asks for new quotes. v0.18.247: ''not pay-in-car'' is no longer a cause for an app that sends X-Contract-Version 0.18.247
-        or later (promotions.everyMethod). v0.18.222 (contract.json#pickupLock): POST /trips books the quote only when categoryId,
-        kind, pickup, dropoff and every stop (same order) and the extras are the quote''s exactly: places compare equal when
-        both latitude and longitude differ by less than 1e-7 degrees (samePlace). Anything else is 400 invalid_request reason
-        quote_mismatch ("The ride does not match its price. Ask for a new one."). A pin moved on the confirm sheet within
-        the quote''s circle is booked with the SAME quote (pickupLock.circle.booking); outside it with a new quote. POST /trips
-        checks, in order: quote_not_found, quote_used, quote_expired, quote_mismatch, then priceChangeAsk and the booking
-        rules. Reasons: quote_not_found = 404 not_found: no such quote, a quote of another rider, or an upgrade price (it
-        belongs to its searching trip).; quote_used = 409 conflict: the quote already booked a trip.; quote_expired = 409
-        conflict: the quote is past its expiresAt; ask a new one.; quote_mismatch = 400 invalid_request: the ride does not
-        match its price (exactMatch); also an agreed quote of another rider, category or kind (priceChangeAsk.agreedQuote).
+        asks for new quotes. v0.18.247: for an app that sends X-Contract-Version 0.18.247 or later, card, Apple Pay and Google
+        Pay are no longer a cause; other methods still are (promotions.everyMethod R1). v0.18.222 (contract.json#pickupLock):
+        POST /trips books the quote only when categoryId, kind, pickup, dropoff and every stop (same order) and the extras
+        are the quote''s exactly: places compare equal when both latitude and longitude differ by less than 1e-7 degrees (samePlace).
+        Anything else is 400 invalid_request reason quote_mismatch ("The ride does not match its price. Ask for a new one.").
+        A pin moved on the confirm sheet within the quote''s circle is booked with the SAME quote (pickupLock.circle.booking);
+        outside it with a new quote. POST /trips checks, in order: quote_not_found, quote_used, quote_expired, quote_mismatch,
+        then priceChangeAsk and the booking rules. Reasons: quote_not_found = 404 not_found: no such quote, a quote of another
+        rider, or an upgrade price (it belongs to its searching trip).; quote_used = 409 conflict: the quote already booked
+        a trip.; quote_expired = 409 conflict: the quote is past its expiresAt; ask a new one.; quote_mismatch = 400 invalid_request:
+        the ride does not match its price (exactMatch); also an agreed quote of another rider, category or kind (priceChangeAsk.agreedQuote).
         POST /trips (circle.booking, owner 2026-12-14): a quote books at the pickup it was priced for exactly (quoteRules.exactMatch)
         OR at a pickup moved within the quote''s own circle (circle.booking). The root is not marked used by a lock. priceChangeAsk:
         booking sends agreedQuoteId = the quote whose price the rider last saw; a kept quote has the same total (no rise),
@@ -51118,46 +51118,47 @@ components:
           allOf:
           - $ref: '#/components/schemas/Money'
           description: 'v0.18.247: What the card has to pay of the price. Rider and admin copy only. v0.18.247 (Fable 1, 2026-12-22):
-            Receipt.cardPart, cardPaid and cardOpen (Money, optional), rider and admin copy only, never the driver''s copy,
-            only for card, apple_pay and google_pay. cardPart: what the card has to pay of the price (price less wallet part
-            less Movera''s discount). cardPaid: what was really taken from her card or cards for this ride''s price until
-            now, never more than cardPart (more taken goes back to the card by itself) (the captured holds, the charge of
-            the rest and every later card payment of this ride''s debt); sent also when 0; refunds do not lower it (they have
-            their own lines); a tip is not in it. cardOpen: the ride''s open card debt; absent while the card is only being
-            charged. cardPaid + cardOpen can be less than cardPart: a part paid with Movera credit, forgiven, written off
-            or dropped as under Stripe''s smallest charge is in neither. The app never works out the difference and never
-            shows it. The app shows ''paid by card'' only from cardPaid and never when it is 0; it shows finish.receipt.texts.notPaidYet
-            from cardOpen, and that line leads to Wallet. An older server sends none of them.'
+            Receipt.cardPart, cardPaid and cardOpen (Money, optional), Receipt only (rider and admin copy, never the driver''s
+            copy; not on the trip view, TripProjection), only for card, apple_pay and google_pay. cardPart: what the card
+            has to pay of the price (price less wallet part less Movera''s discount). cardPaid: what was really taken from
+            her card or cards for this ride''s price until now, never more than cardPart (more taken goes back to the card
+            by itself) (the captured holds, the charge of the rest and every later card payment of this ride''s debt); sent
+            also when 0; refunds do not lower it (they have their own lines); a tip is not in it. cardOpen: the ride''s open
+            card debt; absent while the card is only being charged. cardPaid + cardOpen can be less than cardPart: a part
+            paid with Movera credit, forgiven, written off or dropped as under Stripe''s smallest charge is in neither. The
+            app never works out the difference and never shows it. The app shows ''paid by card'' only from cardPaid and never
+            when it is 0; it shows finish.receipt.texts.notPaidYet from cardOpen, and that line leads to Wallet. An older
+            server sends none of them.'
         cardPaid:
           allOf:
           - $ref: '#/components/schemas/Money'
           description: 'v0.18.247: What was really taken from the card for this ride''s price until now. Rider and admin copy
-            only. v0.18.247 (Fable 1, 2026-12-22): Receipt.cardPart, cardPaid and cardOpen (Money, optional), rider and admin
-            copy only, never the driver''s copy, only for card, apple_pay and google_pay. cardPart: what the card has to pay
-            of the price (price less wallet part less Movera''s discount). cardPaid: what was really taken from her card or
-            cards for this ride''s price until now, never more than cardPart (more taken goes back to the card by itself)
-            (the captured holds, the charge of the rest and every later card payment of this ride''s debt); sent also when
-            0; refunds do not lower it (they have their own lines); a tip is not in it. cardOpen: the ride''s open card debt;
-            absent while the card is only being charged. cardPaid + cardOpen can be less than cardPart: a part paid with Movera
-            credit, forgiven, written off or dropped as under Stripe''s smallest charge is in neither. The app never works
-            out the difference and never shows it. The app shows ''paid by card'' only from cardPaid and never when it is
-            0; it shows finish.receipt.texts.notPaidYet from cardOpen, and that line leads to Wallet. An older server sends
-            none of them.'
+            only. v0.18.247 (Fable 1, 2026-12-22): Receipt.cardPart, cardPaid and cardOpen (Money, optional), Receipt only
+            (rider and admin copy, never the driver''s copy; not on the trip view, TripProjection), only for card, apple_pay
+            and google_pay. cardPart: what the card has to pay of the price (price less wallet part less Movera''s discount).
+            cardPaid: what was really taken from her card or cards for this ride''s price until now, never more than cardPart
+            (more taken goes back to the card by itself) (the captured holds, the charge of the rest and every later card
+            payment of this ride''s debt); sent also when 0; refunds do not lower it (they have their own lines); a tip is
+            not in it. cardOpen: the ride''s open card debt; absent while the card is only being charged. cardPaid + cardOpen
+            can be less than cardPart: a part paid with Movera credit, forgiven, written off or dropped as under Stripe''s
+            smallest charge is in neither. The app never works out the difference and never shows it. The app shows ''paid
+            by card'' only from cardPaid and never when it is 0; it shows finish.receipt.texts.notPaidYet from cardOpen, and
+            that line leads to Wallet. An older server sends none of them.'
         cardOpen:
           allOf:
           - $ref: '#/components/schemas/Money'
           description: 'v0.18.247: The ride''s open card debt; absent while the card is only being charged. Rider and admin
-            copy only. v0.18.247 (Fable 1, 2026-12-22): Receipt.cardPart, cardPaid and cardOpen (Money, optional), rider and
-            admin copy only, never the driver''s copy, only for card, apple_pay and google_pay. cardPart: what the card has
-            to pay of the price (price less wallet part less Movera''s discount). cardPaid: what was really taken from her
-            card or cards for this ride''s price until now, never more than cardPart (more taken goes back to the card by
-            itself) (the captured holds, the charge of the rest and every later card payment of this ride''s debt); sent also
-            when 0; refunds do not lower it (they have their own lines); a tip is not in it. cardOpen: the ride''s open card
-            debt; absent while the card is only being charged. cardPaid + cardOpen can be less than cardPart: a part paid
-            with Movera credit, forgiven, written off or dropped as under Stripe''s smallest charge is in neither. The app
-            never works out the difference and never shows it. The app shows ''paid by card'' only from cardPaid and never
-            when it is 0; it shows finish.receipt.texts.notPaidYet from cardOpen, and that line leads to Wallet. An older
-            server sends none of them.'
+            copy only. v0.18.247 (Fable 1, 2026-12-22): Receipt.cardPart, cardPaid and cardOpen (Money, optional), Receipt
+            only (rider and admin copy, never the driver''s copy; not on the trip view, TripProjection), only for card, apple_pay
+            and google_pay. cardPart: what the card has to pay of the price (price less wallet part less Movera''s discount).
+            cardPaid: what was really taken from her card or cards for this ride''s price until now, never more than cardPart
+            (more taken goes back to the card by itself) (the captured holds, the charge of the rest and every later card
+            payment of this ride''s debt); sent also when 0; refunds do not lower it (they have their own lines); a tip is
+            not in it. cardOpen: the ride''s open card debt; absent while the card is only being charged. cardPaid + cardOpen
+            can be less than cardPart: a part paid with Movera credit, forgiven, written off or dropped as under Stripe''s
+            smallest charge is in neither. The app never works out the difference and never shows it. The app shows ''paid
+            by card'' only from cardPaid and never when it is 0; it shows finish.receipt.texts.notPaidYet from cardOpen, and
+            that line leads to Wallet. An older server sends none of them.'
     ReceiptResendCommand:
       type: object
       required:
