@@ -21,4 +21,5 @@ assert _k in ch and _k not in md and 'the v0.18.238 CREDIT NOTE note moved in v0
 for t in (P['refundDestinationCard'], c['debtModel']['refunds'], c['finish']['refund']['existing'], api):
     assert 'a refund row with destination wallet, no choices. Real money goes back first' in t and 'One refund is up to three rows (card, paid in the car, credit); each has its own credit note.' in t
 assert 'the rest (destination null' not in P['refundDestinationCard'] and 'there are TWO rows' not in P['refundDestinationCard']
+assert '`choices` is only wallet; Swish or bank: 400 invalid_request, reason method_not_available.' in P['refundDestinationCard'] and 'only with credit: only wallet.' in api
 print('v0.18.245 next texts: ok')

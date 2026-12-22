@@ -34638,7 +34638,9 @@ components:
             car, credit); each has its own credit note. For what was paid in the car the rider chooses wallet / Swish / bank
             as before (destination null until then). A refund row with destination card, or the credit row (destination wallet),
             has no choices; POST /rider/refunds/{refundId}/destination on it is 409 conflict reason destination_chosen and
-            nothing is credited. Pay-in-car refunds are unchanged. The admin answer is the card row when there is one.'
+            nothing is credited. Pay-in-car refunds are unchanged. The admin answer is the card row when there is one. An
+            old refund that still waits on a ride paid only with credit: `choices` is only wallet; Swish or bank: 400 invalid_request,
+            reason method_not_available.'
         reasonCode:
           allOf:
           - $ref: '#/components/schemas/RefundReasonCode'
@@ -50995,7 +50997,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RefundDestination'
-          description: 'While destination is null: what the rider may choose (SE wallet, swish, bank; FR wallet, bank).'
+          description: 'While destination is null: what the rider may choose (SE wallet, swish, bank; FR wallet, bank). v0.18.245:
+            an old refund that still waits on a ride paid only with credit: only wallet.'
     RiderRefundPage:
       type: object
       description: The newest 100; nextCursor is always null.
@@ -51113,7 +51116,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RefundDestination'
-          description: 'While destination is null: what the rider may choose (SE wallet, swish, bank; FR wallet, bank).'
+          description: 'While destination is null: what the rider may choose (SE wallet, swish, bank; FR wallet, bank). v0.18.245:
+            an old refund that still waits on a ride paid only with credit: only wallet.'
         riderId:
           $ref: '#/components/schemas/Id'
         riderName:
