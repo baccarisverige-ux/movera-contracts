@@ -28344,7 +28344,7 @@ paths:
         his payout whose period starts at that moment (Payout.periodStart, compared as an instant), with breakdown and adjustments,
         the same view as one item of GET /driver/payouts. Optional currency=SEK|EUR|TND when he has payouts of that week in
         two currencies (else the newest one). None: 404 not_found reason payout_not_found. periodStart missing or not a timestamp:
-        400 invalid_request. Read only.'
+        400 invalid_request. Read only. v0.18.263: optional payee (weekReadPayee).'
       tags:
       - Driver · Money
       x-actor:
@@ -28367,6 +28367,22 @@ paths:
           - EUR
           - TND
         description: Only when that week has payouts in two currencies; else the newest one.
+      - name: payee
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - driver
+          - company
+        description: 'v0.18.263: v0.18.263 (H''s Q1 for company pay release 1b, L yes, session A 2026-12-23 18:47): a member''s
+          week can hold two payouts with the same periodStart: his own (Payout.payee kind driver) and the company''s that
+          holds his entries (Payout.payee kind company, his part only, no memberLines in his view; companyPay.memberView).
+          Optional query payee=driver|company on GET /driver/payouts/week: payee=driver gives only his own payout of that
+          week, payee=company only the company''s; none of that kind: 404 not_found, reason payout_not_found. Without payee:
+          as before, one payout, his own first (else the company''s), so an older app keeps its answer. currency still picks
+          the currency within the chosen kind. Any other payee value: 400 invalid_request. Read only; nothing removed. Server:
+          H''s release 1b orders his own first; the payee filter is a server change of its own (to build with 1b).'
       - $ref: '#/components/parameters/RequestId'
       - $ref: '#/components/parameters/ApiVersion'
       responses:

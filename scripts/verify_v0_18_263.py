@@ -30,3 +30,12 @@ for w in ('Q82', 'WITH POST /trips/{tripId}/cancel', 'reasonCode', 'note', 'some
 assert 'POST /trips/{tripId}/cancel-reason' not in c['riderModeration']['limitedSession']['bookedRide']['open']
 assert 'v0.18.263' in o['paths']['/trips/{tripId}/cancel-reason']['post']['description']
 print('v0.18.263 cancel with its reason: ok')
+# H's Q1 (L yes, A 18:47): the week call reaches the company payout by its own name.
+wr = c['driverPayoutDetails']['weekRead']
+wp = c['driverPayoutDetails']['weekReadPayee']
+assert wr.startswith(c['textsBefore0_18_263']['driverPayoutDetails.weekRead']) and 'weekReadPayee' in wr
+for w in ('payee=driver', 'payee=company', 'his own first', 'payout_not_found', 'nothing removed', 'Payout.payee', 'memberLines'):
+    assert w.lower() in wp.lower(), w
+ps = {p.get('name'): p for p in o['paths']['/driver/payouts/week']['get']['parameters'] if 'name' in p}
+assert ps['payee']['in'] == 'query' and not ps['payee'].get('required') and ps['payee']['schema']['enum'] == ['driver', 'company']
+print('v0.18.263 week call payee: ok')
