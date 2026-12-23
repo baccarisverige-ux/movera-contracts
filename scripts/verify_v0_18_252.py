@@ -28,3 +28,7 @@ for p, old in c['textsBefore0_18_252'].items():
     for k in p.split('.'):
         x = x[k]
     assert isinstance(x, str) and x.startswith(old) and x != old, p  # Rule 21
+# L-SWITCH-DECLINED-WORDS
+sd = c['cardPayments']['switchDeclined']
+assert sd['en'] == 'Your ride keeps its payment method.' and '402' in sd['rule'] and 'payment_declined' in sd['rule'] and 'PATCH /trips/{tripId}' in sd['rule']
+print('v0.18.252 switch declined: ok')
