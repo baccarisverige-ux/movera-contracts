@@ -1,11 +1,11 @@
-# Movera API v0.18.251 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.252 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.251
+  version: 0.18.252
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.251 in this folder; this file must agree with them.
+    v0.18.252 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.251
+  version: 0.18.252
   source: contract.json
 paths:
   /auth/otp/request:
@@ -33357,6 +33357,15 @@ components:
             smallest charge: the app shows holdShownCredit, never a reserve line) and on an older server (the app shows no
             amount and never works one out). Not in the driver''s or the admin''s view and not promised in stream events:
             the app reads GET /trips/{tripId} when the payment sheet opens and shows that number.'
+        callsOn:
+          type: boolean
+          description: 'v0.18.252 (L-CALLS-HIDDEN, JOBS-2026-12-23): optional TripProjection.callsOn (boolean) = CountryRules.calls.on
+            of the trip''s zone (inAppCalls.settings: the zone''s own country_rules, else the country standard, else the default
+            true), read each time the server builds the projection, for the rider and the driver: the trip read, the trip
+            stream and the answer of POST /offers/{offerId}/accept (a TripProjection). false: the apps hide the call button
+            on the ride screens and at the top of the chat, and POST /trips/{tripId}/call stays 403 forbidden, reason calls_off.
+            Absent (an older server): the apps do as before (the button inside the window; a calls_off answer shows ''Call
+            failed'').'
     DriverSilentAlert:
       type: object
       description: 'v0.7.0: documents the server''s alert of 2026-10-26: no position for 30 min with the rider on board; the
