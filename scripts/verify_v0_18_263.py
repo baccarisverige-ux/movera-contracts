@@ -23,3 +23,10 @@ assert 'airport_point_invalid' in o['paths']['/trips/{tripId}']['patch']['descri
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v0.18.263') and len(md.split('\n')) <= 1500
 print('v0.18.263 moved pickup terminal: ok')
+# Q82 (b), leading 18:34: the reason goes WITH the cancel call; the blocked rider's refresh is not opened.
+cr = c['riderModeration']['limitedSession']['bookedRide']['cancelReason']
+for w in ('Q82', 'WITH POST /trips/{tripId}/cancel', 'reasonCode', 'note', 'something_else', 'cancel-reason', 'not opened', 'no server change', 'nothing removed'):
+    assert w.lower() in cr.lower(), w
+assert 'POST /trips/{tripId}/cancel-reason' not in c['riderModeration']['limitedSession']['bookedRide']['open']
+assert 'v0.18.263' in o['paths']['/trips/{tripId}/cancel-reason']['post']['description']
+print('v0.18.263 cancel with its reason: ok')

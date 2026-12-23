@@ -1502,7 +1502,14 @@ paths:
         and cancellation.reasonCode is still something_else (the code a cancel-first names): sets cancellation.reasonCode
         and cancellation.note. Not a lifecycle transition: status, version, sequence, fee and fare do not change and no realtime
         event is sent. Any other state (also a reason already told) → 409 invalid_transition; a code outside the rider group
-        → 400 invalid_request.'
+        → 400 invalid_request. v0.18.263: v0.18.263 (Q82 answer (b), leading 2026-12-23 18:34; L-CANCEL-REASON-BLOCKED): the
+        rider app sends the chosen reason WITH POST /trips/{tripId}/cancel or POST /rides/{rideId}/cancel (CancelCommand.reasonCode,
+        any rider reason of cancelReasons.rider, and note), for every rider and above all for a blocked one. It no longer
+        cancels with something_else first and sends the reason after: POST /trips/{tripId}/cancel-reason may come after the
+        access token ended, and a blocked rider''s sign-in refresh is refused, so that reason was lost. The refresh of a blocked
+        rider is not opened, and cancel-reason is not added to `open`. The server already takes any rider reason on the cancel
+        call (server main): no server change. POST /trips/{tripId}/cancel-reason stays as it is for older apps (only after
+        a cancel with something_else); nothing removed.'
       tags:
       - Rider · Booking
       x-actor:
