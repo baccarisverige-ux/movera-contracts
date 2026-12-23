@@ -45,3 +45,9 @@ for f in sorted(glob.glob('fixtures/**/*.json', recursive=True)):
             bad.append((f, m.group(0)))
 assert not bad, bad[:5]
 print('v0.18.252 test phones: ok')
+# ANSWERS-D 01:03 (L-RESCHEDULE-HOLD): a booked card ride changed to a dearer ride can answer 402, as booking does
+ch = c['bookLater']['rider']['changeCardHold']
+assert '402' in ch and 'payment_declined' in ch and 'payment_action_required' in ch and 'POST /trips/{tripId}/reschedule' in ch and 'nothing changes' in ch
+r402 = yaml.safe_load(api)['paths']['/trips/{tripId}/reschedule']['post']['responses']['402']
+assert 'payment_declined' in r402['description'] and 'payment_action_required' in r402['description']
+print('v0.18.252 booked change card hold: ok')

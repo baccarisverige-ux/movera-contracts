@@ -18251,7 +18251,13 @@ paths:
         POST /driver/reservations/{tripId}/keep { keep }); Yes keeps it (rider told reservation_driver_found), No or no answer
         within changeAnswerMin (default 15) puts it back on the list (transition release, push reservation_changed) and the
         ride is planned again (bookLater.plan). Later → 409 conflict, reason change_too_late. Not a scheduled trip, or not
-        before pickup → 409 not_a_reservation.'
+        before pickup → 409 not_a_reservation. v0.18.252 (ANSWERS-D 2026-12-23 01:03, L-RESCHEDULE-HOLD; server 3ec2a145):
+        POST /trips/{tripId}/reschedule on a ride paid by card, Apple Pay or Google Pay: when the new price needs more on
+        the card than the ride holds, the server first holds the rest, as for a dearer route change or a raised offer (cardPayments.routeChangeHold).
+        Refused: 402 payment_declined; the bank wants a check: 402 payment_action_required (the same answers as a booking,
+        code conflict, decide by reason); nothing changes. The same change sent again after the bank''s check finds its own
+        waiting hold. A change to a cheaper ride gives the extra hold back. A hold made again before pickup is for the price
+        of that moment, less the extra holds that last to the ride''s end.'
       tags:
       - Trips
       x-actor:
@@ -18284,6 +18290,18 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthenticated'
+        '402':
+          description: 'v0.18.252: a change to a dearer ride on a card ride: payment_declined | payment_action_required (code
+            conflict; decide by reason); nothing changes.'
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
