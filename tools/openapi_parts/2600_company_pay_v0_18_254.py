@@ -23,4 +23,11 @@ _gbo["responses"]["202"] = PATHS["/admin/refunds/{refundId}/paid"]["post"]["resp
 _DBR = C["cardPayments"]["renewalRefused"]["driverBookedRide"]
 assert "paymentMethod" not in S["DriverReservation"]["properties"]
 S["DriverReservation"]["properties"]["paymentMethod"] = {"allOf": [ref("PaymentMethod")], "description": "v0.18.254, optional: " + _DBR}
-S["DriverReservation"]["properties"]["payInCarAmount"] = {"allOf": [ref("Money")], "description": "v0.18.254, optional, only while paymentMethod is cash: what the driver takes in the car (the booked price)."}
+S["DriverReservation"]["properties"]["payInCarAmount"] = {"allOf": [ref("Money")], "description": "v0.18.254, optional, only while paymentMethod is cash: what the rider pays in the car (fare less the wallet part less Movera's discount, the same number as finish.cashToCollect)."}
+# H's split by hand (contract.json#companyPay.splitByHand).
+_SP = C["companyPay"]["splitByHand"]
+S["PayoutSplitRequest"] = obj({"reason": s(minLength=3, maxLength=300)}, ["reason"], "v0.18.254: why the payout is split.")
+S["PayoutSplitResult"] = obj({"payouts": arr(ref("Payout"), minItems=2, maxItems=2, description="The company part first, then the own part.")}, ["payouts"], "v0.18.254: " + _SP)
+op("post", "/admin/payouts/{payoutId}/split", "adminPayoutSplit", "Split an old payout into its company money and the driver's own money", ["admin"], "Admin · Money",
+   params=[pref("PayoutId")], body="PayoutSplitRequest", mutation=True, permission="finance.edit", ok=(200, "PayoutSplitResult"), desc=_SP)
+S["Payout"]["properties"]["splittable"] = {"type": "boolean", "description": "v0.18.254, admin view only, optional: true exactly when POST /admin/payouts/{payoutId}/split would be allowed."}

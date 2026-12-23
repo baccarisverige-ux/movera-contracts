@@ -50,3 +50,16 @@ gbw = c['cardPayments']['cardRefundFailedAdmin']['givenBackButton']
 assert gbw == {'en': 'It is given back', 'sv': 'Den är återbetald', 'fr': 'Il est remboursé'}
 assert 'draft' not in c['cardPayments']['cardRefundFailedAdmin']['givenBack'][-400:] and 'once' in c['cardPayments']['cardRefundFailedAdmin']['givenBack']
 print('v0.18.254 H changes, button words: ok')
+# Leading 06:27: the amount to take in the car = what the rider pays in the car (cashToCollect).
+dbr = c['cardPayments']['renewalRefused']['driverBookedRide']
+assert 'cashToCollect' in dbr and 'wallet' in dbr and 'discount' in dbr and '= the booked price' not in dbr
+assert 'cashToCollect' in D['properties']['payInCarAmount']['description']
+# H's split call (REPORT-H 07:20).
+sp = c['companyPay']['splitByHand']
+for w in ('reason', 'pending_approval', 'transfer_claimed', 'not_mixed', 'already_paid', 'zone_out_of_scope', 'payout.split', 'splittable', 'manual', 'not told'):
+    assert w in sp, w
+o = api['paths']['/admin/payouts/{payoutId}/split']['post']
+assert S['PayoutSplitRequest']['properties']['reason']['minLength'] == 3 and S['PayoutSplitRequest']['properties']['reason']['maxLength'] == 300
+assert 'splittable' in S['Payout']['properties'] and 'splittable' not in S['Payout']['required']
+assert 'PayoutSplitResult' in json.dumps(o['responses']['200'])
+print('v0.18.254 cash amount, split by hand: ok')
