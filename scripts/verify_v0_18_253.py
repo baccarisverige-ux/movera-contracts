@@ -26,5 +26,17 @@ def at(path):
         o = o[part]
     return o
 for p, old in c['textsBefore0_18_253'].items():
-    if p != 'note':
+    if p != 'note' and not p.endswith(('.en', '.sv', '.fr')):
         assert at(p).startswith(old), 'Rule 21: ' + p
+    elif p != 'note':
+        assert at(p) != old, 'a replaced word is replaced: ' + p
+# Question 35 (leading 04:27): the words of voucher_tries_limit = the rider app's errTooManyIn (rider main e85ea88b).
+vt = c['promotions']['vouchers']['triesLimit']['texts']['voucher_tries_limit']
+assert vt == {'en': 'Too many tries. Try again in {wait}.', 'sv': 'För många försök. Försök igen om {wait}.', 'fr': 'Trop de tentatives. Réessayez dans {wait}.'}
+assert 'words' not in c['promotions']['vouchers']['triesLimit']
+print('v0.18.253 voucher limit words: ok')
+# Question 16 (leading, ANSWERS.md 32): payment_method_locked words for every in-app method.
+lt = c['cardPayments']['errorTexts']['payment_method_locked']
+assert lt == {'en': 'A ride that is paid in the app is always paid that way.', 'sv': 'En resa som betalas i appen betalas alltid på det sättet.', 'fr': "Une course payée dans l'application est toujours payée de cette façon."}
+assert c['textsBefore0_18_253']['cardPayments.errorTexts.payment_method_locked.en'].startswith('A ride paid by card')
+print('v0.18.253 question 16 words: ok')
