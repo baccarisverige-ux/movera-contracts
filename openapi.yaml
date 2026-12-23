@@ -27727,7 +27727,9 @@ paths:
         off_session. A renewal the bank refuses because it wants the rider to confirm (authentication_required) sends her
         ONE push + bell notice per ride (kind card_confirm_needed, renewalConfirm texts, opens movera-rider://trips/{tripId});
         that renewal is NOT tried again blindly (the payment_failed alert renewal_refused is raised at once) and the server
-        waits for the rider (holdReconfirm); without her the end charges off-session as before.'
+        waits for the rider (holdReconfirm); without her the end charges off-session as before. v0.18.252 (owner decision
+        122, 2026-12-23): when that new hold is refused, cardPayments.renewalRefused applies: the rider is told at once, may
+        choose another card, and the ride becomes pay in the car 2 hours before pickup if no card holds it; never cancelled.'
       tags:
       - Rider · Payments
       x-actor:
@@ -33388,6 +33390,39 @@ components:
             on the ride screens and at the top of the chat, and POST /trips/{tripId}/call stays 403 forbidden, reason calls_off.
             Absent (an older server): the apps do as before (the button inside the window; a calls_off answer shows ''Call
             failed'').'
+        cardRenewal:
+          type: object
+          description: 'v0.18.252 (owner decision 122, 2026-12-23, row L-REHOLD-SILENT; contract first, H builds the server,
+            E the rider app, B the admin): a booked ride paid by card, Apple Pay or Google Pay whose ONE new hold before pickup
+            (holdRenewal, about 24 hours before) is refused by the bank is never cancelled. The rider is told at once and
+            may choose another card or wallet, or confirm the same card again; if no hold covers the ride 2 hours before pickup,
+            the server changes the ride to pay in the car, at the same price. Before this the refusal was silent (only the
+            admin alert renewal_refused). At payInCarAt, when no hold covers the ride: the server changes the trip''s payment
+            method to cash (pay in the car) at the same price: the same fare, lines, discount and wallet part; nothing is
+            charged to the card; the trip''s version + 1 and a trip event go out as for any change; cardRenewal.state becomes
+            moved_to_pay_in_car. ONE push + bell notice: kind card_renewal_pay_in_car, data { tripId }, opens movera-rider://trips/{tripId}.
+            methodLocked (never from a card method to pay in car) binds the rider, not this server change. The driver sees
+            a pay-in-car ride as any other. The payment_failed alert renewal_refused stays for the admin.'
+          required:
+          - state
+          - payInCarAt
+          properties:
+            state:
+              type: string
+              enum:
+              - refused
+              - confirm_needed
+              - moved_to_pay_in_car
+              description: 'optional TripProjection.cardRenewal { state, payInCarAt } (rider and admin views, never the driver''s):
+                state refused (the bank refused the new hold), confirm_needed (the bank wants the rider to confirm, holdRenewal)
+                or moved_to_pay_in_car (the server changed the ride to pay in the car); payInCarAt = the pickup time less
+                2 hours. Absent while the ride''s hold is fine, and on every ride that is not a booked card ride. It goes
+                away when a new hold covers the ride (the rider''s change or confirm); moved_to_pay_in_car stays for the rest
+                of the ride.'
+            payInCarAt:
+              type: string
+              format: date-time
+              description: 'The pickup time less 2 hours: without a hold by then the ride becomes pay in the car.'
     DriverSilentAlert:
       type: object
       description: 'v0.7.0: documents the server''s alert of 2026-10-26: no position for 30 min with the rider on board; the

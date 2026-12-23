@@ -57,3 +57,13 @@ assert 'POST /trips/{tripId}/reschedule' in c['cardPayments']['errors']['wallet_
 hs = c['cardPayments']['holdShown']
 assert 'L-HOLD-SUM' in hs and 'the sum of everything held on the card now' in hs
 print('v0.18.252 wallet and hold sum: ok')
+# OWNER DECISION 122 (L-REHOLD-SILENT): a refused new hold of a booked card ride
+rr = c['cardPayments']['renewalRefused']
+for k in ('rule', 'state', 'news', 'payInCar', 'underTwoHours', 'secondRefused', 'bankCheck', 'noPayInCar', 'lateHold', 'once', 'wordsMissing'):
+    assert k in rr, k
+assert 'never cancelled' in rr['rule'] and 'same price' in rr['payInCar'] and '2 hours' in rr['rule']
+cr = yaml.safe_load(api)['components']['schemas']['TripProjection']['properties']['cardRenewal']
+assert set(cr['required']) == {'state', 'payInCarAt'} and cr['properties']['state']['enum'] == ['refused', 'confirm_needed', 'moved_to_pay_in_car']
+assert 'card_renewal_refused' in rr['news'] and 'card_renewal_pay_in_car' in rr['payInCar']
+assert 'decision 122' in c['cardPayments']['holdRenewal']
+print('v0.18.252 decision 122: ok')
