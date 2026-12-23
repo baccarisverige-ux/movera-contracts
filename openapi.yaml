@@ -1,11 +1,11 @@
-# Movera API v0.18.253 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.254 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.253
+  version: 0.18.254
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.253 in this folder; this file must agree with them.
+    v0.18.254 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.253
+  version: 0.18.254
   source: contract.json
 paths:
   /auth/otp/request:
@@ -37173,6 +37173,22 @@ components:
             is shown to him as pending): when it is paid at the latest, as the wall clock of his payout time zone ''YYYY-MM-DDTHH:MM''
             (no offset), the same moment as GET /driver/payouts nextPayoutLocal (payouts.schedule.nextPayout). Absent while
             his payouts are paused, and on a paid payout (paidAt is there).'
+        payee:
+          allOf:
+          - $ref: '#/components/schemas/PayoutPayee'
+          description: 'v0.18.254, optional: whom the payout is paid to. The member (driver app, GET /driver/payouts and /driver/payouts/week):
+            his own payouts as today, plus, read only, one item per company payout that holds his entries: payee kind company
+            with the company''s name, amount = his part only (his memberLines row), status = the company payout''s status,
+            no memberLines and no other member. The Wallet shows it with the line words (words) in the place of Driver gets;
+            it is never counted in his own balance or payout total.'
+        memberLines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayoutMemberLine'
+          description: 'v0.18.254, optional, company payouts only, owner and admin views: The company owner (driver app, GET
+            /driver/payouts): the company payouts with payee kind company and memberLines (each member''s name, amount and
+            rides), as well as his own payouts (payee kind driver). An owner is never a member of his own company: his own
+            rides stay in his own payouts.'
       description: 'v0.18.13: v0.18.13 (audit M1): one payout is in ONE currency: the unpaid entries of a driver''s period
         are paid per currency (a driver with kr and € entries gets two payouts); amounts of different currencies are never
         added.'
@@ -65893,3 +65909,47 @@ components:
           type: string
           minLength: 1
           maxLength: 1000
+    PayoutPayee:
+      type: object
+      description: 'v0.18.254: Payout.payee { kind: driver | company, fleetId?, name } (optional; absent = an older server
+        = kind driver, the driver''s own payout). kind driver: the payout is the driver''s own money, paid to the driver (Payout.driverId),
+        name = the driver''s name. kind company: the payout is a company''s, paid to the company (fleetId, name = Fleet.name);
+        Payout.driverId is then the company owner (fleets.owner_driver_id), who receives it.'
+      required:
+      - kind
+      - name
+      properties:
+        kind:
+          type: string
+          enum:
+          - driver
+          - company
+          description: 'driver: the driver''s own money; company: a company''s payout.'
+        fleetId:
+          $ref: '#/components/schemas/Id'
+          description: 'kind company only: the company (Fleet.fleetId).'
+        name:
+          type: string
+          description: The driver's name, or the company's name (Fleet.name).
+    PayoutMemberLine:
+      type: object
+      description: 'v0.18.254: one member''s part of a company payout. One company payout per company, currency and week (source
+        weekly), or made by hand. Its amount = the sum of its members'' company entries; its lines per member are Payout.memberLines
+        [{ driverId, driverName, amount, tripCount }] (Σ amount = Payout.amount). A member''s pay-in-car money he still owes
+        Movera lowers the company''s payout. A company payout below 0 is carried to its next payouts (owner rule 2026-11-12,
+        as for a driver).'
+      required:
+      - driverId
+      - driverName
+      - amount
+      - tripCount
+      properties:
+        driverId:
+          $ref: '#/components/schemas/Id'
+        driverName:
+          type: string
+        amount:
+          $ref: '#/components/schemas/Money'
+        tripCount:
+          type: integer
+          minimum: 0
