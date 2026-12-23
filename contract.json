@@ -12030,7 +12030,7 @@
       "payRefusalWords": "The customer's words for each Pay refusal (cleaning_charging_off, cleaning_no_card, cleaning_claim_settled, payment_declined, payment_action_required): drafts exist in the rider branch claude/acct2-e-cleaning-fee (001c84f0); the owner names them, then they go into the contract.",
       "byHand": "How Movera pays the driver by hand: the existing add money to the trip (driverBonus), or another way.",
       "approvedNotice": "Does the customer get a notice or push when support approves (with answerBy)? If yes, the owner names the words in en/sv/fr; until then none.",
-      "payoutLine": "Which payout line shows the cleaning_fee entries (a new PayoutLine code, or an existing one)?"
+      "payoutLine": "Which payout line shows the cleaning_fee entries (a new PayoutLine code, or an existing one)? H2's proposal (for a yes or no): a NEW PayoutLine code cleaning_fee, placed after movera_credit, = the sum of the payout's cleaning_fee earnings entries; an app that does not know the code must not fail on it. Not in the contract until the answer."
     }
   },
   "driverTripHistory": {

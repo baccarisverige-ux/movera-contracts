@@ -91,3 +91,7 @@ assert 'GET /rider/cleaning-claims?cursor=&limit= -> CleaningClaimList { items (
 assert {x['name'] for x in P['/rider/cleaning-claims']['get']['parameters'] if 'name' in x} >= {'cursor', 'limit'}
 assert P['/rider/cleaning-claims']['get']['responses']['200']['content']['application/json']['schema']['$ref'].endswith('/CleaningClaimList')
 print('v0.18.259 rider list shape: ok')
+# H2's payoutLine proposal written next to the open question (session A 13:41).
+assert "H2's proposal" in cc['questions']['payoutLine'] and 'after movera_credit' in cc['questions']['payoutLine']
+assert 'cleaning_fee' not in S['PayoutLine']['properties']['code']['enum'], 'only a proposal: no new code yet'
+print('v0.18.259 payoutLine proposal: ok')
