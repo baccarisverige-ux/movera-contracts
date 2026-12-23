@@ -60475,7 +60475,12 @@ components:
         for the full amount, no commission; the charge follows the existing card path; their money review comes with the server
         step. There is no refund of a paid claim in 0.18.259. An app that does not know the kind cleaning_fee must not fail
         on it. v0.18.260 (owner Q77): the paid amount shows on the driver''s payout as its own PayoutLine cleaning_fee (payouts.lines),
-        the earnings history shows the entry of kind cleaning_fee; the words the apps show for both are the apps''.'
+        the earnings history shows the entry of kind cleaning_fee; the words the apps show for both are the apps''. v0.18.263
+        (owner decision 312, session A 2026-12-23 19:01; words only): who gets the paid cleaning fee. A driver who is a member
+        of a company: the whole fee goes to the COMPANY, as his other ride money while he is a member (companyPay: the cleaning_fee
+        entry goes into the company''s payout, never his own). A driver with no company: the whole fee goes to the driver.
+        In both cases Movera takes nothing (no commission, no Movera part). Where the texts above say ''the driver gets ALL'',
+        read: the payee (the company or the driver) gets all.'
     CreditPairRow:
       type: object
       description: 'v0.18.209 (contract.json#moveraCredit, owner D4 / D6): one rider-driver pair; ids, counts and Money only.
@@ -67396,10 +67401,15 @@ components:
         amount, no commission; the charge follows the existing card path; their money review comes with the server step. There
         is no refund of a paid claim in 0.18.259. An app that does not know the kind cleaning_fee must not fail on it. v0.18.260
         (owner Q77): the paid amount shows on the driver''s payout as its own PayoutLine cleaning_fee (payouts.lines), the
-        earnings history shows the entry of kind cleaning_fee; the words the apps show for both are the apps''. Until the
-        lawyer has answered whether a charge after silence is allowed in Sweden and France, the server never charges a claim
-        without the customer''s own Pay tap. No job, timer or admin call charges a card or adds a debt for a claim; an upheld
-        claim is paid only by the customer''s tap (or Movera pays the driver by hand, see money).'
+        earnings history shows the entry of kind cleaning_fee; the words the apps show for both are the apps''. v0.18.263
+        (owner decision 312, session A 2026-12-23 19:01; words only): who gets the paid cleaning fee. A driver who is a member
+        of a company: the whole fee goes to the COMPANY, as his other ride money while he is a member (companyPay: the cleaning_fee
+        entry goes into the company''s payout, never his own). A driver with no company: the whole fee goes to the driver.
+        In both cases Movera takes nothing (no commission, no Movera part). Where the texts above say ''the driver gets ALL'',
+        read: the payee (the company or the driver) gets all. Until the lawyer has answered whether a charge after silence
+        is allowed in Sweden and France, the server never charges a claim without the customer''s own Pay tap. No job, timer
+        or admin call charges a card or adds a debt for a claim; an upheld claim is paid only by the customer''s tap (or Movera
+        pays the driver by hand, see money).'
       required:
       - claimId
       - tripId

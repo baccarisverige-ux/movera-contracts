@@ -57,3 +57,13 @@ assert 'debtLeft' not in S['WalletEntry']['required'] and 'debt_paid' in we['des
 dl = c['debtModel']['debtLeft'] if 'debtModel' in c else None
 assert dl and all(w.lower() in dl.lower() for w in ('debt_paid', 'card_debt_paid', '0 = paid in full', 'absent', 'never on other kinds', 'Part of an unpaid fee paid', 'words are the app'))
 print('v0.18.263 WalletEntry.debtLeft: ok')
+# Owner decision 312 (A 19:01): a company member's paid cleaning fee goes to the company; no company: the driver; Movera nothing.
+tb = c['textsBefore0_18_263']
+for k in ('cleaningClaims.money', 'cleaningClaims.questions.payoutLine'):
+    path = k.split('.'); cur = c
+    for p in path: cur = cur[p]
+    assert cur.startswith(tb[k]) and 'decision 312' in cur[len(tb[k]):], k
+m = c['cleaningClaims']['money'][len(tb['cleaningClaims.money']):]
+for w in ('company', 'no company', 'Movera takes nothing', 'companyPay'):
+    assert w.lower() in m.lower(), w
+print('v0.18.263 decision 312 words: ok')
