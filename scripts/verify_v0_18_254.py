@@ -65,3 +65,6 @@ assert 'card_refund_sent' in c['cardPayments']['cardRefundFailedAdmin']['givenBa
 assert 'TripProjection.cashToCollect (finish.cashToCollect once the ride has ended)' in dbr
 assert '503' in api['paths']['/admin/refunds/card-failed/{failureId}/given-back']['post']['description'] or 'payments_unavailable' in api['paths']['/admin/refunds/card-failed/{failureId}/given-back']['post']['description']
 print('v0.18.254 F read: ok')
+# H's read (2026-12-23 07:34): only card-ride money is stamped to the company.
+assert "the company when the driver is a member and not its owner at that moment, else the driver; only card-ride money is stamped to the company: a pay-in-car ride (the driver holds the cash) and a payment to Movera are always the driver's own (his debt, Q40)" in cp['stamp']
+print('v0.18.254 H stamp: ok')
