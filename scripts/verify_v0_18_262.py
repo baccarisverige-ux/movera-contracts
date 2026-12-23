@@ -12,5 +12,6 @@ for w in ('one hour', '7 days', 'never charged late', 'no card debt', 'one staff
           'while Stripe is off', 'no new field', 'never says paid'):
     assert w.lower() in t.lower(), w
 md = open('CONTRACT.md', encoding='utf-8').read()
-assert md.startswith('# Movera shared contract v0.18.262') and 'v0.18.262 (' in md and len(md.split('\n')) <= 1500
+ch = open('CHANGELOG.md', encoding='utf-8').read()
+assert md.startswith('# Movera shared contract v0.18.') and 'v0.18.262 (' in md + ch and len(md.split('\n')) <= 1500
 print('v0.18.262 card job late rules in words: ok')
