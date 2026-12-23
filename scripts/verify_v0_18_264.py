@@ -24,3 +24,11 @@ assert ph.startswith(old) and 'e.g. +46•••••••74 for +46701740674'
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v0.18.') and len(md.split('\n')) <= 1500
 print('v0.18.264 quote no-discount reason, reserved test numbers: ok')
+# Row 413 (ADMIN-BUSY-LABEL-TEXT), E on rider main 637af836: only on/off is seen; the text is the screen-reader label.
+bn = c['busyCategory']['note']
+old = c['textsBefore0_18_264']['busyCategory.note']
+new = bn[len(old):]
+assert bn.startswith(old) and 'row 413' in new
+for w in ('turning circle', 'no word', 'busyLabel.on', 'screen-reader label', 'busyLabel.text', 'admin'):
+    assert w.lower() in new.lower(), w
+print('v0.18.264 busy label sentence: ok')
