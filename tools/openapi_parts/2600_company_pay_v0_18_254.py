@@ -23,4 +23,4 @@ _gbo["responses"]["202"] = PATHS["/admin/refunds/{refundId}/paid"]["post"]["resp
 _DBR = C["cardPayments"]["renewalRefused"]["driverBookedRide"]
 assert "paymentMethod" not in S["DriverReservation"]["properties"]
 S["DriverReservation"]["properties"]["paymentMethod"] = {"allOf": [ref("PaymentMethod")], "description": "v0.18.254, optional: " + _DBR}
-S["DriverReservation"]["properties"]["payInCarAmount"] = {"allOf": [ref("Money")], "description": "v0.18.254, optional, only while paymentMethod is cash: what the rider pays in the car (fare less the wallet part less Movera's discount, the same number as finish.cashToCollect)."}
+S["DriverReservation"]["properties"]["payInCarAmount"] = {"allOf": [ref("Money")], "description": "v0.18.254, optional, only while paymentMethod is cash: what the rider pays in the car (fare less the wallet part less Movera's discount, the same number as TripProjection.cashToCollect, finish.cashToCollect once the ride has ended)."}

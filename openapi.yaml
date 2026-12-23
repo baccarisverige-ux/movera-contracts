@@ -17113,7 +17113,8 @@ paths:
         but it may still arrive: wait, and look again later; (c) the server already saw the card take this refund on top of
         a payment made another way (for example 200 kr paid by Swish and the same 200 kr also reached the card: 400 kr given
         back for 200 kr): it is never paid a third time. Stripe does not answer: 503 unavailable, reason payments_unavailable
-        (try again).'
+        (try again). v0.18.254 (session F, 2026-12-23): the same check, with the same answers, also runs before POST /admin/refunds/card-failed/{failureId}/given-back,
+        so money is never given back twice.'
       tags:
       - Admin · Money
       x-actor:
@@ -31180,7 +31181,8 @@ paths:
         but it may still arrive: wait, and look again later; (c) the server already saw the card take this refund on top of
         a payment made another way (for example 200 kr paid by Swish and the same 200 kr also reached the card: 400 kr given
         back for 200 kr): it is never paid a third time. Stripe does not answer: 503 unavailable, reason payments_unavailable
-        (try again).'
+        (try again). v0.18.254 (session F, 2026-12-23): the same check, with the same answers, also runs before POST /admin/refunds/card-failed/{failureId}/given-back,
+        so money is never given back twice.'
       tags:
       - Admin · Money
       x-actor:
@@ -31253,11 +31255,13 @@ paths:
         for a row of GET /admin/refunds/card-failed whose request Stripe refused as already refunded, or a final failed card
         refund, when the money already reached the rider outside Movera (by hand, Swish, bank, the Stripe dashboard). The
         row leaves the list and its alerts are solved; RiderRefund.cardRefund.state becomes sent (sentAt = now). Audit refund.given_back
-        with the note. Answer 200 { failureId, tripId, amount, givenBackAt }. A row already settled (given back, let the rider
-        choose, or sent after all): 409 invalid_transition, reason card_refund_failure_settled. An unknown row: 404 not_found,
-        reason card_refund_failure_not_found. It is counted once as money out (refund.paid), never twice when Stripe''s own
-        message about that refund was already counted. Admin: a button beside ''Let rider choose'' with the words givenBackButton
-        (leading session Q42, 2026-12-23).'
+        with the note. Answer 200 { failureId, tripId, amount, givenBackAt }. First the server asks Stripe once more about
+        that card refund (sentAfterAll): 409 conflict, reason card_refund_sent, and nothing changes, when the card got it
+        after all or it is still open; Stripe does not answer: 503 unavailable, reason payments_unavailable. A row already
+        settled (given back, let the rider choose, or sent after all): 409 invalid_transition, reason card_refund_failure_settled.
+        An unknown row: 404 not_found, reason card_refund_failure_not_found. It is counted once as money out (refund.paid),
+        never twice when Stripe''s own message about that refund was already counted. Admin: a button beside ''Let rider choose''
+        with the words givenBackButton (leading session Q42, 2026-12-23).'
       tags:
       - Admin · Money
       x-actor:
@@ -52313,15 +52317,17 @@ components:
           description: 'v0.18.254, optional: v0.18.254 (leading session 2026-12-23 05:33): GET /driver/reservations items
             carry two optional fields: DriverReservation.paymentMethod (the trip''s PaymentMethod, as TripProjection.paymentMethod)
             and DriverReservation.payInCarAmount (Money: what the rider pays in the car = the fare less the part paid from
-            the Movera wallet less Movera''s discount, the same number as TripProjection.finish.cashToCollect, as it stands
-            now; leading session 2026-12-23 06:27; present only while paymentMethod is cash). The driver''s booked ride card
-            then shows the pay-in-car label (finish.paymentMethods.texts.cash) and the amount, for a ride booked as pay in
-            the car and for one moved there by this rule. Absent (an older server): the card as before.'
+            the Movera wallet less Movera''s discount, the same number as TripProjection.cashToCollect (finish.cashToCollect
+            once the ride has ended), as it stands now; leading session 2026-12-23 06:27; present only while paymentMethod
+            is cash). The driver''s booked ride card then shows the pay-in-car label (finish.paymentMethods.texts.cash) and
+            the amount, for a ride booked as pay in the car and for one moved there by this rule. Absent (an older server):
+            the card as before.'
         payInCarAmount:
           allOf:
           - $ref: '#/components/schemas/Money'
           description: 'v0.18.254, optional, only while paymentMethod is cash: what the rider pays in the car (fare less the
-            wallet part less Movera''s discount, the same number as finish.cashToCollect).'
+            wallet part less Movera''s discount, the same number as TripProjection.cashToCollect, finish.cashToCollect once
+            the ride has ended).'
     DriverReservationPage:
       type: object
       description: v0.18.17.

@@ -58,3 +58,10 @@ assert 'cashToCollect' in D['properties']['payInCarAmount']['description']
 assert 'splitByHand' not in c['companyPay'] and '/admin/payouts/{payoutId}/split' not in api['paths'] and 'splittable' not in S['Payout']['properties']
 assert 'change of stay' in cp['split'] and 'two weekly payouts' in cp['split'] and 'only for a payout made before' in cp['split']
 print('v0.18.254 cash amount, weekly cut at a change of stay: ok')
+# F's read (2026-12-23): given-back asks Stripe once more first; payInCarAmount = TripProjection.cashToCollect.
+sa = c['cardPayments']['cardRefundFailedAdmin']['sentAfterAll']
+assert sa.startswith(c['textsBefore0_18_254']['cardPayments.cardRefundFailedAdmin.sentAfterAll']) and 'given-back' in sa[-400:]
+assert 'card_refund_sent' in c['cardPayments']['cardRefundFailedAdmin']['givenBack'] and 'payments_unavailable' in c['cardPayments']['cardRefundFailedAdmin']['givenBack']
+assert 'TripProjection.cashToCollect (finish.cashToCollect once the ride has ended)' in dbr
+assert '503' in api['paths']['/admin/refunds/card-failed/{failureId}/given-back']['post']['description'] or 'payments_unavailable' in api['paths']['/admin/refunds/card-failed/{failureId}/given-back']['post']['description']
+print('v0.18.254 F read: ok')
