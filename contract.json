@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.263",
+  "version": "0.18.264",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -10852,7 +10852,7 @@
       "rolesToday": "riders.viewSensitive: support, safety, ops, super. drivers.viewSensitive: dispatcher, compliance, fleet, ops, super. viewer and finance have neither and are masked from v0.18.54 (they had full values before)."
     },
     "shapes": {
-      "phone": "country code + one '•' per hidden digit + the last 2 digits, e.g. +46•••••••12 for +46701234512 (the country code = the zone countries' codes +46, +33, +216 when the number starts with one, else the longest match of 1–3 digits after '+'; never fewer than one '•').",
+      "phone": "country code + one '•' per hidden digit + the last 2 digits, e.g. +46•••••••12 for +46701234512 (the country code = the zone countries' codes +46, +33, +216 when the number starts with one, else the longest match of 1–3 digits after '+'; never fewer than one '•'). v0.18.264 (Q91 (b)): tests and examples use only numbers of the reserved Swedish test range +46701740605 to +46701740699, e.g. +46•••••••74 for +46701740674.",
       "email": "the first character + '•••@' + the domain, e.g. a•••@example.com.",
       "dateOfBirth": "the year only, e.g. 1990 (a 4-character string; the full value is YYYY-MM-DD).",
       "flag": "sensitiveMasked: true on that Rider / Driver / Fleet object when at least one field was masked; absent when the values are full. The admin shows a Reveal button on it.",
@@ -15711,7 +15711,8 @@
         "R15": "The same-person check and the limits stay as they are for every method: a shared phone, account or device at boarding = no discount, she pays the full price; for a card method the hold is raised before the ride goes on, or R16 applies.",
         "R16": "The discount is never larger than Movera's fee on the ride as it ended (owner 2026-12-22). (a) At every paid end the discount is the smallest of: the booked percent and cap on the final ride part, Movera's commission on the final ride, the fare less the wallet part, and what was held in the promotion's budget. (b) When that is less than the discount she was shown, she pays the difference; no sentence in the app, no push, no extra receipt line. (c) Every number shown is the true one: the trip's and the receipt's discount line, the total and 'paid by', the promotion's paid and, in the car, the driver's credit entry are the discount really given; the part cut goes back to the promotion's budget. (d) Pay in the car: the driver's cash to collect is always the server's number, fare less wallet part less the discount as it stands then (the booked discount until boarding, the amount fixed at boarding after it, the final amount in the complete step); the rider's trip screen shows the same number at the same moments, as a number only. (e) Card methods: the hold was placed on (fare less wallet part less the SHOWN discount) + the zone's percent; at the end the card is charged fare less wallet part less the discount really given; what the holds cover is captured, the rest is charged on the same card at once as the normal rest charge, refused = a card debt; no new hold, no 402, no bank sheet for this difference. (f) The same when the driver's weekly credit cap cuts the discount: she pays the difference. (g) R1 to R15 and R17 stay.",
         "R17": "Promotions and vouchers stay OFF until this rule and the fixes of the promotions audit are live together."
-      }
+      },
+      "quoteNoDiscount": "v0.18.264 (Q91 (a), leading 2026-12-23 19:56; L-SEARCH-AGAIN-DISCOUNT): optional Quote.noDiscountReason, one value discount_not_with_method. The server sends it on a quote asked with a payment method that takes no discount (wallet, klarna, revolut_pay, link: every method outside the four of everyMethod) when the same quote with pay in the car would get a discount (appliedDiscount). It is never with appliedDiscount, and absent in every other case (no running promotion, the rider not in it, the budget used, the switch off, a method that takes a discount, or an older server). It says why there is no discount line; it is not an error, and the quote can be booked as it is. Booking a quote that had a discount with such a method stays 409 conflict discount_not_available (wiring). What the rider app shows for it: the words are the app's (to be named; not texts here)."
     }
   },
   "riderGroups": {
@@ -18944,5 +18945,9 @@
     "driverPayoutDetails.weekRead": "GET /driver/payouts/week?periodStart=<timestamp> (driver): his payout whose period starts at that moment (Payout.periodStart, compared as an instant), with breakdown and adjustments, the same view as one item of GET /driver/payouts. Optional currency=SEK|EUR|TND when he has payouts of that week in two currencies (else the newest one). None: 404 not_found reason payout_not_found. periodStart missing or not a timestamp: 400 invalid_request. Read only.",
     "cleaningClaims.money": "Owner decision 188: the driver gets ALL the cleaning money: the whole amount paid, no commission and no Movera part, with the driver's next payout. Movera can pay the driver by hand (for example when the customer does not pay); the server never does it by itself. When the claim is paid: ONE driver earnings entry of kind cleaning_fee (EarningsEntryKind) for the full amount, no commission; the charge follows the existing card path; their money review comes with the server step. There is no refund of a paid claim in 0.18.259. An app that does not know the kind cleaning_fee must not fail on it. v0.18.260 (owner Q77): the paid amount shows on the driver's payout as its own PayoutLine cleaning_fee (payouts.lines), the earnings history shows the entry of kind cleaning_fee; the words the apps show for both are the apps'.",
     "cleaningClaims.questions.payoutLine": "Which payout line shows the cleaning_fee entries (a new PayoutLine code, or an existing one)? H2's proposal (for a yes or no): a NEW PayoutLine code cleaning_fee, placed after movera_credit, = the sum of the payout's cleaning_fee earnings entries; an app that does not know the code must not fail on it. Not in the contract until the answer. v0.18.260: answered (owner Q77 'Takes 100%': the driver gets all): yes, PayoutLine cleaning_fee, after movera_credit, = the sum of the payout's cleaning_fee earnings entries; an app that does not know the code must not fail on it."
+  },
+  "textsBefore0_18_264": {
+    "note": "v0.18.264: the texts before v0.18.264 (Rule 21).",
+    "adminMasking.shapes.phone": "country code + one '•' per hidden digit + the last 2 digits, e.g. +46•••••••12 for +46701234512 (the country code = the zone countries' codes +46, +33, +216 when the number starts with one, else the longest match of 1–3 digits after '+'; never fewer than one '•')."
   }
 }

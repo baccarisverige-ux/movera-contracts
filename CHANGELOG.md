@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.264 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.262 note (below).
+
+v0.18.262 (CARD JOB LATE RULES IN WORDS; L-INVOICE-HELD-FOREVER, L-7-DAYS; F22 as live on the server main; words only, nothing new on the wire; X-Api-Version stays `0.5`; follows v0.18.261; Rule 25: the v0.18.260 note moved to CHANGELOG.md word for word): a ride still held one hour after its end gets one staff alert; a paid card ride with nothing held is charged within 7 days of its end, never later and never as a late card debt, and past 7 days with nothing in gets one staff alert; its invoice answers 409 receipt_not_ready until the card is charged or that alert is solved (contract.json#cardPayments.lateCharge).
+
 v0.18.263 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.261 note (below).
 
 v0.18.261 (VOUCHER CODES SAFE, FAKE-RIDE REPORT; L-VOUCHER-ONE-ADMIN, L-CREDIT-FAKE-RIDE; leading session 2026-12-23 17:27; F's plan STOP-A.md; Rule 0; X-Api-Version stays `0.5`; only added, optional; no new switch; openapi part 2630; follows v0.18.260; Rule 25: the v0.18.259 note moved to CHANGELOG.md word for word): (1) making a code over the second-approval maximum (the most it can pay, min(amount × uses, budget)) answers **202** and waits in GET /admin/approvals (action `money.voucher_create`); the code is made only when approved; optional `VoucherCreate.approvalAware`, `secondFactor` (contract.json#promotions.vouchers.secondApproval). (2) **`POST /admin/vouchers/{voucherId}/pause | resume | end`** (riders.promotions.start; end needs a reason 3-300; 409 version_mismatch / voucher_ended); credit already given is never taken back (vouchers.stop). (3) optional **`CreditPairRow.walletPaid, walletTrips, samePerson`** and **`?samePerson=true`** on GET /admin/finance/credit-pairs: a pair with a same-person sign is listed from its first wallet-paid ride; it only shows, never stops (moveraCredit.pairsSamePerson). Question for the owner: may only a senior admin make a code (vouchers.questions.seniorOnly).

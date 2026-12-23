@@ -21,7 +21,8 @@ assert v.startswith(old) and 'v0.18.263' in v[len(old):] and 'PATCH /trips/{trip
 o = yaml.safe_load(open('openapi.yaml', encoding='utf-8'))
 assert 'airport_point_invalid' in o['paths']['/trips/{tripId}']['patch']['description'].split('v0.18.263', 1)[1]
 md = open('CONTRACT.md', encoding='utf-8').read()
-assert md.startswith('# Movera shared contract v0.18.263') and len(md.split('\n')) <= 1500
+ch = open('CHANGELOG.md', encoding='utf-8').read()
+assert md.startswith('# Movera shared contract v' + c['version']) and 'v0.18.263 (' in md + ch and len(md.split('\n')) <= 1500
 print('v0.18.263 moved pickup terminal: ok')
 # Q82 (b), leading 18:34: the reason goes WITH the cancel call; the blocked rider's refresh is not opened.
 cr = c['riderModeration']['limitedSession']['bookedRide']['cancelReason']
