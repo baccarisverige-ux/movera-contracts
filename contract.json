@@ -8848,9 +8848,16 @@
     "sending": "companyPayouts.send: a server setting, default OFF, set only by the owner (never by an admin role, not in the admin app). Release 1 never sends. While OFF nothing new is sent to anyone: no transfer, no notice, and today's company stop (payoutPause left_company, payout_goes_to_company, companyPaidByHand) stays exactly as it is. Release 2, while ON: a company payout is sent to the company owner's own payout account (DriverPayoutAccount of fleets.owner_driver_id), one transfer per payout, only after a check right before each send that the account is active, not paused and not in a bank-change wait; otherwise it waits with one staff alert. Money taken back after a send (a refund, a lost dispute) lowers the company's next payout.",
     "waiting": "Payouts that wait today (under the company stop, or made before the switch date) are never sent by themselves when the switch goes on, because an admin may already have paid the company outside without marking it: the company would be paid twice. Old ones go only by hand, from a list in the admin. Only company payouts made after the switch date are sent by the job. None is ever sent to the member.",
     "neverTouched": "Payouts already made; the members' own payout accounts (no new transfer to them for company money, never deleted); the driver's own money (L-COMPANY-RELEASE-ALL stays).",
-    "words": "The member's Wallet line for a company payout: en \"Paid to {company}\" ({company} = payee.name; the row's words). sv and fr not named: a question. Until they are named the app shows the en words in every language.",
-    "questions": "Decided for now (leading Q40, 2026-12-23): the owes limit is per driver, as today, until the owner says otherwise. Unchanged and open: VAT, DAC7 and the commission invoice of a company payout (accountant); the sv and fr words of the member's line (words).",
-    "leftDriver": "After release 1, a company payout of a driver who has left the company can be closed only as paid outside to the company (Mark as paid with a reason; the company in the audit; no notice). It is never sent to the driver."
+    "words": "The member's Wallet line for a company payout: texts.paidTo, {company} = payee.name (en from the row L-COMPANY-PAY; sv and fr: leading session 2026-12-23 07:21).",
+    "questions": "Decided for now (leading Q40, 2026-12-23): the owes limit is per driver, as today, until the owner says otherwise. Unchanged and open: VAT, DAC7 and the commission invoice of a company payout (accountant).",
+    "leftDriver": "After release 1, a company payout of a driver who has left the company can be closed only as paid outside to the company (Mark as paid with a reason; the company in the audit; no notice). It is never sent to the driver.",
+    "texts": {
+      "paidTo": {
+        "en": "Paid to {company}",
+        "sv": "Utbetalt till {company}",
+        "fr": "Versé à {company}"
+      }
+    }
   },
   "drivingLimits": {
     "note": "v0.18.13 (owner 2026-11-02, decisions/driving-time-limits.md: 'It's 12 hours driving (mean driving to pickup or on trip) not online time !! And yes enforce' + '6 hours offline so reset all time'): the SERVER enforces DriverAppConfig.drivingLimits of the driver's first zone (or the country standard). Counted time = driving to the pickup (accept → arrived) + on trip (rider on board → end); online, waiting at the pickup and idle time do not count. The counter starts again after resetAfterOfflineHours (default 6) offline in a row; otherwise it covers at most the last 24 hours.",

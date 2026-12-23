@@ -12,7 +12,7 @@ for k in ('note', 'payee', 'stamp', 'split', 'companyPayout', 'memberView', 'own
     assert k in cp, k
 assert 'companyPayouts.send' in cp['sending'] and 'OFF' in cp['sending'] and 'owner' in cp['sending']
 assert 'holds_own_money' in cp['split'] and 'stays' in cp['split']
-assert "Paid to {company}" in cp['words'] and 'question' in cp['words']
+assert 'texts.paidTo' in cp['words'] and '{company} = payee.name' in cp['words']
 p = S['PayoutPayee']
 assert p['required'] == ['kind', 'name'] and p['properties']['kind']['enum'] == ['driver', 'company']
 assert 'fleetId' in p['properties']
@@ -68,3 +68,7 @@ print('v0.18.254 F read: ok')
 # H's read (2026-12-23 07:34): only card-ride money is stamped to the company.
 assert "the company when the driver is a member and not its owner at that moment, else the driver; only card-ride money is stamped to the company: a pay-in-car ride (the driver holds the cash) and a payment to Movera are always the driver's own (his debt, Q40)" in cp['stamp']
 print('v0.18.254 H stamp: ok')
+# Leading 07:21: the words of the member's line.
+assert c['companyPay']['texts']['paidTo'] == {'en': 'Paid to {company}', 'sv': 'Utbetalt till {company}', 'fr': 'Versé à {company}'}
+assert 'not named' not in cp['words'] and 'not named' not in cp['questions']
+print('v0.18.254 paid to words: ok')
