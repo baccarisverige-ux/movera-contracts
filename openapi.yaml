@@ -31344,67 +31344,6 @@ paths:
                 required:
                 - status
                 - approvalId
-  /admin/payouts/{payoutId}/split:
-    post:
-      operationId: adminPayoutSplit
-      summary: Split an old payout into its company money and the driver's own money
-      description: 'v0.18.254 (L-COMPANY-MIXED-WEEK, session H''s text, REPORT-H 2026-12-23 07:20): POST /admin/payouts/{payoutId}/split
-        { reason } (finance.edit, the payout''s zone scope, as Mark as paid; Idempotency-Key; reason 3 to 300 characters,
-        e.g. company and own money in one payout). Only for a payout made before the split existed that is pending or pending_approval,
-        whose transfer is neither claimed nor sent, and that holds entries both inside a company stay (the one the driver
-        left, or today''s company) and outside it. In one transaction: the payout keeps the company''s entries and its amount,
-        lines and tripCount become theirs; a NEW payout (same driver, zone and currency, source manual, period = the driver''s
-        own time of the old period) takes the own entries. Nothing is deleted and no status is added. The driver is not told.
-        Each part then follows the usual rules: the company part waits (it can be closed as paid outside to the company, leftDriver);
-        the own part is sent as any payout. Answer 200 PayoutSplitResult { payouts: [company part, own part] }. Refusals:
-        400 invalid_request reason_required; 409 conflict already_paid; 409 conflict transfer_claimed; 409 conflict not_mixed
-        (all company or all own: nothing to split); 403 forbidden zone_out_of_scope. Audit payout.split { payoutId, newPayoutId,
-        reason, companyAmountMinor, ownAmountMinor, currency, fleetId, movedEntries }. Admin view only: Payout.splittable
-        (boolean; true exactly when this call would be allowed); the admin payout page then shows a split button (its words:
-        the admin app''s, not in the contract; H proposes ''Split company and own money''). New weekly payouts never need
-        it: the weekly job cuts the week at a joining or leaving (split).'
-      tags:
-      - Admin · Money
-      x-actor:
-      - admin
-      x-permission: finance.edit
-      parameters:
-      - $ref: '#/components/parameters/PayoutId'
-      - $ref: '#/components/parameters/IdempotencyKey'
-      - $ref: '#/components/parameters/RequestId'
-      - $ref: '#/components/parameters/ApiVersion'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/PayoutSplitRequest'
-      responses:
-        '200':
-          description: OK
-          headers:
-            X-Request-Id:
-              description: Echo of the request id (server-generated if absent).
-              schema:
-                type: string
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PayoutSplitResult'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-        '503':
-          $ref: '#/components/responses/Unavailable'
 components:
   securitySchemes:
     bearerAuth:
@@ -37351,10 +37290,6 @@ components:
             /driver/payouts): the company payouts with payee kind company and memberLines (each member''s name, amount and
             rides), as well as his own payouts (payee kind driver). An owner is never a member of his own company: his own
             rides stay in his own payouts.'
-        splittable:
-          type: boolean
-          description: 'v0.18.254, admin view only, optional: true exactly when POST /admin/payouts/{payoutId}/split would
-            be allowed.'
       description: 'v0.18.13: v0.18.13 (audit M1): one payout is in ONE currency: the unpaid entries of a driver''s period
         are paid per currency (a driver with kr and € entries gets two payouts); amounts of different currencies are never
         added.'
@@ -66147,40 +66082,3 @@ components:
           type: string
           minLength: 1
           maxLength: 1000
-    PayoutSplitRequest:
-      type: object
-      description: 'v0.18.254: why the payout is split.'
-      required:
-      - reason
-      properties:
-        reason:
-          type: string
-          minLength: 3
-          maxLength: 300
-    PayoutSplitResult:
-      type: object
-      description: 'v0.18.254: v0.18.254 (L-COMPANY-MIXED-WEEK, session H''s text, REPORT-H 2026-12-23 07:20): POST /admin/payouts/{payoutId}/split
-        { reason } (finance.edit, the payout''s zone scope, as Mark as paid; Idempotency-Key; reason 3 to 300 characters,
-        e.g. company and own money in one payout). Only for a payout made before the split existed that is pending or pending_approval,
-        whose transfer is neither claimed nor sent, and that holds entries both inside a company stay (the one the driver
-        left, or today''s company) and outside it. In one transaction: the payout keeps the company''s entries and its amount,
-        lines and tripCount become theirs; a NEW payout (same driver, zone and currency, source manual, period = the driver''s
-        own time of the old period) takes the own entries. Nothing is deleted and no status is added. The driver is not told.
-        Each part then follows the usual rules: the company part waits (it can be closed as paid outside to the company, leftDriver);
-        the own part is sent as any payout. Answer 200 PayoutSplitResult { payouts: [company part, own part] }. Refusals:
-        400 invalid_request reason_required; 409 conflict already_paid; 409 conflict transfer_claimed; 409 conflict not_mixed
-        (all company or all own: nothing to split); 403 forbidden zone_out_of_scope. Audit payout.split { payoutId, newPayoutId,
-        reason, companyAmountMinor, ownAmountMinor, currency, fleetId, movedEntries }. Admin view only: Payout.splittable
-        (boolean; true exactly when this call would be allowed); the admin payout page then shows a split button (its words:
-        the admin app''s, not in the contract; H proposes ''Split company and own money''). New weekly payouts never need
-        it: the weekly job cuts the week at a joining or leaving (split).'
-      required:
-      - payouts
-      properties:
-        payouts:
-          type: array
-          items:
-            $ref: '#/components/schemas/Payout'
-          minItems: 2
-          maxItems: 2
-          description: The company part first, then the own part.

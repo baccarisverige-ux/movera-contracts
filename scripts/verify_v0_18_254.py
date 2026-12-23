@@ -54,12 +54,7 @@ print('v0.18.254 H changes, button words: ok')
 dbr = c['cardPayments']['renewalRefused']['driverBookedRide']
 assert 'cashToCollect' in dbr and 'wallet' in dbr and 'discount' in dbr and '= the booked price' not in dbr
 assert 'cashToCollect' in D['properties']['payInCarAmount']['description']
-# H's split call (REPORT-H 07:20).
-sp = c['companyPay']['splitByHand']
-for w in ('reason', 'pending_approval', 'transfer_claimed', 'not_mixed', 'already_paid', 'zone_out_of_scope', 'payout.split', 'splittable', 'manual', 'not told'):
-    assert w in sp, w
-o = api['paths']['/admin/payouts/{payoutId}/split']['post']
-assert S['PayoutSplitRequest']['properties']['reason']['minLength'] == 3 and S['PayoutSplitRequest']['properties']['reason']['maxLength'] == 300
-assert 'splittable' in S['Payout']['properties'] and 'splittable' not in S['Payout']['required']
-assert 'PayoutSplitResult' in json.dumps(o['responses']['200'])
-print('v0.18.254 cash amount, split by hand: ok')
+# Leading 06:34: no split call (0 old mixed payouts); H's ask: the weekly cut at a change of stay.
+assert 'splitByHand' not in c['companyPay'] and '/admin/payouts/{payoutId}/split' not in api['paths'] and 'splittable' not in S['Payout']['properties']
+assert 'change of stay' in cp['split'] and 'two weekly payouts' in cp['split'] and 'only for a payout made before' in cp['split']
+print('v0.18.254 cash amount, weekly cut at a change of stay: ok')
