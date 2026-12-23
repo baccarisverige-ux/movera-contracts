@@ -34255,7 +34255,14 @@ components:
             there is no reserve line: holdShownCredit is shown in its place. v0.18.247: on a payment switch the amount is
             TripProjection.switchCardHold (cardPayments.switchCardHold). v0.18.252 (L-HOLD-SUM, ANSWERS-D 2026-12-23 01:22):
             TripProjection.cardHold.amount is the sum of everything held on the card now: the main hold and the extra holds
-            (route change, raised offer, booked ride changed to a dearer one).'
+            (route change, raised offer, booked ride changed to a dearer one). v0.18.259 (owner decision 182, leading session
+            2026-12-23 13:44; replaces, for a normal booking only, the sentences above that the rider app shows holdShownTexts
+            above the confirm button and that POST /trips may send cardHoldShown): before a normal booking the held amount
+            is not shown any more, so it is not reported either: the rider app does not send cardHoldShown on POST /trips,
+            and the server then makes no card_hold_changed check. It sends cardHoldShown 0 only when the screen says there
+            is nothing more to pay (for example holdShownCredit: Movera credit covers the whole price); a hold above 0 is
+            then refused 409 card_hold_changed as before. Quote.cardHold stays in the answers. An added stop, a route change
+            and a payment switch keep the words and the check as before.'
         driverRefundTaken:
           allOf:
           - $ref: '#/components/schemas/Money'
@@ -34732,7 +34739,14 @@ components:
             there is no reserve line: holdShownCredit is shown in its place. v0.18.247: on a payment switch the amount is
             TripProjection.switchCardHold (cardPayments.switchCardHold). v0.18.252 (L-HOLD-SUM, ANSWERS-D 2026-12-23 01:22):
             TripProjection.cardHold.amount is the sum of everything held on the card now: the main hold and the extra holds
-            (route change, raised offer, booked ride changed to a dearer one).'
+            (route change, raised offer, booked ride changed to a dearer one). v0.18.259 (owner decision 182, leading session
+            2026-12-23 13:44; replaces, for a normal booking only, the sentences above that the rider app shows holdShownTexts
+            above the confirm button and that POST /trips may send cardHoldShown): before a normal booking the held amount
+            is not shown any more, so it is not reported either: the rider app does not send cardHoldShown on POST /trips,
+            and the server then makes no card_hold_changed check. It sends cardHoldShown 0 only when the screen says there
+            is nothing more to pay (for example holdShownCredit: Movera credit covers the whole price); a hold above 0 is
+            then refused 409 card_hold_changed as before. Quote.cardHold stays in the answers. An added stop, a route change
+            and a payment switch keep the words and the check as before.'
         cardDebt:
           allOf:
           - $ref: '#/components/schemas/Money'
@@ -34815,7 +34829,14 @@ components:
             there is no reserve line: holdShownCredit is shown in its place. v0.18.247: on a payment switch the amount is
             TripProjection.switchCardHold (cardPayments.switchCardHold). v0.18.252 (L-HOLD-SUM, ANSWERS-D 2026-12-23 01:22):
             TripProjection.cardHold.amount is the sum of everything held on the card now: the main hold and the extra holds
-            (route change, raised offer, booked ride changed to a dearer one).'
+            (route change, raised offer, booked ride changed to a dearer one). v0.18.259 (owner decision 182, leading session
+            2026-12-23 13:44; replaces, for a normal booking only, the sentences above that the rider app shows holdShownTexts
+            above the confirm button and that POST /trips may send cardHoldShown): before a normal booking the held amount
+            is not shown any more, so it is not reported either: the rider app does not send cardHoldShown on POST /trips,
+            and the server then makes no card_hold_changed check. It sends cardHoldShown 0 only when the screen says there
+            is nothing more to pay (for example holdShownCredit: Movera credit covers the whole price); a hold above 0 is
+            then refused 409 card_hold_changed as before. Quote.cardHold stays in the answers. An added stop, a route change
+            and a payment switch keep the words and the check as before.'
     Rider:
       type: object
       required:
@@ -45923,7 +45944,13 @@ components:
             is shown in its place. v0.18.247: on a payment switch the amount is TripProjection.switchCardHold (cardPayments.switchCardHold).
             v0.18.252 (L-HOLD-SUM, ANSWERS-D 2026-12-23 01:22): TripProjection.cardHold.amount is the sum of everything held
             on the card now: the main hold and the extra holds (route change, raised offer, booked ride changed to a dearer
-            one).'
+            one). v0.18.259 (owner decision 182, leading session 2026-12-23 13:44; replaces, for a normal booking only, the
+            sentences above that the rider app shows holdShownTexts above the confirm button and that POST /trips may send
+            cardHoldShown): before a normal booking the held amount is not shown any more, so it is not reported either: the
+            rider app does not send cardHoldShown on POST /trips, and the server then makes no card_hold_changed check. It
+            sends cardHoldShown 0 only when the screen says there is nothing more to pay (for example holdShownCredit: Movera
+            credit covers the whole price); a hold above 0 is then refused 409 card_hold_changed as before. Quote.cardHold
+            stays in the answers. An added stop, a route change and a payment switch keep the words and the check as before.'
         walletAgreement:
           allOf:
           - $ref: '#/components/schemas/WalletAgreementAccept'
@@ -63270,7 +63297,14 @@ components:
         the whole price there is no reserve line: holdShownCredit is shown in its place. v0.18.247: on a payment switch the
         amount is TripProjection.switchCardHold (cardPayments.switchCardHold). v0.18.252 (L-HOLD-SUM, ANSWERS-D 2026-12-23
         01:22): TripProjection.cardHold.amount is the sum of everything held on the card now: the main hold and the extra
-        holds (route change, raised offer, booked ride changed to a dearer one).'
+        holds (route change, raised offer, booked ride changed to a dearer one). v0.18.259 (owner decision 182, leading session
+        2026-12-23 13:44; replaces, for a normal booking only, the sentences above that the rider app shows holdShownTexts
+        above the confirm button and that POST /trips may send cardHoldShown): before a normal booking the held amount is
+        not shown any more, so it is not reported either: the rider app does not send cardHoldShown on POST /trips, and the
+        server then makes no card_hold_changed check. It sends cardHoldShown 0 only when the screen says there is nothing
+        more to pay (for example holdShownCredit: Movera credit covers the whole price); a hold above 0 is then refused 409
+        card_hold_changed as before. Quote.cardHold stays in the answers. An added stop, a route change and a payment switch
+        keep the words and the check as before.'
       required:
       - amount
       properties:

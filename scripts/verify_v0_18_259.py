@@ -95,3 +95,9 @@ print('v0.18.259 rider list shape: ok')
 assert "H2's proposal" in cc['questions']['payoutLine'] and 'after movera_credit' in cc['questions']['payoutLine']
 assert 'cleaning_fee' not in S['PayoutLine']['properties']['code']['enum'], 'only a proposal: no new code yet'
 print('v0.18.259 payoutLine proposal: ok')
+# Leading 13:44, owner decision 182: the hold amount is no longer shown before a normal booking (cardPayments.holdShown, Rule 21).
+hs = c['cardPayments']['holdShown']
+assert hs.startswith(B['cardPayments.holdShown']), 'Rule 21'
+new = hs[len(B['cardPayments.holdShown']):]
+assert 'decision 182' in new and 'not shown' in new and 'does not send cardHoldShown' in new and 'cardHoldShown 0' in new and 'nothing more to pay' in new
+print('v0.18.259 hold not shown before booking: ok')
