@@ -31255,8 +31255,9 @@ paths:
         row leaves the list and its alerts are solved; RiderRefund.cardRefund.state becomes sent (sentAt = now). Audit refund.given_back
         with the note. Answer 200 { failureId, tripId, amount, givenBackAt }. A row already settled (given back, let the rider
         choose, or sent after all): 409 invalid_transition, reason card_refund_failure_settled. An unknown row: 404 not_found,
-        reason card_refund_failure_not_found. Admin: a button beside ''Let rider choose''; its words are a draft, not final
-        (question to the leading session): the admin may show ''It is given back'' until they are named.'
+        reason card_refund_failure_not_found. It is counted once as money out (refund.paid), never twice when Stripe''s own
+        message about that refund was already counted. Admin: a button beside ''Let rider choose'' with the words givenBackButton
+        (leading session Q42, 2026-12-23).'
       tags:
       - Admin · Money
       x-actor:
@@ -66028,7 +66029,8 @@ components:
       description: 'v0.18.254: Payout.payee { kind: driver | company, fleetId?, name } (optional; absent = an older server
         = kind driver, the driver''s own payout). kind driver: the payout is the driver''s own money, paid to the driver (Payout.driverId),
         name = the driver''s name. kind company: the payout is a company''s, paid to the company (fleetId, name = Fleet.name);
-        Payout.driverId is then the company owner (fleets.owner_driver_id), who receives it.'
+        Payout.driverId is then the company owner (fleets.owner_driver_id), who receives it. From release 2 on: kind company
+        has Payout.driverId = the company owner. In release 1 Payout.driverId stays the member (releases).'
       required:
       - kind
       - name
@@ -66047,11 +66049,13 @@ components:
           description: The driver's name, or the company's name (Fleet.name).
     PayoutMemberLine:
       type: object
-      description: 'v0.18.254: one member''s part of a company payout. One company payout per company, currency and week (source
-        weekly), or made by hand. Its amount = the sum of its members'' company entries; its lines per member are Payout.memberLines
-        [{ driverId, driverName, amount, tripCount }] (Σ amount = Payout.amount). A member''s pay-in-car money he still owes
-        Movera lowers the company''s payout. A company payout below 0 is carried to its next payouts (owner rule 2026-11-12,
-        as for a driver).'
+      description: 'v0.18.254: one member''s part of a company payout. Release 1: one company payout per member, company,
+        currency and week (Payout.driverId = the member, one memberLines row). Release 2: one per company, currency and week
+        (Payout.driverId = the owner), lines per member in Payout.memberLines [{ driverId, driverName, amount, tripCount }]
+        (Σ amount = Payout.amount). Its amount = the sum of the company entries. A member''s pay-in-car money he still owes
+        Movera stays HIS debt: the owes limit is per driver as today (leading Q40), only his own payout takes it, and the
+        debt is shown per driver. A company payout below 0 is carried to its next payouts (owner rule 2026-11-12, as for a
+        driver).'
       required:
       - driverId
       - driverName

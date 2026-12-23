@@ -25,7 +25,7 @@ assert P['memberLines']['items']['$ref'].endswith('/PayoutMemberLine')
 print('v0.18.254 company pay: ok')
 # L-REFUND-GIVEN-BY-HAND (session F's text, REPORT-F ed45977d): a failed card refund given back outside Movera.
 gb = c['cardPayments']['cardRefundFailedAdmin']['givenBack']
-for w in ('finance.edit', 'Idempotency-Key', 'refund.paid', 'sent', 'refund.given_back', 'card_refund_failure_settled', 'card_refund_failure_not_found', 'draft'):
+for w in ('finance.edit', 'Idempotency-Key', 'refund.paid', 'sent', 'refund.given_back', 'card_refund_failure_settled', 'card_refund_failure_not_found', 'givenBackButton'):
     assert w in gb, w
 g = api['paths']['/admin/refunds/card-failed/{failureId}/given-back']['post']
 assert g['x-permission'] == 'finance.edit' and {'200', '202', '404', '409'} <= set(g['responses'])
@@ -37,3 +37,16 @@ assert D['properties']['payInCarAmount']['allOf'][0]['$ref'].endswith('/Money')
 assert 'paymentMethod' not in D['required'] and 'payInCarAmount' not in D['required']
 assert 'driverBookedRide' in c['cardPayments']['renewalRefused']
 print('v0.18.254 given back, driver booked ride: ok')
+# H's five changes (from L), leading Q40 and Q42 (2026-12-23 05:57/06:00).
+assert 'release 1' in cp['releases'].lower() and 'release 2' in cp['releases'].lower() and "owner's own yes" in cp['releases']
+assert 'never sent by themselves' in cp['waiting'] and 'by hand' in cp['waiting'] and 'after the switch' in cp['waiting']
+assert 'unstamped' in cp['stamp'] and 'never guessed' in cp['stamp'] and 'company' in cp['stamp']
+assert 'per driver' in cp['companyPayout'] and 'lowers the company' not in cp['companyPayout']
+assert 'per company or per driver' not in cp['questions'] and 'per driver' in cp['questions']
+assert 'one company payout per member' in cp['companyPayout'] and 'release 2' in cp['payee']
+assert 'pause' in cp['sending'] and 'bank' in cp['sending'] and 'next payout' in cp['sending']
+assert 'left' in cp['leftDriver'] and 'never sent to the driver' in cp['leftDriver']
+gbw = c['cardPayments']['cardRefundFailedAdmin']['givenBackButton']
+assert gbw == {'en': 'It is given back', 'sv': 'Den är återbetald', 'fr': 'Il est remboursé'}
+assert 'draft' not in c['cardPayments']['cardRefundFailedAdmin']['givenBack'][-400:] and 'once' in c['cardPayments']['cardRefundFailedAdmin']['givenBack']
+print('v0.18.254 H changes, button words: ok')
