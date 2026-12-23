@@ -23,3 +23,17 @@ m = S['PayoutMemberLine']
 assert set(m['required']) == {'driverId', 'driverName', 'amount', 'tripCount'}
 assert P['memberLines']['items']['$ref'].endswith('/PayoutMemberLine')
 print('v0.18.254 company pay: ok')
+# L-REFUND-GIVEN-BY-HAND (session F's text, REPORT-F ed45977d): a failed card refund given back outside Movera.
+gb = c['cardPayments']['cardRefundFailedAdmin']['givenBack']
+for w in ('finance.edit', 'Idempotency-Key', 'refund.paid', 'sent', 'refund.given_back', 'card_refund_failure_settled', 'card_refund_failure_not_found', 'draft'):
+    assert w in gb, w
+g = api['paths']['/admin/refunds/card-failed/{failureId}/given-back']['post']
+assert g['x-permission'] == 'finance.edit' and {'200', '202', '404', '409'} <= set(g['responses'])
+assert S['GivenBackRequest']['required'] == ['note']
+# Leading 05:33 (decision 122): the driver's booked ride shows pay in the car and the amount.
+D = S['DriverReservation']
+assert D['properties']['paymentMethod']['allOf'][0]['$ref'].endswith('/PaymentMethod')
+assert D['properties']['payInCarAmount']['allOf'][0]['$ref'].endswith('/Money')
+assert 'paymentMethod' not in D['required'] and 'payInCarAmount' not in D['required']
+assert 'driverBookedRide' in c['cardPayments']['renewalRefused']
+print('v0.18.254 given back, driver booked ride: ok')

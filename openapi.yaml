@@ -31243,6 +31243,106 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /admin/refunds/card-failed/{failureId}/given-back:
+    post:
+      operationId: adminCardRefundGivenBack
+      summary: Close a failed card refund that the rider already got outside Movera
+      description: 'v0.18.254 (L-REFUND-GIVEN-BY-HAND; session F''s text, REPORT-F 2026-12-23; leading session 05:18): POST
+        /admin/refunds/card-failed/{failureId}/given-back { note } (finance.edit, Idempotency-Key, the trip''s zone scope;
+        a counted action as refund.paid in adminApproval, so over the limit it waits for a second admin: 202 as POST /admin/refunds/{refundId}/paid):
+        for a row of GET /admin/refunds/card-failed whose request Stripe refused as already refunded, or a final failed card
+        refund, when the money already reached the rider outside Movera (by hand, Swish, bank, the Stripe dashboard). The
+        row leaves the list and its alerts are solved; RiderRefund.cardRefund.state becomes sent (sentAt = now). Audit refund.given_back
+        with the note. Answer 200 { failureId, tripId, amount, givenBackAt }. A row already settled (given back, let the rider
+        choose, or sent after all): 409 invalid_transition, reason card_refund_failure_settled. An unknown row: 404 not_found,
+        reason card_refund_failure_not_found. Admin: a button beside ''Let rider choose''; its words are a draft, not final
+        (question to the leading session): the admin may show ''It is given back'' until they are named.'
+      tags:
+      - Admin · Money
+      x-actor:
+      - admin
+      x-permission: finance.edit
+      parameters:
+      - name: failureId
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9_:-]{1,300}$
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GivenBackRequest'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - failureId
+                - tripId
+                - amount
+                - givenBackAt
+                properties:
+                  failureId:
+                    type: string
+                  tripId:
+                    $ref: '#/components/schemas/Id'
+                  amount:
+                    $ref: '#/components/schemas/Money'
+                  givenBackAt:
+                    type: string
+                    format: date-time
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+        '202':
+          description: 'v0.18.226 (contract.json#adminApproval): Over the maximum (switch ON) the action does NOT move money:
+            it answers 202 { status: pending_approval, approvalId, action, targetId, requestedAt } and waits in the approvals
+            queue (24 hours, then expired: nothing happens). Approval.amount { amountMinor, currency } is shown in the list.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum:
+                    - pending_approval
+                  approvalId:
+                    $ref: '#/components/schemas/Id'
+                  action:
+                    type: string
+                  targetId:
+                    $ref: '#/components/schemas/Id'
+                  requestedAt:
+                    $ref: '#/components/schemas/Timestamp'
+                required:
+                - status
+                - approvalId
 components:
   securitySchemes:
     bearerAuth:
@@ -52206,6 +52306,20 @@ components:
             apostrophe (apostrophes) into a plain ''; trim spaces and collapse repeated spaces to one; then 2-40 characters
             (code points), only letters of any script (Unicode L*), combining marks (M*), spaces, hyphens and plain apostrophes,
             at least 2 letters. No digits, other symbols, emoji, ''@'', URLs or line breaks. Cases: fixtures/guest_booking.json.'
+        paymentMethod:
+          allOf:
+          - $ref: '#/components/schemas/PaymentMethod'
+          description: 'v0.18.254, optional: v0.18.254 (leading session 2026-12-23 05:33): GET /driver/reservations items
+            carry two optional fields: DriverReservation.paymentMethod (the trip''s PaymentMethod, as TripProjection.paymentMethod)
+            and DriverReservation.payInCarAmount (Money: what the driver takes in the car = the booked price; present only
+            while paymentMethod is cash). The driver''s booked ride card then shows the pay-in-car label (finish.paymentMethods.texts.cash)
+            and the amount, for a ride booked as pay in the car and for one moved there by this rule. Absent (an older server):
+            the card as before.'
+        payInCarAmount:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: 'v0.18.254, optional, only while paymentMethod is cash: what the driver takes in the car (the booked
+            price).'
     DriverReservationPage:
       type: object
       description: v0.18.17.
@@ -65953,3 +66067,13 @@ components:
         tripCount:
           type: integer
           minimum: 0
+    GivenBackRequest:
+      type: object
+      description: 'v0.18.254: how and when the money reached the rider outside Movera.'
+      required:
+      - note
+      properties:
+        note:
+          type: string
+          minLength: 1
+          maxLength: 1000
