@@ -19,3 +19,7 @@ for w in ('ALL money', 'card rides', 'wallet part', 'card tip', 'pay rise', 'bon
 cpo = cp['companyPayout'][len(B['companyPay.companyPayout']):]
 assert 'carried to its next payouts' in cpo and "never taken from the driver's own" in cpo
 print('v0.18.255 all money of a member is the company\'s: ok')
+# H's read (session A 09:27): release 1 in two steps.
+assert cp['releases'].startswith(B['companyPay.releases'])
+assert "Release 1 ships in two steps (supervisor NO on #486): 1a = the stamp only, no split, payouts_weekly_once stays; 1b, later = the new index and the split." in cp['releases']
+print('v0.18.255 release 1 in two steps: ok')
