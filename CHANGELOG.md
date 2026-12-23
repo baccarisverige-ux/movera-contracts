@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.259 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.257 WAY TO WALK note (below).
+
+v0.18.257 (WAY TO WALK, TOP-RATED ROW SWITCH; owner decision 180, leading session 2026-12-23 11:30; Rule 0; X-Api-Version stays `0.5`; additive, optional; no migration in the contract; two zone settings in rider_app_config; openapi part 2610; follows v0.18.256; Rule 25: the v0.18.255 note moved to CHANGELOG.md word for word, because the checks of v0.18.247 and v0.18.251 to v0.18.254 need their notes here): (1) **`GET /trips/{tripId}/pickup-walk?lat=&lng=`** (rider) → `PickupWalk { polyline, distanceMeters, durationSeconds }`: the way to walk to the pickup point and its minutes on the pickup screen; refusals 409 `walk_to_pickup_off`, 409 `walk_too_far` (new reason values), 409 trip_not_live (pickup phase = accepted, driver_to_pickup, arrived), 429 `walk_too_soon` (one per 30 s, with retryAfterSeconds), 503 `walk_route_unavailable` (never a straight-line guess). (2) optional **`RiderAppConfig.walkToPickup { on, maxMeters }`** per zone (default on, 2000 m; 100-5000). (3) optional **`RiderAppConfig.topRatedRow { on }`** per zone (default on; absent = on): off hides the top-rated drivers row and its page; no rating rule (decision 152) (contract.json#walkToPickup, #topRatedRow).
+
 v0.18.258 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.256 WORDS ONLY note (below).
 
 v0.18.256 (WORDS ONLY, leading session 2026-12-23 11:06; Rule 0; X-Api-Version stays `0.5`; no new field, route or reason value, no number an admin sets; follows v0.18.255; Rule 21: the changed text keeps its old text at its start, the old text in contract.json#textsBefore0_18_256; Rule 25: the v0.18.250 note moved to CHANGELOG.md word for word): longRide.price.routeChange: after an Accept, maxPrice moves by the same difference as the fare, and never above agreedPrice + maxRaisePercent percent (agreedPrice after the change), the same limit as longRide.price.max (owner: at most +50 %).

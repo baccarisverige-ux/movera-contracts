@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.258",
+  "version": "0.18.259",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -1481,7 +1481,7 @@
     },
     "maxMultiplier": 6.0,
     "maxMultiplierNote": "v0.6.0: the highest surge an admin may choose is 6 (the demo's surge slider, SLIDER_MAX). v0.7.1 (owner 2026-10-27): there is no separate zone maximum: the slider's value is the maximum; pricing.surge.maxMultiplier is deprecated, may be absent and is ignored.",
-    "notInFormula": "cleaningFee (v0.18.245: the cleaning fee is a setting with a maximum, cleaningFeeMax; no way to charge it is built yet; the owner's rules of 2026-12-16 (photo proof, support approval, 7 days to object) wait for their job), tollsPassThrough (no tolls priced in v0.5.1)",
+    "notInFormula": "cleaningFee (v0.18.245: the cleaning fee is a setting with a maximum, cleaningFeeMax; no way to charge it is built yet; the owner's rules of 2026-12-16 (photo proof, support approval, 7 days to object) wait for their job), tollsPassThrough (no tolls priced in v0.5.1) v0.18.259: the cleaning fee is asked and paid only through a cleaning claim (contract.json#cleaningClaims): the driver asks, support approves, the customer pays in the app; never by an admin adjust and never by itself.",
     "cleaningFeeMax": {
       "note": "v0.18.245 (job 23, owner 2026-12-15 and 2026-12-16): the highest cleaning or damage fee (PricingFees.cleaningFee) by the currency of the pricing document: 2,000 kr in Sweden (SEK) and 150 EUR in France. No maximum was decided for Tunisia (TND). An admin's save, publish or restore with a higher fee: 400 invalid_request, reason invalid_document, nothing saved. A higher fee that is already live in the zone may stay as it is, so its other prices can still be changed; only a new or changed fee above the maximum is refused.",
       "maxMinor": {
@@ -4705,7 +4705,10 @@
     },
     "walkToPickupOn": true,
     "walkToPickupMaxMeters": 2000,
-    "topRatedRowOn": true
+    "topRatedRowOn": true,
+    "cleaningClaimsOn": false,
+    "cleaningClaimsChargeOn": false,
+    "cleaningClaimAskHours": 24
   },
   "realtime": {
     "envelope": [
@@ -12006,6 +12009,28 @@
   "topRatedRow": {
     "rule": "v0.18.257 (TOP-RATED DRIVERS ROW; RULE0 point 22, Owner decision 180 (Rules RULE0 point 22 and the pickup screen), leading session 2026-12-23 11:30; Rule 0; additive, optional; X-Api-Version stays 0.5. No rating rule: decision 152 stays): RiderAppConfig.topRatedRow { on (boolean, default configDefaults.topRatedRowOn = true) }, per zone in the zone's rider document (rider_app_config), saved and published like walkToPickup. When the field is absent (an older server or document) it counts as on. While it is off the rider app hides the top-rated drivers row and its page; nothing else changes. The admin card's words are the admin app's."
   },
+  "cleaningClaims": {
+    "note": "v0.18.259 (CLEANING FEE CLAIM; row J23b, owner decisions 185-188, leading session 2026-12-23 11:35; facts: Rules plan/following-a-plan/proofs/job-23-cleaning-fee-airport.md; Rule 0; MONEY; only added, optional; X-Api-Version stays 0.5). After a finished ride the driver may ask for a cleaning fee: photos, words and an amount. Support approves it with an amount or refuses it. The customer sees an approved claim and pays now or says 'I don't agree'. Nothing is ever charged by itself. The claim has a state and an answer-by time. Both zone switches are OFF by default: nothing changes until an admin switches a zone on.",
+    "setting": "Per zone in the zone's pricing document: optional PricingFees.cleaningClaims { on (boolean, default configDefaults.cleaningClaimsOn = false: drivers may ask), chargeOn (boolean, default configDefaults.cleaningClaimsChargeOn = false: the customer may pay a claim in the app), askWithinHours (integer 1-72, default configDefaults.cleaningClaimAskHours = 24: the driver asks within this many hours of the ride's end) }, saved and published with the zone's pricing document as today (settings.edit / settings.publish). Absent (an older server or document): on false, chargeOn false, askWithinHours 24. A save or publish with on true in a currency without a maximum (pricing.cleaningFeeMax.maxMinor has no entry, e.g. TND) is refused 400 invalid_request, reason invalid_document, nothing saved. The admin card's words are the admin app's.",
+    "max": "The highest amount asked or approved = pricing.cleaningFeeMax.maxMinor by the currency of the trip (2,000 kr SEK, 150 EUR), never more; amountMinor is an integer of at least 1 in the trip's currency. Above it: 400 invalid_request, reason cleaning_claim_over_max.",
+    "states": "CleaningClaim.state: asked (the driver asked; waits for support) -> approved (support approved an amount; waits for the customer until answerBy) or refused (support refused; final). approved -> paid (the customer paid in the app), disagreed (the customer said 'I don't agree'; back to support) or no_answer (no answer by answerBy; back to support). disagreed or no_answer -> upheld (support decides the claim stands, with an amount) or refused. upheld -> paid (only when the customer pays in the app). paid and refused are final. One claim per trip.",
+    "driver": "GET /driver/trips/{tripId}/cleaning-claim (the trip's driver) -> 200 DriverCleaningClaimView { canAsk (true while the zone's cleaningClaims.on is true, the trip is completed, askUntil has not passed and there is no claim), askUntil? (the trip's end + askWithinHours), maxAmount (Money: the maximum for the trip's currency), claim? (CleaningClaim, without riderWords and adminNote) }. POST /driver/trips/{tripId}/cleaning-claim multipart/form-data CleaningClaimUpload { amountMinor, words (1-500 chars), photos (1-4 files) } -> 201 CleaningClaim (state asked). Refusals: 409 conflict, reason cleaning_claims_off (the zone's switch is off); 409 conflict, reason cleaning_claim_too_late (after askUntil); 409 conflict, reason cleaning_claim_exists (one claim per trip); 409 invalid_transition, reason trip_not_finished (the trip is not completed); 400 invalid_request, reason cleaning_claim_over_max; 400 invalid_request, reason cleaning_claim_photo_required (no photo) or cleaning_claim_photo_bad (type or size); 400 invalid_request, reason cleaning_claim_words_required. The driver sees the state, the amounts and answerBy.",
+    "admin": "GET /admin/cleaning-claims?state=&zoneId=&cursor=&limit= (finance.read) -> CleaningClaimList { items (newest first), nextCursor? }. GET /admin/cleaning-claims/{claimId} (finance.read) -> CleaningClaim with riderWords and adminNote; 404 not_found, reason cleaning_claim_not_found. POST /admin/cleaning-claims/{claimId}/approve { amountMinor (at most the amount asked and the maximum), note? (0-500) } (finance.edit) -> CleaningClaim: from asked it becomes approved (answerBy = now + 7 days); from disagreed or no_answer it becomes upheld (the decision after a 'no'). POST /admin/cleaning-claims/{claimId}/refuse { note (1-500) } (finance.edit) -> CleaningClaim refused, from asked, disagreed or no_answer. Any other state: 409 conflict, reason cleaning_claim_settled. Both are audited with the admin and the note. Staff see disagreed and no_answer claims in the list as waiting for them.",
+    "rider": "GET /rider/cleaning-claims -> CleaningClaimList of the rider's claims that support has approved at least once (approved, paid, disagreed, no_answer, upheld, and refused after one of those); a claim in asked, or refused from asked, is never shown to the customer. Each shows the photos, the driver's words, amountApproved, the state, answerBy, canPay (the zone's chargeOn is true and the state is approved or upheld) and canDisagree (state approved). POST /rider/cleaning-claims/{claimId}/pay -> CleaningClaim paid: one charge of amountApproved on the card the trip was paid with, else the rider's default card; refusals 409 conflict, reason cleaning_charging_off (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason cleaning_claim_settled (not approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing changes). POST /rider/cleaning-claims/{claimId}/disagree { words? (0-500) } -> CleaningClaim disagreed, only from approved; else 409 cleaning_claim_settled.",
+    "noAnswer": "No answer from the customer within 7 days of the approval (answerBy): the claim becomes no_answer and goes back to support (a staff alert). It is never charged by itself, and silence is never taken as a yes.",
+    "neverCharged": "Until the lawyer has answered whether a charge after silence is allowed in Sweden and France, the server never charges a claim without the customer's own Pay tap. No job, timer or admin call charges a card or adds a debt for a claim; an upheld claim is paid only by the customer's tap (or Movera pays the driver by hand, see money).",
+    "money": "Owner decision 188: the driver gets ALL the cleaning money: the whole amount paid, no commission and no Movera part, with the driver's next payout. Movera can pay the driver by hand (for example when the customer does not pay); the server never does it by itself. The charge and the driver's line follow the existing card and payout paths; their money review comes with the server step.",
+    "photos": "1-4 photos per claim, JPEG, PNG or WebP decided from the bytes, each at most 5 MB. CleaningClaim.photos[] { photoId, url, expiresAt }: the url is short-lived (15 minutes) and only for the trip's driver, the trip's customer once the claim was approved, and staff with finance.read.",
+    "questions": {
+      "words": "Words people read in the driver and rider apps (the button, the states, the customer's notice, Pay now, I don't agree, the receipt line) are not named yet: the owner names them in en/sv/fr.",
+      "company": "A driver who belongs to a company (companyPay.stamp, v0.18.255): does the cleaning money go to the driver (decision 188) or to the company like all other money of a member's time?",
+      "keep": "How long photos and claims are kept.",
+      "vat": "VAT on the cleaning fee (the accountant).",
+      "lawyer": "Whether a charge after 7 days of silence is allowed in Sweden and France; until then never (neverCharged).",
+      "payRefusalWords": "The customer's words for each Pay refusal (cleaning_charging_off, cleaning_no_card, cleaning_claim_settled, payment_declined, payment_action_required): drafts exist in the rider branch claude/acct2-e-cleaning-fee (001c84f0); the owner names them, then they go into the contract.",
+      "byHand": "How Movera pays the driver by hand: the existing add money to the trip (driverBonus), or another way."
+    }
+  },
   "driverTripHistory": {
     "note": "v0.18.124 (C10 / S21 / D18 empty driver history; owner G11 Q10 \"Load from server (Recommended)\" and full-audit Q9 \"Yes, on the server (Recommended)\", Rules decisions/driver-g11.md, audits/impact/findings-g18-g23-2026-11-17.md): the driver app's ride history is read from the server, so a reinstall or a new phone shows the same trips; the phone copy is only for offline. Additive; X-Api-Version stays 0.5; no migration; no admin setting; rider app and admin panel unchanged.",
     "endpoint": "GET /driver/trips?cursor&limit&status&from&to (driver bearer token): the caller's own ended trips, newest first (createdAt, then tripId), paged with the opaque nextCursor (null on the last page). limit 1-50, default 20 (above 50: 400 invalid_request). from / to (RFC 3339) bound createdAt, any past month; no lower limit on how far back.",
@@ -18866,5 +18891,9 @@
   "textsBefore0_18_256": {
     "note": "Rule 21: texts of v0.18.255 changed in v0.18.256; the new text keeps the old one at its start.",
     "longRide.price.routeChange": "A route change by the rider while the question is open closes it (state closed): the agreed price is then the new route's price. After an Accept, maxPrice moves by the same difference as the fare."
+  },
+  "textsBefore0_18_259": {
+    "note": "Rule 21: texts of v0.18.258 changed in v0.18.259; the new text keeps the old one at its start.",
+    "pricing.notInFormula": "cleaningFee (v0.18.245: the cleaning fee is a setting with a maximum, cleaningFeeMax; no way to charge it is built yet; the owner's rules of 2026-12-16 (photo proof, support approval, 7 days to object) wait for their job), tollsPassThrough (no tolls priced in v0.5.1)"
   }
 }
