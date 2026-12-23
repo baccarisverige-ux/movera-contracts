@@ -2,6 +2,18 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.258 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.256 WORDS ONLY note (below).
+
+v0.18.256 (WORDS ONLY, leading session 2026-12-23 11:06; Rule 0; X-Api-Version stays `0.5`; no new field, route or reason value, no number an admin sets; follows v0.18.255; Rule 21: the changed text keeps its old text at its start, the old text in contract.json#textsBefore0_18_256; Rule 25: the v0.18.250 note moved to CHANGELOG.md word for word): longRide.price.routeChange: after an Accept, maxPrice moves by the same difference as the fare, and never above agreedPrice + maxRaisePercent percent (agreedPrice after the change), the same limit as longRide.price.max (owner: at most +50 %).
+
+v0.18.257 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.255 WORDS ONLY note (below).
+
+v0.18.255 (WORDS ONLY, leading session 2026-12-23 08:53, the supervisor's point 2; Rule 0; X-Api-Version stays `0.5`; no new field, route or reason value, no number an admin sets; follows v0.18.254; Rule 21: the changed texts keep their old text at their start, the old texts in contract.json#textsBefore0_18_255; Rule 25: the v0.18.249 note moved to CHANGELOG.md word for word): companyPay.stamp: ALL money Movera holds or owes for the time a driver is a member and not the owner is the company's (card rides, the wallet part and a card tip of a pay-in-car ride, a pay rise, a bonus, a hand entry); the driver's own is only the cash in his hand, the debt from it, and what comes from before the joining or after the leaving. This replaces "only card-ride money is stamped to the company" of v0.18.254. companyPay.companyPayout: a company's debt is carried to its next payouts, never taken from the driver's own. companyPay.releases: release 1 ships in two steps: 1a = the stamp only (no split); 1b, later = the new index and the split.
+
+v0.18.256 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.250 WORDS ONLY note (below).
+
+v0.18.250 (WORDS ONLY, D14, leading session 2026-12-22 20:32, K reads; Rule 0; X-Api-Version stays `0.5`; no new field, route or reason value, no number an admin sets; follows v0.18.249; Rule 21: the changed text keeps its old text at its start, the old text in contract.json#textsBefore0_18_250; Rule 25: the v0.18.243 note moved to CHANGELOG.md word for word): onTrip.rideCheck.detection.off_route: with no stored road line the server also measures against the straight line start → stops → drop-off, with 1 km of room (a car driven far to the side is asked about; before, only "farther from the drop-off than the start" counted); with a stored road line never. The server does this since 2026-12-22 (the words were old).
+
 v0.18.255 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.249 WORDS ONLY note (below).
 
 v0.18.249 (WORDS ONLY, M31, leading session 2026-12-22 19:52, K reads; Rule 0; X-Api-Version stays `0.5`; no new field, route or reason value, no number an admin sets; follows v0.18.248; Rule 21: the changed text keeps its old text at its start, the old text in contract.json#textsBefore0_18_249; Rule 25: the v0.18.242 note moved to CHANGELOG.md word for word): onTrip.rideCheck.detection.dropped_far: the room an old position gets is endFarMeters + (1 km per minute of its age, never more than 5 km) (before: no end, so a position 30 minutes old gave 30 km and no question came). The server and the driver app follow in their own steps.
