@@ -27,3 +27,9 @@ assert '409' in g['responses'] and '429' in g['responses']
 t = c['topRatedRow']
 assert 'decision 152' in t['rule'] and 'absent' in t['rule'] and 'hides' in t['rule']
 print('v0.18.257 way to walk, top-rated row switch: ok')
+# H2's three gaps (session A 11:46 / 11:53).
+assert 'accepted, driver_to_pickup, arrived' in w['call'] and 'onTrip.routeChange.beforePickupStatuses' in w['call']
+assert 'walk_route_unavailable' in w['refusals'] and 'routing_unavailable' not in w['refusals'] and 'never a straight-line guess' in w['refusals']
+assert 'walk_too_soon' in w['refusals'] and 'retryAfterSeconds' in w['refusals'] and 'Retry-After' in w['refusals']
+assert '503' in g['responses']
+print('v0.18.257 H2 gaps: ok')

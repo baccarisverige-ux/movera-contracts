@@ -17,3 +17,4 @@ _wo = op("get", "/trips/{tripId}/pickup-walk", "getPickupWalk", "The way to walk
                        {"name": "lng", "in": "query", "required": True, "schema": {"type": "number", "minimum": -180, "maximum": 180}}],
          ok=(200, "PickupWalk"), desc="v0.18.257: " + _W["call"] + " " + _W["refusals"] + " " + _W["privacy"])
 _wo["responses"]["409"] = rref("Conflict")
+_wo["responses"]["503"] = rref("Unavailable")

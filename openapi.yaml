@@ -31355,14 +31355,17 @@ paths:
       description: 'v0.18.257: GET /trips/{tripId}/pickup-walk?lat=<rider latitude>&lng=<rider longitude> (the trip''s rider
         only; the rider''s current point from the phone) → 200 PickupWalk { polyline (encoded polyline of the walking way
         from that point to TripProjection.pickup), distanceMeters, durationSeconds }. The server asks its routing provider
-        for a walking route (no key in the app). Only from driver assignment until the rider is on board (pickup phase). The
-        app asks when the pickup screen opens and again after the rider moved more than 50 m, never more than once per 30
-        s. 409 conflict, reason walk_to_pickup_off: the zone''s walkToPickup.on is false. 409 conflict, reason walk_too_far:
-        the straight distance from the point to the pickup is above walkToPickup.maxMeters. 409 invalid_transition, reason
-        trip_not_live: the trip is not in its pickup phase. 429 rate_limited with Retry-After: more than one call per 30 s
-        for the trip. 503 unavailable, reason routing_unavailable: the routing provider did not answer. Each refusal: the
-        app shows no line and no minutes, nothing else. The point is used for this one route and is not stored with the trip;
-        it is never sent to the driver.'
+        for a walking route (no key in the app). Only in the pickup phase: trip status one of accepted, driver_to_pickup,
+        arrived (the same list as onTrip.routeChange.beforePickupStatuses); not while searching. The app asks when the pickup
+        screen opens and again after the rider moved more than 50 m, never more than once per 30 s. 409 conflict, reason walk_to_pickup_off:
+        the zone''s walkToPickup.on is false. 409 conflict, reason walk_too_far: the straight distance from the point to the
+        pickup is above walkToPickup.maxMeters. 409 invalid_transition, reason trip_not_live: the trip is not in its pickup
+        phase (accepted, driver_to_pickup, arrived). 429 rate_limited, reason walk_too_soon: more than one call per 30 s for
+        the trip; the Retry-After header carries retryAfterSeconds, the whole seconds to wait (as voucher_tries_limit; Error
+        has no field of its own for it). 503 unavailable, reason walk_route_unavailable: the routing provider failed, has
+        no key, or its budget is used up; never a straight-line guess in its place. Each refusal: the app shows no line and
+        no minutes, nothing else. The point is used for this one route and is not stored with the trip; it is never sent to
+        the driver.'
       tags:
       - Trips
       x-actor:
@@ -66189,9 +66192,9 @@ components:
       description: 'v0.18.257: GET /trips/{tripId}/pickup-walk?lat=<rider latitude>&lng=<rider longitude> (the trip''s rider
         only; the rider''s current point from the phone) → 200 PickupWalk { polyline (encoded polyline of the walking way
         from that point to TripProjection.pickup), distanceMeters, durationSeconds }. The server asks its routing provider
-        for a walking route (no key in the app). Only from driver assignment until the rider is on board (pickup phase). The
-        app asks when the pickup screen opens and again after the rider moved more than 50 m, never more than once per 30
-        s.'
+        for a walking route (no key in the app). Only in the pickup phase: trip status one of accepted, driver_to_pickup,
+        arrived (the same list as onTrip.routeChange.beforePickupStatuses); not while searching. The app asks when the pickup
+        screen opens and again after the rider moved more than 50 m, never more than once per 30 s.'
       required:
       - polyline
       - distanceMeters
