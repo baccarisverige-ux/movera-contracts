@@ -4,6 +4,16 @@
 # the contract's version.
 set -eu
 cd "$(dirname "$0")/.."
+# Row 523 (speed only; every check below is unchanged): YAML a check reads is parsed once per run and handed out again
+# from this run's own folder (scripts/fast_yaml.py: keyed by the text's SHA-256, parsed by the same
+# yaml.safe_load), and the verify_v*.py files run side by side (below). The folder goes when the run ends.
+MOVERA_VERIFY_CACHE=$(mktemp -d)
+export MOVERA_VERIFY_CACHE
+trap 'rm -rf "$MOVERA_VERIFY_CACHE"' EXIT
+mkdir "$MOVERA_VERIFY_CACHE/py"
+cp scripts/fast_yaml.py "$MOVERA_VERIFY_CACHE/py/sitecustomize.py"
+PYTHONPATH="$MOVERA_VERIFY_CACHE/py${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH
 sha256sum -c --quiet CHECKSUMS
 listed=$(awk '{print $2}' CHECKSUMS | LC_ALL=C sort)
 present=$(find CONTRACT.md contract.json openapi.yaml reference_check.py fixtures tools -type f ! -path '*/__pycache__/*' | LC_ALL=C sort)
@@ -1446,8 +1456,21 @@ PY
 for f in scripts/verify_v0_18_94.py scripts/verify_v0_18_97.py scripts/verify_v0_18_99.py scripts/verify_v0_18_100.py scripts/verify_v0_18_101.py scripts/verify_v0_18_102.py scripts/verify_v0_18_105.py scripts/verify_v0_18_106.py scripts/verify_v0_18_108.py scripts/verify_v0_18_109.py scripts/verify_v0_18_110.py scripts/verify_v0_18_111.py scripts/verify_v0_18_112.py scripts/verify_v0_18_113.py scripts/verify_v0_18_115.py scripts/verify_v0_18_116.py scripts/verify_v0_18_117.py scripts/verify_v0_18_118.py scripts/verify_v0_18_119.py scripts/verify_v0_18_120.py scripts/verify_v0_18_121.py scripts/verify_v0_18_122.py scripts/verify_v0_18_123.py scripts/verify_v0_18_124.py scripts/verify_v0_18_125.py scripts/verify_v0_18_126.py scripts/verify_v0_18_127.py scripts/verify_v0_18_128.py scripts/verify_v0_18_129.py scripts/verify_v0_18_130.py scripts/verify_v0_18_131.py scripts/verify_v0_18_132.py scripts/verify_v0_18_133.py scripts/verify_v0_18_134.py scripts/verify_v0_18_139.py scripts/verify_v0_18_141.py scripts/verify_v0_18_143.py scripts/verify_v0_18_144.py scripts/verify_v0_18_145.py scripts/verify_v0_18_146.py scripts/verify_v0_18_148.py scripts/verify_v0_18_149.py scripts/verify_v0_18_150.py scripts/verify_v0_18_151.py scripts/verify_v0_18_152.py scripts/verify_v0_18_153.py scripts/verify_v0_18_154.py scripts/verify_v0_18_155.py scripts/verify_v0_18_156.py scripts/verify_v0_18_157.py scripts/verify_v0_18_158.py scripts/verify_v0_18_159.py scripts/verify_v0_18_160.py scripts/verify_v0_18_161.py scripts/verify_v0_18_162.py scripts/verify_v0_18_163.py scripts/verify_v0_18_164.py scripts/verify_v0_18_165.py scripts/verify_v0_18_166.py scripts/verify_v0_18_167.py scripts/verify_v0_18_168.py scripts/verify_v0_18_169.py scripts/verify_v0_18_170.py scripts/verify_v0_18_171.py scripts/verify_v0_18_172.py scripts/verify_v0_18_174.py scripts/verify_v0_18_179.py scripts/verify_v0_18_181.py scripts/verify_v0_18_182.py scripts/verify_v0_18_183.py scripts/verify_v0_18_184.py scripts/verify_v0_18_185.py scripts/verify_v0_18_186.py scripts/verify_v0_18_188.py scripts/verify_v0_18_191.py scripts/verify_v0_18_192.py scripts/verify_v0_18_193.py scripts/verify_v0_18_195.py scripts/verify_v0_18_196.py scripts/verify_v0_18_198.py scripts/verify_v0_18_199.py scripts/verify_v0_18_200.py scripts/verify_v0_18_201.py scripts/verify_v0_18_202.py scripts/verify_v0_18_203.py scripts/verify_v0_18_204.py scripts/verify_v0_18_205.py scripts/verify_v0_18_208.py scripts/verify_v0_18_209.py scripts/verify_v0_18_210.py scripts/verify_v0_18_213.py scripts/verify_v0_18_218.py scripts/verify_v0_18_219.py scripts/verify_v0_18_220.py scripts/verify_v0_18_221.py scripts/verify_v0_18_222.py scripts/verify_v0_18_223.py scripts/verify_v0_18_224.py scripts/verify_v0_18_225.py scripts/verify_v0_18_226.py scripts/verify_v0_18_227.py scripts/verify_v0_18_229.py; do
   printf '%s\n' "$vfiles" | grep -qx "$f" || { echo "$f is not in the verify_v*.py list"; exit 1; }
 done
+# Row 523: every file runs (each only reads), VERIFY_JOBS at a time (default: the number of processors); each file's
+# output is kept and printed in version order, and the run stops at the first file, in version order, that failed.
+out="$MOVERA_VERIFY_CACHE/out"
+mkdir "$out"
+jobs=${VERIFY_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 2)}
+n=0
+for f in $vfiles; do n=$((n + 1)); printf '%s %s\n' "$n" "$f"; done > "$out/list"
+xargs -P "$jobs" -L 1 sh -c 'python3 "$2" > "$0/$1.out" 2>&1; echo $? > "$0/$1.rc"' "$out" < "$out/list"
 ran=0
-for f in $vfiles; do python3 "$f"; ran=$((ran + 1)); done
+while read -r i f; do
+  cat "$out/$i.out"
+  [ -f "$out/$i.rc" ] || { echo "$f did not run"; exit 1; }
+  [ "$(cat "$out/$i.rc")" = 0 ] || { echo "$f failed"; exit 1; }
+  ran=$((ran + 1))
+done < "$out/list"
 found=$(find scripts -maxdepth 1 -name 'verify_v*.py' -type f | wc -l)
 [ "$ran" -eq "$found" ] || { echo "verify_v*.py: ran $ran of $found files"; exit 1; }
-echo "verify_v*.py: $ran files ran in version order"
+echo "verify_v*.py: $ran files ran, output in version order"
