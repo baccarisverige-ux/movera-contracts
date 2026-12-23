@@ -30,7 +30,9 @@ P = S['Payout']
 for f in ('breakdown', 'adjustments', 'payoutDueLocal', 'paidAt'):
     assert f in P['properties'] and f not in P['required'], 'Payout.' + f + ' optional'
 B = S['PayoutBreakdown']
-assert list(B['properties']) == ['rides', 'tips', 'ridesAndTips', 'other', 'cashReceived', 'debt', 'moveraGets', 'held'] and B['additionalProperties'] is False
+# v0.18.263 (cleaningClaims.payoutViews) adds the optional cleaningFee after held; the list is fixed before it.
+_later = ['cleaningFee'] if tuple(int(x) for x in c['version'].split('.')) >= (0, 18, 263) else []
+assert list(B['properties']) == ['rides', 'tips', 'ridesAndTips', 'other', 'cashReceived', 'debt', 'moveraGets', 'held'] + _later and B['additionalProperties'] is False
 assert B['required'] == ['rides', 'tips', 'ridesAndTips', 'cashReceived', 'moveraGets']
 assert S['PayoutDebt']['required'] == ['amount', 'state'] and sorted(S['PayoutDebt']['properties']['state']['enum']) == ['carried', 'fromLastWeek', 'settled']
 A = S['PayoutAdjustment']
