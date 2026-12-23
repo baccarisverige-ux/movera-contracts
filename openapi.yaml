@@ -8094,11 +8094,14 @@ paths:
         zone, never the one sent. The zone must be the caller''s (else 403 zone_out_of_scope); the kind must be in kindGroups
         (else 400 invalid_request, reason unknown_alert_kind) and the caller needs its act permission (else 403). Two admins
         taking at once: one wins, the other gets 409 conflict, reason alert_taken. Another admin''s live owner -> 409 alert_taken.
-        sos, car_lost, ride_check -> 409 invalid_transition, reason alert_in_incidents. Seeing an alert needs its group''s
-        read permission; acting on it (take, done, snooze, pass) needs its group''s act permission or alerts.manage. Mutes,
-        settings and rules need alerts.manage. Quiet hours: the admin''s own (overview.read). v0.18.246 (Fable 3): kind ticket_open:
-        an admin with support.reply may take the alert (take only). It is solved by an answer to the ticket, never by taking
-        it. Solve by hand, snooze and pass need riders.block or alerts.manage, as before.'
+        sos, car_lost, ride_check -> 409 invalid_transition, reason alert_in_incidents. v0.18.251 (leading session 2026-12-22
+        23:39): "The first command on an alert stores its zone" holds only for an alert the server has found itself (in its
+        live list) or has already recorded. A command on an alert the server has neither found nor recorded is refused: 403
+        forbidden, reason permission_missing, and nothing is written; what a call sends never makes a new alert. Seeing an
+        alert needs its group''s read permission; acting on it (take, done, snooze, pass) needs its group''s act permission
+        or alerts.manage. Mutes, settings and rules need alerts.manage. Quiet hours: the admin''s own (overview.read). v0.18.246
+        (Fable 3): kind ticket_open: an admin with support.reply may take the alert (take only). It is solved by an answer
+        to the ticket, never by taking it. Solve by hand, snooze and pass need riders.block or alerts.manage, as before.'
       tags:
       - Admin · Alerts
       x-actor:

@@ -25,3 +25,16 @@ ch = open('CHANGELOG.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and md.count('\n') <= 1500 and '\nv0.18.251 (OLD POSITION AT AN EARLY END' in md + ch
 assert '\nv0.18.244 (LAST TEXTS' in md + ch
 print('v0.18.251 old position at an early end: ok')
+# leading session 23:39: the alert desk take text (Rule 21: the old text stays at the start, kept in textsBefore0_18_251)
+for p, old in c['textsBefore0_18_251'].items():
+    if p == 'note':
+        continue
+    o = c
+    for k in p.split('.'):
+        o = o[k]
+    assert isinstance(o, str) and o.startswith(old) and o != old, p
+tk = c['alertDesk']['commands']['take']
+assert 'neither found nor recorded' in tk and 'permission_missing' in tk and 'only for an alert the server has found' in tk
+assert 'neither found nor' in open('openapi.yaml').read()  # the take path's description is made from the contract text
+assert '(3) alertDesk.commands.take' in md
+print('v0.18.251 alert desk take: ok')
