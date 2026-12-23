@@ -60,7 +60,8 @@ for _verb, _body, _sum in (("approve", "CleaningClaimApprove", "Approve a cleani
     _o = op("post", "/admin/cleaning-claims/{claimId}/" + _verb, "adminCleaningClaim" + _verb.title(), _sum, ["admin"], _ADM, params=_CID,
             body=_body, ok=(200, "CleaningClaim"), mutation=True, permission="finance.edit", desc=_V + _CC["admin"] + " " + _CC["max"])
     _o["responses"]["409"] = rref("Conflict")
-op("get", "/rider/cleaning-claims", "listRiderCleaningClaims", "My cleaning claims", ["rider"], "Trips", ok=(200, "CleaningClaimList"), desc=_V + _CC["rider"])
+op("get", "/rider/cleaning-claims", "listRiderCleaningClaims", "My cleaning claims", ["rider"], "Trips",
+   params=[{"name": "cursor", "in": "query", "schema": {"type": "string"}}, {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100}}], ok=(200, "CleaningClaimList"), desc=_V + _CC["rider"])
 _y = op("post", "/rider/cleaning-claims/{claimId}/pay", "payCleaningClaim", "Pay a cleaning claim now", ["rider"], "Trips", params=_CID,
         ok=(200, "CleaningClaim"), mutation=True, desc=_V + _CC["rider"] + " " + _CC["neverCharged"])
 _y["responses"]["409"] = rref("Conflict")

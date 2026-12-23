@@ -86,3 +86,8 @@ print('v0.18.259 B admin fields: ok')
 assert 'origin-relative' in cc['photos'] and 'TripProjection.driver.photoUrl' in cc['photos'] and 'Bearer' in cc['photos']
 assert 'GET /rider/cards/intents/{paymentIntentId}' in cc['rider'] and 'paymentIntentId:<pi_...>' in cc['rider'] and 'never the client secret' in cc['rider']
 print('v0.18.259 E rider points: ok')
+# E's list shape (session A 13:24).
+assert 'GET /rider/cleaning-claims?cursor=&limit= -> CleaningClaimList { items (newest first), nextCursor? }' in cc['rider']
+assert {x['name'] for x in P['/rider/cleaning-claims']['get']['parameters'] if 'name' in x} >= {'cursor', 'limit'}
+assert P['/rider/cleaning-claims']['get']['responses']['200']['content']['application/json']['schema']['$ref'].endswith('/CleaningClaimList')
+print('v0.18.259 rider list shape: ok')

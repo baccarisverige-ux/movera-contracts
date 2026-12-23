@@ -31767,19 +31767,20 @@ paths:
     get:
       operationId: listRiderCleaningClaims
       summary: My cleaning claims
-      description: 'v0.18.259 (contract.json#cleaningClaims): GET /rider/cleaning-claims -> CleaningClaimList of the rider''s
-        claims that support has approved at least once (approved, paid, disagreed, no_answer, upheld, and refused after one
-        of those); a claim in asked, or refused from asked, is never shown to the customer. Each shows the photos, the driver''s
-        words, amountApproved, the state, answerBy, canPay (the zone''s chargeOn is true and the state is approved or upheld:
-        an upheld claim stays payable by the customer''s own tap until it is paid, never charged by itself) and canDisagree
-        (state approved, before answerBy, once per claim). POST /rider/cleaning-claims/{claimId}/pay -> CleaningClaim paid:
-        one charge of amountApproved on the card the trip was paid with, else the rider''s default card; refusals 409 conflict,
-        reason cleaning_charging_off (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason
-        cleaning_claim_settled (not approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing
-        changes). The bank check works exactly as at booking (cardPayments.hold): the 402 payment_action_required carries
-        details ["paymentIntentId:<pi_...>"] ONLY, never the client secret; the app reads the client secret from GET /rider/cards/intents/{paymentIntentId}
-        (the rider''s own intent only, here of purpose cleaning_fee; another rider''s or unknown = 404), finishes the check
-        in Stripe''s sheet and sends POST .../pay again (a new Idempotency-Key); the server then uses its own waiting intent
+      description: 'v0.18.259 (contract.json#cleaningClaims): GET /rider/cleaning-claims?cursor=&limit= -> CleaningClaimList
+        { items (newest first), nextCursor? } (the same shape and paging as the admin list) of the rider''s claims that support
+        has approved at least once (approved, paid, disagreed, no_answer, upheld, and refused after one of those); a claim
+        in asked, or refused from asked, is never shown to the customer. Each shows the photos, the driver''s words, amountApproved,
+        the state, answerBy, canPay (the zone''s chargeOn is true and the state is approved or upheld: an upheld claim stays
+        payable by the customer''s own tap until it is paid, never charged by itself) and canDisagree (state approved, before
+        answerBy, once per claim). POST /rider/cleaning-claims/{claimId}/pay -> CleaningClaim paid: one charge of amountApproved
+        on the card the trip was paid with, else the rider''s default card; refusals 409 conflict, reason cleaning_charging_off
+        (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason cleaning_claim_settled (not
+        approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing changes). The bank check
+        works exactly as at booking (cardPayments.hold): the 402 payment_action_required carries details ["paymentIntentId:<pi_...>"]
+        ONLY, never the client secret; the app reads the client secret from GET /rider/cards/intents/{paymentIntentId} (the
+        rider''s own intent only, here of purpose cleaning_fee; another rider''s or unknown = 404), finishes the check in
+        Stripe''s sheet and sends POST .../pay again (a new Idempotency-Key); the server then uses its own waiting intent
         for this claim and this amount, never a second charge. POST /rider/cleaning-claims/{claimId}/disagree { words? (0-500)
         } -> CleaningClaim disagreed, only from approved, before answerBy and once per claim; else 409 conflict, reason cleaning_claim_settled.
         There is no push and no notice in 0.18.259: the customer sees the claim in the app''s list (words not named yet, see
@@ -31790,6 +31791,16 @@ paths:
       x-actor:
       - rider
       parameters:
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
       - $ref: '#/components/parameters/RequestId'
       - $ref: '#/components/parameters/ApiVersion'
       responses:
@@ -31820,19 +31831,20 @@ paths:
     post:
       operationId: payCleaningClaim
       summary: Pay a cleaning claim now
-      description: 'v0.18.259 (contract.json#cleaningClaims): GET /rider/cleaning-claims -> CleaningClaimList of the rider''s
-        claims that support has approved at least once (approved, paid, disagreed, no_answer, upheld, and refused after one
-        of those); a claim in asked, or refused from asked, is never shown to the customer. Each shows the photos, the driver''s
-        words, amountApproved, the state, answerBy, canPay (the zone''s chargeOn is true and the state is approved or upheld:
-        an upheld claim stays payable by the customer''s own tap until it is paid, never charged by itself) and canDisagree
-        (state approved, before answerBy, once per claim). POST /rider/cleaning-claims/{claimId}/pay -> CleaningClaim paid:
-        one charge of amountApproved on the card the trip was paid with, else the rider''s default card; refusals 409 conflict,
-        reason cleaning_charging_off (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason
-        cleaning_claim_settled (not approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing
-        changes). The bank check works exactly as at booking (cardPayments.hold): the 402 payment_action_required carries
-        details ["paymentIntentId:<pi_...>"] ONLY, never the client secret; the app reads the client secret from GET /rider/cards/intents/{paymentIntentId}
-        (the rider''s own intent only, here of purpose cleaning_fee; another rider''s or unknown = 404), finishes the check
-        in Stripe''s sheet and sends POST .../pay again (a new Idempotency-Key); the server then uses its own waiting intent
+      description: 'v0.18.259 (contract.json#cleaningClaims): GET /rider/cleaning-claims?cursor=&limit= -> CleaningClaimList
+        { items (newest first), nextCursor? } (the same shape and paging as the admin list) of the rider''s claims that support
+        has approved at least once (approved, paid, disagreed, no_answer, upheld, and refused after one of those); a claim
+        in asked, or refused from asked, is never shown to the customer. Each shows the photos, the driver''s words, amountApproved,
+        the state, answerBy, canPay (the zone''s chargeOn is true and the state is approved or upheld: an upheld claim stays
+        payable by the customer''s own tap until it is paid, never charged by itself) and canDisagree (state approved, before
+        answerBy, once per claim). POST /rider/cleaning-claims/{claimId}/pay -> CleaningClaim paid: one charge of amountApproved
+        on the card the trip was paid with, else the rider''s default card; refusals 409 conflict, reason cleaning_charging_off
+        (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason cleaning_claim_settled (not
+        approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing changes). The bank check
+        works exactly as at booking (cardPayments.hold): the 402 payment_action_required carries details ["paymentIntentId:<pi_...>"]
+        ONLY, never the client secret; the app reads the client secret from GET /rider/cards/intents/{paymentIntentId} (the
+        rider''s own intent only, here of purpose cleaning_fee; another rider''s or unknown = 404), finishes the check in
+        Stripe''s sheet and sends POST .../pay again (a new Idempotency-Key); the server then uses its own waiting intent
         for this claim and this amount, never a second charge. POST /rider/cleaning-claims/{claimId}/disagree { words? (0-500)
         } -> CleaningClaim disagreed, only from approved, before answerBy and once per claim; else 409 conflict, reason cleaning_claim_settled.
         There is no push and no notice in 0.18.259: the customer sees the claim in the app''s list (words not named yet, see
@@ -31889,19 +31901,20 @@ paths:
     post:
       operationId: disagreeCleaningClaim
       summary: I don't agree with a cleaning claim
-      description: 'v0.18.259 (contract.json#cleaningClaims): GET /rider/cleaning-claims -> CleaningClaimList of the rider''s
-        claims that support has approved at least once (approved, paid, disagreed, no_answer, upheld, and refused after one
-        of those); a claim in asked, or refused from asked, is never shown to the customer. Each shows the photos, the driver''s
-        words, amountApproved, the state, answerBy, canPay (the zone''s chargeOn is true and the state is approved or upheld:
-        an upheld claim stays payable by the customer''s own tap until it is paid, never charged by itself) and canDisagree
-        (state approved, before answerBy, once per claim). POST /rider/cleaning-claims/{claimId}/pay -> CleaningClaim paid:
-        one charge of amountApproved on the card the trip was paid with, else the rider''s default card; refusals 409 conflict,
-        reason cleaning_charging_off (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason
-        cleaning_claim_settled (not approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing
-        changes). The bank check works exactly as at booking (cardPayments.hold): the 402 payment_action_required carries
-        details ["paymentIntentId:<pi_...>"] ONLY, never the client secret; the app reads the client secret from GET /rider/cards/intents/{paymentIntentId}
-        (the rider''s own intent only, here of purpose cleaning_fee; another rider''s or unknown = 404), finishes the check
-        in Stripe''s sheet and sends POST .../pay again (a new Idempotency-Key); the server then uses its own waiting intent
+      description: 'v0.18.259 (contract.json#cleaningClaims): GET /rider/cleaning-claims?cursor=&limit= -> CleaningClaimList
+        { items (newest first), nextCursor? } (the same shape and paging as the admin list) of the rider''s claims that support
+        has approved at least once (approved, paid, disagreed, no_answer, upheld, and refused after one of those); a claim
+        in asked, or refused from asked, is never shown to the customer. Each shows the photos, the driver''s words, amountApproved,
+        the state, answerBy, canPay (the zone''s chargeOn is true and the state is approved or upheld: an upheld claim stays
+        payable by the customer''s own tap until it is paid, never charged by itself) and canDisagree (state approved, before
+        answerBy, once per claim). POST /rider/cleaning-claims/{claimId}/pay -> CleaningClaim paid: one charge of amountApproved
+        on the card the trip was paid with, else the rider''s default card; refusals 409 conflict, reason cleaning_charging_off
+        (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason cleaning_claim_settled (not
+        approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing changes). The bank check
+        works exactly as at booking (cardPayments.hold): the 402 payment_action_required carries details ["paymentIntentId:<pi_...>"]
+        ONLY, never the client secret; the app reads the client secret from GET /rider/cards/intents/{paymentIntentId} (the
+        rider''s own intent only, here of purpose cleaning_fee; another rider''s or unknown = 404), finishes the check in
+        Stripe''s sheet and sends POST .../pay again (a new Idempotency-Key); the server then uses its own waiting intent
         for this claim and this amount, never a second charge. POST /rider/cleaning-claims/{claimId}/disagree { words? (0-500)
         } -> CleaningClaim disagreed, only from approved, before answerBy and once per claim; else 409 conflict, reason cleaning_claim_settled.
         There is no push and no notice in 0.18.259: the customer sees the claim in the app''s list (words not named yet, see
@@ -67217,19 +67230,20 @@ components:
           maxLength: 500
     CleaningClaimDisagree:
       type: object
-      description: 'v0.18.259 (contract.json#cleaningClaims): GET /rider/cleaning-claims -> CleaningClaimList of the rider''s
-        claims that support has approved at least once (approved, paid, disagreed, no_answer, upheld, and refused after one
-        of those); a claim in asked, or refused from asked, is never shown to the customer. Each shows the photos, the driver''s
-        words, amountApproved, the state, answerBy, canPay (the zone''s chargeOn is true and the state is approved or upheld:
-        an upheld claim stays payable by the customer''s own tap until it is paid, never charged by itself) and canDisagree
-        (state approved, before answerBy, once per claim). POST /rider/cleaning-claims/{claimId}/pay -> CleaningClaim paid:
-        one charge of amountApproved on the card the trip was paid with, else the rider''s default card; refusals 409 conflict,
-        reason cleaning_charging_off (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason
-        cleaning_claim_settled (not approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing
-        changes). The bank check works exactly as at booking (cardPayments.hold): the 402 payment_action_required carries
-        details ["paymentIntentId:<pi_...>"] ONLY, never the client secret; the app reads the client secret from GET /rider/cards/intents/{paymentIntentId}
-        (the rider''s own intent only, here of purpose cleaning_fee; another rider''s or unknown = 404), finishes the check
-        in Stripe''s sheet and sends POST .../pay again (a new Idempotency-Key); the server then uses its own waiting intent
+      description: 'v0.18.259 (contract.json#cleaningClaims): GET /rider/cleaning-claims?cursor=&limit= -> CleaningClaimList
+        { items (newest first), nextCursor? } (the same shape and paging as the admin list) of the rider''s claims that support
+        has approved at least once (approved, paid, disagreed, no_answer, upheld, and refused after one of those); a claim
+        in asked, or refused from asked, is never shown to the customer. Each shows the photos, the driver''s words, amountApproved,
+        the state, answerBy, canPay (the zone''s chargeOn is true and the state is approved or upheld: an upheld claim stays
+        payable by the customer''s own tap until it is paid, never charged by itself) and canDisagree (state approved, before
+        answerBy, once per claim). POST /rider/cleaning-claims/{claimId}/pay -> CleaningClaim paid: one charge of amountApproved
+        on the card the trip was paid with, else the rider''s default card; refusals 409 conflict, reason cleaning_charging_off
+        (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason cleaning_claim_settled (not
+        approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing changes). The bank check
+        works exactly as at booking (cardPayments.hold): the 402 payment_action_required carries details ["paymentIntentId:<pi_...>"]
+        ONLY, never the client secret; the app reads the client secret from GET /rider/cards/intents/{paymentIntentId} (the
+        rider''s own intent only, here of purpose cleaning_fee; another rider''s or unknown = 404), finishes the check in
+        Stripe''s sheet and sends POST .../pay again (a new Idempotency-Key); the server then uses its own waiting intent
         for this claim and this amount, never a second charge. POST /rider/cleaning-claims/{claimId}/disagree { words? (0-500)
         } -> CleaningClaim disagreed, only from approved, before answerBy and once per claim; else 409 conflict, reason cleaning_claim_settled.
         There is no push and no notice in 0.18.259: the customer sees the claim in the app''s list (words not named yet, see
