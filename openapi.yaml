@@ -31420,14 +31420,16 @@ paths:
       summary: The cleaning claim of my ride
       description: 'v0.18.259 (contract.json#cleaningClaims): GET /driver/trips/{tripId}/cleaning-claim (the trip''s driver)
         -> 200 DriverCleaningClaimView { canAsk (true while the zone''s cleaningClaims.on is true, the trip is completed,
-        askUntil has not passed and there is no claim), askUntil? (the trip''s end + askWithinHours), maxAmount (Money: the
-        maximum for the trip''s currency), claim? (CleaningClaim, without riderWords and adminNote) }. POST /driver/trips/{tripId}/cleaning-claim
-        multipart/form-data CleaningClaimUpload { amountMinor, words (1-500 chars), photos (1-4 files) } -> 201 CleaningClaim
-        (state asked). Refusals: 409 conflict, reason cleaning_claims_off (the zone''s switch is off); 409 conflict, reason
-        cleaning_claim_too_late (after askUntil); 409 conflict, reason cleaning_claim_exists (one claim per trip); 409 invalid_transition,
-        reason trip_not_finished (the trip is not completed); 400 invalid_request, reason cleaning_claim_over_max; 400 invalid_request,
-        reason cleaning_claim_photo_required (no photo) or cleaning_claim_photo_bad (type or size); 400 invalid_request, reason
-        cleaning_claim_words_required. The driver sees the state, the amounts and answerBy.'
+        askUntil has not passed and there is no claim), askUntil? (counted from the trip''s end (completedAt) + askWithinHours),
+        maxAmount (Money: the maximum for the trip''s currency), claim? (CleaningClaim, without riderWords and adminNote)
+        }. POST /driver/trips/{tripId}/cleaning-claim multipart/form-data CleaningClaimUpload { amountMinor, words (1-500
+        chars), photos (1-4 files) } -> 201 CleaningClaim (state asked). Refusals: 409 conflict, reason cleaning_claims_off
+        (the zone''s switch is off); 409 conflict, reason cleaning_claim_too_late (after askUntil, counted from the trip''s
+        end (completedAt)); 409 conflict, reason cleaning_claim_exists (one claim per trip); 409 invalid_transition, reason
+        trip_not_finished (any status other than completed: no claim on a no-show or a cancelled trip); 400 invalid_request,
+        reason cleaning_claim_over_max; 400 invalid_request, reason cleaning_claim_photo_required (no photo) or cleaning_claim_photo_bad
+        (type or size); 400 invalid_request, reason cleaning_claim_words_required. The driver sees the state, the amounts
+        and answerBy.'
       tags:
       - Trips
       x-actor:
@@ -31465,16 +31467,18 @@ paths:
       summary: Ask for a cleaning fee
       description: 'v0.18.259 (contract.json#cleaningClaims): GET /driver/trips/{tripId}/cleaning-claim (the trip''s driver)
         -> 200 DriverCleaningClaimView { canAsk (true while the zone''s cleaningClaims.on is true, the trip is completed,
-        askUntil has not passed and there is no claim), askUntil? (the trip''s end + askWithinHours), maxAmount (Money: the
-        maximum for the trip''s currency), claim? (CleaningClaim, without riderWords and adminNote) }. POST /driver/trips/{tripId}/cleaning-claim
-        multipart/form-data CleaningClaimUpload { amountMinor, words (1-500 chars), photos (1-4 files) } -> 201 CleaningClaim
-        (state asked). Refusals: 409 conflict, reason cleaning_claims_off (the zone''s switch is off); 409 conflict, reason
-        cleaning_claim_too_late (after askUntil); 409 conflict, reason cleaning_claim_exists (one claim per trip); 409 invalid_transition,
-        reason trip_not_finished (the trip is not completed); 400 invalid_request, reason cleaning_claim_over_max; 400 invalid_request,
-        reason cleaning_claim_photo_required (no photo) or cleaning_claim_photo_bad (type or size); 400 invalid_request, reason
-        cleaning_claim_words_required. The driver sees the state, the amounts and answerBy. The highest amount asked or approved
-        = pricing.cleaningFeeMax.maxMinor by the currency of the trip (2,000 kr SEK, 150 EUR), never more; amountMinor is
-        an integer of at least 1 in the trip''s currency. Above it: 400 invalid_request, reason cleaning_claim_over_max.'
+        askUntil has not passed and there is no claim), askUntil? (counted from the trip''s end (completedAt) + askWithinHours),
+        maxAmount (Money: the maximum for the trip''s currency), claim? (CleaningClaim, without riderWords and adminNote)
+        }. POST /driver/trips/{tripId}/cleaning-claim multipart/form-data CleaningClaimUpload { amountMinor, words (1-500
+        chars), photos (1-4 files) } -> 201 CleaningClaim (state asked). Refusals: 409 conflict, reason cleaning_claims_off
+        (the zone''s switch is off); 409 conflict, reason cleaning_claim_too_late (after askUntil, counted from the trip''s
+        end (completedAt)); 409 conflict, reason cleaning_claim_exists (one claim per trip); 409 invalid_transition, reason
+        trip_not_finished (any status other than completed: no claim on a no-show or a cancelled trip); 400 invalid_request,
+        reason cleaning_claim_over_max; 400 invalid_request, reason cleaning_claim_photo_required (no photo) or cleaning_claim_photo_bad
+        (type or size); 400 invalid_request, reason cleaning_claim_words_required. The driver sees the state, the amounts
+        and answerBy. The highest amount asked or approved = pricing.cleaningFeeMax.maxMinor by the currency of the trip (2,000
+        kr SEK, 150 EUR), never more; amountMinor is an integer of at least 1 in the trip''s currency. Above it: 400 invalid_request,
+        reason cleaning_claim_over_max.'
       tags:
       - Trips
       x-actor:
@@ -31523,11 +31527,12 @@ paths:
       description: 'v0.18.259 (contract.json#cleaningClaims): GET /admin/cleaning-claims?state=&zoneId=&cursor=&limit= (finance.read)
         -> CleaningClaimList { items (newest first), nextCursor? }. GET /admin/cleaning-claims/{claimId} (finance.read) ->
         CleaningClaim with riderWords and adminNote; 404 not_found, reason cleaning_claim_not_found. POST /admin/cleaning-claims/{claimId}/approve
-        { amountMinor (at most the amount asked and the maximum), note? (0-500) } (finance.edit) -> CleaningClaim: from asked
-        it becomes approved (answerBy = now + 7 days); from disagreed or no_answer it becomes upheld (the decision after a
-        ''no''). POST /admin/cleaning-claims/{claimId}/refuse { note (1-500) } (finance.edit) -> CleaningClaim refused, from
-        asked, disagreed or no_answer. Any other state: 409 conflict, reason cleaning_claim_settled. Both are audited with
-        the admin and the note. Staff see disagreed and no_answer claims in the list as waiting for them.'
+        { amountMinor (a whole number from 1 to min(amountAsked, maxAmount); above it 400 invalid_request, reason cleaning_claim_over_max),
+        note? (0-500) } (finance.edit) -> CleaningClaim: from asked it becomes approved (answerBy = now + 7 days); from disagreed
+        or no_answer it becomes upheld (the decision after a ''no''). POST /admin/cleaning-claims/{claimId}/refuse { note
+        (1-500) } (finance.edit) -> CleaningClaim refused: only from asked, disagreed or no_answer. Any other state: 409 conflict,
+        reason cleaning_claim_settled. Both are audited with the admin and the note. Staff see disagreed and no_answer claims
+        in the list as waiting for them.'
       tags:
       - Admin cleaning claims
       x-actor:
@@ -31585,11 +31590,12 @@ paths:
       description: 'v0.18.259 (contract.json#cleaningClaims): GET /admin/cleaning-claims?state=&zoneId=&cursor=&limit= (finance.read)
         -> CleaningClaimList { items (newest first), nextCursor? }. GET /admin/cleaning-claims/{claimId} (finance.read) ->
         CleaningClaim with riderWords and adminNote; 404 not_found, reason cleaning_claim_not_found. POST /admin/cleaning-claims/{claimId}/approve
-        { amountMinor (at most the amount asked and the maximum), note? (0-500) } (finance.edit) -> CleaningClaim: from asked
-        it becomes approved (answerBy = now + 7 days); from disagreed or no_answer it becomes upheld (the decision after a
-        ''no''). POST /admin/cleaning-claims/{claimId}/refuse { note (1-500) } (finance.edit) -> CleaningClaim refused, from
-        asked, disagreed or no_answer. Any other state: 409 conflict, reason cleaning_claim_settled. Both are audited with
-        the admin and the note. Staff see disagreed and no_answer claims in the list as waiting for them.'
+        { amountMinor (a whole number from 1 to min(amountAsked, maxAmount); above it 400 invalid_request, reason cleaning_claim_over_max),
+        note? (0-500) } (finance.edit) -> CleaningClaim: from asked it becomes approved (answerBy = now + 7 days); from disagreed
+        or no_answer it becomes upheld (the decision after a ''no''). POST /admin/cleaning-claims/{claimId}/refuse { note
+        (1-500) } (finance.edit) -> CleaningClaim refused: only from asked, disagreed or no_answer. Any other state: 409 conflict,
+        reason cleaning_claim_settled. Both are audited with the admin and the note. Staff see disagreed and no_answer claims
+        in the list as waiting for them.'
       tags:
       - Admin cleaning claims
       x-actor:
@@ -31634,13 +31640,14 @@ paths:
       description: 'v0.18.259 (contract.json#cleaningClaims): GET /admin/cleaning-claims?state=&zoneId=&cursor=&limit= (finance.read)
         -> CleaningClaimList { items (newest first), nextCursor? }. GET /admin/cleaning-claims/{claimId} (finance.read) ->
         CleaningClaim with riderWords and adminNote; 404 not_found, reason cleaning_claim_not_found. POST /admin/cleaning-claims/{claimId}/approve
-        { amountMinor (at most the amount asked and the maximum), note? (0-500) } (finance.edit) -> CleaningClaim: from asked
-        it becomes approved (answerBy = now + 7 days); from disagreed or no_answer it becomes upheld (the decision after a
-        ''no''). POST /admin/cleaning-claims/{claimId}/refuse { note (1-500) } (finance.edit) -> CleaningClaim refused, from
-        asked, disagreed or no_answer. Any other state: 409 conflict, reason cleaning_claim_settled. Both are audited with
-        the admin and the note. Staff see disagreed and no_answer claims in the list as waiting for them. The highest amount
-        asked or approved = pricing.cleaningFeeMax.maxMinor by the currency of the trip (2,000 kr SEK, 150 EUR), never more;
-        amountMinor is an integer of at least 1 in the trip''s currency. Above it: 400 invalid_request, reason cleaning_claim_over_max.'
+        { amountMinor (a whole number from 1 to min(amountAsked, maxAmount); above it 400 invalid_request, reason cleaning_claim_over_max),
+        note? (0-500) } (finance.edit) -> CleaningClaim: from asked it becomes approved (answerBy = now + 7 days); from disagreed
+        or no_answer it becomes upheld (the decision after a ''no''). POST /admin/cleaning-claims/{claimId}/refuse { note
+        (1-500) } (finance.edit) -> CleaningClaim refused: only from asked, disagreed or no_answer. Any other state: 409 conflict,
+        reason cleaning_claim_settled. Both are audited with the admin and the note. Staff see disagreed and no_answer claims
+        in the list as waiting for them. The highest amount asked or approved = pricing.cleaningFeeMax.maxMinor by the currency
+        of the trip (2,000 kr SEK, 150 EUR), never more; amountMinor is an integer of at least 1 in the trip''s currency.
+        Above it: 400 invalid_request, reason cleaning_claim_over_max.'
       tags:
       - Admin cleaning claims
       x-actor:
@@ -31694,13 +31701,14 @@ paths:
       description: 'v0.18.259 (contract.json#cleaningClaims): GET /admin/cleaning-claims?state=&zoneId=&cursor=&limit= (finance.read)
         -> CleaningClaimList { items (newest first), nextCursor? }. GET /admin/cleaning-claims/{claimId} (finance.read) ->
         CleaningClaim with riderWords and adminNote; 404 not_found, reason cleaning_claim_not_found. POST /admin/cleaning-claims/{claimId}/approve
-        { amountMinor (at most the amount asked and the maximum), note? (0-500) } (finance.edit) -> CleaningClaim: from asked
-        it becomes approved (answerBy = now + 7 days); from disagreed or no_answer it becomes upheld (the decision after a
-        ''no''). POST /admin/cleaning-claims/{claimId}/refuse { note (1-500) } (finance.edit) -> CleaningClaim refused, from
-        asked, disagreed or no_answer. Any other state: 409 conflict, reason cleaning_claim_settled. Both are audited with
-        the admin and the note. Staff see disagreed and no_answer claims in the list as waiting for them. The highest amount
-        asked or approved = pricing.cleaningFeeMax.maxMinor by the currency of the trip (2,000 kr SEK, 150 EUR), never more;
-        amountMinor is an integer of at least 1 in the trip''s currency. Above it: 400 invalid_request, reason cleaning_claim_over_max.'
+        { amountMinor (a whole number from 1 to min(amountAsked, maxAmount); above it 400 invalid_request, reason cleaning_claim_over_max),
+        note? (0-500) } (finance.edit) -> CleaningClaim: from asked it becomes approved (answerBy = now + 7 days); from disagreed
+        or no_answer it becomes upheld (the decision after a ''no''). POST /admin/cleaning-claims/{claimId}/refuse { note
+        (1-500) } (finance.edit) -> CleaningClaim refused: only from asked, disagreed or no_answer. Any other state: 409 conflict,
+        reason cleaning_claim_settled. Both are audited with the admin and the note. Staff see disagreed and no_answer claims
+        in the list as waiting for them. The highest amount asked or approved = pricing.cleaningFeeMax.maxMinor by the currency
+        of the trip (2,000 kr SEK, 150 EUR), never more; amountMinor is an integer of at least 1 in the trip''s currency.
+        Above it: 400 invalid_request, reason cleaning_claim_over_max.'
       tags:
       - Admin cleaning claims
       x-actor:
@@ -31754,12 +31762,16 @@ paths:
       description: 'v0.18.259 (contract.json#cleaningClaims): GET /rider/cleaning-claims -> CleaningClaimList of the rider''s
         claims that support has approved at least once (approved, paid, disagreed, no_answer, upheld, and refused after one
         of those); a claim in asked, or refused from asked, is never shown to the customer. Each shows the photos, the driver''s
-        words, amountApproved, the state, answerBy, canPay (the zone''s chargeOn is true and the state is approved or upheld)
-        and canDisagree (state approved). POST /rider/cleaning-claims/{claimId}/pay -> CleaningClaim paid: one charge of amountApproved
-        on the card the trip was paid with, else the rider''s default card; refusals 409 conflict, reason cleaning_charging_off
-        (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason cleaning_claim_settled (not
-        approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing changes). POST /rider/cleaning-claims/{claimId}/disagree
-        { words? (0-500) } -> CleaningClaim disagreed, only from approved; else 409 cleaning_claim_settled.'
+        words, amountApproved, the state, answerBy, canPay (the zone''s chargeOn is true and the state is approved or upheld:
+        an upheld claim stays payable by the customer''s own tap until it is paid, never charged by itself) and canDisagree
+        (state approved, before answerBy, once per claim). POST /rider/cleaning-claims/{claimId}/pay -> CleaningClaim paid:
+        one charge of amountApproved on the card the trip was paid with, else the rider''s default card; refusals 409 conflict,
+        reason cleaning_charging_off (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason
+        cleaning_claim_settled (not approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing
+        changes). POST /rider/cleaning-claims/{claimId}/disagree { words? (0-500) } -> CleaningClaim disagreed, only from
+        approved, before answerBy and once per claim; else 409 conflict, reason cleaning_claim_settled. There is no push and
+        no notice in 0.18.259: the customer sees the claim in the app''s list (words not named yet, see questions.approvedNotice).
+        Every POST of this claim (driver ask, approve, refuse, pay, disagree) needs the Idempotency-Key header.'
       tags:
       - Trips
       x-actor:
@@ -31798,15 +31810,19 @@ paths:
       description: 'v0.18.259 (contract.json#cleaningClaims): GET /rider/cleaning-claims -> CleaningClaimList of the rider''s
         claims that support has approved at least once (approved, paid, disagreed, no_answer, upheld, and refused after one
         of those); a claim in asked, or refused from asked, is never shown to the customer. Each shows the photos, the driver''s
-        words, amountApproved, the state, answerBy, canPay (the zone''s chargeOn is true and the state is approved or upheld)
-        and canDisagree (state approved). POST /rider/cleaning-claims/{claimId}/pay -> CleaningClaim paid: one charge of amountApproved
-        on the card the trip was paid with, else the rider''s default card; refusals 409 conflict, reason cleaning_charging_off
-        (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason cleaning_claim_settled (not
-        approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing changes). POST /rider/cleaning-claims/{claimId}/disagree
-        { words? (0-500) } -> CleaningClaim disagreed, only from approved; else 409 cleaning_claim_settled. Until the lawyer
-        has answered whether a charge after silence is allowed in Sweden and France, the server never charges a claim without
-        the customer''s own Pay tap. No job, timer or admin call charges a card or adds a debt for a claim; an upheld claim
-        is paid only by the customer''s tap (or Movera pays the driver by hand, see money).'
+        words, amountApproved, the state, answerBy, canPay (the zone''s chargeOn is true and the state is approved or upheld:
+        an upheld claim stays payable by the customer''s own tap until it is paid, never charged by itself) and canDisagree
+        (state approved, before answerBy, once per claim). POST /rider/cleaning-claims/{claimId}/pay -> CleaningClaim paid:
+        one charge of amountApproved on the card the trip was paid with, else the rider''s default card; refusals 409 conflict,
+        reason cleaning_charging_off (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason
+        cleaning_claim_settled (not approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing
+        changes). POST /rider/cleaning-claims/{claimId}/disagree { words? (0-500) } -> CleaningClaim disagreed, only from
+        approved, before answerBy and once per claim; else 409 conflict, reason cleaning_claim_settled. There is no push and
+        no notice in 0.18.259: the customer sees the claim in the app''s list (words not named yet, see questions.approvedNotice).
+        Every POST of this claim (driver ask, approve, refuse, pay, disagree) needs the Idempotency-Key header. Until the
+        lawyer has answered whether a charge after silence is allowed in Sweden and France, the server never charges a claim
+        without the customer''s own Pay tap. No job, timer or admin call charges a card or adds a debt for a claim; an upheld
+        claim is paid only by the customer''s tap (or Movera pays the driver by hand, see money).'
       tags:
       - Trips
       x-actor:
@@ -31859,14 +31875,18 @@ paths:
       description: 'v0.18.259 (contract.json#cleaningClaims): GET /rider/cleaning-claims -> CleaningClaimList of the rider''s
         claims that support has approved at least once (approved, paid, disagreed, no_answer, upheld, and refused after one
         of those); a claim in asked, or refused from asked, is never shown to the customer. Each shows the photos, the driver''s
-        words, amountApproved, the state, answerBy, canPay (the zone''s chargeOn is true and the state is approved or upheld)
-        and canDisagree (state approved). POST /rider/cleaning-claims/{claimId}/pay -> CleaningClaim paid: one charge of amountApproved
-        on the card the trip was paid with, else the rider''s default card; refusals 409 conflict, reason cleaning_charging_off
-        (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason cleaning_claim_settled (not
-        approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing changes). POST /rider/cleaning-claims/{claimId}/disagree
-        { words? (0-500) } -> CleaningClaim disagreed, only from approved; else 409 cleaning_claim_settled. No answer from
-        the customer within 7 days of the approval (answerBy): the claim becomes no_answer and goes back to support (a staff
-        alert). It is never charged by itself, and silence is never taken as a yes.'
+        words, amountApproved, the state, answerBy, canPay (the zone''s chargeOn is true and the state is approved or upheld:
+        an upheld claim stays payable by the customer''s own tap until it is paid, never charged by itself) and canDisagree
+        (state approved, before answerBy, once per claim). POST /rider/cleaning-claims/{claimId}/pay -> CleaningClaim paid:
+        one charge of amountApproved on the card the trip was paid with, else the rider''s default card; refusals 409 conflict,
+        reason cleaning_charging_off (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason
+        cleaning_claim_settled (not approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing
+        changes). POST /rider/cleaning-claims/{claimId}/disagree { words? (0-500) } -> CleaningClaim disagreed, only from
+        approved, before answerBy and once per claim; else 409 conflict, reason cleaning_claim_settled. There is no push and
+        no notice in 0.18.259: the customer sees the claim in the app''s list (words not named yet, see questions.approvedNotice).
+        Every POST of this claim (driver ask, approve, refuse, pay, disagree) needs the Idempotency-Key header. No answer
+        from the customer within 7 days of the approval (answerBy): the claim becomes no_answer and goes back to support (a
+        staff alert). It is never charged by itself, and silence is never taken as a yes.'
       tags:
       - Trips
       x-actor:
@@ -31908,6 +31928,184 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /driver/cleaning-claims/{claimId}/photos/{photoId}:
+    get:
+      operationId: driverCleaningClaimPhoto
+      summary: The photo of my ride's cleaning claim
+      description: 'v0.18.259 (contract.json#cleaningClaims): 1-4 photos per claim, JPEG, PNG or HEIC decided from the bytes,
+        each at most 10 MB; another type or a bigger file: 400 invalid_request, reason cleaning_claim_photo_bad. CleaningClaim.photos[]
+        { photoId, url }: url is a signed-in path, /api/v1/{driver|admin|rider}/cleaning-claims/{claimId}/photos/{photoId},
+        read with the reader''s own sign-in: the trip''s driver, the trip''s customer once the claim was approved, and staff
+        with finance.read. Anyone else: 404 not_found, reason cleaning_claim_not_found.'
+      tags:
+      - Trips
+      x-actor:
+      - driver
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: photoId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/heic:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/cleaning-claims/{claimId}/photos/{photoId}:
+    get:
+      operationId: adminCleaningClaimPhoto
+      summary: A cleaning claim photo
+      description: 'v0.18.259 (contract.json#cleaningClaims): 1-4 photos per claim, JPEG, PNG or HEIC decided from the bytes,
+        each at most 10 MB; another type or a bigger file: 400 invalid_request, reason cleaning_claim_photo_bad. CleaningClaim.photos[]
+        { photoId, url }: url is a signed-in path, /api/v1/{driver|admin|rider}/cleaning-claims/{claimId}/photos/{photoId},
+        read with the reader''s own sign-in: the trip''s driver, the trip''s customer once the claim was approved, and staff
+        with finance.read. Anyone else: 404 not_found, reason cleaning_claim_not_found.'
+      tags:
+      - Admin cleaning claims
+      x-actor:
+      - admin
+      x-permission: finance.read
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: photoId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/heic:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /rider/cleaning-claims/{claimId}/photos/{photoId}:
+    get:
+      operationId: riderCleaningClaimPhoto
+      summary: A cleaning claim photo
+      description: 'v0.18.259 (contract.json#cleaningClaims): 1-4 photos per claim, JPEG, PNG or HEIC decided from the bytes,
+        each at most 10 MB; another type or a bigger file: 400 invalid_request, reason cleaning_claim_photo_bad. CleaningClaim.photos[]
+        { photoId, url }: url is a signed-in path, /api/v1/{driver|admin|rider}/cleaning-claims/{claimId}/photos/{photoId},
+        read with the reader''s own sign-in: the trip''s driver, the trip''s customer once the claim was approved, and staff
+        with finance.read. Anyone else: 404 not_found, reason cleaning_claim_not_found.'
+      tags:
+      - Trips
+      x-actor:
+      - rider
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: photoId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+            image/heic:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
@@ -59916,10 +60114,17 @@ components:
       - bonus
       - paid_to_movera
       - movera_credit
+      - cleaning_fee
       description: 'v0.18.209 (contract.json#moveraCredit): the kinds of a driver''s earnings entries (the single money base).
         The movera_credit entry is written in the SAME database transaction as the trip''s paid end (complete, the rider''s
         early end, the driver''s end on board, admin complete); at most one positive credit per trip (unique per trip; a retried
-        completion writes nothing more); a rolled-back completion leaves none.'
+        completion writes nothing more); a rolled-back completion leaves none. v0.18.259 (contract.json#cleaningClaims): Owner
+        decision 188: the driver gets ALL the cleaning money: the whole amount paid, no commission and no Movera part, with
+        the driver''s next payout. Movera can pay the driver by hand (for example when the customer does not pay); the server
+        never does it by itself. When the claim is paid: ONE driver earnings entry of kind cleaning_fee (EarningsEntryKind)
+        for the full amount, no commission; the charge follows the existing card path; their money review comes with the server
+        step. There is no refund of a paid claim in 0.18.259. An app that does not know the kind cleaning_fee must not fail
+        on it.'
     CreditPairRow:
       type: object
       description: 'v0.18.209 (contract.json#moveraCredit, owner D4 / D6): one rider-driver pair; ids, counts and Money only.'
@@ -66759,22 +66964,21 @@ components:
         final. One claim per trip.'
     CleaningClaimPhoto:
       type: object
-      description: 'v0.18.259 (contract.json#cleaningClaims): 1-4 photos per claim, JPEG, PNG or WebP decided from the bytes,
-        each at most 5 MB. CleaningClaim.photos[] { photoId, url, expiresAt }: the url is short-lived (15 minutes) and only
-        for the trip''s driver, the trip''s customer once the claim was approved, and staff with finance.read.'
+      description: 'v0.18.259 (contract.json#cleaningClaims): 1-4 photos per claim, JPEG, PNG or HEIC decided from the bytes,
+        each at most 10 MB; another type or a bigger file: 400 invalid_request, reason cleaning_claim_photo_bad. CleaningClaim.photos[]
+        { photoId, url }: url is a signed-in path, /api/v1/{driver|admin|rider}/cleaning-claims/{claimId}/photos/{photoId},
+        read with the reader''s own sign-in: the trip''s driver, the trip''s customer once the claim was approved, and staff
+        with finance.read. Anyone else: 404 not_found, reason cleaning_claim_not_found.'
       required:
       - photoId
       - url
-      - expiresAt
       properties:
         photoId:
           $ref: '#/components/schemas/Id'
         url:
           type: string
-          format: uri
-          description: Short-lived link (15 minutes).
-        expiresAt:
-          $ref: '#/components/schemas/Timestamp'
+          format: uri-reference
+          description: Signed-in path /api/v1/{driver|admin|rider}/cleaning-claims/{claimId}/photos/{photoId}.
     CleaningClaim:
       type: object
       description: 'v0.18.259 (contract.json#cleaningClaims): v0.18.259 (CLEANING FEE CLAIM; row J23b, owner decisions 185-188,
@@ -66785,11 +66989,12 @@ components:
         time. Both zone switches are OFF by default: nothing changes until an admin switches a zone on. Owner decision 188:
         the driver gets ALL the cleaning money: the whole amount paid, no commission and no Movera part, with the driver''s
         next payout. Movera can pay the driver by hand (for example when the customer does not pay); the server never does
-        it by itself. The charge and the driver''s line follow the existing card and payout paths; their money review comes
-        with the server step. Until the lawyer has answered whether a charge after silence is allowed in Sweden and France,
-        the server never charges a claim without the customer''s own Pay tap. No job, timer or admin call charges a card or
-        adds a debt for a claim; an upheld claim is paid only by the customer''s tap (or Movera pays the driver by hand, see
-        money).'
+        it by itself. When the claim is paid: ONE driver earnings entry of kind cleaning_fee (EarningsEntryKind) for the full
+        amount, no commission; the charge follows the existing card path; their money review comes with the server step. There
+        is no refund of a paid claim in 0.18.259. An app that does not know the kind cleaning_fee must not fail on it. Until
+        the lawyer has answered whether a charge after silence is allowed in Sweden and France, the server never charges a
+        claim without the customer''s own Pay tap. No job, timer or admin call charges a card or adds a debt for a claim;
+        an upheld claim is paid only by the customer''s tap (or Movera pays the driver by hand, see money).'
       required:
       - claimId
       - tripId
@@ -66871,14 +67076,16 @@ components:
       type: object
       description: 'v0.18.259 (contract.json#cleaningClaims): GET /driver/trips/{tripId}/cleaning-claim (the trip''s driver)
         -> 200 DriverCleaningClaimView { canAsk (true while the zone''s cleaningClaims.on is true, the trip is completed,
-        askUntil has not passed and there is no claim), askUntil? (the trip''s end + askWithinHours), maxAmount (Money: the
-        maximum for the trip''s currency), claim? (CleaningClaim, without riderWords and adminNote) }. POST /driver/trips/{tripId}/cleaning-claim
-        multipart/form-data CleaningClaimUpload { amountMinor, words (1-500 chars), photos (1-4 files) } -> 201 CleaningClaim
-        (state asked). Refusals: 409 conflict, reason cleaning_claims_off (the zone''s switch is off); 409 conflict, reason
-        cleaning_claim_too_late (after askUntil); 409 conflict, reason cleaning_claim_exists (one claim per trip); 409 invalid_transition,
-        reason trip_not_finished (the trip is not completed); 400 invalid_request, reason cleaning_claim_over_max; 400 invalid_request,
-        reason cleaning_claim_photo_required (no photo) or cleaning_claim_photo_bad (type or size); 400 invalid_request, reason
-        cleaning_claim_words_required. The driver sees the state, the amounts and answerBy.'
+        askUntil has not passed and there is no claim), askUntil? (counted from the trip''s end (completedAt) + askWithinHours),
+        maxAmount (Money: the maximum for the trip''s currency), claim? (CleaningClaim, without riderWords and adminNote)
+        }. POST /driver/trips/{tripId}/cleaning-claim multipart/form-data CleaningClaimUpload { amountMinor, words (1-500
+        chars), photos (1-4 files) } -> 201 CleaningClaim (state asked). Refusals: 409 conflict, reason cleaning_claims_off
+        (the zone''s switch is off); 409 conflict, reason cleaning_claim_too_late (after askUntil, counted from the trip''s
+        end (completedAt)); 409 conflict, reason cleaning_claim_exists (one claim per trip); 409 invalid_transition, reason
+        trip_not_finished (any status other than completed: no claim on a no-show or a cancelled trip); 400 invalid_request,
+        reason cleaning_claim_over_max; 400 invalid_request, reason cleaning_claim_photo_required (no photo) or cleaning_claim_photo_bad
+        (type or size); 400 invalid_request, reason cleaning_claim_words_required. The driver sees the state, the amounts
+        and answerBy.'
       required:
       - canAsk
       - maxAmount
@@ -66893,9 +67100,11 @@ components:
           $ref: '#/components/schemas/CleaningClaim'
     CleaningClaimUpload:
       type: object
-      description: 'v0.18.259 (contract.json#cleaningClaims): 1-4 photos per claim, JPEG, PNG or WebP decided from the bytes,
-        each at most 5 MB. CleaningClaim.photos[] { photoId, url, expiresAt }: the url is short-lived (15 minutes) and only
-        for the trip''s driver, the trip''s customer once the claim was approved, and staff with finance.read.'
+      description: 'v0.18.259 (contract.json#cleaningClaims): 1-4 photos per claim, JPEG, PNG or HEIC decided from the bytes,
+        each at most 10 MB; another type or a bigger file: 400 invalid_request, reason cleaning_claim_photo_bad. CleaningClaim.photos[]
+        { photoId, url }: url is a signed-in path, /api/v1/{driver|admin|rider}/cleaning-claims/{claimId}/photos/{photoId},
+        read with the reader''s own sign-in: the trip''s driver, the trip''s customer once the claim was approved, and staff
+        with finance.read. Anyone else: 404 not_found, reason cleaning_claim_not_found.'
       required:
       - amountMinor
       - words
@@ -66921,11 +67130,12 @@ components:
       description: 'v0.18.259 (contract.json#cleaningClaims): GET /admin/cleaning-claims?state=&zoneId=&cursor=&limit= (finance.read)
         -> CleaningClaimList { items (newest first), nextCursor? }. GET /admin/cleaning-claims/{claimId} (finance.read) ->
         CleaningClaim with riderWords and adminNote; 404 not_found, reason cleaning_claim_not_found. POST /admin/cleaning-claims/{claimId}/approve
-        { amountMinor (at most the amount asked and the maximum), note? (0-500) } (finance.edit) -> CleaningClaim: from asked
-        it becomes approved (answerBy = now + 7 days); from disagreed or no_answer it becomes upheld (the decision after a
-        ''no''). POST /admin/cleaning-claims/{claimId}/refuse { note (1-500) } (finance.edit) -> CleaningClaim refused, from
-        asked, disagreed or no_answer. Any other state: 409 conflict, reason cleaning_claim_settled. Both are audited with
-        the admin and the note. Staff see disagreed and no_answer claims in the list as waiting for them.'
+        { amountMinor (a whole number from 1 to min(amountAsked, maxAmount); above it 400 invalid_request, reason cleaning_claim_over_max),
+        note? (0-500) } (finance.edit) -> CleaningClaim: from asked it becomes approved (answerBy = now + 7 days); from disagreed
+        or no_answer it becomes upheld (the decision after a ''no''). POST /admin/cleaning-claims/{claimId}/refuse { note
+        (1-500) } (finance.edit) -> CleaningClaim refused: only from asked, disagreed or no_answer. Any other state: 409 conflict,
+        reason cleaning_claim_settled. Both are audited with the admin and the note. Staff see disagreed and no_answer claims
+        in the list as waiting for them.'
       required:
       - amountMinor
       properties:
@@ -66940,11 +67150,12 @@ components:
       description: 'v0.18.259 (contract.json#cleaningClaims): GET /admin/cleaning-claims?state=&zoneId=&cursor=&limit= (finance.read)
         -> CleaningClaimList { items (newest first), nextCursor? }. GET /admin/cleaning-claims/{claimId} (finance.read) ->
         CleaningClaim with riderWords and adminNote; 404 not_found, reason cleaning_claim_not_found. POST /admin/cleaning-claims/{claimId}/approve
-        { amountMinor (at most the amount asked and the maximum), note? (0-500) } (finance.edit) -> CleaningClaim: from asked
-        it becomes approved (answerBy = now + 7 days); from disagreed or no_answer it becomes upheld (the decision after a
-        ''no''). POST /admin/cleaning-claims/{claimId}/refuse { note (1-500) } (finance.edit) -> CleaningClaim refused, from
-        asked, disagreed or no_answer. Any other state: 409 conflict, reason cleaning_claim_settled. Both are audited with
-        the admin and the note. Staff see disagreed and no_answer claims in the list as waiting for them.'
+        { amountMinor (a whole number from 1 to min(amountAsked, maxAmount); above it 400 invalid_request, reason cleaning_claim_over_max),
+        note? (0-500) } (finance.edit) -> CleaningClaim: from asked it becomes approved (answerBy = now + 7 days); from disagreed
+        or no_answer it becomes upheld (the decision after a ''no''). POST /admin/cleaning-claims/{claimId}/refuse { note
+        (1-500) } (finance.edit) -> CleaningClaim refused: only from asked, disagreed or no_answer. Any other state: 409 conflict,
+        reason cleaning_claim_settled. Both are audited with the admin and the note. Staff see disagreed and no_answer claims
+        in the list as waiting for them.'
       required:
       - note
       properties:
@@ -66957,12 +67168,16 @@ components:
       description: 'v0.18.259 (contract.json#cleaningClaims): GET /rider/cleaning-claims -> CleaningClaimList of the rider''s
         claims that support has approved at least once (approved, paid, disagreed, no_answer, upheld, and refused after one
         of those); a claim in asked, or refused from asked, is never shown to the customer. Each shows the photos, the driver''s
-        words, amountApproved, the state, answerBy, canPay (the zone''s chargeOn is true and the state is approved or upheld)
-        and canDisagree (state approved). POST /rider/cleaning-claims/{claimId}/pay -> CleaningClaim paid: one charge of amountApproved
-        on the card the trip was paid with, else the rider''s default card; refusals 409 conflict, reason cleaning_charging_off
-        (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason cleaning_claim_settled (not
-        approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing changes). POST /rider/cleaning-claims/{claimId}/disagree
-        { words? (0-500) } -> CleaningClaim disagreed, only from approved; else 409 cleaning_claim_settled.'
+        words, amountApproved, the state, answerBy, canPay (the zone''s chargeOn is true and the state is approved or upheld:
+        an upheld claim stays payable by the customer''s own tap until it is paid, never charged by itself) and canDisagree
+        (state approved, before answerBy, once per claim). POST /rider/cleaning-claims/{claimId}/pay -> CleaningClaim paid:
+        one charge of amountApproved on the card the trip was paid with, else the rider''s default card; refusals 409 conflict,
+        reason cleaning_charging_off (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason
+        cleaning_claim_settled (not approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing
+        changes). POST /rider/cleaning-claims/{claimId}/disagree { words? (0-500) } -> CleaningClaim disagreed, only from
+        approved, before answerBy and once per claim; else 409 conflict, reason cleaning_claim_settled. There is no push and
+        no notice in 0.18.259: the customer sees the claim in the app''s list (words not named yet, see questions.approvedNotice).
+        Every POST of this claim (driver ask, approve, refuse, pay, disagree) needs the Idempotency-Key header.'
       properties:
         words:
           type: string

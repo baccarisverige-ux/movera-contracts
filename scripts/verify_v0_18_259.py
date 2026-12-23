@@ -58,3 +58,21 @@ assert S['CleaningClaim']['properties']['rideEndedAt']['allOf'][0]['$ref'].endsw
 assert 'rider view only' in S['CleaningClaim']['properties']['driverFirstName']['description']
 assert 'payRefusalWords' in cc['questions']
 print('v0.18.259 rider page fields: ok')
+# H2's nine additions (session A 12:30, leading 12:41).
+txt = json.dumps(cc, ensure_ascii=False)
+assert 'min(amountAsked, maxAmount)' in cc['admin']                                   # a
+assert 'from asked, disagreed or no_answer' in cc['admin']                            # b
+assert 'upheld' in cc['rider'] and 'once per claim' in cc['rider'] and 'before answerBy' in cc['rider']  # c
+assert "from the trip's end (completedAt)" in cc['driver'] and 'any status other than completed' in cc['driver']  # d
+assert 'JPEG, PNG or HEIC' in cc['photos'] and '10 MB' in cc['photos'] and 'WebP' not in cc['photos']  # e
+for a in ('driver', 'admin', 'rider'):                                               # f
+    g = P['/' + a + '/cleaning-claims/{claimId}/photos/{photoId}']['get']
+    assert g['x-actor'] == [a] and set(g['responses']['200']['content']) == {'image/jpeg', 'image/png', 'image/heic'}
+assert 'expiresAt' not in S['CleaningClaimPhoto']['properties'] and '/api/v1/' in cc['photos']
+for (m, p) in [('post', '/driver/trips/{tripId}/cleaning-claim'), ('post', '/admin/cleaning-claims/{claimId}/approve'),
+               ('post', '/admin/cleaning-claims/{claimId}/refuse'), ('post', '/rider/cleaning-claims/{claimId}/pay'),
+               ('post', '/rider/cleaning-claims/{claimId}/disagree')]:                # g
+    assert any(x.get('$ref', '').endswith('/IdempotencyKey') for x in P[p][m]['parameters']), p
+assert 'cleaning_fee' in S['EarningsEntryKind']['enum'] and 'no refund of a paid claim in 0.18.259' in cc['money']  # h
+assert 'no push and no notice in 0.18.259' in cc['rider'] and 'approvedNotice' in cc['questions']  # i
+print('v0.18.259 H2 additions: ok')

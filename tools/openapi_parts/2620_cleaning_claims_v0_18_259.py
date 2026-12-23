@@ -9,8 +9,8 @@ S["PricingFees"]["properties"]["cleaningClaims"] = obj(OrderedDict([
     ("askWithinHours", i("Hours after the ride's end the driver may ask.", minimum=1, maximum=72, default=C["configDefaults"]["cleaningClaimAskHours"]))]),
     desc=_V + "optional. " + _CC["setting"])
 S["CleaningClaimState"] = s(_V + _CC["states"], enum=["asked", "refused", "approved", "paid", "disagreed", "no_answer", "upheld"])
-S["CleaningClaimPhoto"] = obj(OrderedDict([("photoId", ref("Id")), ("url", s("Short-lived link (15 minutes).", format="uri")), ("expiresAt", ref("Timestamp"))]),
-                              ["photoId", "url", "expiresAt"], _V + _CC["photos"])
+S["CleaningClaimPhoto"] = obj(OrderedDict([("photoId", ref("Id")), ("url", s("Signed-in path /api/v1/{driver|admin|rider}/cleaning-claims/{claimId}/photos/{photoId}.", format="uri-reference"))]),
+                              ["photoId", "url"], _V + _CC["photos"])
 S["CleaningClaim"] = obj(OrderedDict([
     ("claimId", ref("Id")), ("tripId", ref("Id")), ("state", ref("CleaningClaimState")),
     ("amountAsked", ref("Money")),
@@ -65,3 +65,11 @@ _y["responses"]["402"] = {"description": "payment_declined or payment_action_req
 _n = op("post", "/rider/cleaning-claims/{claimId}/disagree", "disagreeCleaningClaim", "I don't agree with a cleaning claim", ["rider"], "Trips", params=_CID,
         body="CleaningClaimDisagree", ok=(200, "CleaningClaim"), mutation=True, desc=_V + _CC["rider"] + " " + _CC["noAnswer"])
 _n["responses"]["409"] = rref("Conflict")
+for _a, _who, _perm in (("driver", "The photo of my ride's cleaning claim", None), ("admin", "A cleaning claim photo", "finance.read"), ("rider", "A cleaning claim photo", None)):
+    op("get", "/" + _a + "/cleaning-claims/{claimId}/photos/{photoId}", _a + "CleaningClaimPhoto", _who, [_a], _ADM if _a == "admin" else "Trips",
+       params=_CID + [{"name": "photoId", "in": "path", "required": True, "schema": ref("Id")}],
+       content={mt: {"schema": {"type": "string", "format": "binary"}} for mt in ["image/jpeg", "image/png", "image/heic"]},
+       **({"permission": _perm} if _perm else {}), desc=_V + _CC["photos"])
+assert "cleaning_fee" not in S["EarningsEntryKind"]["enum"]
+S["EarningsEntryKind"]["enum"] = S["EarningsEntryKind"]["enum"] + ["cleaning_fee"]
+S["EarningsEntryKind"]["description"] += " " + _V + _CC["money"]
