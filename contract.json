@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.252",
+  "version": "0.18.253",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -15447,6 +15447,14 @@
       "unique": "Codes are stored upper case and unique regardless of case (typed in any case, trimmed); a taken code is 409 conflict voucher_code_taken.",
       "note": "Owner 2026-12-09: a voucher is redeemed on the Wallet screen and its amount is CREDITED to the rider wallet (a Movera-funded credit in the voucher currency: one wallet entry kind adjustment, +amount). It is never a ride discount and never competes with a promotion. Admin: amountMinor, maxUsesTotal and budgetMinor are required, start and end in zone local time.",
       "redeem": "POST /rider/vouchers/redeem { code } -> 200 VoucherRedeemResult { voucherId, code, credited, balance, redeemedAt, alreadyRedeemed }. Idempotent per rider + code: the same rider again gets the same credited and redeemedAt with alreadyRedeemed true and no second credit. 400 invalid_request voucher_invalid (unknown, malformed, paused or not started: one answer), 409 conflict voucher_used (max uses total or budget reached), 409 conflict voucher_expired. The voucher row is locked for the redeem, so two riders never both take the last use. Audited (voucher.redeem).",
+      "triesLimit": {
+        "rule": "v0.18.253 (question 26, leading session 2026-12-23 03:35): POST /rider/vouchers/redeem counts the wrong codes of each rider (an answer 400 voucher_invalid). After 5 wrong codes in 15 minutes every redeem of that rider, a right code too, answers 429 rate_limited, reason voucher_tries_limit, with Retry-After (seconds left) for 15 minutes; nothing is credited, nothing else is counted. A right code is not counted and does not reset the count. The count lives in the database (rule 33), never in one server copy.",
+        "wrongCodes": 5,
+        "windowMinutes": 15,
+        "stopMinutes": 15,
+        "reason": "voucher_tries_limit",
+        "words": "No words named for voucher_tries_limit (en, sv, fr): question. Until they are named the app shows its general text for 429."
+      },
       "riderConfig": "v0.18.229 (P2b D-V, owner 2026-12-17): RiderAppConfig.vouchersEnabled (boolean, optional; absent = false). GET /rider/config writes it for every zone from the zone country's CountryRules.promotions.enabled, judged by the same function as POST /rider/vouchers/redeem (server promotionsEnabled): true exactly when a valid code of that country can be redeemed. The rider app shows the \"Add voucher code\" row only where it is true (Wallet & Payments: the rider's zone; the ride's Payment sheet: the trip zone); absent (an older server), false or a config it cannot read = no row. When a rider sees a change: a country_rules publish does not wake the rider config stream (it sends rider_app_config versions), so the app sees the new value at its next GET /rider/config (app start, zone change or config refresh). One more database read per GET /rider/config (the country's rules document) only without the live-document cache; with the production cache none (it shares the read of the country's emergency numbers); a publish clears that cache at once. Driver config: no field (vouchers are a rider wallet credit).",
       "texts": {
         "title": {

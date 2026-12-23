@@ -1,11 +1,11 @@
-# Movera API v0.18.252 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.253 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.252
+  version: 0.18.253
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.252 in this folder; this file must agree with them.
+    v0.18.253 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.252
+  version: 0.18.253
   source: contract.json
 paths:
   /auth/otp/request:
@@ -26855,7 +26855,11 @@ paths:
         draft v0.18.214 must not repeat it). Owner 2026-12-17 (P2b D-V): the voucher code sheet is built now; its row shows
         only where RiderAppConfig.vouchersEnabled is true (CountryRules.promotions on in that country, vouchers.riderConfig);
         everything else about vouchers stays as written above. Until the admin''s Promotions switch is live (admin draft #445)
-        no country can turn it on, so the row stays hidden everywhere.'
+        no country can turn it on, so the row stays hidden everywhere. v0.18.253 (question 26, leading session 2026-12-23
+        03:35): POST /rider/vouchers/redeem counts the wrong codes of each rider (an answer 400 voucher_invalid). After 5
+        wrong codes in 15 minutes every redeem of that rider, a right code too, answers 429 rate_limited, reason voucher_tries_limit,
+        with Retry-After (seconds left) for 15 minutes; nothing is credited, nothing else is counted. A right code is not
+        counted and does not reset the count. The count lives in the database (rule 33), never in one server copy.'
       tags:
       - Rider · Payments
       x-actor:
@@ -26893,7 +26897,25 @@ paths:
         '409':
           $ref: '#/components/responses/Conflict'
         '429':
-          $ref: '#/components/responses/RateLimited'
+          description: 'v0.18.253: rate_limited, reason voucher_tries_limit, with Retry-After: v0.18.253 (question 26, leading
+            session 2026-12-23 03:35): POST /rider/vouchers/redeem counts the wrong codes of each rider (an answer 400 voucher_invalid).
+            After 5 wrong codes in 15 minutes every redeem of that rider, a right code too, answers 429 rate_limited, reason
+            voucher_tries_limit, with Retry-After (seconds left) for 15 minutes; nothing is credited, nothing else is counted.
+            A right code is not counted and does not reset the count. The count lives in the database (rule 33), never in
+            one server copy.'
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+            Retry-After:
+              schema:
+                type: integer
+                minimum: 0
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '503':
           $ref: '#/components/responses/Unavailable'
   /promotions/mine:
