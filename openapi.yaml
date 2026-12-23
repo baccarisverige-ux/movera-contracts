@@ -31532,7 +31532,9 @@ paths:
         or no_answer it becomes upheld (the decision after a ''no''). POST /admin/cleaning-claims/{claimId}/refuse { note
         (1-500) } (finance.edit) -> CleaningClaim refused: only from asked, disagreed or no_answer. Any other state: 409 conflict,
         reason cleaning_claim_settled. Both are audited with the admin and the note. Staff see disagreed and no_answer claims
-        in the list as waiting for them.'
+        in the list as waiting for them. The admin copy of a claim (list and detail) also carries maxAmount, zoneId and driverId:
+        the cap for the trip''s currency (approve allows 1..min(amountAsked, maxAmount)), the trip''s zone, and the driver
+        (link to the driver page).'
       tags:
       - Admin cleaning claims
       x-actor:
@@ -31595,7 +31597,9 @@ paths:
         or no_answer it becomes upheld (the decision after a ''no''). POST /admin/cleaning-claims/{claimId}/refuse { note
         (1-500) } (finance.edit) -> CleaningClaim refused: only from asked, disagreed or no_answer. Any other state: 409 conflict,
         reason cleaning_claim_settled. Both are audited with the admin and the note. Staff see disagreed and no_answer claims
-        in the list as waiting for them.'
+        in the list as waiting for them. The admin copy of a claim (list and detail) also carries maxAmount, zoneId and driverId:
+        the cap for the trip''s currency (approve allows 1..min(amountAsked, maxAmount)), the trip''s zone, and the driver
+        (link to the driver page).'
       tags:
       - Admin cleaning claims
       x-actor:
@@ -31645,7 +31649,9 @@ paths:
         or no_answer it becomes upheld (the decision after a ''no''). POST /admin/cleaning-claims/{claimId}/refuse { note
         (1-500) } (finance.edit) -> CleaningClaim refused: only from asked, disagreed or no_answer. Any other state: 409 conflict,
         reason cleaning_claim_settled. Both are audited with the admin and the note. Staff see disagreed and no_answer claims
-        in the list as waiting for them. The highest amount asked or approved = pricing.cleaningFeeMax.maxMinor by the currency
+        in the list as waiting for them. The admin copy of a claim (list and detail) also carries maxAmount, zoneId and driverId:
+        the cap for the trip''s currency (approve allows 1..min(amountAsked, maxAmount)), the trip''s zone, and the driver
+        (link to the driver page). The highest amount asked or approved = pricing.cleaningFeeMax.maxMinor by the currency
         of the trip (2,000 kr SEK, 150 EUR), never more; amountMinor is an integer of at least 1 in the trip''s currency.
         Above it: 400 invalid_request, reason cleaning_claim_over_max.'
       tags:
@@ -31706,7 +31712,9 @@ paths:
         or no_answer it becomes upheld (the decision after a ''no''). POST /admin/cleaning-claims/{claimId}/refuse { note
         (1-500) } (finance.edit) -> CleaningClaim refused: only from asked, disagreed or no_answer. Any other state: 409 conflict,
         reason cleaning_claim_settled. Both are audited with the admin and the note. Staff see disagreed and no_answer claims
-        in the list as waiting for them. The highest amount asked or approved = pricing.cleaningFeeMax.maxMinor by the currency
+        in the list as waiting for them. The admin copy of a claim (list and detail) also carries maxAmount, zoneId and driverId:
+        the cap for the trip''s currency (approve allows 1..min(amountAsked, maxAmount)), the trip''s zone, and the driver
+        (link to the driver page). The highest amount asked or approved = pricing.cleaningFeeMax.maxMinor by the currency
         of the trip (2,000 kr SEK, 150 EUR), never more; amountMinor is an integer of at least 1 in the trip''s currency.
         Above it: 400 invalid_request, reason cleaning_claim_over_max.'
       tags:
@@ -67053,6 +67061,18 @@ components:
           type: string
           maxLength: 60
           description: The driver's first name, rider view only (the same name the trip showed the customer).
+        maxAmount:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: 'Admin view (list and detail): the cap for the trip''s currency, pricing.cleaningFeeMax.'
+        zoneId:
+          allOf:
+          - $ref: '#/components/schemas/Id'
+          description: 'Admin view (list and detail): the trip''s zone.'
+        driverId:
+          allOf:
+          - $ref: '#/components/schemas/Id'
+          description: 'Admin view (list and detail): the trip''s driver (link to the driver page).'
         riderWords:
           type: string
           maxLength: 500
@@ -67135,7 +67155,9 @@ components:
         or no_answer it becomes upheld (the decision after a ''no''). POST /admin/cleaning-claims/{claimId}/refuse { note
         (1-500) } (finance.edit) -> CleaningClaim refused: only from asked, disagreed or no_answer. Any other state: 409 conflict,
         reason cleaning_claim_settled. Both are audited with the admin and the note. Staff see disagreed and no_answer claims
-        in the list as waiting for them.'
+        in the list as waiting for them. The admin copy of a claim (list and detail) also carries maxAmount, zoneId and driverId:
+        the cap for the trip''s currency (approve allows 1..min(amountAsked, maxAmount)), the trip''s zone, and the driver
+        (link to the driver page).'
       required:
       - amountMinor
       properties:
@@ -67155,7 +67177,9 @@ components:
         or no_answer it becomes upheld (the decision after a ''no''). POST /admin/cleaning-claims/{claimId}/refuse { note
         (1-500) } (finance.edit) -> CleaningClaim refused: only from asked, disagreed or no_answer. Any other state: 409 conflict,
         reason cleaning_claim_settled. Both are audited with the admin and the note. Staff see disagreed and no_answer claims
-        in the list as waiting for them.'
+        in the list as waiting for them. The admin copy of a claim (list and detail) also carries maxAmount, zoneId and driverId:
+        the cap for the trip''s currency (approve allows 1..min(amountAsked, maxAmount)), the trip''s zone, and the driver
+        (link to the driver page).'
       required:
       - note
       properties:

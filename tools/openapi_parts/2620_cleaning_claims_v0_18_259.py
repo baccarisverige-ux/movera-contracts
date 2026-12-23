@@ -25,6 +25,9 @@ S["CleaningClaim"] = obj(OrderedDict([
     ("canDisagree", b("Rider view: the I don't agree button is shown (state approved).")),
     ("rideEndedAt", {"allOf": [ref("Timestamp")], "description": "Rider view: when the ride ended (the page says 'after your ride today at 13:52 with <first name>')."}),
     ("driverFirstName", s("The driver's first name, rider view only (the same name the trip showed the customer).", maxLength=60)),
+    ("maxAmount", {"allOf": [ref("Money")], "description": "Admin view (list and detail): the cap for the trip's currency, pricing.cleaningFeeMax."}),
+    ("zoneId", {"allOf": [ref("Id")], "description": "Admin view (list and detail): the trip's zone."}),
+    ("driverId", {"allOf": [ref("Id")], "description": "Admin view (list and detail): the trip's driver (link to the driver page)."}),
     ("riderWords", s("Admin view only: the customer's words with I don't agree.", maxLength=500)),
     ("adminNote", s("Admin view only: support's note.", maxLength=500))]),
     ["claimId", "tripId", "state", "amountAsked", "words", "photos", "askedAt"], _V + _CC["note"] + " " + _CC["money"] + " " + _CC["neverCharged"])

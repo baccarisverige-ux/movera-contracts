@@ -76,3 +76,9 @@ for (m, p) in [('post', '/driver/trips/{tripId}/cleaning-claim'), ('post', '/adm
 assert 'cleaning_fee' in S['EarningsEntryKind']['enum'] and 'no refund of a paid claim in 0.18.259' in cc['money']  # h
 assert 'no push and no notice in 0.18.259' in cc['rider'] and 'approvedNotice' in cc['questions']  # i
 print('v0.18.259 H2 additions: ok')
+# B's admin additions (session A 13:18).
+for o in ('maxAmount', 'zoneId', 'driverId'):
+    assert o in S['CleaningClaim']['properties'] and o not in S['CleaningClaim']['required'], o
+    assert 'admin view' in S['CleaningClaim']['properties'][o].get('description', '').lower(), o
+assert 'maxAmount, zoneId and driverId' in cc['admin']
+print('v0.18.259 B admin fields: ok')
