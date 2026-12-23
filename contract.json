@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.261",
+  "version": "0.18.262",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -16924,6 +16924,13 @@
         "sv": "Den är återbetald",
         "fr": "Il est remboursé"
       }
+    },
+    "lateCharge": {
+      "rule": "v0.18.262 (L-INVOICE-HELD-FOREVER, L-7-DAYS; F22 as answered in ANSWERS-F 18:57 and 19:52 and live on the server main; words only, the server already does this): the card job's late rules. They need no Stripe, so they also run while Stripe is off or does not answer. Nothing here changes what a rider pays or when: they only make a stuck card payment visible to staff and keep the invoice true.",
+      "heldLate": "A ride whose card is still held one hour after its end gets ONE staff alert (key card_held_late:<tripId>, title \"A ride's card payment is not finished\"), never twice. The card job closes the alert by itself once the ride is no longer held.",
+      "noHold": "A paid card ride with nothing held (Movera credit covered the price at booking) is charged on the saved card, or its card part becomes the card debt, within 7 days of its end; this applies only to rides that ended after this rule reached the server. Older or later, it is never charged late and gets no card debt. If its card part never came in (no charge taken or still out, no card debt, refunds do not cover it), it gets ONE staff alert past its 7 days (key card_part_never_charged:<tripId>, title \"The card part of a ride was never charged\", detail = the trip and the amount). A person decides; no refund pays out money that never came in.",
+      "invoice": "The invoice of a card ride is made only once the card job has charged it: before that, and while a card_part_never_charged alert of the ride is not solved, the invoice call answers 409 invalid_transition, reason receipt_not_ready (\"The card payment is not finished yet\"). An invoice never says paid when nothing came in.",
+      "apps": "No new field, reason or text for the apps: the rider app shows receipt_not_ready as it does today (try again later); the admin reads the alerts in its alert list."
     }
   },
   "driverPayoutDetails": {
