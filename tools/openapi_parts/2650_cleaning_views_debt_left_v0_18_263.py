@@ -8,3 +8,6 @@ _DI = S["DriverIncomeTotals"]["properties"]
 assert "cleaningFees" not in _DI
 _DI["cleaningFees"] = {"allOf": [ref("Money")], "description": "v0.18.263, optional, only when not 0: the row's cleaning_fee entries; part of netEarnings; not a CSV column."}
 _DI["netEarnings"]["description"] += " v0.18.263: the cleaning_fee entries are part of it (DriverIncomeTotals.cleaningFees)."
+# v0.18.263 (Q81): what is still owed after a debt payment (contract.json#debtModel.debtLeft).
+assert "debtLeft" not in S["WalletEntry"]["properties"]
+S["WalletEntry"]["properties"]["debtLeft"] = {"allOf": [ref("Money")], "description": "v0.18.263, optional, only on kinds debt_paid and card_debt_paid: " + C["debtModel"]["debtLeft"]}

@@ -36335,6 +36335,17 @@ components:
           $ref: '#/components/schemas/Id'
         at:
           $ref: '#/components/schemas/Timestamp'
+        debtLeft:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: 'v0.18.263, optional, only on kinds debt_paid and card_debt_paid: v0.18.263 (Q81 from E, session A
+            2026-12-23 18:54; L-FEE-PAID-EARLY, server F 5874cdc5: a fee row is paid only when the money wholly covers it):
+            optional WalletEntry.debtLeft (Money, same currency as the entry), only on the kinds debt_paid and card_debt_paid,
+            never on other kinds: what is still owed right after this entry. For debt_paid: the rider''s unpaid fees still
+            open (the oldest first); for card_debt_paid: what is still open of that card debt. 0 = paid in full. Above 0:
+            the rider app shows ''Part of an unpaid fee paid'' (the words are the app''s, to be named; not texts here). Absent
+            (an older server, or an entry written before the server fills it): the app shows the entry as today and says nothing
+            about part or whole. Only added; the server part goes to F.'
     Wallet:
       type: object
       description: Server-owned balance; clients never compute it.

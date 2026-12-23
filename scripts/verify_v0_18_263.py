@@ -51,3 +51,9 @@ cm = c['cleaningClaims']['payoutViews']
 for w in ('PayoutBreakdown.cleaningFee', 'DriverIncomeTotals.cleaningFees', 'only when not 0', 'not a CSV column', 'nothing removed'):
     assert w.lower() in cm.lower(), w
 print('v0.18.263 cleaning money on its own lines: ok')
+# Q81 (E, A 18:54): WalletEntry says how much of the fee is still owed after a debt payment.
+we = S['WalletEntry']['properties']['debtLeft']
+assert 'debtLeft' not in S['WalletEntry']['required'] and 'debt_paid' in we['description'] and 'card_debt_paid' in we['description']
+dl = c['debtModel']['debtLeft'] if 'debtModel' in c else None
+assert dl and all(w.lower() in dl.lower() for w in ('debt_paid', 'card_debt_paid', '0 = paid in full', 'absent', 'never on other kinds', 'Part of an unpaid fee paid', 'words are the app'))
+print('v0.18.263 WalletEntry.debtLeft: ok')
