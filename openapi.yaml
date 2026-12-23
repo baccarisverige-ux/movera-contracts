@@ -1260,9 +1260,9 @@ paths:
         of an enabled airport and lie within 30 m of it; it then gets the server''s airportLabel, never the app''s. Else 400
         invalid_request, reason airport_point_invalid: nothing changes, the pickup stays as it was, the version stays. (3)
         A label without a point is dropped: only the server names a terminal. (4) A pickup moved off the point without airportPointId
-        is a plain place (no terminal). The terminal check comes before the distance check (pickup_move_too_far). The rider
-        app moving within an airport sends the chosen point''s airportPointId; on airport_point_invalid it opens the terminal
-        choice again.'
+        is a plain place (no terminal). The distance check (pickup_move_too_far) comes before the terminal check: a move too
+        far answers pickup_move_too_far even when its terminal point is wrong. The rider app moving within an airport sends
+        the chosen point''s airportPointId; on airport_point_invalid it opens the terminal choice again.'
   /trips/{tripId}/route-quote:
     post:
       operationId: quoteRouteChange

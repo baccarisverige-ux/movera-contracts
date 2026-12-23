@@ -8,6 +8,7 @@ t = pm['terminal']
 for w in ('PATCH /trips/{tripId}', 'exactly where the trip has it', 'keeps the trip', '30 m', 'airport_point_invalid', '400 invalid_request',
           'label without a point is dropped', 'the pickup stays as it was', 'version'):
     assert w.lower() in t.lower(), w
+assert 'distance check (pickup_move_too_far) comes before the terminal check' in t and 'terminal check comes before' not in t, 'order as on server main'
 q = pm['terminalQuestions']
 assert set(q) == {'words', 'fewMetres'}
 for l in ('sv', 'fr', 'en'):
