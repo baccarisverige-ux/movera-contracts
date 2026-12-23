@@ -67,3 +67,8 @@ assert set(cr['required']) == {'state', 'payInCarAt'} and cr['properties']['stat
 assert 'card_renewal_refused' in rr['news'] and 'card_renewal_pay_in_car' in rr['payInCar']
 assert 'decision 122' in c['cardPayments']['holdRenewal']
 print('v0.18.252 decision 122: ok')
+# Leading 01:29: switchDeclined sv/fr; occurredAt in the ride push data; a time on the call push
+assert sd['sv'] == 'Din resa behåller sitt betalsätt.' and sd['fr'] == 'Votre course garde son moyen de paiement.'
+assert 'data { tripId, moment, occurredAt }' in c['riderTripPush']['note']
+assert 'occurredAt' in c['inAppCalls']['push']['when'] and 'serverTime' in c['inAppCalls']['push']['when']
+print('v0.18.252 push times and words: ok')
