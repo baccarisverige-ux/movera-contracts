@@ -56772,7 +56772,8 @@ components:
           description: 'v0.18.153 What the payee earned: Σ the entries of the kinds trip, pickup_pay, fee_share, tip, adjustment
             and bonus. netEarnings = GET /driver/earnings net for the same period (the same entries, by the same entry time).
             This is the DAC7 consideration. v0.18.209 (contract.json#moveraCredit.dac7 / settlement): the movera_credit entries
-            are NOT added (a part of the fare paid for the rider, already in the trip''s earnings); they are DriverIncomeTotals.moveraCredit.'
+            are NOT added (a part of the fare paid for the rider, already in the trip''s earnings); they are DriverIncomeTotals.moveraCredit.
+            v0.18.263: the cleaning_fee entries are part of it (DriverIncomeTotals.cleaningFees).'
         cashCollectedByDriver:
           allOf:
           - $ref: '#/components/schemas/Money'
@@ -56792,6 +56793,11 @@ components:
             (settlement: the credit is a part of the fare paid for the rider, already inside the trip''s earnings on the full
             fare); DriverIncomeTotals.moveraCredit (optional) = Σ movera_credit entries, its own line; cashCollectedByDriver
             = the cash really taken (the entries'' cash − the credits).'
+        cleaningFees:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: 'v0.18.263, optional, only when not 0: the row''s cleaning_fee entries; part of netEarnings; not a
+            CSV column.'
     DriverIncomeTripLine:
       allOf:
       - $ref: '#/components/schemas/DriverIncomeTotals'
@@ -63951,8 +63957,8 @@ components:
         rides:
           allOf:
           - $ref: '#/components/schemas/Money'
-          description: Trips, waiting, pickup pay, bonuses, fee shares, Movera credit and pay changes of the payout (adjustments[]
-            items excluded).
+          description: 'Trips, waiting, pickup pay, bonuses, fee shares, Movera credit and pay changes of the payout (adjustments[]
+            items excluded). v0.18.263: without the cleaning_fee entries (PayoutBreakdown.cleaningFee).'
         tips:
           allOf:
           - $ref: '#/components/schemas/Money'
@@ -63999,6 +64005,11 @@ components:
               - held
               - sent
           additionalProperties: false
+        cleaningFee:
+          allOf:
+          - $ref: '#/components/schemas/Money'
+          description: 'v0.18.263, optional, only when not 0: the payout''s cleaning_fee earnings entries (= PayoutLine cleaning_fee);
+            they are not in rides nor in ridesAndTips.'
       additionalProperties: false
     PayoutAdjustment:
       type: object

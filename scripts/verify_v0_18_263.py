@@ -39,3 +39,15 @@ for w in ('payee=driver', 'payee=company', 'his own first', 'payout_not_found', 
 ps = {p.get('name'): p for p in o['paths']['/driver/payouts/week']['get']['parameters'] if 'name' in p}
 assert ps['payee']['in'] == 'query' and not ps['payee'].get('required') and ps['payee']['schema']['enum'] == ['driver', 'company']
 print('v0.18.263 week call payee: ok')
+# H2's proposal (L's two small points on the cleaning fee): cleaning money shown on its own.
+S = o['components']['schemas']
+pb = S['PayoutBreakdown']['properties']['cleaningFee']
+assert 'cleaningFee' not in S['PayoutBreakdown']['required'] and 'cleaning_fee' in pb['description'] and 'not in rides' in pb['description']
+assert 'cleaning_fee' in S['PayoutBreakdown']['properties']['rides']['description'].split('v0.18.263', 1)[1]
+di = S['DriverIncomeTotals']['properties']['cleaningFees']
+assert 'cleaningFees' not in S['DriverIncomeTotals']['required'] and 'netEarnings' in di['description']
+assert 'cleaning_fee' in S['DriverIncomeTotals']['properties']['netEarnings']['description'].split('v0.18.263', 1)[1]
+cm = c['cleaningClaims']['payoutViews']
+for w in ('PayoutBreakdown.cleaningFee', 'DriverIncomeTotals.cleaningFees', 'only when not 0', 'not a CSV column', 'nothing removed'):
+    assert w.lower() in cm.lower(), w
+print('v0.18.263 cleaning money on its own lines: ok')
