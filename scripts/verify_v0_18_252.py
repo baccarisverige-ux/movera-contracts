@@ -32,3 +32,16 @@ for p, old in c['textsBefore0_18_252'].items():
 sd = c['cardPayments']['switchDeclined']
 assert sd['en'] == 'Your ride keeps its payment method.' and '402' in sd['rule'] and 'payment_declined' in sd['rule'] and 'PATCH /trips/{tripId}' in sd['rule']
 print('v0.18.252 switch declined: ok')
+# L-TEST-PHONES-SHARED: every Swedish mobile number in the test files is in the range reserved for fiction
+# (070-174 06 00 to 070-174 06 99), in any written form.
+import glob
+pat = re.compile(r'(?<![\d])(?:\+46|0046|46)?\s?\(?0?\)?\s?7[02369][\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}(?![\d])')
+bad = []
+for f in sorted(glob.glob('fixtures/**/*.json', recursive=True)):
+    for m in pat.finditer(open(f, encoding='utf-8').read()):
+        digits = re.sub(r'\D', '', m.group(0))
+        local = digits[-9:]
+        if not local.startswith('7017406'):
+            bad.append((f, m.group(0)))
+assert not bad, bad[:5]
+print('v0.18.252 test phones: ok')
