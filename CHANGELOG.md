@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.256 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.250 WORDS ONLY note (below).
+
+v0.18.250 (WORDS ONLY, D14, leading session 2026-12-22 20:32, K reads; Rule 0; X-Api-Version stays `0.5`; no new field, route or reason value, no number an admin sets; follows v0.18.249; Rule 21: the changed text keeps its old text at its start, the old text in contract.json#textsBefore0_18_250; Rule 25: the v0.18.243 note moved to CHANGELOG.md word for word): onTrip.rideCheck.detection.off_route: with no stored road line the server also measures against the straight line start → stops → drop-off, with 1 km of room (a car driven far to the side is asked about; before, only "farther from the drop-off than the start" counted); with a stored road line never. The server does this since 2026-12-22 (the words were old).
+
 v0.18.255 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.249 WORDS ONLY note (below).
 
 v0.18.249 (WORDS ONLY, M31, leading session 2026-12-22 19:52, K reads; Rule 0; X-Api-Version stays `0.5`; no new field, route or reason value, no number an admin sets; follows v0.18.248; Rule 21: the changed text keeps its old text at its start, the old text in contract.json#textsBefore0_18_249; Rule 25: the v0.18.242 note moved to CHANGELOG.md word for word): onTrip.rideCheck.detection.dropped_far: the room an old position gets is endFarMeters + (1 km per minute of its age, never more than 5 km) (before: no end, so a position 30 minutes old gave 30 km and no question came). The server and the driver app follow in their own steps.

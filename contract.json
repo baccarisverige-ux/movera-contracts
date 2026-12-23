@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.255",
+  "version": "0.18.256",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -18376,7 +18376,7 @@
       "line": "The part above the agreed price is one fare line, code delay (fareLines.rider), in fareLines, the complete preview, the finish, the receipt and the invoice. It is there only when it is above 0. Its VAT is the country's own rule (sellerDetails.invoice lineRules.delay); it must be set before mode on, or the invoice of such a ride answers 409 invoice_vat_rules_missing. v0.18.245: the VAT rule for the line `delay` cannot be removed while a zone of the country is On. Mode on is refused while the country has no rule for the line `delay`, or no invoice settings at all (settings.save). A ride with that line and no rule cannot get an invoice (409); this cannot arise while the rule above holds.",
       "promotion": "The discount stays the same amount; no new percent. (Advice, waits for the owner.)",
       "commission": "The zone's normal rule on the final price. (Advice, waits for the owner.)",
-      "routeChange": "A route change by the rider while the question is open closes it (state closed): the agreed price is then the new route's price. After an Accept, maxPrice moves by the same difference as the fare.",
+      "routeChange": "A route change by the rider while the question is open closes it (state closed): the agreed price is then the new route's price. After an Accept, maxPrice moves by the same difference as the fare. v0.18.256 (WORDS ONLY, leading session 2026-12-23 11:06; the same rule as longRide.price.max, owner: at most +50 %): after the Accept maxPrice moves by that difference, and never above agreedPrice + maxRaisePercent percent (agreedPrice after the change); a cheaper destination can therefore lower the highest price, never raise it past that limit.",
       "earlyEnd": "End the ride = the existing POST /trips/{tripId}/end-early: the driven part, never above the agreed price, no fee. The same after an Accept."
     },
     "payment": {
@@ -18836,5 +18836,9 @@
     "companyPay.stamp": "Each earnings entry written from this step on carries whom it is paid to: the company when the driver is a member and not its owner at that moment, else the driver; only card-ride money is stamped to the company: a pay-in-car ride (the driver holds the cash) and a payment to Movera are always the driver's own (his debt, Q40). A later correction of a ride (a refund taken back from the driver, a lost dispute) takes the stamp of that ride's entry. An entry written before this step stays unstamped (H's flag): it is NOT stamped by itself when this ships; it keeps today's way (one payout, not split) until it is stamped by hand after a count in production; a joining moment that cannot be known counts as the company's. An old mixed payout is never guessed. The stamp never changes after it is written.",
     "companyPay.companyPayout": "Release 1: one company payout per member, company, currency and week (Payout.driverId = the member, one memberLines row). Release 2: one per company, currency and week (Payout.driverId = the owner), lines per member in Payout.memberLines [{ driverId, driverName, amount, tripCount }] (Σ amount = Payout.amount). Its amount = the sum of the company entries. A member's pay-in-car money he still owes Movera stays HIS debt: the owes limit is per driver as today (leading Q40), only his own payout takes it, and the debt is shown per driver. A company payout below 0 is carried to its next payouts (owner rule 2026-11-12, as for a driver).",
     "companyPay.releases": "Two releases (L, 2026-12-23, H's plan). Release 1: the stamp and the split only, sending OFF; a company payout is then one per member, company and week (Payout.driverId = the member; its only memberLines row is that member); the server may ship only Payout.payee (memberView and ownerView may wait). Release 2, a later release of its own with the owner's own yes: company payouts grouped one per company, currency and week (Payout.driverId = the company owner) and the sending (sending). Each rule below says when it differs between the two."
+  },
+  "textsBefore0_18_256": {
+    "note": "Rule 21: texts of v0.18.255 changed in v0.18.256; the new text keeps the old one at its start.",
+    "longRide.price.routeChange": "A route change by the rider while the question is open closes it (state closed): the agreed price is then the new route's price. After an Accept, maxPrice moves by the same difference as the fare."
   }
 }
