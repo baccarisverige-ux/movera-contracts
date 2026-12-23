@@ -1,11 +1,11 @@
-# Movera API v0.18.254 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.255 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.254
+  version: 0.18.255
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.254 in this folder; this file must agree with them.
+    v0.18.255 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.254
+  version: 0.18.255
   source: contract.json
 paths:
   /auth/otp/request:
@@ -66062,7 +66062,8 @@ components:
         (Σ amount = Payout.amount). Its amount = the sum of the company entries. A member''s pay-in-car money he still owes
         Movera stays HIS debt: the owes limit is per driver as today (leading Q40), only his own payout takes it, and the
         debt is shown per driver. A company payout below 0 is carried to its next payouts (owner rule 2026-11-12, as for a
-        driver).'
+        driver). v0.18.255 (leading session 2026-12-23 08:53): a company''s debt (a company payout below 0) is carried to
+        its next payouts, never taken from the driver''s own.'
       required:
       - driverId
       - driverName

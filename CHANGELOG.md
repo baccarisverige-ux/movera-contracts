@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.255 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.249 WORDS ONLY note (below).
+
+v0.18.249 (WORDS ONLY, M31, leading session 2026-12-22 19:52, K reads; Rule 0; X-Api-Version stays `0.5`; no new field, route or reason value, no number an admin sets; follows v0.18.248; Rule 21: the changed text keeps its old text at its start, the old text in contract.json#textsBefore0_18_249; Rule 25: the v0.18.242 note moved to CHANGELOG.md word for word): onTrip.rideCheck.detection.dropped_far: the room an old position gets is endFarMeters + (1 km per minute of its age, never more than 5 km) (before: no end, so a position 30 minutes old gave 30 km and no question came). The server and the driver app follow in their own steps.
+
 v0.18.254 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.248 WORDS ONLY note (below).
 
 v0.18.248 (WORDS ONLY, owner 2026-12-22, leading session order 18:45; Rule 0; X-Api-Version stays `0.5`; no new field, route or reason value; Rule 21: every changed text keeps its old text at its start, the old texts in contract.json#textsBefore0_18_248; Rule 25: the v0.18.241 note moved to CHANGELOG.md word for word): (1) onTrip.routeChange.price: an earlier half line is not part of the current fare (F18: long, short, long again = the long ride booked plainly; paid waiting stays on top of the half). (2) the invoice routes (JSON and PDF) also answer 409 receipt_not_ready while the card part is not charged yet; the admin invoice panel says "The card is not charged yet. Try again in a few minutes." (3) promotions.engine.discountableLines no longer names waiting and stop_waiting (row L-WAITING-LINES-CONTRACT; the list before: discountableLinesBefore0_18_248). (4) "with retryAfterSeconds" in an error means the Retry-After header where the server answers so (F17b; driverOnboarding.fleetInvitations.dailyLimit.rule).
