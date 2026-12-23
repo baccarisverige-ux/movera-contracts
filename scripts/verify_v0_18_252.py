@@ -13,3 +13,18 @@ co = c['inAppCalls']['callsOn']
 assert 'TripProjection.callsOn' in co and 'calls_off' in co and 'POST /offers/{offerId}/accept' in co and 'Absent' in co
 assert re.search(r'\n        callsOn:\n          type: boolean', api), 'TripProjection.callsOn in openapi'
 print('v0.18.252 callsOn: ok')
+# L-PHOTOS-LIST-SERVER
+pl = c['driverOnboarding']['reminders']['photosList']
+assert 'DriverReminder.documentTypes' in pl and 'vehicle_photos_needed' in pl and 'stay the first' in pl
+assert 'documentTypes' in c['driverOnboarding']['reminders']['kinds']['vehicle_photos_needed']
+import yaml
+dr = yaml.safe_load(api)['components']['schemas']['DriverReminder']['properties']
+assert dr['documentTypes']['type'] == 'array' and dr['documentTypes']['items'] == {'$ref': '#/components/schemas/DocumentType'}
+print('v0.18.252 photo list: ok')
+for p, old in c['textsBefore0_18_252'].items():
+    if p == 'note':
+        continue
+    x = c
+    for k in p.split('.'):
+        x = x[k]
+    assert isinstance(x, str) and x.startswith(old) and x != old, p  # Rule 21

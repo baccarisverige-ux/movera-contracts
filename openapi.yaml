@@ -47615,15 +47615,15 @@ components:
         ("Your fleet has no approved car yet…"). no_vehicle: blocks_online: the fleet has a car that can be picked but this
         driver has none picked (fix: pick_vehicle). admin_check_waiting: waiting: a custom admin_check document not marked
         yet; status waiting_for_movera (no fix). vehicle_photos_needed: blocks_online: a car''s four photos are not all uploaded
-        and approved (fix: document, the first photo missing); text "Add 4 photos of your car". fleet_invitation: v0.18.5
-        (G2-D5.6): waiting: an owner invited this driver (invitationId, fleetName); actions accept_invitation and decline_invitation;
-        text texts.fleet_invitation; the line goes when he answers or it expires. email_not_verified: v0.18.76 (G30, owner
-        Q3 "show on sheet home screen as no verify"): the driver has an e-mail without emailVerifiedAt; no expiresAt; fix
-        verify_email (Account › E-mail, the code check with his address filled); the line goes once emailVerifiedAt is set.
-        Level (owner 2026-11-12 ~14:10, S2): blocks_online (red) with text texts.email_not_verified_approval ("needed for
-        approval") when his country''s OnboardingSettings.emailVerifiedForApproval is on and he was never active before (pending
-        or on_hold, or suspended without ever having been active; contract.json#emailVerified.neverActive), because Movera
-        cannot approve him until it is verified; otherwise due_soon (orange, still works) with text texts.email_not_verified.
+        and approved (fix: document, the first photo missing); text "Add 4 photos of your car" v0.18.252: also documentTypes,
+        every photo still to do (driverOnboarding.reminders.photosList).. fleet_invitation: v0.18.5 (G2-D5.6): waiting: an
+        owner invited this driver (invitationId, fleetName); actions accept_invitation and decline_invitation; text texts.fleet_invitation;
+        the line goes when he answers or it expires. email_not_verified: v0.18.76 (G30, owner Q3 "show on sheet home screen
+        as no verify"): the driver has an e-mail without emailVerifiedAt; no expiresAt; fix verify_email (Account › E-mail,
+        the code check with his address filled); the line goes once emailVerifiedAt is set. Level (owner 2026-11-12 ~14:10,
+        S2): blocks_online (red) with text texts.email_not_verified_approval ("needed for approval") when his country''s OnboardingSettings.emailVerifiedForApproval
+        is on and he was never active before (pending or on_hold, or suspended without ever having been active; contract.json#emailVerified.neverActive),
+        because Movera cannot approve him until it is verified; otherwise due_soon (orange, still works) with text texts.email_not_verified.
         Sent only to driver apps whose X-Contract-Version is 0.18.76 or higher (an older app would show an unknown line).
         The line itself never blocks going online: a red one is only sent to a driver who is not active yet.. owes_movera_over_limit:
         v0.18.84 (owner Q-S5-1 ''Both'' + 2026-11-13 14:54, contract.json#debtModel.driverOwes.homeLine): due_soon (orange
@@ -47737,6 +47737,16 @@ components:
           allOf:
           - $ref: '#/components/schemas/Money'
           description: 'v0.18.84: owes_movera_over_limit lines: his country''s owes-limit.'
+        documentTypes:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentType'
+          description: 'v0.18.252 (L-PHOTOS-LIST-SERVER, JOBS-2026-12-23): optional DriverReminder.documentTypes (array of
+            document types), only on a vehicle_photos_needed line: every one of the car''s four photo types that still needs
+            a photo (none uploaded, rejected or expired; not the approved ones and not the ones in review), in the order of
+            the required list. documentType and fix.documentType stay the first of them, as before. An app that reads the
+            list names only the photos that are missing; an app that does not reads documentType as before. Absent (an older
+            server): the app does as before.'
     DriverReminderList:
       type: object
       description: 'v0.18.0 (owner items 2 and 3: "add on the home page sheet that reminder ! Dont copy it''s only example";
