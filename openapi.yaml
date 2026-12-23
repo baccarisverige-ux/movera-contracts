@@ -31776,10 +31776,15 @@ paths:
         one charge of amountApproved on the card the trip was paid with, else the rider''s default card; refusals 409 conflict,
         reason cleaning_charging_off (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason
         cleaning_claim_settled (not approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing
-        changes). POST /rider/cleaning-claims/{claimId}/disagree { words? (0-500) } -> CleaningClaim disagreed, only from
-        approved, before answerBy and once per claim; else 409 conflict, reason cleaning_claim_settled. There is no push and
-        no notice in 0.18.259: the customer sees the claim in the app''s list (words not named yet, see questions.approvedNotice).
-        Every POST of this claim (driver ask, approve, refuse, pay, disagree) needs the Idempotency-Key header.'
+        changes). The bank check works exactly as at booking (cardPayments.hold): the 402 payment_action_required carries
+        details ["paymentIntentId:<pi_...>"] ONLY, never the client secret; the app reads the client secret from GET /rider/cards/intents/{paymentIntentId}
+        (the rider''s own intent only, here of purpose cleaning_fee; another rider''s or unknown = 404), finishes the check
+        in Stripe''s sheet and sends POST .../pay again (a new Idempotency-Key); the server then uses its own waiting intent
+        for this claim and this amount, never a second charge. POST /rider/cleaning-claims/{claimId}/disagree { words? (0-500)
+        } -> CleaningClaim disagreed, only from approved, before answerBy and once per claim; else 409 conflict, reason cleaning_claim_settled.
+        There is no push and no notice in 0.18.259: the customer sees the claim in the app''s list (words not named yet, see
+        questions.approvedNotice). Every POST of this claim (driver ask, approve, refuse, pay, disagree) needs the Idempotency-Key
+        header.'
       tags:
       - Trips
       x-actor:
@@ -31824,13 +31829,17 @@ paths:
         one charge of amountApproved on the card the trip was paid with, else the rider''s default card; refusals 409 conflict,
         reason cleaning_charging_off (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason
         cleaning_claim_settled (not approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing
-        changes). POST /rider/cleaning-claims/{claimId}/disagree { words? (0-500) } -> CleaningClaim disagreed, only from
-        approved, before answerBy and once per claim; else 409 conflict, reason cleaning_claim_settled. There is no push and
-        no notice in 0.18.259: the customer sees the claim in the app''s list (words not named yet, see questions.approvedNotice).
-        Every POST of this claim (driver ask, approve, refuse, pay, disagree) needs the Idempotency-Key header. Until the
-        lawyer has answered whether a charge after silence is allowed in Sweden and France, the server never charges a claim
-        without the customer''s own Pay tap. No job, timer or admin call charges a card or adds a debt for a claim; an upheld
-        claim is paid only by the customer''s tap (or Movera pays the driver by hand, see money).'
+        changes). The bank check works exactly as at booking (cardPayments.hold): the 402 payment_action_required carries
+        details ["paymentIntentId:<pi_...>"] ONLY, never the client secret; the app reads the client secret from GET /rider/cards/intents/{paymentIntentId}
+        (the rider''s own intent only, here of purpose cleaning_fee; another rider''s or unknown = 404), finishes the check
+        in Stripe''s sheet and sends POST .../pay again (a new Idempotency-Key); the server then uses its own waiting intent
+        for this claim and this amount, never a second charge. POST /rider/cleaning-claims/{claimId}/disagree { words? (0-500)
+        } -> CleaningClaim disagreed, only from approved, before answerBy and once per claim; else 409 conflict, reason cleaning_claim_settled.
+        There is no push and no notice in 0.18.259: the customer sees the claim in the app''s list (words not named yet, see
+        questions.approvedNotice). Every POST of this claim (driver ask, approve, refuse, pay, disagree) needs the Idempotency-Key
+        header. Until the lawyer has answered whether a charge after silence is allowed in Sweden and France, the server never
+        charges a claim without the customer''s own Pay tap. No job, timer or admin call charges a card or adds a debt for
+        a claim; an upheld claim is paid only by the customer''s tap (or Movera pays the driver by hand, see money).'
       tags:
       - Trips
       x-actor:
@@ -31889,12 +31898,16 @@ paths:
         one charge of amountApproved on the card the trip was paid with, else the rider''s default card; refusals 409 conflict,
         reason cleaning_charging_off (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason
         cleaning_claim_settled (not approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing
-        changes). POST /rider/cleaning-claims/{claimId}/disagree { words? (0-500) } -> CleaningClaim disagreed, only from
-        approved, before answerBy and once per claim; else 409 conflict, reason cleaning_claim_settled. There is no push and
-        no notice in 0.18.259: the customer sees the claim in the app''s list (words not named yet, see questions.approvedNotice).
-        Every POST of this claim (driver ask, approve, refuse, pay, disagree) needs the Idempotency-Key header. No answer
-        from the customer within 7 days of the approval (answerBy): the claim becomes no_answer and goes back to support (a
-        staff alert). It is never charged by itself, and silence is never taken as a yes.'
+        changes). The bank check works exactly as at booking (cardPayments.hold): the 402 payment_action_required carries
+        details ["paymentIntentId:<pi_...>"] ONLY, never the client secret; the app reads the client secret from GET /rider/cards/intents/{paymentIntentId}
+        (the rider''s own intent only, here of purpose cleaning_fee; another rider''s or unknown = 404), finishes the check
+        in Stripe''s sheet and sends POST .../pay again (a new Idempotency-Key); the server then uses its own waiting intent
+        for this claim and this amount, never a second charge. POST /rider/cleaning-claims/{claimId}/disagree { words? (0-500)
+        } -> CleaningClaim disagreed, only from approved, before answerBy and once per claim; else 409 conflict, reason cleaning_claim_settled.
+        There is no push and no notice in 0.18.259: the customer sees the claim in the app''s list (words not named yet, see
+        questions.approvedNotice). Every POST of this claim (driver ask, approve, refuse, pay, disagree) needs the Idempotency-Key
+        header. No answer from the customer within 7 days of the approval (answerBy): the claim becomes no_answer and goes
+        back to support (a staff alert). It is never charged by itself, and silence is never taken as a yes.'
       tags:
       - Trips
       x-actor:
@@ -31948,7 +31961,10 @@ paths:
         each at most 10 MB; another type or a bigger file: 400 invalid_request, reason cleaning_claim_photo_bad. CleaningClaim.photos[]
         { photoId, url }: url is a signed-in path, /api/v1/{driver|admin|rider}/cleaning-claims/{claimId}/photos/{photoId},
         read with the reader''s own sign-in: the trip''s driver, the trip''s customer once the claim was approved, and staff
-        with finance.read. Anyone else: 404 not_found, reason cleaning_claim_not_found.'
+        with finance.read. Anyone else: 404 not_found, reason cleaning_claim_not_found. The url is origin-relative, starting
+        with /api/v1/ like TripProjection.driver.photoUrl (v0.18.5): the app joins it to the server''s origin, not to a base
+        that already ends in /api/v1. GET with the reader''s Bearer sign-in returns the image bytes (image/jpeg, image/png
+        or image/heic); gone or not the reader''s: 404.'
       tags:
       - Trips
       x-actor:
@@ -32007,7 +32023,10 @@ paths:
         each at most 10 MB; another type or a bigger file: 400 invalid_request, reason cleaning_claim_photo_bad. CleaningClaim.photos[]
         { photoId, url }: url is a signed-in path, /api/v1/{driver|admin|rider}/cleaning-claims/{claimId}/photos/{photoId},
         read with the reader''s own sign-in: the trip''s driver, the trip''s customer once the claim was approved, and staff
-        with finance.read. Anyone else: 404 not_found, reason cleaning_claim_not_found.'
+        with finance.read. Anyone else: 404 not_found, reason cleaning_claim_not_found. The url is origin-relative, starting
+        with /api/v1/ like TripProjection.driver.photoUrl (v0.18.5): the app joins it to the server''s origin, not to a base
+        that already ends in /api/v1. GET with the reader''s Bearer sign-in returns the image bytes (image/jpeg, image/png
+        or image/heic); gone or not the reader''s: 404.'
       tags:
       - Admin cleaning claims
       x-actor:
@@ -32067,7 +32086,10 @@ paths:
         each at most 10 MB; another type or a bigger file: 400 invalid_request, reason cleaning_claim_photo_bad. CleaningClaim.photos[]
         { photoId, url }: url is a signed-in path, /api/v1/{driver|admin|rider}/cleaning-claims/{claimId}/photos/{photoId},
         read with the reader''s own sign-in: the trip''s driver, the trip''s customer once the claim was approved, and staff
-        with finance.read. Anyone else: 404 not_found, reason cleaning_claim_not_found.'
+        with finance.read. Anyone else: 404 not_found, reason cleaning_claim_not_found. The url is origin-relative, starting
+        with /api/v1/ like TripProjection.driver.photoUrl (v0.18.5): the app joins it to the server''s origin, not to a base
+        that already ends in /api/v1. GET with the reader''s Bearer sign-in returns the image bytes (image/jpeg, image/png
+        or image/heic); gone or not the reader''s: 404.'
       tags:
       - Trips
       x-actor:
@@ -66976,7 +66998,10 @@ components:
         each at most 10 MB; another type or a bigger file: 400 invalid_request, reason cleaning_claim_photo_bad. CleaningClaim.photos[]
         { photoId, url }: url is a signed-in path, /api/v1/{driver|admin|rider}/cleaning-claims/{claimId}/photos/{photoId},
         read with the reader''s own sign-in: the trip''s driver, the trip''s customer once the claim was approved, and staff
-        with finance.read. Anyone else: 404 not_found, reason cleaning_claim_not_found.'
+        with finance.read. Anyone else: 404 not_found, reason cleaning_claim_not_found. The url is origin-relative, starting
+        with /api/v1/ like TripProjection.driver.photoUrl (v0.18.5): the app joins it to the server''s origin, not to a base
+        that already ends in /api/v1. GET with the reader''s Bearer sign-in returns the image bytes (image/jpeg, image/png
+        or image/heic); gone or not the reader''s: 404.'
       required:
       - photoId
       - url
@@ -67124,7 +67149,10 @@ components:
         each at most 10 MB; another type or a bigger file: 400 invalid_request, reason cleaning_claim_photo_bad. CleaningClaim.photos[]
         { photoId, url }: url is a signed-in path, /api/v1/{driver|admin|rider}/cleaning-claims/{claimId}/photos/{photoId},
         read with the reader''s own sign-in: the trip''s driver, the trip''s customer once the claim was approved, and staff
-        with finance.read. Anyone else: 404 not_found, reason cleaning_claim_not_found.'
+        with finance.read. Anyone else: 404 not_found, reason cleaning_claim_not_found. The url is origin-relative, starting
+        with /api/v1/ like TripProjection.driver.photoUrl (v0.18.5): the app joins it to the server''s origin, not to a base
+        that already ends in /api/v1. GET with the reader''s Bearer sign-in returns the image bytes (image/jpeg, image/png
+        or image/heic); gone or not the reader''s: 404.'
       required:
       - amountMinor
       - words
@@ -67198,10 +67226,15 @@ components:
         one charge of amountApproved on the card the trip was paid with, else the rider''s default card; refusals 409 conflict,
         reason cleaning_charging_off (chargeOn false); 409 conflict, reason cleaning_no_card (no card); 409 conflict, reason
         cleaning_claim_settled (not approved or upheld); 402 payment_declined or payment_action_required (as booking; nothing
-        changes). POST /rider/cleaning-claims/{claimId}/disagree { words? (0-500) } -> CleaningClaim disagreed, only from
-        approved, before answerBy and once per claim; else 409 conflict, reason cleaning_claim_settled. There is no push and
-        no notice in 0.18.259: the customer sees the claim in the app''s list (words not named yet, see questions.approvedNotice).
-        Every POST of this claim (driver ask, approve, refuse, pay, disagree) needs the Idempotency-Key header.'
+        changes). The bank check works exactly as at booking (cardPayments.hold): the 402 payment_action_required carries
+        details ["paymentIntentId:<pi_...>"] ONLY, never the client secret; the app reads the client secret from GET /rider/cards/intents/{paymentIntentId}
+        (the rider''s own intent only, here of purpose cleaning_fee; another rider''s or unknown = 404), finishes the check
+        in Stripe''s sheet and sends POST .../pay again (a new Idempotency-Key); the server then uses its own waiting intent
+        for this claim and this amount, never a second charge. POST /rider/cleaning-claims/{claimId}/disagree { words? (0-500)
+        } -> CleaningClaim disagreed, only from approved, before answerBy and once per claim; else 409 conflict, reason cleaning_claim_settled.
+        There is no push and no notice in 0.18.259: the customer sees the claim in the app''s list (words not named yet, see
+        questions.approvedNotice). Every POST of this claim (driver ask, approve, refuse, pay, disagree) needs the Idempotency-Key
+        header.'
       properties:
         words:
           type: string

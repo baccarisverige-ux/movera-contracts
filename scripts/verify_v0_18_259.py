@@ -82,3 +82,7 @@ for o in ('maxAmount', 'zoneId', 'driverId'):
     assert 'admin view' in S['CleaningClaim']['properties'][o].get('description', '').lower(), o
 assert 'maxAmount, zoneId and driverId' in cc['admin']
 print('v0.18.259 B admin fields: ok')
+# E's rider points (session A 13:20).
+assert 'origin-relative' in cc['photos'] and 'TripProjection.driver.photoUrl' in cc['photos'] and 'Bearer' in cc['photos']
+assert 'GET /rider/cards/intents/{paymentIntentId}' in cc['rider'] and 'paymentIntentId:<pi_...>' in cc['rider'] and 'never the client secret' in cc['rider']
+print('v0.18.259 E rider points: ok')
