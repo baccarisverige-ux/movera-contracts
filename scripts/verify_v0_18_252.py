@@ -59,7 +59,7 @@ assert 'L-HOLD-SUM' in hs and 'the sum of everything held on the card now' in hs
 print('v0.18.252 wallet and hold sum: ok')
 # OWNER DECISION 122 (L-REHOLD-SILENT): a refused new hold of a booked card ride
 rr = c['cardPayments']['renewalRefused']
-for k in ('rule', 'state', 'news', 'payInCar', 'underTwoHours', 'secondRefused', 'bankCheck', 'noPayInCar', 'lateHold', 'once', 'wordsMissing'):
+for k in ('rule', 'state', 'news', 'payInCar', 'underTwoHours', 'secondRefused', 'bankCheck', 'noPayInCar', 'lateHold', 'once', 'texts'):  # words given 03:12
     assert k in rr, k
 assert 'never cancelled' in rr['rule'] and 'same price' in rr['payInCar'] and '2 hours' in rr['rule']
 cr = yaml.safe_load(api)['components']['schemas']['TripProjection']['properties']['cardRenewal']
@@ -72,3 +72,11 @@ assert sd['sv'] == 'Din resa behåller sitt betalsätt.' and sd['fr'] == 'Votre 
 assert 'data { tripId, moment, occurredAt }' in c['riderTripPush']['note']
 assert 'occurredAt' in c['inAppCalls']['push']['when'] and 'serverTime' in c['inAppCalls']['push']['when']
 print('v0.18.252 push times and words: ok')
+# Leading 03:12: the words of decision 122
+t = rr['texts']
+assert t['card_renewal_refused']['title']['sv'] == 'Ditt kort nekades' and '{time}' in t['card_renewal_refused']['body']['fr']
+assert t['card_renewal_pay_in_car']['body']['en'] == 'Your card was refused. Your ride stays booked, at the same price.'
+assert t['driver_rider_pays_in_car']['body']['sv'] == 'Ta emot {amount} när resan är slut.'
+assert t['confirm_needed']['button']['fr'] == 'Confirmer la carte'
+assert 'rider_pays_in_car' in rr['driverNotice'] and 'renewal_refused' in rr['noPayInCar'] and 'wordsMissing' not in rr
+print('v0.18.252 decision 122 words: ok')

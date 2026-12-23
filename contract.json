@@ -16290,14 +16290,65 @@
       "state": "optional TripProjection.cardRenewal { state, payInCarAt } (rider and admin views, never the driver's): state refused (the bank refused the new hold), confirm_needed (the bank wants the rider to confirm, holdRenewal) or moved_to_pay_in_car (the server changed the ride to pay in the car); payInCarAt = the pickup time less 2 hours. Absent while the ride's hold is fine, and on every ride that is not a booked card ride. It goes away when a new hold covers the ride (the rider's change or confirm); moved_to_pay_in_car stays for the rest of the ride.",
       "chooseAnother": "The rider acts with the calls that exist: another card, Apple Pay or Google Pay with PATCH /trips/{tripId} (cardPayments.switchMethod, its hold is placed while she is in the app; walletAgreement for a wallet), or the same card again (cardPayments.holdReconfirm). Pay in the car may also be chosen by her (no hold); the ride then has no cardRenewal. These changes count as usual in switchLimit, except the same-card confirm (as before).",
       "news": "ONE push + bell notice per ride, at once: kind card_renewal_refused, data { tripId, payInCarAt }, opens movera-rider://trips/{tripId}; a service message (sent even with Rider.consents.rideUpdates false), stored in GET /notifications. The ride screen of a booked ride with cardRenewal.state refused shows the choice (another card, or confirm the same card).",
-      "payInCar": "At payInCarAt, when no hold covers the ride: the server changes the trip's payment method to cash (pay in the car) at the same price: the same fare, lines, discount and wallet part; nothing is charged to the card; the trip's version + 1 and a trip event go out as for any change; cardRenewal.state becomes moved_to_pay_in_car. ONE push + bell notice: kind card_renewal_pay_in_car, data { tripId }, opens movera-rider://trips/{tripId}. methodLocked (never from a card method to pay in car) binds the rider, not this server change. The driver sees a pay-in-car ride as any other. The payment_failed alert renewal_refused stays for the admin.",
+      "payInCar": "At payInCarAt, when no hold covers the ride: the server changes the trip's payment method to cash (pay in the car) at the same price: the same fare, lines, discount and wallet part; nothing is charged to the card; the trip's version + 1 and a trip event go out as for any change; cardRenewal.state becomes moved_to_pay_in_car. ONE push + bell notice: kind card_renewal_pay_in_car, data { tripId }, opens movera-rider://trips/{tripId}. methodLocked (never from a card method to pay in car) binds the rider, not this server change. The driver is told as in driverNotice. The payment_failed alert renewal_refused stays for the admin.",
       "underTwoHours": "A booking made less than 24 hours before pickup keeps its booking hold (no new hold is needed), so none of this happens. A new hold refused when less than 2 hours are left (payInCarAt already past): the ride becomes pay in the car at once, and only the card_renewal_pay_in_car notice is sent.",
       "secondRefused": "Another card refused too: PATCH answers 402 payment_declined (with switchDeclined: the ride keeps its payment method); cardRenewal stays refused with the same payInCarAt; she may try again until payInCarAt. A bank check on the new card: 402 payment_action_required as in switchMethod; a check not finished by payInCarAt does not stop the change to pay in car.",
       "bankCheck": "The bank wants the rider to confirm the new hold (authentication_required): the existing card_confirm_needed notice is the news (renewalConfirm texts; no second notice), cardRenewal.state is confirm_needed, and the same payInCarAt rule applies: not confirmed and no other hold by 2 hours before pickup = pay in the car.",
-      "noPayInCar": "NOT DECIDED (owner's question, nothing guessed): a ride in a zone that does not offer pay in the car (paymentOptions without cash). This step changes nothing for such a ride: the server does not change its method, and the earlier rules apply.",
+      "noPayInCar": "A ride in a zone that does not offer pay in the car (paymentOptions without cash): nothing changes by itself; the ride keeps its card method and the earlier rules apply. The staff get ONE alert for that ride (the payment_failed alert renewal_refused, once). Leading session 2026-12-23 03:12.",
       "lateHold": "A hold that succeeds after the ride became pay in the car (a bank check finished late, a renewal Stripe reports late) is released at once and never captured; the ride stays pay in the car.",
       "once": "Each notice at most once per ride (card_renewal_refused, card_renewal_pay_in_car), also after a server restart or a second refusal; card_confirm_needed as before (one per ride). The server records that it was sent before it sends it.",
-      "wordsMissing": "No words are named for this yet: the push and bell title and body of card_renewal_refused and of card_renewal_pay_in_car, and the ride screen line for state refused / confirm_needed / moved_to_pay_in_car, in en, sv and fr. The apps show no new text until they are named (question to the owner)."
+      "driverNotice": "The driver is told only at the change to pay in the car (never at the refusal), and only a driver who holds the booked ride then: ONE push + bell notice, kind driver_trip_update, data { tripId, moment: rider_pays_in_car, amount }, deepLink movera-driver://trips/{tripId}, title and body from texts.driver_rider_pays_in_car (NOT the trip-ended title of driverTripPush), {amount} = the booked price. A driver who takes the ride later sees it as a pay-in-car ride, as any other.",
+      "texts": {
+        "note": "Leading session 2026-12-23 03:12. {time} = payInCarAt in the ride's zone time, written as the app writes a pickup time (with the day when it is not today); {amount} = the booked price in the ride's currency. The ride screen shows: state refused: the card_renewal_refused title and body with the choice of another card; state confirm_needed: the confirm_needed line and button; state moved_to_pay_in_car: the card_renewal_pay_in_car title and body. French: « à bord » for « dans la voiture » of the 03:12 words (owner rule Q13 in scripts/verify.sh: no « dans la voiture » in contract French).",
+        "card_renewal_refused": {
+          "title": {
+            "en": "Your card was refused",
+            "sv": "Ditt kort nekades",
+            "fr": "Votre carte a été refusée"
+          },
+          "body": {
+            "en": "Choose another card by {time}. Otherwise you pay in the car.",
+            "sv": "Välj ett annat kort före {time}. Annars betalar du i bilen.",
+            "fr": "Choisissez une autre carte avant {time}. Sinon, vous payez à bord."
+          }
+        },
+        "card_renewal_pay_in_car": {
+          "title": {
+            "en": "You pay in the car",
+            "sv": "Du betalar i bilen",
+            "fr": "Vous payez à bord"
+          },
+          "body": {
+            "en": "Your card was refused. Your ride stays booked, at the same price.",
+            "sv": "Ditt kort nekades. Resan är kvar, till samma pris.",
+            "fr": "Votre carte a été refusée. Votre trajet reste réservé, au même prix."
+          }
+        },
+        "driver_rider_pays_in_car": {
+          "title": {
+            "en": "The rider pays in the car",
+            "sv": "Resenären betalar i bilen",
+            "fr": "Le passager paie à bord"
+          },
+          "body": {
+            "en": "Take {amount} at the end of the ride.",
+            "sv": "Ta emot {amount} när resan är slut.",
+            "fr": "Encaissez {amount} à la fin de la course."
+          }
+        },
+        "confirm_needed": {
+          "line": {
+            "en": "Your bank wants to confirm your card. Confirm it by {time}.",
+            "sv": "Din bank vill att du bekräftar kortet. Gör det före {time}.",
+            "fr": "Votre banque demande de confirmer votre carte. Faites-le avant {time}."
+          },
+          "button": {
+            "en": "Confirm card",
+            "sv": "Bekräfta kortet",
+            "fr": "Confirmer la carte"
+          }
+        }
+      }
     },
     "renewalConfirm": {
       "title": {

@@ -33404,8 +33404,8 @@ components:
             method to cash (pay in the car) at the same price: the same fare, lines, discount and wallet part; nothing is
             charged to the card; the trip''s version + 1 and a trip event go out as for any change; cardRenewal.state becomes
             moved_to_pay_in_car. ONE push + bell notice: kind card_renewal_pay_in_car, data { tripId }, opens movera-rider://trips/{tripId}.
-            methodLocked (never from a card method to pay in car) binds the rider, not this server change. The driver sees
-            a pay-in-car ride as any other. The payment_failed alert renewal_refused stays for the admin.'
+            methodLocked (never from a card method to pay in car) binds the rider, not this server change. The driver is told
+            as in driverNotice. The payment_failed alert renewal_refused stays for the admin.'
           required:
           - state
           - payInCarAt
