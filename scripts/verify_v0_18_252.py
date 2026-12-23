@@ -51,3 +51,9 @@ assert '402' in ch and 'payment_declined' in ch and 'payment_action_required' in
 r402 = yaml.safe_load(api)['paths']['/trips/{tripId}/reschedule']['post']['responses']['402']
 assert 'payment_declined' in r402['description'] and 'payment_action_required' in r402['description']
 print('v0.18.252 booked change card hold: ok')
+# ANSWERS-D 01:22: (1) the reschedule 402 also lists wallet_no_higher_price; (2) L-HOLD-SUM
+assert 'wallet_no_higher_price' in ch and 'wallet_no_higher_price' in r402['description']
+assert 'POST /trips/{tripId}/reschedule' in c['cardPayments']['errors']['wallet_no_higher_price']
+hs = c['cardPayments']['holdShown']
+assert 'L-HOLD-SUM' in hs and 'the sum of everything held on the card now' in hs
+print('v0.18.252 wallet and hold sum: ok')

@@ -1244,7 +1244,7 @@ paths:
         an Apple Pay or Google Pay ride without a saved agreement (walletAgreement) cannot take a price above what is held.
         On POST /trips/{tripId}/raise-price (only from an app that sends X-Contract-Version 0.18.245 or later) and on PATCH
         /trips/{tripId} with routeQuoteId. No bank is asked, nothing is counted as a refused card, and the price and the route
-        stay.'
+        stay. v0.18.252: also on POST /trips/{tripId}/reschedule to a dearer ride (bookLater.rider.changeCardHold).'
   /trips/{tripId}/route-quote:
     post:
       operationId: quoteRouteChange
@@ -12037,7 +12037,8 @@ paths:
         is held: 402 conflict, reason wallet_no_higher_price, no raise. v0.18.245: HTTP 402, code conflict: an Apple Pay or
         Google Pay ride without a saved agreement (walletAgreement) cannot take a price above what is held. On POST /trips/{tripId}/raise-price
         (only from an app that sends X-Contract-Version 0.18.245 or later) and on PATCH /trips/{tripId} with routeQuoteId.
-        No bank is asked, nothing is counted as a refused card, and the price and the route stay.'
+        No bank is asked, nothing is counted as a refused card, and the price and the route stay. v0.18.252: also on POST
+        /trips/{tripId}/reschedule to a dearer ride (bookLater.rider.changeCardHold).'
       tags:
       - Rider · Booking
       x-actor:
@@ -18255,9 +18256,10 @@ paths:
         POST /trips/{tripId}/reschedule on a ride paid by card, Apple Pay or Google Pay: when the new price needs more on
         the card than the ride holds, the server first holds the rest, as for a dearer route change or a raised offer (cardPayments.routeChangeHold).
         Refused: 402 payment_declined; the bank wants a check: 402 payment_action_required (the same answers as a booking,
-        code conflict, decide by reason); nothing changes. The same change sent again after the bank''s check finds its own
-        waiting hold. A change to a cheaper ride gives the extra hold back. A hold made again before pickup is for the price
-        of that moment, less the extra holds that last to the ride''s end.'
+        code conflict, decide by reason); an Apple Pay or Google Pay ride without a saved agreement: 402 wallet_no_higher_price
+        (cardPayments.errors); nothing changes. The same change sent again after the bank''s check finds its own waiting hold.
+        A change to a cheaper ride gives the extra hold back. A hold made again before pickup is for the price of that moment,
+        less the extra holds that last to the ride''s end.'
       tags:
       - Trips
       x-actor:
@@ -18291,8 +18293,8 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '402':
-          description: 'v0.18.252: a change to a dearer ride on a card ride: payment_declined | payment_action_required (code
-            conflict; decide by reason); nothing changes.'
+          description: 'v0.18.252: a change to a dearer ride on a card ride: payment_declined | payment_action_required |
+            wallet_no_higher_price (code conflict; decide by reason); nothing changes.'
           headers:
             X-Request-Id:
               description: Echo of the request id (server-generated if absent).
@@ -33306,7 +33308,9 @@ components:
             (details cardHold:<amountMinor>, nothing held, nothing booked). The rider app shows holdShownTexts above the confirm
             button (booking), on an added stop and on a payment switch. v0.18.245: when Movera credit covers the whole price
             there is no reserve line: holdShownCredit is shown in its place. v0.18.247: on a payment switch the amount is
-            TripProjection.switchCardHold (cardPayments.switchCardHold).'
+            TripProjection.switchCardHold (cardPayments.switchCardHold). v0.18.252 (L-HOLD-SUM, ANSWERS-D 2026-12-23 01:22):
+            TripProjection.cardHold.amount is the sum of everything held on the card now: the main hold and the extra holds
+            (route change, raised offer, booked ride changed to a dearer one).'
         driverRefundTaken:
           allOf:
           - $ref: '#/components/schemas/Money'
@@ -33748,7 +33752,9 @@ components:
             (details cardHold:<amountMinor>, nothing held, nothing booked). The rider app shows holdShownTexts above the confirm
             button (booking), on an added stop and on a payment switch. v0.18.245: when Movera credit covers the whole price
             there is no reserve line: holdShownCredit is shown in its place. v0.18.247: on a payment switch the amount is
-            TripProjection.switchCardHold (cardPayments.switchCardHold).'
+            TripProjection.switchCardHold (cardPayments.switchCardHold). v0.18.252 (L-HOLD-SUM, ANSWERS-D 2026-12-23 01:22):
+            TripProjection.cardHold.amount is the sum of everything held on the card now: the main hold and the extra holds
+            (route change, raised offer, booked ride changed to a dearer one).'
         cardDebt:
           allOf:
           - $ref: '#/components/schemas/Money'
@@ -33829,7 +33835,9 @@ components:
             (details cardHold:<amountMinor>, nothing held, nothing booked). The rider app shows holdShownTexts above the confirm
             button (booking), on an added stop and on a payment switch. v0.18.245: when Movera credit covers the whole price
             there is no reserve line: holdShownCredit is shown in its place. v0.18.247: on a payment switch the amount is
-            TripProjection.switchCardHold (cardPayments.switchCardHold).'
+            TripProjection.switchCardHold (cardPayments.switchCardHold). v0.18.252 (L-HOLD-SUM, ANSWERS-D 2026-12-23 01:22):
+            TripProjection.cardHold.amount is the sum of everything held on the card now: the main hold and the extra holds
+            (route change, raised offer, booked ride changed to a dearer one).'
     Rider:
       type: object
       required:
@@ -44861,7 +44869,10 @@ components:
             server refuses a hold higher than that with HTTP 409 conflict reason card_hold_changed (details cardHold:<amountMinor>,
             nothing held, nothing booked). The rider app shows holdShownTexts above the confirm button (booking), on an added
             stop and on a payment switch. v0.18.245: when Movera credit covers the whole price there is no reserve line: holdShownCredit
-            is shown in its place. v0.18.247: on a payment switch the amount is TripProjection.switchCardHold (cardPayments.switchCardHold).'
+            is shown in its place. v0.18.247: on a payment switch the amount is TripProjection.switchCardHold (cardPayments.switchCardHold).
+            v0.18.252 (L-HOLD-SUM, ANSWERS-D 2026-12-23 01:22): TripProjection.cardHold.amount is the sum of everything held
+            on the card now: the main hold and the extra holds (route change, raised offer, booked ride changed to a dearer
+            one).'
         walletAgreement:
           allOf:
           - $ref: '#/components/schemas/WalletAgreementAccept'
@@ -62173,7 +62184,9 @@ components:
         reason card_hold_changed (details cardHold:<amountMinor>, nothing held, nothing booked). The rider app shows holdShownTexts
         above the confirm button (booking), on an added stop and on a payment switch. v0.18.245: when Movera credit covers
         the whole price there is no reserve line: holdShownCredit is shown in its place. v0.18.247: on a payment switch the
-        amount is TripProjection.switchCardHold (cardPayments.switchCardHold).'
+        amount is TripProjection.switchCardHold (cardPayments.switchCardHold). v0.18.252 (L-HOLD-SUM, ANSWERS-D 2026-12-23
+        01:22): TripProjection.cardHold.amount is the sum of everything held on the card now: the main hold and the extra
+        holds (route change, raised offer, booked ride changed to a dearer one).'
       required:
       - amount
       properties:
