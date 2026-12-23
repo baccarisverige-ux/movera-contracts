@@ -93,7 +93,8 @@ assert P['/rider/cleaning-claims']['get']['responses']['200']['content']['applic
 print('v0.18.259 rider list shape: ok')
 # H2's payoutLine proposal written next to the open question (session A 13:41).
 assert "H2's proposal" in cc['questions']['payoutLine'] and 'after movera_credit' in cc['questions']['payoutLine']
-assert 'cleaning_fee' not in S['PayoutLine']['properties']['code']['enum'], 'only a proposal: no new code yet'
+if tuple(map(int, c['version'].split('.'))) < (0, 18, 260):  # answered in v0.18.260 (owner Q77): verify_v0_18_260 checks the code is there
+    assert 'cleaning_fee' not in S['PayoutLine']['properties']['code']['enum'], 'only a proposal: no new code yet'
 print('v0.18.259 payoutLine proposal: ok')
 # Leading 13:44, owner decision 182: the hold amount is no longer shown before a normal booking (cardPayments.holdShown, Rule 21).
 hs = c['cardPayments']['holdShown']
