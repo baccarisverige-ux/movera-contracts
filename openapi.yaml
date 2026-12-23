@@ -3002,13 +3002,18 @@ paths:
         app opens on the incoming-call sheet while the call still rings; a call that is no longer ringing shows nothing. v0.18.252
         (leading session 2026-12-23 01:29, L-RING-CLOCK-AHEAD; only added): data also carries occurredAt (when the call started
         ringing, server clock, UTC) and serverTime (when the push was made). The app judges whether the call may still ring
-        from serverTime − occurredAt against ringSeconds, never from its own clock. Absent (an older server): as before. iPhone
-        (apns tokens): owner Q79: a plain notification first (the text below); the real call screen (CallKit with a VoIP push)
-        comes later (G13). During an answered call the microphone stays on with the screen locked: Android a microphone foreground
-        service (FOREGROUND_SERVICE_MICROPHONE, type phoneCall / microphone) with a "Movera call" notification while the call
-        lasts (+ the Play Console declaration); iOS the audio background mode in the driver app (the rider app already has
-        it). Built only after the device proof (global plan step 69, T7). Server environment names: MOVERA_STUN_URLS, MOVERA_TURN_URLS,
-        MOVERA_TURN_SECRET. v0.18.66 §87: TripCall.connectTimeoutSeconds (CountryRules.calls, default 25).'
+        from serverTime − occurredAt against ringSeconds, never from its own clock. Absent (an older server): as before. v0.18.253
+        (L-CALL-PUSH-LATE, L 2026-12-23; said plainly): serverTime and occurredAt are both set when the push is made, so their
+        difference is near 0 however late the phone gets the push; they cannot show a late push, only a push the server itself
+        made late (serverTime − occurredAt ≥ ringSeconds: show nothing). The server decides: the sheet shows Answer and Decline,
+        and Answer is POST /calls/{callId}/answer; a call that no longer rings answers 409 invalid_transition, reason call_not_live,
+        and the app closes the sheet without ''Call failed'' and without a sound. The app never decides from its own clock.
+        iPhone (apns tokens): owner Q79: a plain notification first (the text below); the real call screen (CallKit with a
+        VoIP push) comes later (G13). During an answered call the microphone stays on with the screen locked: Android a microphone
+        foreground service (FOREGROUND_SERVICE_MICROPHONE, type phoneCall / microphone) with a "Movera call" notification
+        while the call lasts (+ the Play Console declaration); iOS the audio background mode in the driver app (the rider
+        app already has it). Built only after the device proof (global plan step 69, T7). Server environment names: MOVERA_STUN_URLS,
+        MOVERA_TURN_URLS, MOVERA_TURN_SECRET. v0.18.66 §87: TripCall.connectTimeoutSeconds (CountryRules.calls, default 25).'
       tags:
       - Notifications & messages
       x-actor:
