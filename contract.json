@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.270",
+  "version": "0.18.271",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -4716,7 +4716,10 @@
     "topRatedRowOn": true,
     "cleaningClaimsOn": false,
     "cleaningClaimsChargeOn": false,
-    "cleaningClaimAskHours": 24
+    "cleaningClaimAskHours": 24,
+    "bankPayouts": {
+      "on": false
+    }
   },
   "realtime": {
     "envelope": [
@@ -16979,6 +16982,20 @@
       "invoice": "The invoice of a card ride is made only once the card job has charged it: before that, and while a card_part_never_charged alert of the ride is not solved, the invoice call answers 409 invalid_transition, reason receipt_not_ready (\"The card payment is not finished yet\"). An invoice never says paid when nothing came in.",
       "apps": "No new field, reason or text for the apps: the rider app shows receipt_not_ready as it does today (try again later); the admin reads the alerts in its alert list."
     }
+  },
+  "bankPayouts": {
+    "since": "0.18.271",
+    "note": "v0.18.271 (DRIVER BANK PAYOUTS SWITCH; row L-PAYOUT-NO-SWITCH, CRITICAL before card payments are switched on; Rules plan/second-account/ANSWERS-D.md 12:54; Rule 0; X-Api-Version stays `0.5`; additive; technical only, no sentence for a person): one switch per zone in front of the card job's driver transfers (Stripe Connect, contract.json#cardPayments.payout). Until now every pending payout of a driver with an active payout account was transferred by the next card job run, with nothing to stop it per zone.",
+    "zoneSwitch": "DriverAppConfig.bankPayouts { on } of the payout's zone (payouts.zoneId), written by the admin's Dispatch publish of that zone (the same reason and audit as every Dispatch publish). missing (no value in the zone's document, an older document) = configDefaults.bankPayouts.on = false. The country standard's value is not used: every zone starts off.",
+    "off": "While a payout's zone has bankPayouts.on false (or missing), the card job plans and sends no Connect transfer for that payout. It stays pending: never marked paid, never failed, its amount and lines unchanged, no alert. The driver's other payouts in zones that are on are sent as before.",
+    "inFlight": "A transfer that may already be at Stripe (its outbox claim exists from before the switch went off) is still looked up and recorded, as for the company stop (cardPayments.companyPaidByHand): the switch stops new transfers, it never hides one that was sent.",
+    "balance": "The balance check before a run (the planned sum per currency against Stripe's available balance) leaves out the payouts the switch holds back, so they raise no low-balance alert.",
+    "on": "Turning a zone on: at the next run, every pending payout of that zone with an active payout account is transferred, the ones that waited while it was off included (the same rules as before: payout holds, bank hold, company stop and the balance check still apply).",
+    "driverView": "GET /driver/payout-account: DriverPayoutAccount.nextPayoutAt is null while the zone of his next payout is off (never a made-up date; heldBalance unchanged). No payoutPause reason and no new text for this switch.",
+    "notTouched": "Card capture, holds, card debts, refunds, fee refunds, Stripe's own payouts to the driver's bank (payoutSchedules), the payout runs that make payouts pending and an admin's payment by hand are not changed by this switch.",
+    "press": "Who may turn it on is the admin part's decision (the owner's RULE MONEY: only the owner presses); this contract line fixes only the switch, its default and what it stops.",
+    "oldServers": "A server before v0.18.271 has no switch (it transfers as before). A server with v0.18.271 holds every zone back until the zone's document says on true.",
+    "noWords": "The admin label, its help text and the confirm text are sentences for a person: they get their own contract version at the top of the line (the boss's rule of 2026-12-24 13:01), not this one."
   },
   "driverPayoutDetails": {
     "since": "0.18.225",
