@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.269 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.267 note (below).
+
+v0.18.267 (AGE AT SENDING; the boss's location decision 2026-12-24 11:42 UTC, BOSS-READING.md point 4; leading session 11:42; Rule 0; X-Api-Version stays `0.5`; additive, optional; openapi part 2680; follows v0.18.266; the quick reply stays on top of the line; Rule 25: the v0.18.265 note moved to CHANGELOG.md word for word): **GeoFix.ageAtSendMs** (optional, whole milliseconds, driver app only; contract.json#sendAge): how long before the request left the phone each position was obtained, counted with the phone's running clock (a stopwatch, not a date). The width (accuracy) is always sent, also when wide; the app holds nothing back and corrects no time. The server places the position at its received time minus ageAtSendMs and is the only judge of what a wide, old or late position may decide. An app without the field: the server's lag per batch from that batch alone, nothing remembered per driver, in doubt keep. Never sent out by the server.
+
 v0.18.268 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.266 note (below).
 
 v0.18.266 (leading 2026-12-24 06:23 and 06:38; 3B's words abdb00b, ledger rows 928 and 1002; Rule 0; X-Api-Version stays `0.5`; words only, nothing new on the wire; follows v0.18.265; was 8e4adb10 (0.18.267), made again below the quick reply by the 02:51 rule; Rule 25: the v0.18.264 note moved to CHANGELOG.md word for word): **priceChangeAsk.comparesWhatShePays**: the price-rise check compares what the rider pays on each quote (total less Movera's discount; server 803bbe75); priceChangeAsk.rule keeps its text and points to it. **driverOnboarding.fleetInvitations.notLinked**: an admin's Accept of an invitation saved without a driver, whose number has an account now, is 409 invitation_not_linked, nothing changes, with acceptText in en/sv/fr (server #465).

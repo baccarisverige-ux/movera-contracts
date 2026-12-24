@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.268",
+  "version": "0.18.269",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -6657,7 +6657,21 @@
     "quickReplies": {
       "note": "v0.18.56 §78 (G9 part 2, owner Q79–Q85 2026-11-10): quick-reply chips (G9-2.5): a tap sends the chip as a normal chat message.",
       "send": "POST /trips/{tripId}/messages { text, quickReplyId }: with quickReplyId (an id of the sender's side list) the server writes the text of that chip in the reader's app language (the other side's profile language, else the zone country's language, else en) and ignores text; an unknown id is 400 invalid_request, reason unknown_quick_reply. Message.quickReplyId is set on the stored message.",
-      "perCountryAndSide": "CountryRules.chat.quickReplies { driver: [...], rider: [...] } (admin setting per country; a zone's own rules may set it)."
+      "perCountryAndSide": "CountryRules.chat.quickReplies { driver: [...], rider: [...] } (admin setting per country; a zone's own rules may set it).",
+      "optional": {
+        "note": "v0.18.269 (leading 2026-12-24 02:31, N5's question 1): OPTIONAL quick replies. The admin panel offers these entries for a country's (or zone's) CountryRules.chat.quickReplies list of that side, next to the free entries; they are not in configDefaults.chat.quickReplies, so nothing changes for anyone until an admin adds one. Once added it is an ordinary entry of the list (the same id and texts, at most 8 per side, sent with quickReplyId; an id not in the sender's list is still 400 unknown_quick_reply). An app shows a chip only when the list it reads has it. The words are a DRAFT for the owner (next questions).",
+        "driver": [
+          {
+            "id": "here_outside",
+            "text": {
+              "sv": "Jag är här, utanför",
+              "fr": "Je suis là, dehors",
+              "en": "I'm here, outside"
+            }
+          }
+        ],
+        "rider": []
+      }
     },
     "autoArrived": {
       "note": "v0.18.56 §78 (G9 part 2, owner Q79–Q85 2026-11-10): automatic \"I've arrived\" chat message (G9-2.6, owner g9 Q3 + Q85).",
