@@ -15,6 +15,7 @@ for t in ('bonusCampaigns.counting.onlineHours', 'online or on_trip', 'accuracyM
     assert t in f, t
 for t in ('report\'s timeZone', 'split', 'floor', 'never more than'):
     assert t in ot['periods'], t
+assert 'quarter hour or finer' in ot['storage'] and 'per driver and zone-local hour' not in ot['storage']
 assert 'absent' in ot['unknown'] and '0' in ot['unknown']
 # the bonus counting text stays as it was (no change to the campaigns)
 assert c['bonusCampaigns']['counting']['gapMaxSeconds'] == 120 and c['bonusCampaigns']['counting']['accuracyMaxMeters'] == 50
