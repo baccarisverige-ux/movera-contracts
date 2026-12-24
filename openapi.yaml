@@ -1,11 +1,11 @@
-# Movera API v0.18.270 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.272 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.270
+  version: 0.18.272
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.270 in this folder; this file must agree with them.
+    v0.18.272 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.270
+  version: 0.18.272
   source: contract.json
 paths:
   /auth/otp/request:
@@ -10571,7 +10571,23 @@ paths:
         appUpdate.storeUrls): v0.18.154 (P16c minimum app version; owner 2026-11-21 20:30 "Yes, build it now (Recommended)",
         Rules plan/NUMBERS.md P16c; Rule 0; X-Api-Version stays 0.5; additive; no migration; follows v0.18.153): both app
         documents keep appUpdate.minVersion and appUpdate.storeUrls (contract.json#appUpdate.keptKeys) when a save leaves
-        them out, so a save from another screen never turns the minimum off.'
+        them out, so a save from another screen never turns the minimum off. v0.18.272 (contract.json#bankPayouts): v0.18.272
+        (BANK PAYOUTS SWITCH: SUPER ADMIN ONLY; L on 0.18.271, CRITICAL; session A 2026-12-24 13:12): the SERVER decides who
+        may change a zone''s DriverAppConfig.bankPayouts.on, not the admin page (a hidden button does not stop another admin''s
+        call). ONLY a Super admin (role super) changes it, either way (off to on and on to off). Every path that writes the
+        zone''s driver_app_config is checked against the value that is live now (missing counts as false): PUT /admin/config/driver_app_config
+        (the draft), POST /admin/config/driver_app_config/publish, POST /admin/config/driver_app_config/restore and POST /admin/config/driver_app_config/use-standard
+        (going back to the country standard makes the value missing, so off). A call from any other admin that would change
+        the value is 403 forbidden, reason super_admin_only (the same refusal as SupportSettings.autoFreeMinutes), and nothing
+        is saved or published (not the other fields either). A restore or use-standard that would change the value is refused
+        for every admin, the Super admin too (they carry no second factor): 403 forbidden, reason super_admin_only from another
+        admin, 409 conflict, reason bank_payouts_publish_only from a Super admin; nothing is restored. The value is changed
+        only by a draft save and a publish. A call that leaves the value as it is saves as today, for every admin with the
+        right permission. The Super admin is the owner''s role today (the owner''s account); if more Super admins ever exist,
+        each of them may change it. v0.18.272: every change of the value writes one audit row payout.bank_payouts_switch {
+        adminId, zoneId, before, after, reason, at } in the same transaction as the save (reason = the publish note; required:
+        a change without a reason of 3..300 characters is 400 invalid_request, reason reason_required). It holds never an
+        amount and never a driver. The Dispatch publish''s own audit row stays as today; a refused call writes no row.'
       tags:
       - Admin · Config
       x-actor:
@@ -10650,7 +10666,24 @@ paths:
         result has cardPayments.on true while the switch is OFF = 400 invalid_request reason card_needs_two_factor; nothing
         is published. Any such publish or restore counts, not only OFF to ON. A draft save is never refused. The automatic
         rewrites of the app documents after a pricing, dispatch or country-rules publish keep the zone''s own cardPayments
-        and are never refused. A cash-only country still answers card_payments_cash_only first.'
+        and are never refused. A cash-only country still answers card_payments_cash_only first. v0.18.272 (contract.json#bankPayouts):
+        v0.18.272 (BANK PAYOUTS SWITCH: SUPER ADMIN ONLY; L on 0.18.271, CRITICAL; session A 2026-12-24 13:12): the SERVER
+        decides who may change a zone''s DriverAppConfig.bankPayouts.on, not the admin page (a hidden button does not stop
+        another admin''s call). ONLY a Super admin (role super) changes it, either way (off to on and on to off). Every path
+        that writes the zone''s driver_app_config is checked against the value that is live now (missing counts as false):
+        PUT /admin/config/driver_app_config (the draft), POST /admin/config/driver_app_config/publish, POST /admin/config/driver_app_config/restore
+        and POST /admin/config/driver_app_config/use-standard (going back to the country standard makes the value missing,
+        so off). A call from any other admin that would change the value is 403 forbidden, reason super_admin_only (the same
+        refusal as SupportSettings.autoFreeMinutes), and nothing is saved or published (not the other fields either). A restore
+        or use-standard that would change the value is refused for every admin, the Super admin too (they carry no second
+        factor): 403 forbidden, reason super_admin_only from another admin, 409 conflict, reason bank_payouts_publish_only
+        from a Super admin; nothing is restored. The value is changed only by a draft save and a publish. A call that leaves
+        the value as it is saves as today, for every admin with the right permission. The Super admin is the owner''s role
+        today (the owner''s account); if more Super admins ever exist, each of them may change it. v0.18.272: every change
+        of the value writes one audit row payout.bank_payouts_switch { adminId, zoneId, before, after, reason, at } in the
+        same transaction as the save (reason = the publish note; required: a change without a reason of 3..300 characters
+        is 400 invalid_request, reason reason_required). It holds never an amount and never a driver. The Dispatch publish''s
+        own audit row stays as today; a refused call writes no row.'
       tags:
       - Admin · Config
       x-actor:
@@ -10724,7 +10757,24 @@ paths:
         the zone''s apps never see a lower version, and sends config_published to every zone using the standard. No standard
         published for the country → 409 conflict (reason standard_not_published); a zone already using the standard → 409
         (reason already_standard).  v0.8.1: also for country_rules: the zone''s own rules are removed and the standard rules
-        are written into the zone''s app documents (next version). The answer names the zone and the standard''s new version.'
+        are written into the zone''s app documents (next version). The answer names the zone and the standard''s new version.
+        v0.18.272 (contract.json#bankPayouts): v0.18.272 (BANK PAYOUTS SWITCH: SUPER ADMIN ONLY; L on 0.18.271, CRITICAL;
+        session A 2026-12-24 13:12): the SERVER decides who may change a zone''s DriverAppConfig.bankPayouts.on, not the admin
+        page (a hidden button does not stop another admin''s call). ONLY a Super admin (role super) changes it, either way
+        (off to on and on to off). Every path that writes the zone''s driver_app_config is checked against the value that
+        is live now (missing counts as false): PUT /admin/config/driver_app_config (the draft), POST /admin/config/driver_app_config/publish,
+        POST /admin/config/driver_app_config/restore and POST /admin/config/driver_app_config/use-standard (going back to
+        the country standard makes the value missing, so off). A call from any other admin that would change the value is
+        403 forbidden, reason super_admin_only (the same refusal as SupportSettings.autoFreeMinutes), and nothing is saved
+        or published (not the other fields either). A restore or use-standard that would change the value is refused for every
+        admin, the Super admin too (they carry no second factor): 403 forbidden, reason super_admin_only from another admin,
+        409 conflict, reason bank_payouts_publish_only from a Super admin; nothing is restored. The value is changed only
+        by a draft save and a publish. A call that leaves the value as it is saves as today, for every admin with the right
+        permission. The Super admin is the owner''s role today (the owner''s account); if more Super admins ever exist, each
+        of them may change it. v0.18.272: every change of the value writes one audit row payout.bank_payouts_switch { adminId,
+        zoneId, before, after, reason, at } in the same transaction as the save (reason = the publish note; required: a change
+        without a reason of 3..300 characters is 400 invalid_request, reason reason_required). It holds never an amount and
+        never a driver. The Dispatch publish''s own audit row stays as today; a refused call writes no row.'
       tags:
       - Admin · Config
       x-actor:
@@ -13461,7 +13511,23 @@ paths:
         invalid_request reason card_needs_two_factor; nothing is published. Any such publish or restore counts, not only OFF
         to ON. A draft save is never refused. The automatic rewrites of the app documents after a pricing, dispatch or country-rules
         publish keep the zone''s own cardPayments and are never refused. A cash-only country still answers card_payments_cash_only
-        first.'
+        first. v0.18.272 (contract.json#bankPayouts): v0.18.272 (BANK PAYOUTS SWITCH: SUPER ADMIN ONLY; L on 0.18.271, CRITICAL;
+        session A 2026-12-24 13:12): the SERVER decides who may change a zone''s DriverAppConfig.bankPayouts.on, not the admin
+        page (a hidden button does not stop another admin''s call). ONLY a Super admin (role super) changes it, either way
+        (off to on and on to off). Every path that writes the zone''s driver_app_config is checked against the value that
+        is live now (missing counts as false): PUT /admin/config/driver_app_config (the draft), POST /admin/config/driver_app_config/publish,
+        POST /admin/config/driver_app_config/restore and POST /admin/config/driver_app_config/use-standard (going back to
+        the country standard makes the value missing, so off). A call from any other admin that would change the value is
+        403 forbidden, reason super_admin_only (the same refusal as SupportSettings.autoFreeMinutes), and nothing is saved
+        or published (not the other fields either). A restore or use-standard that would change the value is refused for every
+        admin, the Super admin too (they carry no second factor): 403 forbidden, reason super_admin_only from another admin,
+        409 conflict, reason bank_payouts_publish_only from a Super admin; nothing is restored. The value is changed only
+        by a draft save and a publish. A call that leaves the value as it is saves as today, for every admin with the right
+        permission. The Super admin is the owner''s role today (the owner''s account); if more Super admins ever exist, each
+        of them may change it. v0.18.272: every change of the value writes one audit row payout.bank_payouts_switch { adminId,
+        zoneId, before, after, reason, at } in the same transaction as the save (reason = the publish note; required: a change
+        without a reason of 3..300 characters is 400 invalid_request, reason reason_required). It holds never an amount and
+        never a driver. The Dispatch publish''s own audit row stays as today; a refused call writes no row.'
       tags:
       - Admin · Config
       x-actor:
@@ -27496,7 +27562,9 @@ paths:
         POST /driver/payout-account/onboarding-link opens Stripe Connect Express onboarding in the browser). v0.18.226 (contract.json#payoutHold.bankChange):
         GET /driver/payout-account → DriverPayoutAccount.bankHold { until, newLast4 } while a bank hold runs (absent otherwise;
         an older app ignores it). The driver app shows on My bank and in the wallet: driverAppTexts.paused with the date and
-        time in his time zone.'
+        time in his time zone. v0.18.271 (contract.json#bankPayouts): GET /driver/payout-account: DriverPayoutAccount.nextPayoutAt
+        is null while the zone of his next payout is off (never a made-up date; heldBalance unchanged). No payoutPause reason
+        and no new text for this switch.'
       tags:
       - Driver · Money
       x-actor:
@@ -42526,6 +42594,40 @@ components:
             POST /driver/payout-account/onboarding-link opens Stripe Connect Express onboarding in the browser).'
         longRide:
           $ref: '#/components/schemas/LongRideSettings'
+        bankPayouts:
+          type: object
+          description: 'v0.18.271 (contract.json#bankPayouts): DriverAppConfig.bankPayouts { on } of the payout''s zone (payouts.zoneId),
+            written by the admin''s Dispatch publish of that zone (the same reason and audit as every Dispatch publish). missing
+            (no value in the zone''s document, an older document) = configDefaults.bankPayouts.on = false. The country standard''s
+            value is not used: every zone starts off. While a payout''s zone has bankPayouts.on false (or missing), the card
+            job plans and sends no Connect transfer for that payout. It stays pending: never marked paid, never failed, its
+            amount and lines unchanged, no alert. The driver''s other payouts in zones that are on are sent as before. A transfer
+            that may already be at Stripe (its outbox claim exists from before the switch went off) is still looked up and
+            recorded, as for the company stop (cardPayments.companyPaidByHand): the switch stops new transfers, it never hides
+            one that was sent. Turning a zone on: at the next run, every pending payout of that zone with an active payout
+            account is transferred, the ones that waited while it was off included (the same rules as before: payout holds,
+            bank hold, company stop and the balance check still apply). Who may turn it on is the admin part''s decision (the
+            owner''s RULE MONEY: only the owner presses); this contract line fixes only the switch, its default and what it
+            stops. v0.18.272 (contract.json#bankPayouts): v0.18.272 (BANK PAYOUTS SWITCH: SUPER ADMIN ONLY; L on 0.18.271,
+            CRITICAL; session A 2026-12-24 13:12): the SERVER decides who may change a zone''s DriverAppConfig.bankPayouts.on,
+            not the admin page (a hidden button does not stop another admin''s call). ONLY a Super admin (role super) changes
+            it, either way (off to on and on to off). Every path that writes the zone''s driver_app_config is checked against
+            the value that is live now (missing counts as false): PUT /admin/config/driver_app_config (the draft), POST /admin/config/driver_app_config/publish,
+            POST /admin/config/driver_app_config/restore and POST /admin/config/driver_app_config/use-standard (going back
+            to the country standard makes the value missing, so off). A call from any other admin that would change the value
+            is 403 forbidden, reason super_admin_only (the same refusal as SupportSettings.autoFreeMinutes), and nothing is
+            saved or published (not the other fields either). A restore or use-standard that would change the value is refused
+            for every admin, the Super admin too (they carry no second factor): 403 forbidden, reason super_admin_only from
+            another admin, 409 conflict, reason bank_payouts_publish_only from a Super admin; nothing is restored. The value
+            is changed only by a draft save and a publish. A call that leaves the value as it is saves as today, for every
+            admin with the right permission. The Super admin is the owner''s role today (the owner''s account); if more Super
+            admins ever exist, each of them may change it.'
+          properties:
+            'on':
+              type: boolean
+              description: Driver payouts by Connect transfer are sent for this zone. Default OFF.
+              default: false
+          additionalProperties: false
     CategoryPricingWaiting:
       type: object
       description: Waiting at pickup for one category; RiderAppConfig / DriverAppConfig waiting.byCategory carry the same
@@ -47767,6 +47869,22 @@ components:
           description: 'v0.18.123 (configDocs.keptKeys.removeKeys): ConfigDraftUpdate.removeKeys (optional, array of dotted
             paths): each must be a kept key of that document, else 400 invalid_request, reason unknown_kept_key, details ["key:<path>"],
             nothing saved. A named key that the sent document carries is saved as sent (removeKeys only stops the keep).'
+        totpCode:
+          type: string
+          pattern: ^[0-9]{6}$
+          writeOnly: true
+          description: 'v0.18.272 (contract.json#bankPayouts): Only when the call changes a zone''s DriverAppConfig.bankPayouts.on:
+            the Super admin''s fresh authenticator code. v0.18.272: a call that changes the value also carries the Super admin''s
+            fresh second factor, totpCode or recoveryCode (optional fields of the publish body and of the draft save), checked
+            by adminTwoFactor.freshCode: missing or wrong = 403 forbidden, reason invalid_totp_code (counted as a failure);
+            not enrolled = 403 forbidden, reason totp_not_enrolled; locked = 429 rate_limited, reason sign_in_locked. Nothing
+            is saved on any refusal. So a stolen Super admin session alone cannot turn payouts on.'
+        recoveryCode:
+          type: string
+          minLength: 10
+          maxLength: 20
+          writeOnly: true
+          description: 'v0.18.272 (contract.json#bankPayouts): Instead of totpCode: one of the Super admin''s recovery codes.'
     ConfigPublishCommand:
       type: object
       description: Exactly one of zoneId or country (v0.8.0).
@@ -47784,6 +47902,22 @@ components:
         note:
           type: string
           maxLength: 1000
+        totpCode:
+          type: string
+          pattern: ^[0-9]{6}$
+          writeOnly: true
+          description: 'v0.18.272 (contract.json#bankPayouts): Only when the call changes a zone''s DriverAppConfig.bankPayouts.on:
+            the Super admin''s fresh authenticator code. v0.18.272: a call that changes the value also carries the Super admin''s
+            fresh second factor, totpCode or recoveryCode (optional fields of the publish body and of the draft save), checked
+            by adminTwoFactor.freshCode: missing or wrong = 403 forbidden, reason invalid_totp_code (counted as a failure);
+            not enrolled = 403 forbidden, reason totp_not_enrolled; locked = 429 rate_limited, reason sign_in_locked. Nothing
+            is saved on any refusal. So a stolen Super admin session alone cannot turn payouts on.'
+        recoveryCode:
+          type: string
+          minLength: 10
+          maxLength: 20
+          writeOnly: true
+          description: 'v0.18.272 (contract.json#bankPayouts): Instead of totpCode: one of the Super admin''s recovery codes.'
     ApprovalDecision:
       type: object
       properties:

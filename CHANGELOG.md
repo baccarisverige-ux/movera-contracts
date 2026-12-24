@@ -2,6 +2,14 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.272 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.270 note (below).
+
+v0.18.270 (BOOKED RIDE POP-UP HINT; N2's report REPORT-N2 'Small server job'; session A 2026-12-24 12:41; Rule 0; X-Api-Version stays `0.5`; words only, nothing new on the wire; openapi part 2710; follows v0.18.269; the quick reply stays on top of the line; Rule 25: the v0.18.268 note moved to CHANGELOG.md word for word): **driverReservationsLive.popupMarked**: when the pop-up timer marks a booked ride for the drivers' Home pop-up (still requested, homePopup on; the row answers popup: true), the server also sends driver_reservations_changed for it, after the change commits, so an open app that missed the reservation_popup push re-reads at once. Still a hint only; driverReservationsLive.when keeps its text and gains one sentence.
+
+v0.18.271 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.269 note (below).
+
+v0.18.269 (AGE AT SENDING, TWO POINTS; L on 0.18.267 35ea5542, via session A 2026-12-24 12:29; Rule 0; X-Api-Version stays `0.5`; words only, nothing new on the wire; openapi part 2700; follows v0.18.268; the quick reply stays on top of the line; Rule 25: the v0.18.267 note moved to CHANGELOG.md word for word): contract.json#sendAge gains **clockInSleep**: the running clock behind GeoFix.ageAtSendMs keeps counting while the phone sleeps (a position kept 10 min in a sleeping phone says about 600000, never a few seconds); and **noWidth**: a position the phone gives without a width is sent with accuracy 0, never a made-up width, and the server counts accuracy 0 as unknown (wide), so it passes no limit that asks for a small width. The 0.18.267 texts stay.
+
 v0.18.270 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.268 note (below).
 
 v0.18.268 (TICKET LIST LAST WORDS; support chat report SC-3; session A 2026-12-24 12:07; Rule 0; X-Api-Version stays `0.5`; additive, optional; openapi part 2690; follows v0.18.267; the quick reply stays on top of the line; Rule 25: the v0.18.266 note moved to CHANGELOG.md word for word): **SupportTicket.lastMessage** (contract.json#supportDesk.lastWords): each item of the person's GET /support/tickets carries the ticket's newest message (the TicketMessage shape: from, text, at, auto, supportName), so the apps show the last words and who wrote them without opening each chat. Reading the list marks nothing read (no unread change, no notice read); only opening or writing on the ticket reads it, as before. Person views only.
