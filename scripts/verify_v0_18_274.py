@@ -38,7 +38,10 @@ db = S['DriverBankDetails']['properties']
 assert not any(k in db for k in ('iban', 'accountNumber', 'clearingNumber')), 'driver read is masked'
 u = S['DriverBankDetailsUpdate']
 assert u['properties']['se']['$ref'].endswith('/SwedishBankAccountNumbers') and u['properties']['iban']['$ref'].endswith('/IbanBankAccountNumbers')
-assert sorted(S['BankDetailsReveal']['properties']) == sorted(['kind', 'holderName', 'se', 'iban', 'revealedAt'])
+_rv274 = ['kind', 'holderName', 'se', 'iban', 'revealedAt']
+# v0.18.275 (L 1) adds exactly these four to the reveal answer; nothing else may be added or taken away.
+_rv = _rv274 + (['changedAt', 'holdUntil', 'manualHold', 'nameDiffers'] if tuple(int(x) for x in c['version'].split('.')) >= (0, 18, 275) else [])
+assert sorted(S['BankDetailsReveal']['properties']) == sorted(_rv)
 assert S['DriverAppConfig']['properties']['bankDetails']['properties']['mode']['enum'] == ['stripe', 'typed']
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and len(md.split('\n')) <= 1500

@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.274",
+  "version": "0.18.275",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -19087,6 +19087,13 @@
       "q17_keepProof": "OPEN (owner and lawyer): how long are the payment proof and the digits kept (bookkeeping years vs erase)? Until answered: erase (erase) keeps the proof without the digits."
     },
     "noWords": "Technical only: no sentence for a person in this version (boss rule 13:01). Every text comes as its own version at the top of the line with the draft mark, after the owner's words (ownerOpen.q10).",
-    "notTouched": "Company pay 1b (0232 / 0233), the money train #507, payoutHold (manual and Stripe bank hold), bankPayouts, payouts and every money path stay as they are; this version only adds."
+    "notTouched": "Company pay 1b (0232 / 0233), the money train #507, payoutHold (manual and Stripe bank hold), bankPayouts, payouts and every money path stay as they are; this version only adds.",
+    "fixes275": {
+      "note": "v0.18.275 (L on 0.18.274 79f9faca, session A 2026-12-24 14:40): four points that must hold before any zone's mode goes typed. They add to the 0.18.274 texts above; where one says more, this one rules.",
+      "revealShowsHold": "v0.18.275 (L 1, CRITICAL): the one who pays by hand reads the reveal answer, so BankDetailsReveal also carries holdUntil (the end of a running bank hold, payoutHold.bankChange; absent = none), manualHold (true while the admin's manual payoutHold is set) and nameDiffers (driverBankDetails.holderName). Example: a thief changes the bank at 10:00; at 11:00 the owner reveals it to pay 4 200.00 and the answer shows holdUntil (the pause running) and the change time (changedAt). The admin page shows both beside the number before the number.",
+      "oneWayOnly": "v0.18.275 (L 2, paid twice): one way only per zone. In a zone whose bankDetails.mode is typed, the card job plans and sends no Connect transfer for any driver of that zone's payouts, also for a driver with an active Stripe account and also when bankPayouts.on is true: those payouts stay pending for the by-hand payment (bankPayouts.off's meaning). In mode stripe the typed details are never read by any money path. A zone switched from typed to stripe: pending payouts are sent by Stripe only if bankPayouts.on (as 0.18.271) and none was marked paid by hand (a payout marked paid is never sent). Red test by name: a typed zone + a driver with an active Stripe account + a pending payout + bankPayouts.on true: the card job plans no transfer.",
+      "keyedHash": "v0.18.275 (L 3): the stored idempotency row's hash of a save's body is a KEYED hash, HMAC-SHA-256 with a server key from the environment (not the encryption key; rotated with it), never a plain hash: a plain hash of an account number can be guessed back by trying every number. The same rule for any other stored hash of a bank number.",
+      "recentChangeAlert": "v0.18.275 (L 4): a save refused with recent_contact_change (nothing stored) also sends an alert to the admins on the existing alert channel (the driver, the time, the contact that changed; never a digit) and a notice to the OLD phone and the OLD verified e-mail of the contact that changed (texts: ownerOpen.q10), and writes audit bank_details.save_refused { driverId, reason, at }. At most one alert and one notice per driver per hour."
+    }
   }
 }

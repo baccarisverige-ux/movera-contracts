@@ -1,11 +1,11 @@
-# Movera API v0.18.274 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.275 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.274
+  version: 0.18.275
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.274 in this folder; this file must agree with them.
+    v0.18.275 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.274
+  version: 0.18.275
   source: contract.json
 paths:
   /auth/otp/request:
@@ -32636,7 +32636,14 @@ paths:
         403 forbidden super_admin_only, invalid_totp_code, totp_not_enrolled; 409 conflict recent_contact_change, company_driver_no_bank,
         bank_country_not_supported, bank_details_mode_stripe, bank_details_publish_only; 400 invalid_request holder_missing,
         invalid_iban, iban_country_not_supported, invalid_bic, invalid_clearing, invalid_account; 429 rate_limited reveal_limit,
-        sign_in_locked; 503 unavailable bank_storage_unavailable.'
+        sign_in_locked; 503 unavailable bank_storage_unavailable. v0.18.275 (contract.json#driverBankDetails.fixes275): v0.18.275
+        (L 3): the stored idempotency row''s hash of a save''s body is a KEYED hash, HMAC-SHA-256 with a server key from the
+        environment (not the encryption key; rotated with it), never a plain hash: a plain hash of an account number can be
+        guessed back by trying every number. The same rule for any other stored hash of a bank number. v0.18.275 (L 4): a
+        save refused with recent_contact_change (nothing stored) also sends an alert to the admins on the existing alert channel
+        (the driver, the time, the contact that changed; never a digit) and a notice to the OLD phone and the OLD verified
+        e-mail of the contact that changed (texts: ownerOpen.q10), and writes audit bank_details.save_refused { driverId,
+        reason, at }. At most one alert and one notice per driver per hour.'
       tags:
       - Driver · Money
       x-actor:
@@ -32731,7 +32738,12 @@ paths:
         60 seconds. Every reveal writes audit bank_details.reveal { adminId, driverId, reason, at }, never the number. At
         most revealPerHour reveals per admin in a rolling hour (defaults 10; ownerOpen.q13), then 429 rate_limited, reason
         reveal_limit. From the revealAlertCount-th reveal in an hour by one admin (defaults 5) an alert goes to the Super
-        admins on the existing alert channel and audit bank_details.reveal_alert is written.'
+        admins on the existing alert channel and audit bank_details.reveal_alert is written. v0.18.275 (contract.json#driverBankDetails.fixes275):
+        v0.18.275 (L 1, CRITICAL): the one who pays by hand reads the reveal answer, so BankDetailsReveal also carries holdUntil
+        (the end of a running bank hold, payoutHold.bankChange; absent = none), manualHold (true while the admin''s manual
+        payoutHold is set) and nameDiffers (driverBankDetails.holderName). Example: a thief changes the bank at 10:00; at
+        11:00 the owner reveals it to pay 4 200.00 and the answer shows holdUntil (the pause running) and the change time
+        (changedAt). The admin page shows both beside the number before the number.'
       tags:
       - Admin · Money
       x-actor:
@@ -42933,7 +42945,14 @@ components:
             way, with a fresh second factor and a reason, audited bank_details.mode_switch { adminId, zoneId, before, after,
             reason, at }: exactly the rule of bankPayouts.whoMayChange / freshCode / audit (0.18.272), on the same write paths,
             with the same refusals (403 forbidden super_admin_only; restore / use-standard that would change it: 409 conflict,
-            reason bank_details_publish_only).'
+            reason bank_details_publish_only). v0.18.275 (contract.json#driverBankDetails.fixes275): v0.18.275 (L 2, paid
+            twice): one way only per zone. In a zone whose bankDetails.mode is typed, the card job plans and sends no Connect
+            transfer for any driver of that zone''s payouts, also for a driver with an active Stripe account and also when
+            bankPayouts.on is true: those payouts stay pending for the by-hand payment (bankPayouts.off''s meaning). In mode
+            stripe the typed details are never read by any money path. A zone switched from typed to stripe: pending payouts
+            are sent by Stripe only if bankPayouts.on (as 0.18.271) and none was marked paid by hand (a payout marked paid
+            is never sent). Red test by name: a typed zone + a driver with an active Stripe account + a pending payout + bankPayouts.on
+            true: the card job plans no transfer.'
           properties:
             mode:
               type: string
@@ -68452,11 +68471,16 @@ components:
         (missing or wrong: 403 invalid_totp_code, counted; not enrolled: 403 totp_not_enrolled; locked: 429 sign_in_locked)
         (L 2). The answer carries Cache-Control: no-store and is never in a list, export, URL or log; the admin page masks
         it again after 60 seconds. Every reveal writes audit bank_details.reveal { adminId, driverId, reason, at }, never
-        the number.'
+        the number. v0.18.275 (contract.json#driverBankDetails.fixes275): v0.18.275 (L 1, CRITICAL): the one who pays by hand
+        reads the reveal answer, so BankDetailsReveal also carries holdUntil (the end of a running bank hold, payoutHold.bankChange;
+        absent = none), manualHold (true while the admin''s manual payoutHold is set) and nameDiffers (driverBankDetails.holderName).
+        Example: a thief changes the bank at 10:00; at 11:00 the owner reveals it to pay 4 200.00 and the answer shows holdUntil
+        (the pause running) and the change time (changedAt). The admin page shows both beside the number before the number.'
       required:
       - kind
       - holderName
       - revealedAt
+      - nameDiffers
       properties:
         kind:
           type: string
@@ -68490,4 +68514,14 @@ components:
           additionalProperties: false
         revealedAt:
           $ref: '#/components/schemas/Timestamp'
+        changedAt:
+          $ref: '#/components/schemas/Timestamp'
+        holdUntil:
+          $ref: '#/components/schemas/Timestamp'
+        manualHold:
+          type: boolean
+          description: The admin's manual payout hold is set.
+        nameDiffers:
+          type: boolean
+          description: The holder's name differs from the driver's verified name.
       additionalProperties: false
