@@ -16,5 +16,7 @@ for k, v in row['properties'].items():
         assert v.get('minimum') in (0, 1), (k, v)
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and len(md.split('\n')) <= 1500
-assert 'weeksOver' in md.split('\n\n')[1] or any('weeksOver' in p for p in md.split('\n')[:6])
+# The note: at the top of CONTRACT.md, or moved word for word to CHANGELOG.md by a later version (Rule 25).
+note = [l for l in md.split('\n') + open('CHANGELOG.md', encoding='utf-8').read().split('\n') if l.startswith('v0.18.265 (Q108')]
+assert len(note) == 1 and 'CreditPairRow.weeksOver' in note[0], note
 print('v0.18.265 weeksOver minimum 0: ok')
