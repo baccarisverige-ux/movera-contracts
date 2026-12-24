@@ -1,11 +1,11 @@
-# Movera API v0.18.272 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.273 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.272
+  version: 0.18.273
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.272 in this folder; this file must agree with them.
+    v0.18.273 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.272
+  version: 0.18.273
   source: contract.json
 paths:
   /auth/otp/request:
@@ -4260,7 +4260,12 @@ paths:
         then ''Settled in your next payout.'' All amounts are the server''s: the app never adds or subtracts (never net -
         cashCollected, never a sum of trips). A report without moveraBalance (an older server) shows the cash line only, no
         owed line. sv / fr / en, existing texts. v0.18.146 (driverRideCounts): EarningsPeriod.rideCounts { completed, cancelled,
-        noShow } (integers >= 0). Optional: a server before v0.18.146 does not send it; the app then shows tripCount.'
+        noShow } (integers >= 0). Optional: a server before v0.18.146 does not send it; the app then shows tripCount. v0.18.273
+        (contract.json#driverOnlineTime): Each period carries onlineMinutes. The periods are the report''s own (period day
+        | week | month, from / to) in the report''s timeZone. A counted span that crosses a period''s start is split at that
+        instant, each part to its period. onlineMinutes = floor(counted seconds of the period / 60), never more than the period''s
+        length in minutes. The same counted time is used for every period size (a week is the sum of its days'' seconds, floored
+        once).'
   /driver/payouts:
     get:
       operationId: listDriverPayouts
@@ -38864,6 +38869,25 @@ components:
             Money) = Σ movera_credit entries of the period, as its own field. It is NOT added to net (settlement): net stays
             the earnings on the full fare (fare − commission, once), and EarningsPeriod.cashCollected is the cash really taken
             in the car (the entries'' full-price cash − the credits), so net − cashCollected is what the settlement pays.'
+        onlineMinutes:
+          type: integer
+          minimum: 0
+          description: 'v0.18.273 (contract.json#driverOnlineTime): EarningsPeriod.onlineMinutes (integer >= 0, optional):
+            the whole minutes the driver was online in that period, counted as in counting. The same rules as bonusCampaigns.counting.onlineHours
+            counts today (src/bonuses/counting.ts and rules.ts foldFixes), from the driver''s fixes (POST /driver/location),
+            but with no campaign and no area condition: a fix is counted only when his online status is online or on_trip
+            when it arrives; accuracy at most bonusCampaigns.counting.accuracyMaxMeters (50); fix time >= drivers.online_since;
+            fix time <= the server''s now; later than the last counted fix; the straight-line speed from the last counted
+            fix at most maxSpeedKmh (200). A counted fix adds min(fix time - last counted fix time, receivedAt - last counted
+            receivedAt), and only when the fix-time gap is at most gapMaxSeconds (120); a longer gap adds 0. The first counted
+            fix adds 0 (also the first after going online again). So backdated fixes never add more than the server time that
+            really passed. Online and on_trip both count; offline, a break and a paused account count nothing. The periods
+            are the report''s own (period day | week | month, from / to) in the report''s timeZone. A counted span that crosses
+            a period''s start is split at that instant, each part to its period. onlineMinutes = floor(counted seconds of
+            the period / 60), never more than the period''s length in minutes. The same counted time is used for every period
+            size (a week is the sum of its days'' seconds, floored once). onlineMinutes absent = not known: an older server,
+            or a period that ends before the server began counting (its release). A period that only partly lies after the
+            start counts from the start. 0 = known and not online.'
     EarningsReport:
       type: object
       required:
