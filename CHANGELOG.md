@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.270 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.268 note (below).
+
+v0.18.268 (TICKET LIST LAST WORDS; support chat report SC-3; session A 2026-12-24 12:07; Rule 0; X-Api-Version stays `0.5`; additive, optional; openapi part 2690; follows v0.18.267; the quick reply stays on top of the line; Rule 25: the v0.18.266 note moved to CHANGELOG.md word for word): **SupportTicket.lastMessage** (contract.json#supportDesk.lastWords): each item of the person's GET /support/tickets carries the ticket's newest message (the TicketMessage shape: from, text, at, auto, supportName), so the apps show the last words and who wrote them without opening each chat. Reading the list marks nothing read (no unread change, no notice read); only opening or writing on the ticket reads it, as before. Person views only.
+
 v0.18.269 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.267 note (below).
 
 v0.18.267 (AGE AT SENDING; the boss's location decision 2026-12-24 11:42 UTC, BOSS-READING.md point 4; leading session 11:42; Rule 0; X-Api-Version stays `0.5`; additive, optional; openapi part 2680; follows v0.18.266; the quick reply stays on top of the line; Rule 25: the v0.18.265 note moved to CHANGELOG.md word for word): **GeoFix.ageAtSendMs** (optional, whole milliseconds, driver app only; contract.json#sendAge): how long before the request left the phone each position was obtained, counted with the phone's running clock (a stopwatch, not a date). The width (accuracy) is always sent, also when wide; the app holds nothing back and corrects no time. The server places the position at its received time minus ageAtSendMs and is the only judge of what a wide, old or late position may decide. An app without the field: the server's lag per batch from that batch alone, nothing remembered per driver, in doubt keep. Never sent out by the server.
