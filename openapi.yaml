@@ -1,11 +1,11 @@
-# Movera API v0.18.263 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.270 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.263
+  version: 0.18.270
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.263 in this folder; this file must agree with them.
+    v0.18.270 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.263
+  version: 0.18.270
   source: contract.json
 paths:
   /auth/otp/request:
@@ -3126,6 +3126,9 @@ paths:
         '503':
           $ref: '#/components/responses/Unavailable'
       x-limited-session: true
+      description: 'v0.18.268 (contract.json#supportDesk.lastWords): Reading the list marks nothing read: GET /support/tickets
+        changes no SupportTicket.unread (personUnread), no person_read mark and no notices (moveraSend.readOnOpen stays on
+        GET /support/tickets/{ticketId} only). Only opening the ticket, or writing on it, reads it, as before.'
     post:
       operationId: createTicket
       summary: Open a support ticket
@@ -3292,7 +3295,17 @@ paths:
         not more than resentAheadSeconds after the server''s time and not more than resentMaxAgeSeconds before it; otherwise
         the fix is handled as if it had no resentAt (never refused for that). A newer measured position replaces the stored
         one and clears the mark. A driver app that does not send resentAt behaves exactly as before: only (a) applies, and
-        a position measured more than 10 minutes ago is not stored.'
+        a position measured more than 10 minutes ago is not stored. v0.18.267 (contract.json#sendAge): Every GeoFix the driver
+        app sends to the server: the fixes of POST /driver/location, and the location in the bodies of POST /driver/availability,
+        POST /trips/{tripId}/arrive, POST /driver/trips/{tripId}/stops/{i}/arrive and the SOS. Each position carries its own
+        age (one batch can hold positions of different ages). The driver app sends each position as the phone gave it, with
+        its width and its age at sending. It keeps no clock difference to the server and corrects no time (no offset added
+        to measuredAt or to any other time it sends). A driver app without ageAtSendMs (builds before it, e.g. 93 to 96):
+        the server works out the phone''s lag per batch from that batch alone (the request''s received time against the batch''s
+        own times); nothing is remembered per driver; a batch that waited without network cannot be told from a wrong clock,
+        so in doubt the position is kept and its age is not trusted for a decision. Additive and optional: a body without
+        ageAtSendMs is accepted exactly as before; nothing is removed or renamed; X-Api-Version stays 0.5. A negative or non-whole
+        value is 400 invalid_request invalid_body (the schema).'
       tags:
       - Driver · Session
       x-actor:
@@ -4146,37 +4159,44 @@ paths:
         sent (same pattern as rider_trip_changed), so Last-Event-ID stays that version. Sent to every driver stream of the
         zone when a trip with scheduledAt in that zone changes (created, accepted, released, cancelled, rescheduled, started),
         and to the stream of the driver the trip names. A trip without scheduledAt (a now-ride) sends nothing. Sent only after
-        the change commits; a rolled-back change sends nothing. The driver app re-reads at sign-in, on every stream reconnect
-        and on this event, and debounces bursts (at most 1 re-read per 2 s). Demo rides are cleared at sign-in. v0.18.63:
-        the server closes the stream when it cannot guarantee delivery (its LISTEN connection reconnects); hints are not replayed,
-        so the re-read on reconnect is what catches up. v0.18.72 §89 (G17): v0.18.72 (G17, live bug 2026-11-12, owner Rule
-        0; X-Api-Version stays 0.5; no API shape change; no migration): the driver''s DriverAppConfig (GET /driver/config)
-        and its stream (GET /driver/config/stream) follow the zone he is WORKING in, not his account zone (Driver.zoneIds[0]).
-        Everything zone-bound in it follows: zoneId, country, currency and timeZone (money formatting, moneyDisplay), emergencyNumbers
-        (ride check, SOS, emergency contacts), waiting terms, pickup pay, dontMatchAgain. The driver app sends ?zoneId= on
-        GET /driver/config and GET /driver/config/stream: the zone of its active trip (TripProjection.zoneId of the trip in
-        tripStatus.driverAssigned: accepted, driver_to_pickup, arrived, rider_onboard, in_trip, approaching_dropoff; not a
-        held booked ride, not a queued next trip), else the zone of its current position (the open zone of GET /driver/zones
-        whose outline holds it). When that zone changes (a trip in another zone is accepted, the driver drives into another
-        zone) it fetches GET /driver/config?zoneId=<new> again and reopens the stream with the new zoneId. Versions are compared
-        per zone: on a zone change the app compares against, and sends as Last-Event-ID, the last version it holds for THAT
-        zone (none if none). With neither (no active trip, its position in no open zone) it sends no zoneId and the server
-        picks (serverDefault). Offline it keeps the last document it got. Without zoneId the server picks, in this order:
-        the zone of the driver''s active trip (tripStatus.driverAssigned, not a held booked ride, not a queued next trip (at
-        most one: trips_one_active_per_driver)), else the zone of his latest position fix (driver_locations.zone_id: the zone
-        the server found for the fix it stored from POST /driver/location; none when that fix lies in no zone), else his first
-        account zone (Driver.zoneIds[0]), else the server default zone. One read per request (two indexed lookups). A preview
-        token keeps its own zone (unchanged). A stream keeps the zone picked when it opened; the server does not move an open
-        stream to another zone, so the app reopens it (app rule above). ?zoneId= always wins (unchanged). A zone that does
-        not exist is 404 zone_not_found (config and stream); on GET /driver/config a zone with nothing published (own or country
-        standard) is 404 config_not_published and the app keeps its document. There is no rule limiting which zone a driver
-        may read (unchanged). v0.18.128 (contract.json#realtime.appStreamsPerSession): more than 3 open app streams of one
-        session on a server copy are logged and counted, never refused in this version. v0.18.145 (contract.json#loadCut):
-        also AirportQueueChangedEvent (kind airport_queue_changed). The server sends { eventId, kind: ''airport_queue_changed'',
-        areaId, occurredAt, serverTime } on GET /driver/config/stream (and GET /driver/stream) to every driver whose place
-        in that airport line changed (joined, left, moved up, picked). No SSE id (not replayed). The driver app reads GET
-        /driver/airport-queue again on it, at most once per 5 s; its timer becomes a fallback every fallbackSeconds (was 20
-        s), and on every stream reconnect it reads at once.'
+        the change commits; a rolled-back change sends nothing. v0.18.270: also when a booked ride is marked for the drivers''
+        Home pop-up (popupMarked). The driver app re-reads at sign-in, on every stream reconnect and on this event, and debounces
+        bursts (at most 1 re-read per 2 s). Demo rides are cleared at sign-in. v0.18.63: the server closes the stream when
+        it cannot guarantee delivery (its LISTEN connection reconnects); hints are not replayed, so the re-read on reconnect
+        is what catches up. v0.18.72 §89 (G17): v0.18.72 (G17, live bug 2026-11-12, owner Rule 0; X-Api-Version stays 0.5;
+        no API shape change; no migration): the driver''s DriverAppConfig (GET /driver/config) and its stream (GET /driver/config/stream)
+        follow the zone he is WORKING in, not his account zone (Driver.zoneIds[0]). Everything zone-bound in it follows: zoneId,
+        country, currency and timeZone (money formatting, moneyDisplay), emergencyNumbers (ride check, SOS, emergency contacts),
+        waiting terms, pickup pay, dontMatchAgain. The driver app sends ?zoneId= on GET /driver/config and GET /driver/config/stream:
+        the zone of its active trip (TripProjection.zoneId of the trip in tripStatus.driverAssigned: accepted, driver_to_pickup,
+        arrived, rider_onboard, in_trip, approaching_dropoff; not a held booked ride, not a queued next trip), else the zone
+        of its current position (the open zone of GET /driver/zones whose outline holds it). When that zone changes (a trip
+        in another zone is accepted, the driver drives into another zone) it fetches GET /driver/config?zoneId=<new> again
+        and reopens the stream with the new zoneId. Versions are compared per zone: on a zone change the app compares against,
+        and sends as Last-Event-ID, the last version it holds for THAT zone (none if none). With neither (no active trip,
+        its position in no open zone) it sends no zoneId and the server picks (serverDefault). Offline it keeps the last document
+        it got. Without zoneId the server picks, in this order: the zone of the driver''s active trip (tripStatus.driverAssigned,
+        not a held booked ride, not a queued next trip (at most one: trips_one_active_per_driver)), else the zone of his latest
+        position fix (driver_locations.zone_id: the zone the server found for the fix it stored from POST /driver/location;
+        none when that fix lies in no zone), else his first account zone (Driver.zoneIds[0]), else the server default zone.
+        One read per request (two indexed lookups). A preview token keeps its own zone (unchanged). A stream keeps the zone
+        picked when it opened; the server does not move an open stream to another zone, so the app reopens it (app rule above).
+        ?zoneId= always wins (unchanged). A zone that does not exist is 404 zone_not_found (config and stream); on GET /driver/config
+        a zone with nothing published (own or country standard) is 404 config_not_published and the app keeps its document.
+        There is no rule limiting which zone a driver may read (unchanged). v0.18.128 (contract.json#realtime.appStreamsPerSession):
+        more than 3 open app streams of one session on a server copy are logged and counted, never refused in this version.
+        v0.18.145 (contract.json#loadCut): also AirportQueueChangedEvent (kind airport_queue_changed). The server sends {
+        eventId, kind: ''airport_queue_changed'', areaId, occurredAt, serverTime } on GET /driver/config/stream (and GET /driver/stream)
+        to every driver whose place in that airport line changed (joined, left, moved up, picked). No SSE id (not replayed).
+        The driver app reads GET /driver/airport-queue again on it, at most once per 5 s; its timer becomes a fallback every
+        fallbackSeconds (was 20 s), and on every stream reconnect it reads at once. v0.18.270 (BOOKED RIDE POP-UP HINT; N2''s
+        report, Rules claude/new-n2-report REPORT-N2 ''Small server job''; session A 2026-12-24 12:41): when the server''s
+        pop-up timer marks a booked ride for the drivers'' Home pop-up (the trip is still requested and the zone''s homePopup
+        is on; the reservation_popup push goes out and the ride''s row in GET /driver/reservations?scope=open answers popup:
+        true from then on), it also sends driver_reservations_changed for that trip, to the same streams as every other change
+        above, after the change commits. Until now only the push went out, so an open app that missed the push learned it
+        only at its next read. The event stays a hint only: the app re-reads the lists, and the row''s popup alone decides
+        whether the pop-up rises. No timer run (the ride was taken, cancelled or the setting is off) sends nothing.'
   /driver/earnings:
     get:
       operationId: getDriverEarnings
@@ -33138,7 +33158,14 @@ components:
         accuracy:
           type: number
           minimum: 0
-          description: Horizontal accuracy, metres.
+          description: 'Horizontal accuracy, metres. v0.18.267 (contract.json#sendAge): GeoFix.accuracy (the width, metres)
+            is always sent with every position, also when it is wide: the app never leaves a position out, never swaps it
+            for an older ''better'' one and never sends a width it did not get. What counts as wide is the server''s ONE number,
+            not the app''s. v0.18.269 (contract.json#sendAge): v0.18.269 (L''s point 2 on 0.18.267): accuracy stays required.
+            When the phone gives a position with no width, the app sends it with accuracy 0 (it never makes a width up). The
+            server counts accuracy 0 as unknown, which is wide: never as a precise fix, so it passes no limit that asks for
+            a small width (for example accuracy ≤ 50 m for the driven path and the long stop, or the arrive and auto-arrive
+            limits).'
         heading:
           type: number
           minimum: 0
@@ -33166,6 +33193,26 @@ components:
             measured. A newly measured position is sent without resentAt. When the phone gives no newer position at the regular
             send, send the last one unchanged with resentAt = now (the phone''s clock, UTC). Never change measuredAt. Stop
             adding resentAt as soon as a newly measured position is sent. Nothing is shown to the driver; no new text.'
+        ageAtSendMs:
+          type: integer
+          minimum: 0
+          examples:
+          - 1800
+          description: 'v0.18.267 (contract.json#sendAge): GeoFix.ageAtSendMs (optional, whole milliseconds, 0 or more; driver
+            app only): how long before the request left the phone this position was obtained from the phone''s location service,
+            counted with the phone''s running clock (a stopwatch that does not jump when the phone''s date is changed), not
+            a date. measuredAt stays the position''s own time as the phone gave it and never changes; lat, lng, accuracy,
+            heading, speedMps, moving and resentAt keep their meaning. A position sent again (resentAt, contract.json#staleFix)
+            counts its age from when the phone first gave it, so its ageAtSendMs is large. The server works out the position''s
+            time on its own clock as the time it received the request minus ageAtSendMs, and uses that wherever the age of
+            a PLACE counts. It is the only judge of what a wide, old or late position may decide (each rule says so where
+            it reads a position); a value it cannot believe is treated as no value (in doubt, the position is kept and no
+            decision is made on it). ageAtSendMs is never sent out by the server: not in TripProjection.driverLocation, realtime
+            events, LiveDriver, the share page or any other view. v0.18.269 (contract.json#sendAge): v0.18.269 (L''s point
+            1 on 0.18.267): the phone''s running clock behind ageAtSendMs keeps counting while the phone sleeps (a clock since
+            the phone started that includes its sleep time), not a stopwatch that stands still when the screen is off or the
+            app is paused. A position kept 10 minutes in a sleeping phone is sent with about 600000, never with a few seconds;
+            otherwise the server would trust an old place as new.'
     TripStatus:
       type: string
       enum:
@@ -35028,6 +35075,18 @@ components:
             Rider.outstanding / outstandingByCurrency, not in the driver''s earnings, and nothing new goes to the driver app.
             The debt stays for the daily try, the next ride paid in the app or Pay now. The older pay-in-car fee debts (real
             negative balance) are collected in the car exactly as before.'
+        noDiscountReason:
+          type: string
+          enum:
+          - discount_not_with_method
+          description: 'v0.18.264: v0.18.264 (Q91 (a), leading 2026-12-23 19:56; L-SEARCH-AGAIN-DISCOUNT): optional Quote.noDiscountReason,
+            one value discount_not_with_method. The server sends it on a quote asked with a payment method that takes no discount
+            (wallet, klarna, revolut_pay, link: every method outside the four of everyMethod) when the same quote with pay
+            in the car would get a discount (appliedDiscount). It is never with appliedDiscount, and absent in every other
+            case (no running promotion, the rider not in it, the budget used, the switch off, a method that takes a discount,
+            or an older server). It says why there is no discount line; it is not an error, and the quote can be booked as
+            it is. Booking a quote that had a discount with such a method stays 409 conflict discount_not_available (wiring).
+            What the rider app shows for it: the words are the app''s (to be named; not texts here).'
     RouteQuote:
       type: object
       description: 'Price for a route change after request; apply with PATCH /trips/{tripId}. Priced from the booking (owner
@@ -37031,6 +37090,20 @@ components:
             the ticket. GET /support/tickets/{ticketId} by the person marks it read (as moveraSend.readOnOpen) and answers
             unread false; writing on it does too. The automatic person_wrote message never makes a ticket unread. Tickets
             from before v0.18.231 start as read.'
+        lastMessage:
+          allOf:
+          - $ref: '#/components/schemas/TicketMessage'
+          description: 'v0.18.268 (contract.json#supportDesk.lastWords): v0.18.268 (support chat report SC-3, Rules plan/reports/support-chat/REPORT.md;
+            session A 2026-12-24 12:07; Rule 0; X-Api-Version stays `0.5`; additive, optional): each item of the person''s
+            own ticket list, GET /support/tickets, carries SupportTicket.lastMessage: the ticket''s newest message the person
+            can see, in the same shape as one TicketMessage of GET /support/tickets/{ticketId} (messageId, from, text, at,
+            and auto and supportName when that message has them). An automatic message (auto) counts as the newest like any
+            other; the apps show it as they show it in the chat (''Movera Support'', or ''<supportName> · Movera Support'').
+            A ticket without a message has no lastMessage. The apps can show the last words and who wrote them in the list
+            without opening each chat. Reading the list marks nothing read: GET /support/tickets changes no SupportTicket.unread
+            (personUnread), no person_read mark and no notices (moveraSend.readOnOpen stays on GET /support/tickets/{ticketId}
+            only). Only opening the ticket, or writing on it, reads it, as before. Person views only: GET /admin/tickets is
+            not changed by this line.'
     TicketMessage:
       type: object
       description: 'v0.9.0: one message on a support ticket.'
@@ -46160,7 +46233,8 @@ components:
             never an amount. Only meaningful with agreedQuoteId. With agreedQuoteId the server compares total_minor of the
             fresh quote (quoteId) with the agreed quote on minor units: fresh < agreed or equal → booked at the fresh total;
             fresh > agreed and priceAccepted is not true → 409 conflict reason price_changed_ask, nothing booked, the fresh
-            quote stays unused; fresh > agreed with priceAccepted true → booked at the fresh total.'
+            quote stays unused; fresh > agreed with priceAccepted true → booked at the fresh total. v0.18.266: the two amounts
+            compared are what the rider pays on each quote (comparesWhatShePays).'
         guestName:
           description: 'v0.18.205 (contract.json#guestBooking): Optional guestName on CreateTripRequest, the one body of POST
             /trips for a ride now (kind now) and a booked ride (kind scheduled + scheduledAt). Absent or null = a ride for
@@ -53576,7 +53650,8 @@ components:
             never an amount. Only meaningful with agreedQuoteId. With agreedQuoteId the server compares total_minor of the
             fresh quote (quoteId) with the agreed quote on minor units: fresh < agreed or equal → booked at the fresh total;
             fresh > agreed and priceAccepted is not true → 409 conflict reason price_changed_ask, nothing booked, the fresh
-            quote stays unused; fresh > agreed with priceAccepted true → booked at the fresh total.'
+            quote stays unused; fresh > agreed with priceAccepted true → booked at the fresh total. v0.18.266: the two amounts
+            compared are what the rider pays on each quote (comparesWhatShePays).'
       not:
         anyOf:
         - required:
@@ -60523,8 +60598,9 @@ components:
           description: Σ movera_credit entries of those trips (signed; reversals included).
         weeksOver:
           type: integer
-          minimum: 1
-          description: Payout weeks of the period with at least threshold trips together.
+          minimum: 0
+          description: 'Payout weeks of the period with at least threshold trips together. v0.18.265 (Q108): may be 0 on a
+            ?samePerson=true row (a pair that never reached the threshold in one payout week); never assume 1 or more.'
         firstAt:
           $ref: '#/components/schemas/Timestamp'
         lastAt:
