@@ -1,11 +1,11 @@
-# Movera API v0.18.273 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.274 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.273
+  version: 0.18.274
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.273 in this folder; this file must agree with them.
+    v0.18.274 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.273
+  version: 0.18.274
   source: contract.json
 paths:
   /auth/otp/request:
@@ -10609,7 +10609,11 @@ paths:
         each of them may change it. v0.18.272: every change of the value writes one audit row payout.bank_payouts_switch {
         adminId, zoneId, before, after, reason, at } in the same transaction as the save (reason = the publish note; required:
         a change without a reason of 3..300 characters is 400 invalid_request, reason reason_required). It holds never an
-        amount and never a driver. The Dispatch publish''s own audit row stays as today; a refused call writes no row.'
+        amount and never a driver. The Dispatch publish''s own audit row stays as today; a refused call writes no row. v0.18.274
+        (contract.json#driverBankDetails): Only a Super admin changes a zone''s bankDetails.mode, either way, with a fresh
+        second factor and a reason, audited bank_details.mode_switch { adminId, zoneId, before, after, reason, at }: exactly
+        the rule of bankPayouts.whoMayChange / freshCode / audit (0.18.272), on the same write paths, with the same refusals
+        (403 forbidden super_admin_only; restore / use-standard that would change it: 409 conflict, reason bank_details_publish_only).'
       tags:
       - Admin · Config
       x-actor:
@@ -10705,7 +10709,11 @@ paths:
         of the value writes one audit row payout.bank_payouts_switch { adminId, zoneId, before, after, reason, at } in the
         same transaction as the save (reason = the publish note; required: a change without a reason of 3..300 characters
         is 400 invalid_request, reason reason_required). It holds never an amount and never a driver. The Dispatch publish''s
-        own audit row stays as today; a refused call writes no row.'
+        own audit row stays as today; a refused call writes no row. v0.18.274 (contract.json#driverBankDetails): Only a Super
+        admin changes a zone''s bankDetails.mode, either way, with a fresh second factor and a reason, audited bank_details.mode_switch
+        { adminId, zoneId, before, after, reason, at }: exactly the rule of bankPayouts.whoMayChange / freshCode / audit (0.18.272),
+        on the same write paths, with the same refusals (403 forbidden super_admin_only; restore / use-standard that would
+        change it: 409 conflict, reason bank_details_publish_only).'
       tags:
       - Admin · Config
       x-actor:
@@ -10796,7 +10804,11 @@ paths:
         of them may change it. v0.18.272: every change of the value writes one audit row payout.bank_payouts_switch { adminId,
         zoneId, before, after, reason, at } in the same transaction as the save (reason = the publish note; required: a change
         without a reason of 3..300 characters is 400 invalid_request, reason reason_required). It holds never an amount and
-        never a driver. The Dispatch publish''s own audit row stays as today; a refused call writes no row.'
+        never a driver. The Dispatch publish''s own audit row stays as today; a refused call writes no row. v0.18.274 (contract.json#driverBankDetails):
+        Only a Super admin changes a zone''s bankDetails.mode, either way, with a fresh second factor and a reason, audited
+        bank_details.mode_switch { adminId, zoneId, before, after, reason, at }: exactly the rule of bankPayouts.whoMayChange
+        / freshCode / audit (0.18.272), on the same write paths, with the same refusals (403 forbidden super_admin_only; restore
+        / use-standard that would change it: 409 conflict, reason bank_details_publish_only).'
       tags:
       - Admin · Config
       x-actor:
@@ -13571,7 +13583,11 @@ paths:
         of them may change it. v0.18.272: every change of the value writes one audit row payout.bank_payouts_switch { adminId,
         zoneId, before, after, reason, at } in the same transaction as the save (reason = the publish note; required: a change
         without a reason of 3..300 characters is 400 invalid_request, reason reason_required). It holds never an amount and
-        never a driver. The Dispatch publish''s own audit row stays as today; a refused call writes no row.'
+        never a driver. The Dispatch publish''s own audit row stays as today; a refused call writes no row. v0.18.274 (contract.json#driverBankDetails):
+        Only a Super admin changes a zone''s bankDetails.mode, either way, with a fresh second factor and a reason, audited
+        bank_details.mode_switch { adminId, zoneId, before, after, reason, at }: exactly the rule of bankPayouts.whoMayChange
+        / freshCode / audit (0.18.272), on the same write paths, with the same refusals (403 forbidden super_admin_only; restore
+        / use-standard that would change it: 409 conflict, reason bank_details_publish_only).'
       tags:
       - Admin · Config
       x-actor:
@@ -32547,6 +32563,217 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /driver/bank-details:
+    get:
+      operationId: getDriverBankDetails
+      summary: Own bank details, masked
+      description: 'v0.18.274 (contract.json#driverBankDetails): GET /driver/bank-details (the driver''s own) -> DriverBankDetails
+        { status none | saved, kind? se | iban, country?, last4?, bankName?, changedAt?, holdUntil? }. Masked always: never
+        a full number, never the clearing number, never the holder''s name (ownerOpen.q3). DriverAppConfig.bankDetails { mode:
+        stripe | typed } per zone (the payout''s zone, as bankPayouts). stripe = today (the Stripe Connect button). typed
+        = the driver types his bank in the app (this section). Missing = configDefaults.bankDetails.mode (stripe). In typed
+        mode the app shows the typed form and not the Stripe button.'
+      tags:
+      - Driver · Money
+      x-actor:
+      - driver
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriverBankDetails'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    put:
+      operationId: putDriverBankDetails
+      summary: Add or change own bank details
+      description: 'v0.18.274 (contract.json#driverBankDetails): PUT /driver/bank-details (Idempotency-Key) with DriverBankDetailsUpdate
+        { holderName, kind se | iban, se?: { clearingNumber, accountNumber } | iban?: { iban, bic? } } -> the masked DriverBankDetails.
+        One call for the first add and every change. Only in a zone whose mode is typed, else 409 conflict, reason bank_details_mode_stripe.
+        Every check runs before anything is stored; a refusal stores nothing. A save needs a sign-in in the last 10 minutes
+        (the rule of the phone and e-mail change), else 403 reauth_required: the app asks for the SMS code again, then repeats
+        the save. L 1 (stolen phone): a phone or e-mail change of the account in the last recentChangeHours (defaults 72;
+        ownerOpen.q12) refuses a save with 409 conflict, reason recent_contact_change, nothing stored. A driver of a company
+        (fleet) who is not its owner: 409 conflict, reason company_driver_no_bank. The company is paid as today (Driver.payoutTo).
+        Swedish details (kind se) and an IBAN whose country is in countries (defaults SE, FR; ownerOpen.q4). Another IBAN
+        country: 400 invalid_request, reason iban_country_not_supported. A driver whose zones are only cash-only countries
+        (Tunisia): 409 conflict, reason bank_country_not_supported (ownerOpen.q9). Before storing: holderName trimmed 2..120
+        (else reason holder_missing); IBAN upper case without spaces, its length for its country and the mod-97 check digits
+        (else invalid_iban); BIC format when given (else invalid_bic); Swedish clearing number 4-5 digits and in the banks''
+        clearing table, account number of the length that bank uses (the table of the driver app''s bank_account.dart; else
+        invalid_clearing / invalid_account). All 400 invalid_request with that reason. L 4: the holder''s name is compared
+        with the driver''s verified name (identity check / approved documents; a fleet owner''s company account with the company
+        name), ignoring case, accents and the order of the names. A difference is saved and flagged: DriverBankDetailsAdmin.nameDiffers
+        true (ownerOpen.q15: flag or refuse). The bank hold of payoutHold.bankChange (its hours setting, its Release early,
+        its payable rule) starts on every saved CHANGE, and on the FIRST add when the driver has a pending payout above 0
+        or a balance Movera owes him (L 1). A first add with no money waiting starts no hold (ownerOpen.q6). A typed change
+        is a second source of the same hold, beside the Stripe external-account event. Every save (first add and change),
+        and every phone or e-mail change, notifies the driver as payoutHold.bankChange.notices (app, SMS, verified e-mail;
+        the new last 4 only) AND the OLD phone and the OLD verified e-mail when one was changed in the last recentChangeHours
+        (L 1). The admin row shows each channel''s state. Texts: ownerOpen.q10. This version stores and shows only: it moves
+        no money, marks nothing paid, plans no transfer and touches no payout''s status. Paying (by hand from Movera''s bank)
+        and marking paid stay the existing steps (ownerOpen.q1, q14). Reasons only, no words in this version: 403 reauth_required;
+        403 forbidden super_admin_only, invalid_totp_code, totp_not_enrolled; 409 conflict recent_contact_change, company_driver_no_bank,
+        bank_country_not_supported, bank_details_mode_stripe, bank_details_publish_only; 400 invalid_request holder_missing,
+        invalid_iban, iban_country_not_supported, invalid_bic, invalid_clearing, invalid_account; 429 rate_limited reveal_limit,
+        sign_in_locked; 503 unavailable bank_storage_unavailable.'
+      tags:
+      - Driver · Money
+      x-actor:
+      - driver
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DriverBankDetailsUpdate'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriverBankDetails'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/drivers/{driverId}/bank-details:
+    get:
+      operationId: adminGetDriverBankDetails
+      summary: A driver's bank details, masked, with history
+      description: 'v0.18.274 (contract.json#driverBankDetails): GET /admin/drivers/{driverId}/bank-details (finance.read,
+        the admin''s zones) -> DriverBankDetailsAdmin: the masked DriverBankDetails plus holdUntil, nameDiffers, history[]
+        { changedAt, kind, last4, bankName } (masked) and notices[] { channel, status }. Never a full number. The payouts
+        list and every export carry only the masked fields.'
+      tags:
+      - Admin · Money
+      x-actor:
+      - admin
+      x-permission: finance.read
+      parameters:
+      - $ref: '#/components/parameters/DriverId'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriverBankDetailsAdmin'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/drivers/{driverId}/bank-details/reveal:
+    post:
+      operationId: adminRevealDriverBankDetails
+      summary: Reveal a driver's full bank number once (Super admin, fresh code)
+      description: 'v0.18.274 (contract.json#driverBankDetails): POST /admin/drivers/{driverId}/bank-details/reveal (Idempotency-Key)
+        with { reason 3..300, totpCode | recoveryCode } -> BankDetailsReveal { kind, holderName, se? | iban?, revealedAt }:
+        the ONE call that gives the full number. Super admin only (ownerOpen.q7); another admin: 403 forbidden, reason super_admin_only,
+        nothing answered. Every call needs the caller''s fresh second factor through adminTwoFactor.freshCode (missing or
+        wrong: 403 invalid_totp_code, counted; not enrolled: 403 totp_not_enrolled; locked: 429 sign_in_locked) (L 2). The
+        answer carries Cache-Control: no-store and is never in a list, export, URL or log; the admin page masks it again after
+        60 seconds. Every reveal writes audit bank_details.reveal { adminId, driverId, reason, at }, never the number. At
+        most revealPerHour reveals per admin in a rolling hour (defaults 10; ownerOpen.q13), then 429 rate_limited, reason
+        reveal_limit. From the revealAlertCount-th reveal in an hour by one admin (defaults 5) an alert goes to the Super
+        admins on the existing alert channel and audit bank_details.reveal_alert is written.'
+      tags:
+      - Admin · Money
+      x-actor:
+      - admin
+      x-permission: finance.edit
+      parameters:
+      - $ref: '#/components/parameters/DriverId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BankDetailsRevealCommand'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BankDetailsReveal'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
 components:
   securitySchemes:
     bearerAuth:
@@ -42696,6 +42923,25 @@ components:
               type: boolean
               description: Driver payouts by Connect transfer are sent for this zone. Default OFF.
               default: false
+          additionalProperties: false
+        bankDetails:
+          type: object
+          description: 'v0.18.274 (contract.json#driverBankDetails): DriverAppConfig.bankDetails { mode: stripe | typed }
+            per zone (the payout''s zone, as bankPayouts). stripe = today (the Stripe Connect button). typed = the driver
+            types his bank in the app (this section). Missing = configDefaults.bankDetails.mode (stripe). In typed mode the
+            app shows the typed form and not the Stripe button. Only a Super admin changes a zone''s bankDetails.mode, either
+            way, with a fresh second factor and a reason, audited bank_details.mode_switch { adminId, zoneId, before, after,
+            reason, at }: exactly the rule of bankPayouts.whoMayChange / freshCode / audit (0.18.272), on the same write paths,
+            with the same refusals (403 forbidden super_admin_only; restore / use-standard that would change it: 409 conflict,
+            reason bank_details_publish_only).'
+          properties:
+            mode:
+              type: string
+              enum:
+              - stripe
+              - typed
+              description: stripe = the Stripe Connect button (today); typed = the driver types his bank in the app.
+              default: stripe
           additionalProperties: false
     CategoryPricingWaiting:
       type: object
@@ -67971,4 +68217,277 @@ components:
           minLength: 3
           maxLength: 300
           description: Why the code ends.
+      additionalProperties: false
+    SwedishBankAccountNumbers:
+      type: object
+      description: 'v0.18.274 (contract.json#driverBankDetails): The shapes of SwedishBankAccount without the holder. Before
+        storing: holderName trimmed 2..120 (else reason holder_missing); IBAN upper case without spaces, its length for its
+        country and the mod-97 check digits (else invalid_iban); BIC format when given (else invalid_bic); Swedish clearing
+        number 4-5 digits and in the banks'' clearing table, account number of the length that bank uses (the table of the
+        driver app''s bank_account.dart; else invalid_clearing / invalid_account). All 400 invalid_request with that reason.'
+      required:
+      - clearingNumber
+      - accountNumber
+      properties:
+        clearingNumber:
+          type: string
+          pattern: ^\d{4,5}$
+          writeOnly: true
+        accountNumber:
+          type: string
+          pattern: ^\d{6,12}$
+          writeOnly: true
+      additionalProperties: false
+    IbanBankAccountNumbers:
+      type: object
+      description: 'v0.18.274 (contract.json#driverBankDetails): The shapes of IbanBankAccount without the holder. Before
+        storing: holderName trimmed 2..120 (else reason holder_missing); IBAN upper case without spaces, its length for its
+        country and the mod-97 check digits (else invalid_iban); BIC format when given (else invalid_bic); Swedish clearing
+        number 4-5 digits and in the banks'' clearing table, account number of the length that bank uses (the table of the
+        driver app''s bank_account.dart; else invalid_clearing / invalid_account). All 400 invalid_request with that reason.'
+      required:
+      - iban
+      properties:
+        iban:
+          type: string
+          description: Spaces allowed; stored upper case without spaces.
+          writeOnly: true
+        bic:
+          type: string
+          pattern: ^[A-Z0-9]{8}([A-Z0-9]{3})?$
+      additionalProperties: false
+    DriverBankDetails:
+      type: object
+      description: 'v0.18.274 (contract.json#driverBankDetails): GET /driver/bank-details (the driver''s own) -> DriverBankDetails
+        { status none | saved, kind? se | iban, country?, last4?, bankName?, changedAt?, holdUntil? }. Masked always: never
+        a full number, never the clearing number, never the holder''s name (ownerOpen.q3).'
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - none
+          - saved
+          description: none = nothing saved; saved = details stored.
+        kind:
+          type: string
+          enum:
+          - se
+          - iban
+          description: se = Swedish clearing + account; iban = IBAN (+ BIC).
+        country:
+          type: string
+          pattern: ^[A-Z]{2}$
+          description: ISO country of the account (SE for kind se).
+        last4:
+          type: string
+          pattern: ^[0-9A-Z]{4}$
+          description: Last 4 digits of the account number or IBAN.
+        bankName:
+          type: string
+          maxLength: 120
+          description: The bank's name, from the clearing number or the IBAN's bank code.
+        changedAt:
+          $ref: '#/components/schemas/Timestamp'
+        holdUntil:
+          $ref: '#/components/schemas/Timestamp'
+      additionalProperties: false
+    DriverBankDetailsUpdate:
+      type: object
+      description: 'v0.18.274 (contract.json#driverBankDetails): Exactly one of se (kind se) or iban (kind iban). PUT /driver/bank-details
+        (Idempotency-Key) with DriverBankDetailsUpdate { holderName, kind se | iban, se?: { clearingNumber, accountNumber
+        } | iban?: { iban, bic? } } -> the masked DriverBankDetails. One call for the first add and every change. Only in
+        a zone whose mode is typed, else 409 conflict, reason bank_details_mode_stripe. Every check runs before anything is
+        stored; a refusal stores nothing. No full number and no clearing number anywhere outside the encrypted row and the
+        one reveal answer, also for a GOOD save (L 5): the request body of these paths is never logged; the stored idempotency
+        row keeps a hash of the body and the masked answer only; the audit rows keep kind, last4, bankName and changedAt only;
+        the notices carry the new last 4 only; the crash reporter scrubs these paths'' bodies; the slow-query log prints no
+        parameters for these tables; a refusal''s error body names the reason, never the value.'
+      required:
+      - holderName
+      - kind
+      properties:
+        holderName:
+          type: string
+          minLength: 2
+          maxLength: 120
+          description: The account holder's name.
+        kind:
+          type: string
+          enum:
+          - se
+          - iban
+          description: se = Swedish clearing + account; iban = IBAN (+ BIC).
+        se:
+          $ref: '#/components/schemas/SwedishBankAccountNumbers'
+        iban:
+          $ref: '#/components/schemas/IbanBankAccountNumbers'
+      additionalProperties: false
+    DriverBankDetailsAdmin:
+      type: object
+      description: 'v0.18.274 (contract.json#driverBankDetails): GET /admin/drivers/{driverId}/bank-details (finance.read,
+        the admin''s zones) -> DriverBankDetailsAdmin: the masked DriverBankDetails plus holdUntil, nameDiffers, history[]
+        { changedAt, kind, last4, bankName } (masked) and notices[] { channel, status }. Never a full number. The payouts
+        list and every export carry only the masked fields.'
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - none
+          - saved
+          description: none = nothing saved; saved = details stored.
+        kind:
+          type: string
+          enum:
+          - se
+          - iban
+          description: se = Swedish clearing + account; iban = IBAN (+ BIC).
+        country:
+          type: string
+          pattern: ^[A-Z]{2}$
+          description: ISO country of the account (SE for kind se).
+        last4:
+          type: string
+          pattern: ^[0-9A-Z]{4}$
+          description: Last 4 digits of the account number or IBAN.
+        bankName:
+          type: string
+          maxLength: 120
+          description: The bank's name, from the clearing number or the IBAN's bank code.
+        changedAt:
+          $ref: '#/components/schemas/Timestamp'
+        holdUntil:
+          $ref: '#/components/schemas/Timestamp'
+        nameDiffers:
+          type: boolean
+          description: 'L 4: the holder''s name is compared with the driver''s verified name (identity check / approved documents;
+            a fleet owner''s company account with the company name), ignoring case, accents and the order of the names. A
+            difference is saved and flagged: DriverBankDetailsAdmin.nameDiffers true (ownerOpen.q15: flag or refuse).'
+        history:
+          type: array
+          items:
+            type: object
+            required:
+            - changedAt
+            - kind
+            - last4
+            properties:
+              changedAt:
+                $ref: '#/components/schemas/Timestamp'
+              kind:
+                type: string
+                enum:
+                - se
+                - iban
+                description: se = Swedish clearing + account; iban = IBAN (+ BIC).
+              last4:
+                type: string
+                pattern: ^[0-9A-Z]{4}$
+              bankName:
+                type: string
+                maxLength: 120
+            additionalProperties: false
+        notices:
+          type: array
+          items:
+            type: object
+            required:
+            - channel
+            - status
+            properties:
+              channel:
+                type: string
+                enum:
+                - sms
+                - email
+                - app
+                - sms_old
+                - email_old
+              status:
+                type: string
+                enum:
+                - sent
+                - failed
+                - pending
+                - none
+            additionalProperties: false
+      additionalProperties: false
+    BankDetailsRevealCommand:
+      type: object
+      description: 'v0.18.274 (contract.json#driverBankDetails): POST /admin/drivers/{driverId}/bank-details/reveal (Idempotency-Key)
+        with { reason 3..300, totpCode | recoveryCode } -> BankDetailsReveal { kind, holderName, se? | iban?, revealedAt }:
+        the ONE call that gives the full number. Super admin only (ownerOpen.q7); another admin: 403 forbidden, reason super_admin_only,
+        nothing answered. Every call needs the caller''s fresh second factor through adminTwoFactor.freshCode (missing or
+        wrong: 403 invalid_totp_code, counted; not enrolled: 403 totp_not_enrolled; locked: 429 sign_in_locked) (L 2). The
+        answer carries Cache-Control: no-store and is never in a list, export, URL or log; the admin page masks it again after
+        60 seconds. Every reveal writes audit bank_details.reveal { adminId, driverId, reason, at }, never the number.'
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          minLength: 3
+          maxLength: 300
+        totpCode:
+          type: string
+          pattern: ^[0-9]{6}$
+          writeOnly: true
+          description: The caller's fresh authenticator code.
+        recoveryCode:
+          type: string
+          minLength: 10
+          maxLength: 20
+          writeOnly: true
+          description: 'Instead of totpCode: one of the caller''s recovery codes.'
+      additionalProperties: false
+    BankDetailsReveal:
+      type: object
+      description: 'v0.18.274 (contract.json#driverBankDetails): The full number, once, Cache-Control: no-store. POST /admin/drivers/{driverId}/bank-details/reveal
+        (Idempotency-Key) with { reason 3..300, totpCode | recoveryCode } -> BankDetailsReveal { kind, holderName, se? | iban?,
+        revealedAt }: the ONE call that gives the full number. Super admin only (ownerOpen.q7); another admin: 403 forbidden,
+        reason super_admin_only, nothing answered. Every call needs the caller''s fresh second factor through adminTwoFactor.freshCode
+        (missing or wrong: 403 invalid_totp_code, counted; not enrolled: 403 totp_not_enrolled; locked: 429 sign_in_locked)
+        (L 2). The answer carries Cache-Control: no-store and is never in a list, export, URL or log; the admin page masks
+        it again after 60 seconds. Every reveal writes audit bank_details.reveal { adminId, driverId, reason, at }, never
+        the number.'
+      required:
+      - kind
+      - holderName
+      - revealedAt
+      properties:
+        kind:
+          type: string
+          enum:
+          - se
+          - iban
+          description: se = Swedish clearing + account; iban = IBAN (+ BIC).
+        holderName:
+          type: string
+          maxLength: 120
+        se:
+          type: object
+          required:
+          - clearingNumber
+          - accountNumber
+          properties:
+            clearingNumber:
+              type: string
+            accountNumber:
+              type: string
+          additionalProperties: false
+        iban:
+          type: object
+          required:
+          - iban
+          properties:
+            iban:
+              type: string
+            bic:
+              type: string
+          additionalProperties: false
+        revealedAt:
+          $ref: '#/components/schemas/Timestamp'
       additionalProperties: false
