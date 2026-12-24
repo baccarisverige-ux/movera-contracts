@@ -3,11 +3,12 @@
 nothing new on the wire. priceChangeAsk.comparesWhatShePays (ledger row 1002, server 803bbe75) and
 driverOnboarding.fleetInvitations.notLinked (ledger row 928, server #465). priceChangeAsk.rule keeps its text and gains one
 sentence. The sv/fr words of notLinked are read by L."""
-import json, subprocess
+import json
 c = json.load(open('contract.json', encoding='utf-8'))
 assert tuple(int(x) for x in c['version'].split('.')) >= (0, 18, 266), c['version']
 pa = c['priceChangeAsk']
-old = json.loads(subprocess.check_output(['git', 'show', 'd8d83e25:contract.json']))['priceChangeAsk']['rule']
+# priceChangeAsk.rule as it stood at 0.18.265 (d8d83e25), written here so a clone without history checks it too.
+old = "With agreedQuoteId the server compares total_minor of the fresh quote (quoteId) with the agreed quote on minor units: fresh < agreed or equal → booked at the fresh total; fresh > agreed and priceAccepted is not true → 409 conflict reason price_changed_ask, nothing booked, the fresh quote stays unused; fresh > agreed with priceAccepted true → booked at the fresh total."
 assert pa['rule'].startswith(old) and pa['rule'] != old, 'the old rule text is kept, one sentence added'
 assert 'comparesWhatShePays' in pa['rule'][len(old):]
 cw = pa['comparesWhatShePays']
