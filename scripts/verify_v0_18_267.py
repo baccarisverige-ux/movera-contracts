@@ -22,5 +22,7 @@ y = open('openapi.yaml', encoding='utf-8').read()
 assert 'ageAtSendMs' in y and 'v0.18.267 (contract.json#sendAge)' in y
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and len(md.split('\n')) <= 1500
-assert 'v0.18.267 (' in md and 'ageAtSendMs' in md
+# The note: at the top of CONTRACT.md, or moved word for word to CHANGELOG.md by a later version (Rule 25).
+notes = md + open('CHANGELOG.md', encoding='utf-8').read()
+assert 'v0.18.267 (AGE AT SENDING' in notes and 'ageAtSendMs' in notes
 print('v0.18.267 age at sending (GeoFix.ageAtSendMs): ok')
