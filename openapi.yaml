@@ -1,11 +1,11 @@
-# Movera API v0.18.267 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.268 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.267
+  version: 0.18.268
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.267 in this folder; this file must agree with them.
+    v0.18.268 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.267
+  version: 0.18.268
   source: contract.json
 paths:
   /auth/otp/request:
@@ -3126,6 +3126,9 @@ paths:
         '503':
           $ref: '#/components/responses/Unavailable'
       x-limited-session: true
+      description: 'v0.18.268 (contract.json#supportDesk.lastWords): Reading the list marks nothing read: GET /support/tickets
+        changes no SupportTicket.unread (personUnread), no person_read mark and no notices (moveraSend.readOnOpen stays on
+        GET /support/tickets/{ticketId} only). Only opening the ticket, or writing on it, reads it, as before.'
     post:
       operationId: createTicket
       summary: Open a support ticket
@@ -37072,6 +37075,20 @@ components:
             the ticket. GET /support/tickets/{ticketId} by the person marks it read (as moveraSend.readOnOpen) and answers
             unread false; writing on it does too. The automatic person_wrote message never makes a ticket unread. Tickets
             from before v0.18.231 start as read.'
+        lastMessage:
+          allOf:
+          - $ref: '#/components/schemas/TicketMessage'
+          description: 'v0.18.268 (contract.json#supportDesk.lastWords): v0.18.268 (support chat report SC-3, Rules plan/reports/support-chat/REPORT.md;
+            session A 2026-12-24 12:07; Rule 0; X-Api-Version stays `0.5`; additive, optional): each item of the person''s
+            own ticket list, GET /support/tickets, carries SupportTicket.lastMessage: the ticket''s newest message the person
+            can see, in the same shape as one TicketMessage of GET /support/tickets/{ticketId} (messageId, from, text, at,
+            and auto and supportName when that message has them). An automatic message (auto) counts as the newest like any
+            other; the apps show it as they show it in the chat (''Movera Support'', or ''<supportName> · Movera Support'').
+            A ticket without a message has no lastMessage. The apps can show the last words and who wrote them in the list
+            without opening each chat. Reading the list marks nothing read: GET /support/tickets changes no SupportTicket.unread
+            (personUnread), no person_read mark and no notices (moveraSend.readOnOpen stays on GET /support/tickets/{ticketId}
+            only). Only opening the ticket, or writing on it, reads it, as before. Person views only: GET /admin/tickets is
+            not changed by this line.'
     TicketMessage:
       type: object
       description: 'v0.9.0: one message on a support ticket.'

@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.267",
+  "version": "0.18.268",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -5509,6 +5509,13 @@
         "A support message with no adminName and no supportName (an automatic message) shows 'Movera Support'.",
         "Any call answered 403 account_suspended leads to the blocked screen (rider: paused / blocked; driver: Suspended) once: no loop of calls, of screens or of new sign-ins."
       ]
+    },
+    "lastWords": {
+      "since": "0.18.268",
+      "rule": "v0.18.268 (support chat report SC-3, Rules plan/reports/support-chat/REPORT.md; session A 2026-12-24 12:07; Rule 0; X-Api-Version stays `0.5`; additive, optional): each item of the person's own ticket list, GET /support/tickets, carries SupportTicket.lastMessage: the ticket's newest message the person can see, in the same shape as one TicketMessage of GET /support/tickets/{ticketId} (messageId, from, text, at, and auto and supportName when that message has them). An automatic message (auto) counts as the newest like any other; the apps show it as they show it in the chat ('Movera Support', or '<supportName> · Movera Support'). A ticket without a message has no lastMessage. The apps can show the last words and who wrote them in the list without opening each chat.",
+      "readsNothing": "Reading the list marks nothing read: GET /support/tickets changes no SupportTicket.unread (personUnread), no person_read mark and no notices (moveraSend.readOnOpen stays on GET /support/tickets/{ticketId} only). Only opening the ticket, or writing on it, reads it, as before.",
+      "oldApps": "An app without the field ignores it and behaves as before; nothing is removed or renamed.",
+      "notAdmin": "Person views only: GET /admin/tickets is not changed by this line."
     }
   },
   "alertDesk": {
