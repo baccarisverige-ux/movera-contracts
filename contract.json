@@ -2330,6 +2330,14 @@
           "sv": "Den här inbjudan kan inte längre accepteras: föraren gick med i en annan flotta efter att den skickades. Flottans ägare måste bjuda in föraren igen.",
           "fr": "Cette invitation ne peut plus être acceptée : le chauffeur a rejoint une autre flotte après son envoi. Le propriétaire de la flotte doit inviter de nouveau le chauffeur."
         }
+      },
+      "notLinked": {
+        "rule": "NEXT version, number from session D (L-INVITE-NOT-LINKED-WORDS, ledger row 928; server #465, src/drivers/invitations.ts adminDecideInvitation): an invitation saved without a driver because the person could not join when it was sent (nobody was told, privacyInvite) and whose number has an account now: an admin's Accept is refused with 409 conflict, reason invitation_not_linked, and nothing changes. The owner never gets this answer (his answers stay the same for every number). The admin page shows acceptText in the admin's language. 'No account yet' (driver_not_signed_up) is said only for a number without an account.",
+        "acceptText": {
+          "en": "This invitation can no longer be accepted: it was sent when the driver could not join this fleet. The fleet's owner must invite the driver again.",
+          "sv": "Den här inbjudan kan inte längre accepteras: den skickades när föraren inte kunde gå med i den här flottan. Flottans ägare måste bjuda in föraren igen.",
+          "fr": "Cette invitation ne peut plus être acceptée : elle a été envoyée quand le chauffeur ne pouvait pas rejoindre cette flotte. Le propriétaire de la flotte doit inviter de nouveau le chauffeur."
+        }
       }
     },
     "settings": {
@@ -13579,6 +13587,7 @@
       "rule": "CreateTripRequest and RescheduleCommand carrying any of these fields is 400 invalid_request invalid_body (the schema forbids them), so a forged price is never read."
     },
     "rule": "With agreedQuoteId the server compares total_minor of the fresh quote (quoteId) with the agreed quote on minor units: fresh < agreed or equal → booked at the fresh total; fresh > agreed and priceAccepted is not true → 409 conflict reason price_changed_ask, nothing booked, the fresh quote stays unused; fresh > agreed with priceAccepted true → booked at the fresh total.",
+    "comparesWhatShePays": "NEXT version, number from session D (L-PRICE-RISE-BEFORE-DISCOUNT, ledger row 1002; server 803bbe75, server #477, src/quotes/priceChangeAsk.ts): the two numbers compared in rule are what the rider PAYS on each quote: total_minor less Movera's discount on that quote (its applied discount amountMinor; the quote's total stays the full price, promotions.everyMethod.rules.R4). Same rider, same full price, but the discount she saw is gone on the fresh quote: that is a rise, 409 price_changed_ask unless priceAccepted is true. Where rule names total_minor, this sentence decides. Without a discount on either quote nothing changes.",
     "agreedQuote": "The agreed quote is read by id WITHOUT the expiry or used checks (it has normally expired by booking time, which is why the app priced again); only the fresh quote must be valid. An agreed quote of another rider, or of another category / kind, is 400 invalid_request quote_mismatch. A MISSING agreed quote (deleted by quote cleanup, unknown id) counts as a rise: 409 price_changed_ask unless priceAccepted is true; never a silent booking on a price that cannot be compared.",
     "oldApps": "A request WITHOUT agreedQuoteId is booked exactly as before (fresh quote, no rise check) and never gets price_changed_ask. quote_mismatch keeps its meaning (route / extras do not match the quote).",
     "reasons": {
