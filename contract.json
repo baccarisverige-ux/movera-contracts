@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.272",
+  "version": "0.18.273",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -19002,5 +19002,29 @@
     "note": "v0.18.264: the texts before v0.18.264 (Rule 21).",
     "adminMasking.shapes.phone": "country code + one '•' per hidden digit + the last 2 digits, e.g. +46•••••••12 for +46701234512 (the country code = the zone countries' codes +46, +33, +216 when the number starts with one, else the longest match of 1–3 digits after '+'; never fewer than one '•').",
     "busyCategory.note": "Owner 2026-12-03 (Rules decisions/session-2026-12-01.md, mockups plan/screens-2026-12-03-busy/ V1): \"When categories not available write busy\", then \"Busy but still can book\" + \"V1 grey Busy pill\". On the rider 'Choose your ride' sheet a category with no free driver right now shows a small grey pill with the busy text exactly where the time line ('18:22 · 1 min') is. The row is NOT faded or disabled: it stays selectable and bookable, a booking searches as normal (dispatch unchanged); the selection never moves by itself; no popup, toast or snackbar. Rides booked for later never show busy. Fits the 2026-11-03 rule: never hide a category."
+  },
+  "arriveWide": {
+    "since": "0.18.273",
+    "note": "LOC-3, Arrived refused in a garage (waiting never starts). The boss's decision of 2026-12-24 14:20 UTC (Rules plan/reports/rider-location/BOSS-READING.md, last part; no new number, no question for the owner); owner's order 14:16 (plan/PRIORITY.md 1.6). Additive; X-Api-Version stays 0.5; nothing removed or renamed. Built on sendAge (0.18.267 / 0.18.269): the app sends every place with its width and age at sending; the server is the only judge.",
+    "numbers": {
+      "maxCountMeters": 300,
+      "goodMeters": 100,
+      "goodPlaceMaxAgeSeconds": 600,
+      "arriveMaxMeters": 300
+    },
+    "where": "Both Arrived taps: POST /trips/{tripId}/arrive (the pickup) and POST /driver/trips/{tripId}/stops/{stopIndex}/arrive (a middle stop), the same rule; the distance is to the pickup or to stops[stopIndex]. Automatic arrival (autoArrive) is not changed by this version.",
+    "judge": "The server alone judges, on the place that comes WITH the tap: TripCommand.location / StopCommand.location (GeoFix, optional as today). maxCountMeters (300) is ONE server constant with the same value as ARRIVE_MAX_METERS: a place wider than it never counts.",
+    "good": "Width (GeoFix.accuracy) above 0 and at most goodMeters (100): exactly as today (arrivedWaiting.positionMaxAge, autoArrive.stops.tap): the centre within arriveMaxMeters (300 m) of the pickup or stop, and fresh by the zone's DriverAppConfig.waiting.positionMaxAgeSeconds.",
+    "wide": "Width above 100 and at most 300 m (accuracy 0 = unknown counts as wide, sendAge.noWidth, but never as wider than 300 m: it is judged as 300): the tap is taken only if ALL hold: (1) the centre is within 300 m of the pickup or stop; (2) the place is fresh by the same zone setting (fresh); (3) the driver's last GOOD place (a place the server stored for him, accuracy above 0 and at most 100 m, the newest such) lay within 300 m of the pickup or stop; (4) that good place's age is at most 600 s (goodPlaceMaxAgeSeconds, as drivers/fixAge.ts:29), counted as in fresh. No good place stored in the last 600 s: refused.",
+    "farGood": "A last good place farther than 300 m from the pickup or stop refuses a wide tap, whatever its age: the wide place cannot overrule a good place that says the driver is elsewhere.",
+    "fresh": "A place's time is the server's: the time it received the request minus GeoFix.ageAtSendMs (sendAge.server); for a stored place, its heard time worked out the same way when stored. Never the phone's clock (measuredAt) for the wide path.",
+    "oldApps": "A tap with no location, or a location without ageAtSendMs (driver apps before the age at sending, builds 93 to 96 included): today's rule unchanged (arrivedWaiting.positionMaxAge, autoArrive.stops.tap, their old-app paths). A wide place without ageAtSendMs never counts. So an old app is judged exactly as today.",
+    "storedPlace": "A wide place never moves the driver's stored place (the latest fix used by matching, the map and the other rules): the tap's place is used for this judgement and for the mark only.",
+    "waitStart": "When a tap is taken, Waiting.arrivedAt (or StopVisit.arrivedAt) and the free waiting time start from the server's time of the tap, as today, never from a place's time.",
+    "mark": "Every arrival taken on a wide place is marked from the first release: Waiting.arrivedOnWide (pickup) and StopVisit.arrivedOnWide (middle stop) { accuracy (the width of the tap's place, metres; 0 = unknown), goodPlaceMeters (distance of the last good place to the pickup or stop), goodPlaceAgeSeconds (its age at the tap) }. Absent = taken on a good place (or before this version). Admin answers only (the admin trip read and the admin trip export); the driver and rider projections never carry it. Showing it on an admin page needs a label: new words, the owner's yes, a later version and head.",
+    "refusals": "The refusals keep today's codes and today's words in both apps; no new code: pickup 409 invalid_transition reason not_at_pickup (too far, too wide, or the good place missing or far) or position_stale (no fresh place); middle stop 409 invalid_transition reason not_at_stop or position_stale. If the server part finds it needs a new code: stop and tell the boss.",
+    "tests": "Red first, each by name, for pickup and middle stop: 301 m wide refused; wide + good place 301 m away refused; wide + good place 10 min 1 s old refused; wide + good place near and 9 min old accepted and marked; a good place far and old refuses a wide tap; a wide place never moves the stored place; the free waiting time starts from the server's time of the tap; an old app (no ageAtSendMs) is judged as today.",
+    "noWords": "Technical only: no sentence for a person in this version (boss rule 13:01).",
+    "notTouched": "Money rules (early end, waiting fees, the final price), automatic arrival, the ride check and the stored-place rules stay as today. The waiting fee still runs from the arrival, so a wrongly taken wide arrival costs the rider: this is why the good place must back it."
   }
 }

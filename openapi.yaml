@@ -1,11 +1,11 @@
-# Movera API v0.18.272 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.273 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.272
+  version: 0.18.273
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.272 in this folder; this file must agree with them.
+    v0.18.273 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.272
+  version: 0.18.273
   source: contract.json
 paths:
   /auth/otp/request:
@@ -3695,7 +3695,7 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
-      description: ' v0.18.7 (Q6): waiting.noShowFee and waiting.noShowDriverShare are set here. v0.18.8: arrive: the server
+      description: 'v0.18.7 (Q6): waiting.noShowFee and waiting.noShowDriverShare are set here. v0.18.8: arrive: the server
         computes the effective terms once, when the driver arrives, and keeps them on the trip (waiting.rules, freeWaitMin,
         perMin, noShowAfterMin, noShowFee; freeUntil / noShowAt from them). The waiting charge (board), the no-show fee, a
         cancel that counts as a no-show and the running total all use these numbers. v0.18.56 §78: When the trip goes to arrived
@@ -3703,7 +3703,29 @@ paths:
         calls the same route), the server writes ONE chat message from the driver, Message.auto = arrived, once per trip (a
         second arrive, a retry or a resync writes none). The text is CountryRules.chat.autoArrived.text in the RIDER''s app
         language (Rider.language, else the zone country''s language, else en). CountryRules.chat.autoArrived.on false → no
-        message; arrive works as before.'
+        message; arrive works as before. v0.18.273 (contract.json#arriveWide): The server alone judges, on the place that
+        comes WITH the tap: TripCommand.location / StopCommand.location (GeoFix, optional as today). maxCountMeters (300)
+        is ONE server constant with the same value as ARRIVE_MAX_METERS: a place wider than it never counts. Width (GeoFix.accuracy)
+        above 0 and at most goodMeters (100): exactly as today (arrivedWaiting.positionMaxAge, autoArrive.stops.tap): the
+        centre within arriveMaxMeters (300 m) of the pickup or stop, and fresh by the zone''s DriverAppConfig.waiting.positionMaxAgeSeconds.
+        Width above 100 and at most 300 m (accuracy 0 = unknown counts as wide, sendAge.noWidth, but never as wider than 300
+        m: it is judged as 300): the tap is taken only if ALL hold: (1) the centre is within 300 m of the pickup or stop;
+        (2) the place is fresh by the same zone setting (fresh); (3) the driver''s last GOOD place (a place the server stored
+        for him, accuracy above 0 and at most 100 m, the newest such) lay within 300 m of the pickup or stop; (4) that good
+        place''s age is at most 600 s (goodPlaceMaxAgeSeconds, as drivers/fixAge.ts:29), counted as in fresh. No good place
+        stored in the last 600 s: refused. A last good place farther than 300 m from the pickup or stop refuses a wide tap,
+        whatever its age: the wide place cannot overrule a good place that says the driver is elsewhere. A place''s time is
+        the server''s: the time it received the request minus GeoFix.ageAtSendMs (sendAge.server); for a stored place, its
+        heard time worked out the same way when stored. Never the phone''s clock (measuredAt) for the wide path. A tap with
+        no location, or a location without ageAtSendMs (driver apps before the age at sending, builds 93 to 96 included):
+        today''s rule unchanged (arrivedWaiting.positionMaxAge, autoArrive.stops.tap, their old-app paths). A wide place without
+        ageAtSendMs never counts. So an old app is judged exactly as today. A wide place never moves the driver''s stored
+        place (the latest fix used by matching, the map and the other rules): the tap''s place is used for this judgement
+        and for the mark only. When a tap is taken, Waiting.arrivedAt (or StopVisit.arrivedAt) and the free waiting time start
+        from the server''s time of the tap, as today, never from a place''s time. The refusals keep today''s codes and today''s
+        words in both apps; no new code: pickup 409 invalid_transition reason not_at_pickup (too far, too wide, or the good
+        place missing or far) or position_stale (no fresh place); middle stop 409 invalid_transition reason not_at_stop or
+        position_stale. If the server part finds it needs a new code: stop and tell the boss.'
   /trips/{tripId}/board:
     post:
       operationId: boardRider
@@ -13334,7 +13356,29 @@ paths:
         300 m, else not_at_stop; none stored: taken as before. The server also marks stops[i] arrived by itself (autoArrive.stops.auto,
         stops[i].arrivedBy auto, not while the driver is still at an open earlier stop; a tap: arrivedBy tap). While stops[i].away
         is set the same route is the back tap (autoArrive.stops.back): position within the trip''s leaveMeters of stops[i],
-        else 409 not_at_stop; not away, a second arrive stays 409 stop_already_arrived.'
+        else 409 not_at_stop; not away, a second arrive stays 409 stop_already_arrived. v0.18.273 (contract.json#arriveWide):
+        The server alone judges, on the place that comes WITH the tap: TripCommand.location / StopCommand.location (GeoFix,
+        optional as today). maxCountMeters (300) is ONE server constant with the same value as ARRIVE_MAX_METERS: a place
+        wider than it never counts. Width (GeoFix.accuracy) above 0 and at most goodMeters (100): exactly as today (arrivedWaiting.positionMaxAge,
+        autoArrive.stops.tap): the centre within arriveMaxMeters (300 m) of the pickup or stop, and fresh by the zone''s DriverAppConfig.waiting.positionMaxAgeSeconds.
+        Width above 100 and at most 300 m (accuracy 0 = unknown counts as wide, sendAge.noWidth, but never as wider than 300
+        m: it is judged as 300): the tap is taken only if ALL hold: (1) the centre is within 300 m of the pickup or stop;
+        (2) the place is fresh by the same zone setting (fresh); (3) the driver''s last GOOD place (a place the server stored
+        for him, accuracy above 0 and at most 100 m, the newest such) lay within 300 m of the pickup or stop; (4) that good
+        place''s age is at most 600 s (goodPlaceMaxAgeSeconds, as drivers/fixAge.ts:29), counted as in fresh. No good place
+        stored in the last 600 s: refused. A last good place farther than 300 m from the pickup or stop refuses a wide tap,
+        whatever its age: the wide place cannot overrule a good place that says the driver is elsewhere. A place''s time is
+        the server''s: the time it received the request minus GeoFix.ageAtSendMs (sendAge.server); for a stored place, its
+        heard time worked out the same way when stored. Never the phone''s clock (measuredAt) for the wide path. A tap with
+        no location, or a location without ageAtSendMs (driver apps before the age at sending, builds 93 to 96 included):
+        today''s rule unchanged (arrivedWaiting.positionMaxAge, autoArrive.stops.tap, their old-app paths). A wide place without
+        ageAtSendMs never counts. So an old app is judged exactly as today. A wide place never moves the driver''s stored
+        place (the latest fix used by matching, the map and the other rules): the tap''s place is used for this judgement
+        and for the mark only. When a tap is taken, Waiting.arrivedAt (or StopVisit.arrivedAt) and the free waiting time start
+        from the server''s time of the tap, as today, never from a place''s time. The refusals keep today''s codes and today''s
+        words in both apps; no new code: pickup 409 invalid_transition reason not_at_pickup (too far, too wide, or the good
+        place missing or far) or position_stale (no fresh place); middle stop 409 invalid_transition reason not_at_stop or
+        position_stale. If the server part finds it needs a new code: stop and tell the boss.'
       tags:
       - Driver · Trip
       x-actor:
@@ -33910,6 +33954,31 @@ components:
           type: integer
           minimum: 0
           description: 'v0.18.93: integer ≥ 0: finished stops.'
+        arrivedOnWide:
+          type: object
+          description: 'v0.18.273 (contract.json#arriveWide): Every arrival taken on a wide place is marked from the first
+            release: Waiting.arrivedOnWide (pickup) and StopVisit.arrivedOnWide (middle stop) { accuracy (the width of the
+            tap''s place, metres; 0 = unknown), goodPlaceMeters (distance of the last good place to the pickup or stop), goodPlaceAgeSeconds
+            (its age at the tap) }. Absent = taken on a good place (or before this version). Admin answers only (the admin
+            trip read and the admin trip export); the driver and rider projections never carry it. Showing it on an admin
+            page needs a label: new words, the owner''s yes, a later version and head.'
+          required:
+          - accuracy
+          - goodPlaceMeters
+          - goodPlaceAgeSeconds
+          properties:
+            accuracy:
+              type: integer
+              minimum: 0
+              description: Width of the tap's place in metres (0 = unknown, judged as 300).
+            goodPlaceMeters:
+              type: integer
+              minimum: 0
+              description: Distance of the driver's last good place (accuracy at most 100 m) to the pickup or stop.
+            goodPlaceAgeSeconds:
+              type: integer
+              minimum: 0
+              description: Age of that good place at the tap (server time).
     Cancellation:
       type: object
       required:
@@ -49637,6 +49706,31 @@ components:
           type: integer
           minimum: 0
           description: 'v0.18.108: integer ≥ 0: finished away spells at this stop.'
+        arrivedOnWide:
+          type: object
+          description: 'v0.18.273 (contract.json#arriveWide): Every arrival taken on a wide place is marked from the first
+            release: Waiting.arrivedOnWide (pickup) and StopVisit.arrivedOnWide (middle stop) { accuracy (the width of the
+            tap''s place, metres; 0 = unknown), goodPlaceMeters (distance of the last good place to the pickup or stop), goodPlaceAgeSeconds
+            (its age at the tap) }. Absent = taken on a good place (or before this version). Admin answers only (the admin
+            trip read and the admin trip export); the driver and rider projections never carry it. Showing it on an admin
+            page needs a label: new words, the owner''s yes, a later version and head.'
+          required:
+          - accuracy
+          - goodPlaceMeters
+          - goodPlaceAgeSeconds
+          properties:
+            accuracy:
+              type: integer
+              minimum: 0
+              description: Width of the tap's place in metres (0 = unknown, judged as 300).
+            goodPlaceMeters:
+              type: integer
+              minimum: 0
+              description: Distance of the driver's last good place (accuracy at most 100 m) to the pickup or stop.
+            goodPlaceAgeSeconds:
+              type: integer
+              minimum: 0
+              description: Age of that good place at the tap (server time).
     StopCommand:
       type: object
       description: 'v0.7.1: the driver''s arrived-at-stop or leaving-stop tap.'
