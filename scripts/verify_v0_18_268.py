@@ -19,5 +19,7 @@ assert p['lastMessage']['allOf'][0]['$ref'] == '#/components/schemas/TicketMessa
 assert 'lastMessage' not in o['components']['schemas']['SupportTicket'].get('required', [])
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and len(md.split('\n')) <= 1500
-assert 'v0.18.268 (' in md and 'lastMessage' in md
+# The note: at the top of CONTRACT.md, or moved word for word to CHANGELOG.md by a later version (Rule 25).
+notes = md + open('CHANGELOG.md', encoding='utf-8').read()
+assert 'v0.18.268 (TICKET LIST LAST WORDS' in notes and 'lastMessage' in notes
 print('v0.18.268 ticket list last words (SupportTicket.lastMessage): ok')
