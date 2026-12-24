@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.268 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.266 note (below).
+
+v0.18.266 (leading 2026-12-24 06:23 and 06:38; 3B's words abdb00b, ledger rows 928 and 1002; Rule 0; X-Api-Version stays `0.5`; words only, nothing new on the wire; follows v0.18.265; was 8e4adb10 (0.18.267), made again below the quick reply by the 02:51 rule; Rule 25: the v0.18.264 note moved to CHANGELOG.md word for word): **priceChangeAsk.comparesWhatShePays**: the price-rise check compares what the rider pays on each quote (total less Movera's discount; server 803bbe75); priceChangeAsk.rule keeps its text and points to it. **driverOnboarding.fleetInvitations.notLinked**: an admin's Accept of an invitation saved without a driver, whose number has an account now, is 409 invitation_not_linked, nothing changes, with acceptText in en/sv/fr (server #465).
+
 v0.18.267 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.265 note (below).
 
 v0.18.265 (Q108 answered 2026-12-24 04:44, technical, no owner question; Rule 0; X-Api-Version stays `0.5`; follows v0.18.264; openapi part 2670; Rule 25: the v0.18.263 note moved to CHANGELOG.md word for word): **CreditPairRow.weeksOver** may be 0 (minimum 0, was 1): the true value on a `?samePerson=true` row (v0.18.261) whose pair never reached the threshold in one payout week. No other field changes; a client must not assume 1 or more.
