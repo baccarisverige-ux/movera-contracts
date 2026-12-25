@@ -16528,7 +16528,7 @@
       },
       "givenBack": {
         "rule": "v0.18.293: a row with cardRefund.state given_back shows title with {amount} (cardRefund.amount, else the refund), then the grey help line, for 14 days from givenBackAt, as the sent row. It never says that the money went to the card, and no days line, no rest line and no name of Apple Pay or Google Pay: Movera does not know for the rider which way it went (Swish, bank, by hand or Stripe's dashboard). An older app shows no row at all.",
-        "wordsStatus": "The words are a proposal: they need the owner's yes before a release.",
+        "wordsStatus": "Approved by the owner on 2026-12-25, exactly as written here (told by the leading session): final words.",
         "title": {
           "en": "{amount} paid back to you.",
           "sv": "{amount} har betalats tillbaka till dig.",
