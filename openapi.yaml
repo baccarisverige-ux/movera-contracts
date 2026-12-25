@@ -32596,35 +32596,36 @@ paths:
         name is refused until it is fixed; whose name: a driver of a company = the company owner''s, no company = the driver''s
         own): the holder''s name is compared with that person''s first_name and last_name in Movera before anything is stored.
         Another name: 400 invalid_request, reason holder_name_differs, nothing stored; details [whose:own | whose:company,
-        first:<first name>, last:<last name>] of the name that is needed, never what was typed. The same person when EVERY
-        word of the last name and ANY ONE of the first names are among the holder''s words, in any order; more words do not
-        matter. Small letters, accents away, dots dropped, every other sign (hyphen, apostrophe, comma, bracket) a space;
-        ø = o, ł = l, ß = ss, æ = ae, and ä / ö / ø / ü also as ae / oe / oe / ue; the particles de, van, der, af, von, ben,
-        el, al, la, le may be missing or joined to the next word; the parts of one name may be written as one word (Jean-Luc
-        / Jeanluc, O''Neill / ONeill). Refused: an initial for a first name, another spelling, one of two last names, another
-        alphabet, an empty first or last name in Movera, a company''s name (ownerOpen.q18 B). It stops a mistake, it proves
-        nothing: no bank confirms the name. DriverBankDetailsAdmin.nameDiffers and BankDetailsReveal.nameDiffers are true
-        when the name in Movera was changed after the save and no longer fits; nameDiffers is absent while the stored name
-        cannot be read (no key). The bank hold of payoutHold.bankChange (its hours setting, its Release early, its payable
-        rule) starts on every saved CHANGE, and on the FIRST add when the driver has a pending payout above 0 or a balance
-        Movera owes him (L 1). A first add with no money waiting starts no hold (ownerOpen.q6). A typed change is a second
-        source of the same hold, beside the Stripe external-account event. Every save (first add and change), and every phone
-        or e-mail change, notifies the driver as payoutHold.bankChange.notices (app, SMS, verified e-mail; the new last 4
-        only) AND the OLD phone and the OLD verified e-mail when one was changed in the last recentChangeHours (L 1). The
-        admin row shows each channel''s state. Texts: ownerOpen.q10. As built until those texts exist: the three notices of
-        payoutHold.bankChange go out when a save starts a pause; a first add without a pause sends none (its text speaks of
-        a pause). This version stores and shows only: it moves no money, marks nothing paid, plans no transfer and touches
-        no payout''s status. Paying (by hand from Movera''s bank) and marking paid stay the existing steps (ownerOpen.q1,
-        q14). Reasons only, no words in this version: 403 reauth_required; 403 forbidden super_admin_only, invalid_totp_code,
-        totp_not_enrolled; 409 conflict recent_contact_change, company_driver_no_bank, bank_country_not_supported, bank_details_mode_stripe,
-        bank_details_publish_only; 400 invalid_request holder_missing, holder_name_differs, invalid_iban, iban_country_not_supported,
-        invalid_bic, invalid_clearing, invalid_account; 429 rate_limited reveal_limit, sign_in_locked; 503 unavailable bank_storage_unavailable.
-        the stored idempotency row''s hash of a save''s body is a KEYED hash, HMAC-SHA-256 with a server key from the environment
-        (not the encryption key; rotated with it), never a plain hash (an account number is too short for one). The same rule
-        for any other stored hash of a bank number. a save refused with recent_contact_change (nothing stored) also sends
-        an alert to the admins on the existing alert channel (the driver, the time, the contact that changed; never a digit)
-        and a notice to the OLD phone and the OLD verified e-mail of the contact that changed (texts: ownerOpen.q10), and
-        writes audit bank_details.save_refused { driverId, reason, at }. At most one alert and one notice per driver per hour.'
+        first:<first name>, last:<last name>] of the name that is needed, never what was typed (whose:company is never sent
+        today: only the owner of a company adds its account, compared with their own name). The same person when EVERY word
+        of the last name and ANY ONE of the first names are among the holder''s words, in any order; more words do not matter.
+        Small letters, accents away, dots dropped, every other sign (hyphen, apostrophe, comma, bracket) a space; ø = o, ł
+        = l, ß = ss, æ = ae, and ä / ö / ø / ü also as ae / oe / oe / ue; the particles de, van, der, af, von, ben, el, al,
+        la, le may be missing or joined to the next word; the parts of one name may be written as one word (Jean-Luc / Jeanluc,
+        O''Neill / ONeill). Refused: an initial for a first name, another spelling, one of two last names, another alphabet,
+        an empty first or last name in Movera, a company''s name (ownerOpen.q18 B). It stops a mistake, it proves nothing:
+        no bank confirms the name. DriverBankDetailsAdmin.nameDiffers and BankDetailsReveal.nameDiffers are true when the
+        name in Movera was changed after the save and no longer fits; nameDiffers is absent while the stored name cannot be
+        read (no key). The bank hold of payoutHold.bankChange (its hours setting, its Release early, its payable rule) starts
+        on every saved CHANGE, and on the FIRST add when the driver has a pending payout above 0 or a balance Movera owes
+        him (L 1). A first add with no money waiting starts no hold (ownerOpen.q6). A typed change is a second source of the
+        same hold, beside the Stripe external-account event. Every save (first add and change), and every phone or e-mail
+        change, notifies the driver as payoutHold.bankChange.notices (app, SMS, verified e-mail; the new last 4 only) AND
+        the OLD phone and the OLD verified e-mail when one was changed in the last recentChangeHours (L 1). The admin row
+        shows each channel''s state. Texts: ownerOpen.q10. As built until those texts exist: the three notices of payoutHold.bankChange
+        go out when a save starts a pause; a first add without a pause sends none (its text speaks of a pause). This version
+        stores and shows only: it moves no money, marks nothing paid, plans no transfer and touches no payout''s status. Paying
+        (by hand from Movera''s bank) and marking paid stay the existing steps (ownerOpen.q1, q14). Reasons only, no words
+        in this version: 403 reauth_required; 403 forbidden super_admin_only, invalid_totp_code, totp_not_enrolled; 409 conflict
+        recent_contact_change, company_driver_no_bank, bank_country_not_supported, bank_details_mode_stripe, bank_details_publish_only;
+        400 invalid_request holder_missing, holder_name_differs, invalid_iban, iban_country_not_supported, invalid_bic, invalid_clearing,
+        invalid_account; 429 rate_limited reveal_limit, sign_in_locked; 503 unavailable bank_storage_unavailable. the stored
+        idempotency row''s hash of a save''s body is a KEYED hash, HMAC-SHA-256 with a server key from the environment (not
+        the encryption key; rotated with it), never a plain hash (an account number is too short for one). The same rule for
+        any other stored hash of a bank number. a save refused with recent_contact_change (nothing stored) also sends an alert
+        to the admins on the existing alert channel (the driver, the time, the contact that changed; never a digit) and a
+        notice to the OLD phone and the OLD verified e-mail of the contact that changed (texts: ownerOpen.q10), and writes
+        audit bank_details.save_refused { driverId, reason, at }. At most one alert and one notice per driver per hour.'
       tags:
       - Driver · Money
       x-actor:
@@ -68320,7 +68321,8 @@ components:
             a company = the company owner''s, no company = the driver''s own): the holder''s name is compared with that person''s
             first_name and last_name in Movera before anything is stored. Another name: 400 invalid_request, reason holder_name_differs,
             nothing stored; details [whose:own | whose:company, first:<first name>, last:<last name>] of the name that is
-            needed, never what was typed. The same person when EVERY word of the last name and ANY ONE of the first names
+            needed, never what was typed (whose:company is never sent today: only the owner of a company adds its account,
+            compared with their own name). The same person when EVERY word of the last name and ANY ONE of the first names
             are among the holder''s words, in any order; more words do not matter. Small letters, accents away, dots dropped,
             every other sign (hyphen, apostrophe, comma, bracket) a space; ø = o, ł = l, ß = ss, æ = ae, and ä / ö / ø / ü
             also as ae / oe / oe / ue; the particles de, van, der, af, von, ben, el, al, la, le may be missing or joined to
