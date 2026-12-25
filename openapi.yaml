@@ -32521,7 +32521,8 @@ paths:
         the staff''s note of a cleaning claim. A phone number and an e-mail address stay behind the logged reveal. Persons
         carry the first name only. Each read writes one row in the audit log before the answer is sent: support.ticket_context_viewed
         or support.ticket_reports_viewed, with the ticket, its zone, the ids of the ride and persons and the names of the
-        parts, never their content. If the row cannot be written, nothing is answered.'
+        parts, never their content; ride.safetyCases and ride.rideChecks are named only when they were shown. If the row cannot
+        be written, nothing is answered.'
       tags:
       - Admin · Support
       x-actor:
@@ -32574,7 +32575,8 @@ paths:
         the staff''s note of a cleaning claim. A phone number and an e-mail address stay behind the logged reveal. Persons
         carry the first name only. Each read writes one row in the audit log before the answer is sent: support.ticket_context_viewed
         or support.ticket_reports_viewed, with the ticket, its zone, the ids of the ride and persons and the names of the
-        parts, never their content. If the row cannot be written, nothing is answered.'
+        parts, never their content; ride.safetyCases and ride.rideChecks are named only when they were shown. If the row cannot
+        be written, nothing is answered.'
       tags:
       - Admin · Support
       x-actor:
@@ -68011,8 +68013,12 @@ components:
           $ref: '#/components/schemas/TripStatus'
         safetyCases:
           type: object
-          description: SOS and other safety cases. The kind, state and time of a safety case or ride check, and which side
-            raised it, are shown to every admin who may open the ticket. The staff's closing note and the positions are not.
+          description: 'SOS and other safety cases. ride.safetyCases (SOS and other safety cases) and ride.rideChecks: the
+            kind, state and time, and which side raised it, read only. Shown to the admin who holds the conversation (its
+            assignedTo is this admin) and to a Super admin, and to a role that has incidents.read, which reads the same cases
+            on the safety page. For everyone else who may open the ticket, also when it is free or has ended (nobody holds
+            it then): not_readable, no_right. The staff''s closing note and the positions are never shown. TicketReports is
+            not changed by this rule.'
           required:
           - state
           properties:

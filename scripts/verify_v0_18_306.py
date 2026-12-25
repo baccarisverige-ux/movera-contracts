@@ -36,6 +36,9 @@ for k in ('who', 'scope', 'parts', 'never', 'erased', 'safety', 'reports', 'log'
     assert T[k], k
 for w in ('phone number', 'e-mail', 'bank or card number', 'identity', 'picture'):
     assert w in T['never'], w
+for w in ('holds the conversation', 'Super admin', 'incidents.read', 'no_right'):
+    assert w in T['safety'], w
+assert 'ride.safetyCases' in T['log'], 'log'
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and len(md.split('\n')) <= 1500
 assert 'v0.18.306 (RIDE AND PERSONS BESIDE A SUPPORT TICKET' in md + open('CHANGELOG.md', encoding='utf-8').read()
