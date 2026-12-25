@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.291 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.288 note (below).
+
+v0.18.288 (DRIVING LIMIT: ON, WARNINGS, BLOCK; jobs A 4 and A 5, 2026-12-25; Rule 0; X-Api-Version stays `0.5`; only added, optional; no new call, no new reason, no new sentence for a person, no migration; openapi part 2780; follows v0.18.286, 0.18.287 is kept for other work; Rule 25: the v0.18.285 note moved to CHANGELOG.md word for word): **`DriverAppConfig.drivingLimits`** gains the four settings the admin already sends: **`on`** (default true; false = no limit at all, the same as maxHoursPerDay 0), **`warnFirstMin`** (30) and **`warnLastMin`** (10) (driver app warnings, 1 to 120 minutes left), **`blockOnline`** (default true; false = warn only: going online is not refused, offers go on, `Driver.drivingTime.reached` stays true without `canDriveAt`). The defaults are the behaviour before; a missing or wrong value reads as the default. `maxMinutes` 0 = no limit for the driver app too (contract.json#drivingLimits.switches).
+
 v0.18.290 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.286 note (below).
 
 v0.18.286 (BOOKED START ON EVERY DOOR; job W1-14, 2026-12-25; Rule 0; X-Api-Version stays `0.5`; only added text: no field, no new call, no new reason, no new sentence for a person, no admin setting, no migration; openapi part 2760; follows v0.18.285; Rule 25: the v0.18.284 note moved to CHANGELOG.md word for word): the generic step `POST /trips/{tripId}/head-to-pickup` of a **booked ride kept for later** (kind scheduled, status accepted, `reservation.held` true) follows the same rule as `POST /driver/reservations/{tripId}/start`: before `scheduledAt` − `onlineBeforeMin` it answers **409 conflict, reason `reservation_too_early`**, with the driver's projection; from then on it is that start, with its other answers (`driver_on_trip`, `driver_not_available`). A live ride and a booked ride not kept for later: unchanged (contract.json#bookLater.driver.start).
