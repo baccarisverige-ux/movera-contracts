@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.283",
+  "version": "0.18.285",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -5090,7 +5090,8 @@
       ],
       "incidentAnswers": [
         "need_help",
-        "no_answer"
+        "no_answer",
+        "reported"
       ],
       "noAnswerSeconds": 120,
       "riderStatuses": [
@@ -5115,7 +5116,61 @@
       ],
       "completedWithinMinutes": 30,
       "idempotency": "checkId is the app's id of one check (unique per trip and side). The same checkId again is the same check: a shown report after it is known changes nothing; ok then need_help moves it to need_help; need_help then ok keeps need_help; a repeat answer returns the same receipt. The Idempotency-Key retry returns the stored answer.",
-      "oneIncidentPerTrip": "At most one open ride_check incident per trip, for both sides: a no-answer incident that later gets need_help (either side) becomes alarm true (incident_updated, the 2-minute escalation starts then); a need_help incident is joined by later checks. An answer that comes after the no-answer incident opened is kept as rideCheck.lateAnswer (incident_updated) and the incident stays for the admin to close."
+      "oneIncidentPerTrip": "At most one open ride_check incident per trip, for both sides: a no-answer incident that later gets need_help (either side) becomes alarm true (incident_updated, the 2-minute escalation starts then); a need_help incident is joined by later checks. An answer that comes after the no-answer incident opened is kept as rideCheck.lateAnswer (incident_updated) and the incident stays for the admin to close.",
+      "silentCaseReasons": [
+        "wrong_place",
+        "asked_to_leave",
+        "car_broke_down",
+        "something_else"
+      ],
+      "silentCaseNeedsNote": [
+        "something_else"
+      ],
+      "silentCase": "v0.18.285 (owner Q3, 2026-12-11; car_broke_down and own words added 2026-12-25): an answer that is not need_help, with a reasonCode in silentCaseReasons (one in silentCaseNeedsNote only when the person wrote a note), opens (or joins) the trip's ONE ride_check incident without the alarm (alarm false, never escalated by itself), raisedBy the side, rideCheck { checkId, trigger, by, answer: reported, reasonCode, answers?, note? }. Once per check: the same check sent again only brings its details up to date. A no-answer case that is still open becomes reported (rideCheck.lateAnswer stays when the same check answered late) and keeps its own alarm. A case with need_help, or one already reported by another check, is joined and keeps its own words; both checks are in GET /admin/ride-checks. need_help after it turns the same case into the alarm (oneIncidentPerTrip). Every other reasonCode is stored and shown to the admin, without a case.",
+      "details": {
+        "note": "v0.18.285 (only added): what the person answered on the card. RideCheckReport.details { reasonCode, answers?: [{ questionId, optionId }], note? }, optional on both ride-check calls, with any send of the check (at the alert and again at the close).",
+        "reasonCodes": {
+          "rider": [
+            "accident",
+            "someone_hurt",
+            "feel_unsafe",
+            "wrong_place",
+            "asked_to_leave",
+            "car_broke_down",
+            "asked_to_stop",
+            "asked_for_route",
+            "something_else"
+          ],
+          "driver": [
+            "accident",
+            "someone_hurt",
+            "feel_unsafe",
+            "car_problem",
+            "rider_asked_stop",
+            "traffic",
+            "rider_stop_here",
+            "rider_changed_destination",
+            "road_closed",
+            "rider_other_route",
+            "something_else"
+          ]
+        },
+        "unknownReason": "A reasonCode that is not in the lists is stored as sent (lower case, at most limits.reasonCode characters), never refused: a newer app must not lose an answer. A reader shows a code it does not know as it is.",
+        "answers": "questionId and optionId are the apps' own saved ids (anyone_hurt, car_safe_place, other_person_ok, who_needs_help, in_danger, can_continue; yes, no, not_sure, me, the_driver, someone_else), at most limits.id characters each, at most limits.answers of them.",
+        "limits": {
+          "reasonCode": 40,
+          "answers": 6,
+          "id": 40,
+          "note": 280
+        },
+        "neverRefused": "An answer is never lost because of its details: a part outside the limits is cut (note) or left out (reasonCode, one answer), and the report itself is taken as without it. The apps keep the limits.",
+        "stored": "On the check, by checkId. The same checkId again: the newest non-empty details win. With the same reasonCode, a part that is missing in the later send keeps what was stored; with another reasonCode the new details replace the old ones. A send without details changes none.",
+        "incident": "Incident.rideCheck carries reasonCode?, answers?, note? of its check for need_help and reported, and for a late ok on a no-answer case.",
+        "admin": "GET /admin/ride-checks rows (RideCheckRow) carry reasonCode?, answers?, note?.",
+        "privacy": "note is private free text: never in a log, a trace, an alert or a push; only for admins who may read incidents (incidents.read, their zones): the incident feed sends an escalated case to every signed-in admin without the note when the admin may not read the case. Removed from the check and from its case when the person's account is erased (accountDeletion.erase).",
+        "receipt": "RideCheckReceipt.detailsStored is true when details of this check are stored; absent when none are, and on an older server. An app says that the words arrived only when it is true.",
+        "bothOrdersSafe": "An older server ignores details; an older app sends none. The receipt only gains detailsStored. Nothing is removed or renamed."
+      }
     },
     "onlyDuringTrip": {
       "note": "v0.18.5 (owner 2026-10-30 \"Only during a trip (Recommended)\"): with no trip the shield shows only 'Call 112' (opens the phone's dialer, nothing sent to Movera) and Safety preferences; during a trip it shows SOS (112 + alert Movera), Share trip and Ride check. Same in the rider app; sv / fr / en. No demo words (\"others in preview\").",
@@ -7951,7 +8006,8 @@
       "adminList": {
         "endpoint": "GET /admin/ride-checks?zoneId=&tripId=&trigger=&answer=&origin=&from=&to=&cursor=&limit= (incidents.read; the admin's zones)",
         "row": "RideCheckRow { tripId, zoneId, side: rider | driver, checkId, origin: server | app, trigger, shownAt?, answer?: ok | need_help, answeredAt?, noAnswerAt?, incidentId?, position?, measured?: { value, unit: min | km | m } (server checks: minutes stopped, km off the route, metres from the drop-off when asked), answerSeconds? (the zone's noAnswerSeconds when asked), createdAt }, newest first; nextCursor. A served DriverAppConfig / RiderAppConfig rideCheck never carries the pre-v0.18.9 finishFarFromDropoffKm; endFarMeters is the one setting.",
-        "answerFilter": "answer = ok | need_help | no_answer | waiting (no answer yet, not timed out)."
+        "answerFilter": "answer = ok | need_help | no_answer | waiting (no answer yet, not timed out).",
+        "details": "v0.18.285 (safety.rideCheck.details): the row also carries reasonCode?, answers?: [{ questionId, optionId }], note? as the person answered."
       },
       "texts": {
         "title": {
@@ -10537,7 +10593,7 @@
     "serverSafety": "Rule 33: every call state lives in trip_calls (Postgres); start/answer/end lock the row (FOR UPDATE); the ring timeout and the length limit are database timers; signals go out as trip events (database sequence). No call state in one server copy's memory.",
     "push": {
       "note": "v0.18.56 §78 (G9 part 2, owner Q79–Q85 2026-11-10): incoming-call push (G9-2.2, web half; owner Q79).",
-      "when": "On call_ringing the server also sends a push to every push device of the callee that has no open trip stream (no SSE connection for that trip): kind call_ringing, data { tripId, callId }, deepLink movera://trips/{tripId}/call (rider) / movera-driver://trips/{tripId}/call (driver), not stored in GET /notifications, sent even with Rider.consents.rideUpdates false (a service message). The app opens on the incoming-call sheet while the call still rings; a call that is no longer ringing shows nothing. v0.18.252 (leading session 2026-12-23 01:29, L-RING-CLOCK-AHEAD; only added): data also carries occurredAt (when the call started ringing, server clock, UTC) and serverTime (when the push was made). The app judges whether the call may still ring from serverTime − occurredAt against ringSeconds, never from its own clock. Absent (an older server): as before. v0.18.253 (L-CALL-PUSH-LATE, L 2026-12-23; said plainly): serverTime and occurredAt are both set when the push is made, so their difference is near 0 however late the phone gets the push; they cannot show a late push, only a push the server itself made late (serverTime − occurredAt ≥ ringSeconds: show nothing). The server decides: the sheet shows Answer and Decline, and Answer is POST /calls/{callId}/answer; a call that no longer rings answers 409 invalid_transition, reason call_not_live, and the app closes the sheet without 'Call failed' and without a sound. The app never decides from its own clock.",
+      "when": "On call_ringing the server also sends a push to every push device of the callee that has no open trip stream (no SSE connection for that trip): kind call_ringing, data { tripId, callId }, deepLink movera://trips/{tripId}/call (rider) / movera-driver://trips/{tripId}/call (driver), not stored in GET /notifications, sent even with Rider.consents.rideUpdates false (a service message). The app opens on the incoming-call sheet while the call still rings; a call that is no longer ringing shows nothing. v0.18.252 (leading session 2026-12-23 01:29, L-RING-CLOCK-AHEAD; only added): data also carries occurredAt (when the call started ringing, server clock, UTC) and serverTime (when the push was made). The app judges whether the call may still ring from serverTime − occurredAt against ringSeconds, never from its own clock. Absent (an older server): as before. v0.18.253 (L-CALL-PUSH-LATE, L 2026-12-23; said plainly): serverTime and occurredAt are both set when the push is made, so their difference is near 0 however late the phone gets the push; they cannot show a late push, only a push the server itself made late (serverTime − occurredAt ≥ ringSeconds: show nothing). The server decides: the sheet shows Answer and Decline, and Answer is POST /calls/{callId}/answer; a call that no longer rings answers 409 invalid_transition, reason call_not_live, and the app closes the sheet without 'Call failed' and without a sound. The app never decides from its own clock. v0.18.284 (A 1, 2026-12-25; it replaces 'that has no open trip stream'): the push is sent to every push device of the callee, also when a trip stream is open: an open stream does not say that the app is on the screen (a driver app behind a map app or on a locked phone keeps it). An app that is on the screen shows the call sheet from the stream and does not show the push.",
       "web": "Web (rider and driver web apps): a web push; the service worker shows the notification below.",
       "iphone": "iPhone (apns tokens): owner Q79: a plain notification first (the text below); the real call screen (CallKit with a VoIP push) comes later (G13).",
       "texts": {

@@ -2,6 +2,16 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.285 on v0.18.283 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.284 note (below).
+
+v0.18.284 (CALL PUSH ALWAYS; job A 1, 2026-12-25; Rule 0; X-Api-Version stays `0.5`; only added text: no field, no new call, no new sentence for a person, no admin setting, no migration; follows v0.18.272 on main, the numbers between are kept for other work; Rule 25: the v0.18.271 note moved to CHANGELOG.md word for word): the push for an incoming call (kind call_ringing) is sent to **every push device of the callee, also when a trip stream is open**. It replaces the words "that has no open trip stream" of v0.18.56: an open stream does not say that the app is on the screen. An app that is on the screen shows the call sheet from the stream and does not show the push. Unchanged: the texts, data, deepLink, not in GET /notifications, only while the call still rings (contract.json#inAppCalls.push.when).
+
+v0.18.285 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.272 note (below).
+
+v0.18.272 (BANK PAYOUTS SWITCH: SUPER ADMIN ONLY; L on 0.18.271 7dbceb51, CRITICAL; session A 2026-12-24 13:12; Rule 0; X-Api-Version stays `0.5`; additive; technical only, no sentence for a person; openapi part 2740; follows v0.18.271; the quick reply stays on top of the line; Rule 25: the v0.18.270 note moved to CHANGELOG.md word for word): the **server** refuses any change of a zone's DriverAppConfig.bankPayouts.on, either way, that is not sent by a **Super admin** with a **fresh second factor** (totpCode or recoveryCode, adminTwoFactor.freshCode), on every write path of driver_app_config: another admin gets **403 forbidden, reason super_admin_only**, and nothing is saved; a restore or use-standard that would change it is refused for all (a Super admin gets 409 bank_payouts_publish_only: change it by publish). Each change writes the audit row **payout.bank_payouts_switch { adminId, zoneId, before, after, reason, at }** (reason required). Other fields keep today's permissions. contract.json#bankPayouts.whoMayChange / freshCode / audit.
+
+v0.18.284 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.271 note (below).
+
 v0.18.283 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.271 note (below).
 
 v0.18.271 (DRIVER BANK PAYOUTS SWITCH; row L-PAYOUT-NO-SWITCH, CRITICAL before card payments go on; ANSWERS-D 12:54; Rule 0; X-Api-Version stays `0.5`; additive; technical only, no sentence for a person; openapi part 2720; follows v0.18.270; the quick reply stays on top of the line; Rule 25: the v0.18.269 note moved to CHANGELOG.md word for word): **DriverAppConfig.bankPayouts { on }** per zone (contract.json#bankPayouts), default **off** (configDefaults.bankPayouts.on false; missing = off; the country standard is not used). Off: the card job plans and sends no Connect transfer for that zone's payouts; they stay pending, never marked paid or failed, and leave the balance check; a transfer that may already be at Stripe is still recorded. On: the next run sends that zone's pending payouts, those that waited included. nextPayoutAt is null while off. Who may press it is the admin part's (only the owner); its words get their own version at the top.
