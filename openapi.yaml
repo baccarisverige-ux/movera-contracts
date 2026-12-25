@@ -7242,9 +7242,19 @@ paths:
         be manual or automatic". Automatic = the payout''s zone is on and the card job sends it. By hand = POST /admin/payouts/{payoutId}/paid.
         While the payout''s zone is off, a driver''s active payout account no longer refuses the payment by hand: without
         this the payout could be paid neither way. While the zone is on it stays 409 conflict, reason paid_by_card_transfer.
-        Never twice: a payout whose transfer was made or claimed stays 409 paid_by_card_transfer, also while the zone is off,
-        and a payout marked as paid is never sent by the card job, also when the zone goes on later. Both take the same payout
-        under one lock, so at the same moment exactly one pays. Every other rule of the payment by hand is as before.'
+        Never twice: a payout whose transfer Stripe made, or may have made, stays 409 paid_by_card_transfer, also while the
+        zone is off (one that was claimed and that Stripe does not have: bankPayouts.notSentByHand), and a payout marked as
+        paid is never sent by the card job, also when the zone goes on later. Both take the same payout under one lock, so
+        at the same moment exactly one pays. Every other rule of the payment by hand is as before. (the owner, 2026-12-25):
+        a payout whose transfer was claimed but that Stripe does not have, while its zone is off, is paid by hand with a written
+        reason (reason, 5-500 characters, how it was paid), as a refused transfer is (cardPayments.transferRefused). At POST
+        /admin/payouts/{payoutId}/paid the server first asks Stripe for the transfer, never beside a run of the card job.
+        Stripe has it: it is recorded and the call is 409 conflict, reason paid_by_card_transfer. Stripe does not answer:
+        409 conflict, reason paid_by_card_transfer, nothing changes. The card job runs: 409 conflict, reason card_job_running.
+        Stripe does not have it: without a reason 400 invalid_request, reason reason_required, details ["not_sent"] (so the
+        admin page does not say that Stripe refused it); with one the payout is paid and the claim is closed in the same transaction
+        (the reason and the closed claim are in the audit), so the card job never sends it after, also when the zone goes
+        on later. A second call is refused as for every paid payout. While the zone is on nothing changes: 409 paid_by_card_transfer.'
       tags:
       - Admin · Money
       x-actor:
@@ -10618,7 +10628,12 @@ paths:
         it would store with the stored value (the draft''s, else the live one; missing = false). A different value, either
         way, is for a Super admin only: another admin gets 403 forbidden, reason super_admin_only, and nothing is saved. The
         Super admin''s draft save needs no code and no reason: a draft changes nothing live. A save that keeps the stored
-        value goes through as today for every admin with settings.edit, also while a draft holds a changed value.'
+        value goes through as today for every admin with settings.edit, also while a draft holds a changed value. (the owner,
+        2026-12-25): the switch is not turned on in a country standard: it is done per zone. PUT (the draft), publish and
+        restore of a country standard''s driver_app_config that would turn bankPayouts.on from off to on are 409 conflict,
+        reason bank_payouts_zone_only, for every role, before the code and the reason are asked; nothing is saved. A value
+        that is on there from an older server turns no zone on; it is turned off by a Super admin like any other change (draftSave,
+        changeAtPublish). The admin page of a country standard says that it is done per zone and shows no switch.'
       tags:
       - Admin · Config
       x-actor:
@@ -10741,7 +10756,12 @@ paths:
         is on it is refused as whoMayChange says. removeKeys naming bankPayouts: when the live document has no value, the
         draft has none either (the same as live, so a waiting change is undone); when it has one, on false is stored, so a
         removed value is never taken for a kept one. Either way it is a change like any other (draftSave, changeAtPublish).
-        No admin page sends a default for a value it could not read.'
+        No admin page sends a default for a value it could not read. (the owner, 2026-12-25): the switch is not turned on
+        in a country standard: it is done per zone. PUT (the draft), publish and restore of a country standard''s driver_app_config
+        that would turn bankPayouts.on from off to on are 409 conflict, reason bank_payouts_zone_only, for every role, before
+        the code and the reason are asked; nothing is saved. A value that is on there from an older server turns no zone on;
+        it is turned off by a Super admin like any other change (draftSave, changeAtPublish). The admin page of a country
+        standard says that it is done per zone and shows no switch.'
       tags:
       - Admin · Config
       x-actor:
@@ -13611,7 +13631,12 @@ paths:
         is on it is refused as whoMayChange says. removeKeys naming bankPayouts: when the live document has no value, the
         draft has none either (the same as live, so a waiting change is undone); when it has one, on false is stored, so a
         removed value is never taken for a kept one. Either way it is a change like any other (draftSave, changeAtPublish).
-        No admin page sends a default for a value it could not read.'
+        No admin page sends a default for a value it could not read. (the owner, 2026-12-25): the switch is not turned on
+        in a country standard: it is done per zone. PUT (the draft), publish and restore of a country standard''s driver_app_config
+        that would turn bankPayouts.on from off to on are 409 conflict, reason bank_payouts_zone_only, for every role, before
+        the code and the reason are asked; nothing is saved. A value that is on there from an older server turns no zone on;
+        it is turned off by a Super admin like any other change (draftSave, changeAtPublish). The admin page of a country
+        standard says that it is done per zone and shows no switch.'
       tags:
       - Admin · Config
       x-actor:
@@ -27647,8 +27672,8 @@ paths:
         GET /driver/payout-account → DriverPayoutAccount.bankHold { until, newLast4 } while a bank hold runs (absent otherwise;
         an older app ignores it). The driver app shows on My bank and in the wallet: driverAppTexts.paused with the date and
         time in his time zone. v0.18.271 (contract.json#bankPayouts): GET /driver/payout-account: DriverPayoutAccount.nextPayoutAt
-        is null while the zone of his next payout is off (never a made-up date; heldBalance unchanged). No payoutPause reason
-        and no new text for this switch.'
+        is null while the zone of his next payout is off (never a made-up date). No payoutPause reason and no new text for
+        this switch. v0.18.300: heldBalance is the sum the switch holds back: bankPayouts.waitingSum.'
       tags:
       - Driver · Money
       x-actor:
@@ -42690,17 +42715,18 @@ components:
           description: 'v0.18.271 (contract.json#bankPayouts): DriverAppConfig.bankPayouts { on } of the payout''s zone (payouts.zoneId),
             written by the admin''s Dispatch publish of that zone (the same reason and audit as every Dispatch publish). missing
             (no value in the zone''s document, an older document) = configDefaults.bankPayouts.on = false. The country standard''s
-            value is not used: every zone starts off. While a payout''s zone has bankPayouts.on false (or missing), the card
-            job plans and sends no Connect transfer for that payout. It stays pending: never marked paid, never failed, its
-            amount and lines unchanged, no alert. The driver''s other payouts in zones that are on are sent as before. A transfer
-            that may already be at Stripe (its outbox claim exists from before the switch went off) is still looked up and
-            recorded, as for the company stop (cardPayments.companyPaidByHand): the switch stops new transfers, it never hides
-            one that was sent. Turning a zone on: at the next run, every pending payout of that zone with an active payout
-            account is transferred, the ones that waited while it was off included (the same rules as before: payout holds,
-            bank hold, company stop and the balance check still apply). Who may turn it on is the admin part''s decision (the
-            owner''s RULE MONEY: only the owner presses); this contract line fixes only the switch, its default and what it
-            stops. v0.18.272 (contract.json#bankPayouts): v0.18.272 (BANK PAYOUTS SWITCH: SUPER ADMIN ONLY; L on 0.18.271,
-            CRITICAL; session A 2026-12-24 13:12): the SERVER decides who may change a zone''s DriverAppConfig.bankPayouts.on,
+            value is not used: every zone starts off. v0.18.300: a payout without a zone: bankPayouts.noZone; the country
+            standard cannot be turned on: bankPayouts.standardRefused. While a payout''s zone has bankPayouts.on false (or
+            missing), the card job plans and sends no Connect transfer for that payout. It stays pending: never marked paid,
+            never failed, its amount and lines unchanged, no alert. The driver''s other payouts in zones that are on are sent
+            as before. A transfer that may already be at Stripe (its outbox claim exists from before the switch went off)
+            is still looked up and recorded, as for the company stop (cardPayments.companyPaidByHand): the switch stops new
+            transfers, it never hides one that was sent. Turning a zone on: at the next run, every pending payout of that
+            zone with an active payout account is transferred, the ones that waited while it was off included (the same rules
+            as before: payout holds, bank hold, company stop and the balance check still apply). Who may turn it on is the
+            admin part''s decision (the owner''s RULE MONEY: only the owner presses); this contract line fixes only the switch,
+            its default and what it stops. v0.18.272 (contract.json#bankPayouts): v0.18.272 (BANK PAYOUTS SWITCH: SUPER ADMIN
+            ONLY; L on 0.18.271, CRITICAL; session A 2026-12-24 13:12): the SERVER decides who may change a zone''s DriverAppConfig.bankPayouts.on,
             not the admin page (a hidden button does not stop another admin''s call). ONLY a Super admin (role super) changes
             it, either way (off to on and on to off). Every path that writes the zone''s driver_app_config is checked against
             the value that is live now (missing counts as false): PUT /admin/config/driver_app_config (the draft), POST /admin/config/driver_app_config/publish,
@@ -42727,7 +42753,12 @@ components:
             not read. a write that copies another document into a zone (a zone that gets its first own driver_app_config from
             the country standard, or a publish of another document that rewrites the app documents) never carries bankPayouts
             over: the zone keeps its own live value, and a zone that had none has none, so off. The country standard''s value
-            turns no zone on (zoneSwitch).'
+            turns no zone on (zoneSwitch). (the owner, 2026-12-25): a payout without a zone (payouts.zoneId null) follows
+            the first zone of its driver at the moment of the run, for everything the switch decides: the transfer, the release
+            of a held share, the payment by hand, the payout day and heldBalance. A payout with a zone keeps its own zone,
+            wherever the driver is now. A driver with no zone at all: the payout waits. Staff see it as pending in the payouts
+            list (GET /admin/payouts); staff limited to some zones do not see a payout without a zone, as today: staff of
+            every zone do.'
           properties:
             'on':
               type: boolean
@@ -63123,7 +63154,13 @@ components:
           allOf:
           - $ref: '#/components/schemas/Money'
           description: 'Card-ride money kept for the driver until his account is active (paid in full in the first weekly
-            payout after). v0.18.245: also the waiting sum while payouts are paused with an active account (0 before).'
+            payout after). v0.18.245: also the waiting sum while payouts are paused with an active account (0 before). v0.18.300
+            (contract.json#bankPayouts): also what the switch holds back for a driver with an active payout account. (the
+            owner, 2026-12-25): the driver sees the sum that waits, not 0. GET /driver/payout-account: for a driver with an
+            active payout account whose payouts are not paused, heldBalance is what the switch holds back: every pending payout
+            above 0 in a zone that is off, each by its own zone (noZone), plus the earnings in no payout yet while the zone
+            of the next payout is off. It is 0 while every such zone is on, as before. For every other driver heldBalance
+            is as before. An app shows heldBalance above 0 also for an active account.'
         nextPayoutAt:
           oneOf:
           - $ref: '#/components/schemas/Timestamp'
