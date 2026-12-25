@@ -1,11 +1,11 @@
-# Movera API v0.18.272 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.309 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.272
+  version: 0.18.309
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.272 in this folder; this file must agree with them.
+    v0.18.309 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.272
+  version: 0.18.309
   source: contract.json
 paths:
   /auth/otp/request:
@@ -38925,6 +38925,21 @@ components:
               - $ref: '#/components/schemas/Money'
               description: 'v0.18.139 (driverWalletBalance): what Movera owes the driver now (his next payout worked out now,
                 less the carried rest); 0 when nothing.'
+        onlineSeconds:
+          type: integer
+          minimum: 0
+          description: 'v0.18.309 (contract.json#driverOnlineTime): EarningsReport.onlineSeconds (integer, 0 or above, optional):
+            the seconds the driver was online in the whole asked time (from to to), beside periods, never inside one. A day
+            with online time and no ride adds no period: periods hold exactly the days they held before. Time counts between
+            two good places of the driver (a position that is not wide, sendAge.width) while his status is online or on_trip,
+            when the server heard them at most 120 seconds apart (bonusCampaigns.counting.gapMaxSeconds); a longer silence
+            adds 0, and so does the first place after he went online. It is the server''s clock, never the phone''s, so a
+            phone with a wrong date changes nothing and a batch sent again adds nothing. It is not driving time (drivingTime)
+            and not a campaign''s hours, which have their own area and rules. Time is known per quarter hour. A quarter hour
+            that is only partly inside the asked time is left out, so a time that starts or ends inside a quarter hour is
+            up to 15 minutes too low at that end, never too high; the running quarter hour counts when the asked time reaches
+            now. Absent, never 0, when the asked time began before the server started to count (the moment migration 0247
+            ran) or from an older server: the app shows a dash.'
     AreaZone:
       type: object
       description: 'v0.18.4: one of the driver''s own zones.'

@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.272",
+  "version": "0.18.309",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -11678,6 +11678,18 @@
       "logs": "The server log never holds a contact's or the driver's number, the SMS text or a position (the text holds the map link with the coordinates): only the sms id, the incident id and the error code. sms_outbox keeps the number and the text as before (the case's record).",
       "apps": "Admin: no new setting or text: Incident.contactsSms statuses queued / sent / failed already show (texts.admin), the country switch stays. Driver: DriverAppConfig.sosContactsSms.connected becomes true when connected; SosReceipt.contactsSms queued / sent / failed already show (texts.driver). Rider: not affected (the rider's SOS never texts anybody, owner 2026-11-02 Q2 'Rider SOS: no SMS', BUILD-QUEUE BQ-S12 rider n/a)."
     }
+  },
+  "driverOnlineTime": {
+    "since": "0.18.309",
+    "note": "The driver's online time in GET /driver/earnings (Earnings & history says Online and always showed a dash). Additive and optional; X-Api-Version stays 0.5; no admin setting; server migration 0247 (one new table, and nullable columns on driver_locations).",
+    "field": "EarningsReport.onlineSeconds (integer, 0 or above, optional): the seconds the driver was online in the whole asked time (from to to), beside periods, never inside one. A day with online time and no ride adds no period: periods hold exactly the days they held before.",
+    "counting": "Time counts between two good places of the driver (a position that is not wide, sendAge.width) while his status is online or on_trip, when the server heard them at most 120 seconds apart (bonusCampaigns.counting.gapMaxSeconds); a longer silence adds 0, and so does the first place after he went online. It is the server's clock, never the phone's, so a phone with a wrong date changes nothing and a batch sent again adds nothing. It is not driving time (drivingTime) and not a campaign's hours, which have their own area and rules.",
+    "storage": "The server adds up the running quarter hour in the row that every stored position already writes, and writes one row per driver and finished quarter hour, in the same transaction as the position: at most 4 extra rows per online driver per hour (Rule 33). Time that crosses the end of a quarter hour counts in the quarter hour it ends in.",
+    "exactness": "Time is known per quarter hour. A quarter hour that is only partly inside the asked time is left out, so a time that starts or ends inside a quarter hour is up to 15 minutes too low at that end, never too high; the running quarter hour counts when the asked time reaches now.",
+    "unknown": "Absent, never 0, when the asked time began before the server started to count (the moment migration 0247 ran) or from an older server: the app shows a dash.",
+    "app": "The driver app shows it in whole hours and minutes, rounded down, in Earnings & history.",
+    "erase": "The erase of the driver's account removes these rows.",
+    "notTouched": "periods, every amount, rideCounts, bonus campaigns and the driving time limits stay as they are."
   },
   "bonusCampaigns": {
     "note": "v0.18.110 (BQ-V44; owner G10-5 \"Make bonuses real (Recommended)\", Rules decisions/driver-g10.md:9; Q12 bonus zones, decisions/admin-fake-by-group.md:40; Rules audits/impact/v44-driver-bonuses.md): BONUS CAMPAIGNS (not the trip bonus of adminDispatch.driverBonus, which is unchanged): an admin makes a campaign for one operating zone with its own area drawn on the map (separate from the operating zones), a measure (trips or hours online), a target, an amount and dates. Every driver who reaches the target inside the area and the dates earns the amount once; the server writes one earnings entry kind bonus and the next payout pays it. The driver app shows the campaigns and his progress from the server. Rule 0: contract (this), server (migration 0110), admin (Drivers › Bonuses + setting), driver app (Campaigns screen), rider app (not affected).",
