@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.272",
+  "version": "0.18.299",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -5519,6 +5519,27 @@
       "readsNothing": "Reading the list marks nothing read: GET /support/tickets changes no SupportTicket.unread (personUnread), no person_read mark and no notices (moveraSend.readOnOpen stays on GET /support/tickets/{ticketId} only). Only opening the ticket, or writing on it, reads it, as before.",
       "oldApps": "An app without the field ignores it and behaves as before; nothing is removed or renamed.",
       "notAdmin": "Person views only: GET /admin/tickets is not changed by this line."
+    },
+    "staffLastWords": {
+      "since": "0.18.299",
+      "rule": "v0.18.299 (additive, optional): each item of the staff ticket list, GET /admin/tickets, carries SupportTicket.lastMessage: the ticket's newest message, in the same shape as one item of messages[] of GET /admin/tickets/{ticketId} (messageId, from, text, at, and auto and adminName when that message has them). An automatic message (auto) counts as the newest like any other. A ticket without a message has no lastMessage. The text is the whole text, not cut (a message has at most 5000 characters); the screen shortens it.",
+      "notesNever": "A staff member's private note, the reason of a command and every other audit text are never in lastMessage: only what is written on the ticket itself.",
+      "readsNothing": "Reading the list changes nothing: no SupportTicket.unread, no unreadForAdmin, no waitingSince and no notice.",
+      "personList": "The person's own list, GET /support/tickets, keeps its own line (lastWords, v0.18.268).",
+      "oldServers": "An older server sends no lastMessage on this list; the panel then shows the row as before."
+    },
+    "reopenNotice": {
+      "since": "0.18.299",
+      "rule": "v0.18.299 (additive): when POST /admin/tickets/{ticketId}/reopen opens a resolved or closed ticket again, the server writes one notice, bell true, to the ticket's owner (rider or driver), in the same change. Kind support_reply; on an origin movera ticket of a driver, movera_message. The deep link is the one of support.answerPush, data { ticketId, texts }, so an open app reads the ticket again as it does after an answer. No new notice kind.",
+      "title": "driverNoticeGroups.moveraSend.defaultTitle in the person's language (support.answerPush language rule).",
+      "body": {
+        "en": "Support opened your conversation again.",
+        "sv": "Supporten har öppnat ditt ärende igen.",
+        "fr": "L'assistance a rouvert votre conversation."
+      },
+      "wording": "PROPOSED: the three sentences wait for the owner's yes.",
+      "never": "Never for a ticket that was already open or pending, never for a case the person cannot see (openedBy admin, visibleToPerson not true), and the reason the staff member gave is never sent.",
+      "messages": "The reopen writes no message on the ticket: messages[] and lastMessage stay as they were."
     }
   },
   "alertDesk": {

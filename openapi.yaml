@@ -1,11 +1,11 @@
-# Movera API v0.18.272 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.299 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.272
+  version: 0.18.299
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.272 in this folder; this file must agree with them.
+    v0.18.299 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.272
+  version: 0.18.299
   source: contract.json
 paths:
   /auth/otp/request:
@@ -5974,7 +5974,13 @@ paths:
         made before v0.18.112 continues in the second part (updatedAt newest first), never 400. v0.18.231 (contract.json#supportDesk.fallbackCountry):
         For the ticket list and one ticket, assign, autoSort, topics, time limits, automatic messages, autoFree, the alert
         and the live event, such a ticket counts as a ticket of the fallback country without a zone (countryTeam). SupportTicket
-        shows no country for it. A Super admin sees it under every country filter of GET /admin/tickets.'
+        shows no country for it. A Super admin sees it under every country filter of GET /admin/tickets. v0.18.299 (contract.json#supportDesk.staffLastWords):
+        v0.18.299 (additive, optional): each item of the staff ticket list, GET /admin/tickets, carries SupportTicket.lastMessage:
+        the ticket''s newest message, in the same shape as one item of messages[] of GET /admin/tickets/{ticketId} (messageId,
+        from, text, at, and auto and adminName when that message has them). An automatic message (auto) counts as the newest
+        like any other. A ticket without a message has no lastMessage. The text is the whole text, not cut (a message has
+        at most 5000 characters); the screen shortens it. Reading the list changes nothing: no SupportTicket.unread, no unreadForAdmin,
+        no waitingSince and no notice.'
       tags:
       - Admin · Lists
       x-actor:
@@ -7867,7 +7873,13 @@ paths:
         ticket.reopen. The admin''s zones only (else 403 zone_out_of_scope). v0.18.202 (contract.json#driverNoticeGroups.moveraSend):
         POST /admin/tickets/{ticketId}/reopen on an origin movera ticket that is already open or pending is a no-op (200,
         the ticket unchanged, nothing audited); origin person tickets keep 409 ticket_not_solved. After a reopen the driver
-        can write on the ticket again.'
+        can write on the ticket again. v0.18.299 (contract.json#supportDesk.reopenNotice): v0.18.299 (additive): when POST
+        /admin/tickets/{ticketId}/reopen opens a resolved or closed ticket again, the server writes one notice, bell true,
+        to the ticket''s owner (rider or driver), in the same change. Kind support_reply; on an origin movera ticket of a
+        driver, movera_message. The deep link is the one of support.answerPush, data { ticketId, texts }, so an open app reads
+        the ticket again as it does after an answer. No new notice kind. Never for a ticket that was already open or pending,
+        never for a case the person cannot see (openedBy admin, visibleToPerson not true), and the reason the staff member
+        gave is never sent.'
       tags:
       - Admin · Support
       x-actor:
@@ -37171,7 +37183,13 @@ components:
             without opening each chat. Reading the list marks nothing read: GET /support/tickets changes no SupportTicket.unread
             (personUnread), no person_read mark and no notices (moveraSend.readOnOpen stays on GET /support/tickets/{ticketId}
             only). Only opening the ticket, or writing on it, reads it, as before. Person views only: GET /admin/tickets is
-            not changed by this line.'
+            not changed by this line. v0.18.299 (contract.json#supportDesk.staffLastWords): v0.18.299 (additive, optional):
+            each item of the staff ticket list, GET /admin/tickets, carries SupportTicket.lastMessage: the ticket''s newest
+            message, in the same shape as one item of messages[] of GET /admin/tickets/{ticketId} (messageId, from, text,
+            at, and auto and adminName when that message has them). An automatic message (auto) counts as the newest like
+            any other. A ticket without a message has no lastMessage. The text is the whole text, not cut (a message has at
+            most 5000 characters); the screen shortens it. A staff member''s private note, the reason of a command and every
+            other audit text are never in lastMessage: only what is written on the ticket itself.'
     TicketMessage:
       type: object
       description: 'v0.9.0: one message on a support ticket.'
