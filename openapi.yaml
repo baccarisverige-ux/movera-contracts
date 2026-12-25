@@ -1,11 +1,11 @@
-# Movera API v0.18.272 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.319 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.272
+  version: 0.18.319
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.272 in this folder; this file must agree with them.
+    v0.18.319 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.272
+  version: 0.18.319
   source: contract.json
 paths:
   /auth/otp/request:
@@ -39105,6 +39105,15 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/Money'
+        moneyDirection:
+          type: string
+          enum:
+          - added
+          - taken
+          description: 'v0.18.319 (contract.json#adminApproval.moneyDirection): only on money.payout_adjustment, money.driver_pay,
+            trip.adjust. v0.18.319 (additive): Approval.moneyDirection says whether the request gives the driver money or
+            takes it: added | taken. The amount stays without a sign, as before, also for the limit. When the kept request
+            does not tell it, the field is left out; it is never guessed. Every other action never carries it.'
     AuditEntry:
       type: object
       required:
