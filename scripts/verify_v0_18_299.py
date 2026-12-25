@@ -29,7 +29,7 @@ assert q['order']['schema'] == {'type': 'string', 'enum': ['waiting', 'newest'],
 assert not [k for k in ('order', 'personKind', 'counts') if q[k].get('required')]
 assert t['properties']['stage']['enum'] == ['new', 'ongoing', 'closed'] == q['stage']['schema']['items']['enum'] and t['properties']['personErased']['type'] == 'boolean'
 assert not {'stage', 'personErased'} & set(t.get('required', []))
-assert list(t['properties']['trip']['properties']) == ['tripId', 'startsAt', 'zoneId'] and not {'trip', 'unreadCountForAdmin'} & set(t.get('required', []))
+assert list(t['properties']['trip']['properties']) == ['tripId', 'startsAt', 'zoneId', 'timeZone'] and not {'trip', 'unreadCountForAdmin'} & set(t.get('required', []))
 page = o['components']['schemas']['SupportTicketPage']['allOf'][1]
 assert sorted(page['properties']['counts']['properties']) == ['driver', 'rider'] and 'counts' not in page.get('required', [])
 md = open('CONTRACT.md', encoding='utf-8').read()
