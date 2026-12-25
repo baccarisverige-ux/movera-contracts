@@ -1,11 +1,11 @@
-# Movera API v0.18.272 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.305 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.272
+  version: 0.18.305
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.272 in this folder; this file must agree with them.
+    v0.18.305 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.272
+  version: 0.18.305
   source: contract.json
 paths:
   /auth/otp/request:
@@ -37171,7 +37171,8 @@ components:
             without opening each chat. Reading the list marks nothing read: GET /support/tickets changes no SupportTicket.unread
             (personUnread), no person_read mark and no notices (moveraSend.readOnOpen stays on GET /support/tickets/{ticketId}
             only). Only opening the ticket, or writing on it, reads it, as before. Person views only: GET /admin/tickets is
-            not changed by this line.'
+            not changed by this line. v0.18.305 (contract.json#supportDesk.joinedLine): a support_joined line is never the
+            last message of a list.'
     TicketMessage:
       type: object
       description: 'v0.9.0: one message on a support ticket.'
@@ -37211,9 +37212,19 @@ components:
           - support_silent
           - person_silent
           - finished
+          - support_joined
           description: 'v0.18.231 (contract.json#supportDesk.autoMessages.message): An automatic message is a ticket message
             from support with TicketMessage.auto = its `when`. It has no adminName and no supportName (the apps show ''Movera
-            Support''), except support_took, which carries the first name. Older apps show it as an ordinary support message.'
+            Support''), except support_took, which carries the first name. Older apps show it as an ordinary support message.
+            v0.18.305 (contract.json#supportDesk.joinedLine): v0.18.305 (owner 2026-12-25; additive): each time another staff
+            member comes into a support conversation, a line is written in it with that person''s first name. Always written:
+            not a setting, and not one of the automatic messages an admin edits (autoMessages stays as it is). One TicketMessage
+            in messages[] of the person''s and of the staff''s ticket: { messageId, from: support, auto: support_joined, text,
+            at, adminName?, supportName? }. text is always the whole sentence, in the person''s language (autoMessages.language).
+            The first name is also on its own, as on every support message: supportName on the person''s views, adminName
+            on both; both are absent without a first name. Never a last name or an e-mail. An app that knows support_joined
+            shows text as a small line in the middle of the chat, not as a message. An older app does not know the word and
+            shows it as an ordinary support message with the full sentence.'
     TicketReplyCommand:
       type: object
       description: 'v0.9.0: Admin › Support answers a ticket.'

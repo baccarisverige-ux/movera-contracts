@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.272",
+  "version": "0.18.305",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -5519,6 +5519,26 @@
       "readsNothing": "Reading the list marks nothing read: GET /support/tickets changes no SupportTicket.unread (personUnread), no person_read mark and no notices (moveraSend.readOnOpen stays on GET /support/tickets/{ticketId} only). Only opening the ticket, or writing on it, reads it, as before.",
       "oldApps": "An app without the field ignores it and behaves as before; nothing is removed or renamed.",
       "notAdmin": "Person views only: GET /admin/tickets is not changed by this line."
+    },
+    "joinedLine": {
+      "since": "0.18.305",
+      "rule": "v0.18.305 (owner 2026-12-25; additive): each time another staff member comes into a support conversation, a line is written in it with that person's first name. Always written: not a setting, and not one of the automatic messages an admin edits (autoMessages stays as it is).",
+      "message": "One TicketMessage in messages[] of the person's and of the staff's ticket: { messageId, from: support, auto: support_joined, text, at, adminName?, supportName? }. text is always the whole sentence, in the person's language (autoMessages.language). The first name is also on its own, as on every support message: supportName on the person's views, adminName on both; both are absent without a first name. Never a last name or an e-mail.",
+      "text": {
+        "en": "{name} has joined the conversation",
+        "sv": "{name} har gått med i konversationen",
+        "fr": "{name} a rejoint la conversation"
+      },
+      "noName": "Movera Support",
+      "noNameRule": "A staff member with no first name in Team: {name} is Movera Support.",
+      "when": "When a staff member takes the ticket (claim, also after it was left or freed), takes it over, is given it by a colleague (assign to him), or answers on it, and he is another one than the last who joined. Anna, then Bo, then Anna again = three lines; the same one again = no new line. Opening to read, assign to nobody and the topic's assignTo at the opening of the ticket write nothing.",
+      "starter": "A staff member who began the conversation himself (a message or case from Movera) is already in it: his next answer writes no line, a colleague's does.",
+      "never": "Not on a ticket the person cannot see (visibleToPerson false) and not on an account_deletion ticket: there is nobody to read it.",
+      "order": "Oldest first by time like every message; in the same request it stands before the greeting support_took and before the answer.",
+      "once": "A repeated request (same Idempotency-Key) and two requests at once never write one twice.",
+      "notAnAnswer": "As autoMessages.notAnAnswer: it does not set firstReplyAt, does not clear waitingSince or unreadForAdmin, does not change the status and does not stop a clock (reply, solve, autoFree). It does not move lastMessageAt or the place in a list, never makes SupportTicket.unread true, is never SupportTicket.lastMessage of any list, and has no notice and no push of its own.",
+      "apps": "An app that knows support_joined shows text as a small line in the middle of the chat, not as a message. An older app does not know the word and shows it as an ordinary support message with the full sentence.",
+      "oldServers": "An older server writes no such line."
     }
   },
   "alertDesk": {
