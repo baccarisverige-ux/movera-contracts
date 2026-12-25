@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.286",
+  "version": "0.18.288",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -4252,7 +4252,11 @@
     "drivingLimits": {
       "maxHoursPerDay": 12,
       "restMinutes": 30,
-      "resetAfterOfflineHours": 6
+      "resetAfterOfflineHours": 6,
+      "on": true,
+      "warnFirstMin": 30,
+      "warnLastMin": 10,
+      "blockOnline": true
     },
     "calls": {
       "on": true,
@@ -8950,7 +8954,14 @@
     "note": "v0.18.13 (owner 2026-11-02, decisions/driving-time-limits.md: 'It's 12 hours driving (mean driving to pickup or on trip) not online time !! And yes enforce' + '6 hours offline so reset all time'): the SERVER enforces DriverAppConfig.drivingLimits of the driver's first zone (or the country standard). Counted time = driving to the pickup (accept → arrived) + on trip (rider on board → end); online, waiting at the pickup and idle time do not count. The counter starts again after resetAfterOfflineHours (default 6) offline in a row; otherwise it covers at most the last 24 hours.",
     "enforced": "Once counted time ≥ maxHoursPerDay (default 12; 0 = no limit) the driver gets no new offers (dispatch, radar, admin sends), POST /driver/availability online answers 409 conflict reason driving_limit_reached (details [\"drivenMinutes:<n>\", \"maxMinutes:<n>\", \"canDriveAt:<RFC 3339>\"]; the projection carries Driver.drivingTime), and a running trip is always finished.",
     "projection": "Driver.drivingTime { drivenMinutes, maxMinutes, reached, resetAfterOfflineHours, canDriveAt? } on GET /driver/profile: canDriveAt = when the counter resets if the driver stays offline from now (only when reached).",
-    "restMinutes": "restMinutes stays the break length the app shows (not enforced by the server in v0.18.13)."
+    "restMinutes": "restMinutes stays the break length the app shows (not enforced by the server in v0.18.13).",
+    "switches": {
+      "note": "v0.18.288 (jobs A 4 and A 5; only added, optional): the four settings the admin already sends in DriverAppConfig.drivingLimits (Dispatch › Drivers › Rest after long work, per country). A missing value, or one of the wrong type or outside its range, reads as the default; the defaults are the behaviour before v0.18.288, so a zone that never sent them does not change.",
+      "on": "Default true. false = no driving limit at all, the same as maxHoursPerDay 0: Driver.drivingTime has maxMinutes 0 and reached false; the server refuses nothing and dispatch leaves nobody out for driving time; the driver app shows no time left, no warning, no rest and never goes offline by the limit. Driving time is still counted and shown.",
+      "blockOnline": "Default true = as before (enforced above). false = warn only: POST /driver/availability online is not refused and offers go on; Driver.drivingTime still has reached true, without canDriveAt, because there is no rest he must wait for. The driver app still warns and does not go offline by the limit.",
+      "warnings": "warnFirstMin (default 30) and warnLastMin (default 10): whole minutes, 1 to 120, left before the limit when the driver app warns. Used by the driver app only; the server does not send these warnings.",
+      "noLimit": "maxMinutes 0 = no limit, for the driver app too: it never falls back to a limit of its own when the server sent 0."
+    }
   },
   "countryLimits": {
     "note": "v0.18.14 (owner rule 16, deep fix 2026-11-02; g1-g3 H2, M2, M6): admin limits per country in CountryRules.limits of the country standard (standard-<CC>). A missing value or one outside its range reads as the default. At sign-in the phone's calling code decides the country (+46 SE, +33 FR, +216 TN); another code uses the defaults.",

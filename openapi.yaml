@@ -1,11 +1,11 @@
-# Movera API v0.18.286 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.288 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.286
+  version: 0.18.288
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.286 in this folder; this file must agree with them.
+    v0.18.288 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.286
+  version: 0.18.288
   source: contract.json
 paths:
   /auth/otp/request:
@@ -42482,6 +42482,32 @@ components:
               maximum: 24
               description: 'v0.18.13: hours offline in a row after which the counter starts again.'
               default: 6
+            'on':
+              type: boolean
+              default: true
+              description: 'v0.18.288: Default true. false = no driving limit at all, the same as maxHoursPerDay 0: Driver.drivingTime
+                has maxMinutes 0 and reached false; the server refuses nothing and dispatch leaves nobody out for driving
+                time; the driver app shows no time left, no warning, no rest and never goes offline by the limit. Driving
+                time is still counted and shown.'
+            warnFirstMin:
+              type: integer
+              minimum: 1
+              maximum: 120
+              default: 30
+              description: 'v0.18.288: warnFirstMin (default 30) and warnLastMin (default 10): whole minutes, 1 to 120, left
+                before the limit when the driver app warns. Used by the driver app only; the server does not send these warnings.'
+            warnLastMin:
+              type: integer
+              minimum: 1
+              maximum: 120
+              default: 10
+              description: 'v0.18.288: see warnFirstMin.'
+            blockOnline:
+              type: boolean
+              default: true
+              description: 'v0.18.288: Default true = as before (enforced above). false = warn only: POST /driver/availability
+                online is not refused and offers go on; Driver.drivingTime still has reached true, without canDriveAt, because
+                there is no rest he must wait for. The driver app still warns and does not go offline by the limit.'
         rideCheck:
           $ref: '#/components/schemas/RideCheck'
         texts:
@@ -53029,7 +53055,9 @@ components:
     DrivingTime:
       type: object
       description: 'v0.18.13: Driver.drivingTime { drivenMinutes, maxMinutes, reached, resetAfterOfflineHours, canDriveAt?
-        } on GET /driver/profile: canDriveAt = when the counter resets if the driver stays offline from now (only when reached).'
+        } on GET /driver/profile: canDriveAt = when the counter resets if the driver stays offline from now (only when reached).
+        v0.18.288 (contract.json#drivingLimits.switches): maxMinutes 0 and reached false also when drivingLimits.on is false;
+        reached true without canDriveAt when blockOnline is false (warn only).'
       required:
       - drivenMinutes
       - maxMinutes
