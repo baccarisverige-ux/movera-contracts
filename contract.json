@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.272",
+  "version": "0.18.318",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -6107,6 +6107,20 @@
     "neverDeleted": "A zone is never deleted, only closed. There is no DELETE; trips, documents and history keep their zoneId.",
     "open": "POST /admin/zones/{zoneId}/open and /close (zones.edit) set open; an open zone takes new rides, a closed one does not (rides already booked go on). Both send expectedVersion and raise version.",
     "permissions": "GET /admin/zones: zones.read, the zones in the admin's scope (a Super admin: all). POST, PUT, open, close: zones.edit, one admin is enough (no second admin), written in the audit (zone.create, zone.update, zone.open, zone.close). An admin may change a zone in its scope; creating one needs the whole scope (*) or a zone of the same country in scope (403 forbidden zone_out_of_scope otherwise).",
+    "ownNames": {
+      "since": "0.18.318",
+      "note": "v0.18.318 (owner 2026-12-25: 'Yes, only the names'; Rule 0; X-Api-Version stays 0.5; additive; no migration; openapi part 3180): the admin panel names the zones and picks a country and zones for every role.",
+      "route": "GET /admin/zones/names",
+      "who": "Every signed-in admin, whatever the role; zones.read is not needed. GET /admin/zones, the settings, the prices and the outlines keep their permissions.",
+      "which": "The zones in the admin's scope, and only those of the scope's countries when it names some; open and closed, because old rides lie in closed zones. No other zone.",
+      "answer": "200 { zones: [{ zoneId, names: { sv, fr, en }, country }] }, in zoneId order, and no other field. Read only: nothing is written and nothing is audited.",
+      "fields": [
+        "zoneId",
+        "names",
+        "country"
+      ],
+      "panel": "The panel asks for it when GET /admin/zones answers 403. A record's local time and currency follow the country of its zone."
+    },
     "version": "Zone.version starts at 1 and goes up by one with every change; PUT, open and close send expectedVersion (409 version_mismatch with the current zone otherwise). country, currency and timeZone cannot change after creation (400 invalid_request zone_field_fixed).",
     "lookup": "The zone of a point: among zones whose bounds hold it, those whose polygon holds it; an open zone before a closed one, then a city (operating) zone before an airport, then the smallest bounds. An airport zone inside a city zone (ARN in Z001, CDG and ORY in FR-PC) does not take the ride; it adds the airport fees (contract.json#pricing.requestExtras.airport), whether open or not.",
     "notHere": "A quote or booking whose pickup lies in no OPEN zone is 403 forbidden, reason service_not_available (the server's existing code). The rider app then shows 'Movera isn't here yet' (sv 'Movera finns inte här än', fr 'Movera n’est pas encore ici') and cannot book; it may check GET /rider/zones first.",
