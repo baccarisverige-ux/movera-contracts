@@ -1,11 +1,11 @@
-# Movera API v0.18.272 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.315 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.272
+  version: 0.18.315
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.272 in this folder; this file must agree with them.
+    v0.18.315 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.272
+  version: 0.18.315
   source: contract.json
 paths:
   /auth/otp/request:
@@ -21893,10 +21893,11 @@ paths:
         ride end (GDPR: no history). At pickup, ride end or cancel the server keeps nothing to delete; each app drops the
         other side''s last point from memory. The share switch''s consent text (texts.privacyNote) needs the owner''s OK and
         the legal check (Rules plan/legal-drafts-SE). The rider already sees the driver from the trip''s location events;
-        this does not change. The driver''s ''Share my location'' switch is OPT-IN like the rider''s (starts off; the driver
-        taps it): it sends his own phone''s live point the same way. The app learns whether the zone allows sharing from one
-        PUT { sharing: false } when the trip screen opens (200 = allowed, 409 live_location_off = hidden; 429 / 5xx / no answer
-        = asked again later). v0.18.245: stays open for a blocked rider''s own going ride (contract.json#riderModeration.limitedSession.runningRide).'
+        this does not change. Since v0.18.315 (owner 2026-12-24) the driver''s ''Share my location'' switch is on by itself
+        on every ride; the driver can switch it off for a ride. It was OPT-IN before. It sends the driver''s own phone''s
+        live point the same way. The app learns whether the zone allows sharing from the answer to its first PUT (200 = allowed,
+        409 live_location_off = hidden; 429 / 5xx / no answer = asked again later). v0.18.245: stays open for a blocked rider''s
+        own going ride (contract.json#riderModeration.limitedSession.runningRide).'
       tags:
       - Trips
       x-actor:
@@ -56769,14 +56770,17 @@ components:
       additionalProperties: false
     LiveLocationAnswer:
       type: object
-      description: 'v0.18.144 (contract.json#liveLocation): The apps send at most every sendEverySeconds, and only while the
-        ride screen is open and the switch is on; a switch turned off sends sharing false once. v0.18.246 (owner 2026-12-22):
-        when the rider''s location stops (no point for 3 x sendEverySeconds, also when the rider switches sharing off on purpose),
-        the driver''s pin of the rider turns grey and KEEPS the last known place until the pickup, the ride''s end or a new
-        point. It is kept only in the app''s memory. The rider''s side: a driver''s dot older than 3 x sendEverySeconds counts
-        as gone, as before. At pickup (rider on board) the server answers 409 live_location_not_active, so no final sharing:false
-        frame follows: each app drops the other side''s dot on that status change itself (the driver app when the trip leaves
-        the to-pickup / arrived steps; the rider app shows no driver dot from these frames).'
+      description: 'v0.18.144 (contract.json#liveLocation): The apps send at most every sendEverySeconds while the switch
+        is on, from accept until pickup, also with the phone locked or another app in front (v0.18.315, owner 2026-12-24);
+        a switch turned off sends sharing false once. The rider is asked once; after a yes the switch is on by itself on every
+        ride, after a no it is off and can be switched on for one ride. Switching off counts for that ride only. Never on
+        for a guest''s ride. v0.18.246 (owner 2026-12-22): when the rider''s location stops (no point for 3 x sendEverySeconds,
+        also when the rider switches sharing off on purpose), the driver''s pin of the rider turns grey and KEEPS the last
+        known place until the pickup, the ride''s end or a new point. It is kept only in the app''s memory. The rider''s side:
+        a driver''s dot older than 3 x sendEverySeconds counts as gone, as before. At pickup (rider on board) the server answers
+        409 live_location_not_active, so no final sharing:false frame follows: each app drops the other side''s dot on that
+        status change itself (the driver app when the trip leaves the to-pickup / arrived steps; the rider app shows no driver
+        dot from these frames).'
       required:
       - sharing
       - sendEverySeconds
