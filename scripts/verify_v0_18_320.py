@@ -12,11 +12,11 @@ for t in ('approve_permission' not in json.dumps(p), 'exactly who may decide' in
     assert t
 O = yaml.safe_load(open('openapi.yaml', encoding='utf-8')); P, S = O['paths'], O['components']['schemas']
 A = S['Approval']
-for k in ('requestedByName', 'decidedByName', 'reason', 'expiresAt', 'closedBy', 'approvedWithOwnCode', 'person', 'country', 'periodEnd'):
+for k in ('requestedByName', 'decidedByName', 'reason', 'expiresAt', 'closedBy', 'approvedWithOwnCode', 'person', 'country', 'periodStart', 'periodEnd'):
     assert k in A['properties'] and k not in A['required'], k
 assert A['properties']['closedBy']['enum'] == ['admin', 'changed']
 assert A['properties']['person']['allOf'] == [{'$ref': '#/components/schemas/ApprovalPerson'}] and set(S['ApprovalPerson']['properties']) == {'type', 'id', 'firstName'}
-assert 'trip adjust' in p['details']['person'] and 'decidedAt' in p['list']['refundedAt'] and 'never read from targetId' in p['list']['runPeriod']
+assert 'trip adjust' in p['details']['person'] and 'decidedAt' in p['list']['refundedAt'] and 'never read from targetId' in p['list']['runPeriod'] and 'never worked out from periodEnd' in p['list']['runPeriod']
 assert set(P['/admin/approvals/{approvalId}']) == {'get'}
 g = P['/admin/approvals/{approvalId}']['get']
 assert g['x-actor'] == ['admin'] and 'requestBody' not in g and {'403', '404'} <= set(g['responses'])
