@@ -5,7 +5,7 @@ c = json.load(open('contract.json', encoding='utf-8'))
 assert tuple(int(x) for x in c['version'].split('.')) >= (0, 18, 320), c['version']
 p = c['adminApproval']['page']
 assert p['since'] == '0.18.320' and p['details']['route'] == 'GET /admin/approvals/{approvalId}'
-for t in ('his zones cover', 'he asked for himself', 'without approval.decide', 'only his own'):
+for t in ('the requests he may decide', 'his zones cover', 'he asked for himself', 'without approval.decide', 'only his own'):
     assert t in p['list']['who'], t
 assert 'approvedWithOwnCode' in p['list']['ownCode'] and 'optional' in p['refusalReason']
 for t in ('approve_permission' not in json.dumps(p), 'exactly who may decide' in p['details']['who'], 'approval_not_found' in p['details']['errors']):

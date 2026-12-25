@@ -11094,10 +11094,10 @@ paths:
         '503':
           $ref: '#/components/responses/Unavailable'
       description: 'v0.18.320 (contract.json#adminApproval.page): GET /admin/approvals lists, waiting and history alike: for
-        an admin with approval.decide the requests his zones cover (one without a zone: an admin of every zone) and those
-        he asked for himself; for an admin without approval.decide only his own. History = status approved, rejected and expired,
-        newest first by when it was asked, in pages (cursor) as before. Exactly one admin can decide a request, so decidedBy
-        is everyone who acted; there is no cancelled request.'
+        an admin with approval.decide the requests he may decide (their own permission, and his zones cover them; one without
+        a zone: an admin of every zone) and those he asked for himself; for an admin without approval.decide only his own.
+        (Owner 2026-12-25.) History = status approved, rejected and expired, newest first by when it was asked, in pages (cursor)
+        as before. Exactly one admin can decide a request, so decidedBy is everyone who acted; there is no cancelled request.'
   /admin/approvals/{approvalId}/approve:
     post:
       operationId: adminApprovalApprove
@@ -39154,6 +39154,15 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/Money'
+        moneyDirection:
+          type: string
+          enum:
+          - added
+          - taken
+          description: 'v0.18.319 (contract.json#adminApproval.moneyDirection): only on money.payout_adjustment, money.driver_pay,
+            trip.adjust. v0.18.319 (additive): Approval.moneyDirection says whether the request gives the driver money or
+            takes it: added | taken. The amount stays without a sign, as before, also for the limit. When the kept request
+            does not tell it, the field is left out; it is never guessed. Every other action never carries it.'
         requestedByName:
           type: string
           description: 'v0.18.320 (contract.json#adminApproval.page): The admin''s first name; absent when he has none (never

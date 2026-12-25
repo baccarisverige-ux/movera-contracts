@@ -12971,11 +12971,27 @@
       "releaseNote": "Deploy list: between the server deploy and the admin merge, amounts over the limit on these actions (and refunds) are refused with \"reload the panel\"; nothing is shown as done.",
       "queueRun": "GET /admin/approvals: a weekly payout run's row carries run { count, total [Money] } (the count of payouts and the total per currency, never added); amount stays the currency most over its maximum."
     },
+    "moneyDirection": {
+      "since": "0.18.319",
+      "rule": "v0.18.319 (additive): Approval.moneyDirection says whether the request gives the driver money or takes it: added | taken. The amount stays without a sign, as before, also for the limit.",
+      "values": [
+        "added",
+        "taken"
+      ],
+      "actions": {
+        "money.payout_adjustment": "added: money goes into the driver's next payout; taken: money comes out of it.",
+        "money.driver_pay": "added: the driver's pay for the trip goes up by the amount; taken: it goes down.",
+        "trip.adjust": "the driver's pay asked for against his pay when the request was sent: higher is added, lower is taken."
+      },
+      "older": "The server works it out each time from what the request already keeps, so a request that was already waiting carries it too. No database step.",
+      "unknown": "When the kept request does not tell it, the field is left out; it is never guessed. Every other action never carries it.",
+      "panel": "A panel shows the direction only when the field is there; without it (an older server) the line stays as it was."
+    },
     "page": {
       "since": "0.18.320",
-      "note": "v0.18.320 (owner 2026-12-25 'Yes show all admins that approved and saved history in same section'; Rule 0; X-Api-Version stays 0.5; additive; no migration; openapi part 3200): the approvals page: who asked and why, who decided and why not, the history, and one request's details. No role gets a new right to decide; nothing of the money changes.",
+      "note": "v0.18.320 (owner 2026-12-25 'Yes show all admins that approved and saved history in same section'; Rule 0; X-Api-Version stays 0.5; additive; no migration; openapi part 3200; follows v0.18.319): the approvals page: who asked and why, who decided and why not, the history, and one request's details. No role gets a new right to decide; nothing of the money changes.",
       "list": {
-        "who": "GET /admin/approvals lists, waiting and history alike: for an admin with approval.decide the requests his zones cover (one without a zone: an admin of every zone) and those he asked for himself; for an admin without approval.decide only his own.",
+        "who": "GET /admin/approvals lists, waiting and history alike: for an admin with approval.decide the requests he may decide (their own permission, and his zones cover them; one without a zone: an admin of every zone) and those he asked for himself; for an admin without approval.decide only his own. (Owner 2026-12-25.)",
         "history": "History = status approved, rejected and expired, newest first by when it was asked, in pages (cursor) as before. Exactly one admin can decide a request, so decidedBy is everyone who acted; there is no cancelled request.",
         "names": "The admin's first name; absent when he has none (never his e-mail).",
         "reason": "The asker's own words in full (his reason, or his note where the action has only a note); a refund paid by hand without a note gives the refund's reason. Absent when nothing was written.",
