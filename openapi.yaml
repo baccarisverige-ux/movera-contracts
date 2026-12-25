@@ -20047,21 +20047,18 @@ paths:
         zone_out_of_scope) → 201 SupportTicket: the server opens a support ticket for that person (openedBy admin, topic help,
         the text as its first message from support, zoneId = the person''s first zone), which the person sees in the app''s
         Support inbox (GET /support/tickets) and answers there. Audited driver.message / rider.message { ticketId } (never
-        the text). v0.18.303 (words only): zoneId of a NEW ticket = the first of the person''s zones that the writing admin
-        covers (a Super admin covers all: the person''s first zone), so the message lands in the writer''s own team; the same
-        for each driver of POST /admin/drivers/messages. A driver''s open or pending Movera ticket that the message is added
-        to keeps its own zone (driverNoticeGroups.moveraSend.single). v0.18.231 (owner 2026-12-22): a message to a RIDER writes
-        one notice and a push at once: kind support_reply, bell true, title driverNoticeGroups.moveraSend.defaultTitle (''Message
-        from Movera'') in his language, body = the text (a push shows the start of it), deepLink movera://support/{ticketId},
-        data { ticketId }. A service message, sent even with Rider.consents.rideUpdates false. A message to a DRIVER: driverNoticeGroups.moveraSend,
-        unchanged. v0.18.202 (contract.json#driverNoticeGroups.moveraSend): POST /admin/drivers/{driverId}/message { text,
-        title? } now opens the ticket with origin movera (openedBy admin, visible to the driver). If the driver already has
-        an open or pending movera ticket the message is added to it instead (one open Movera ticket per driver); a solved
-        or closed one stays closed and a new ticket is opened. Each message writes one notice kind movera_message (group messages,
-        important true, bell true, push after commit), title = title or the default ''Message from Movera'' text in his language,
-        body = the text, deepLink movera-driver://support/{ticketId}, data { ticketId }. POST /admin/riders/{riderId}/message
-        is unchanged (origin person rules do not apply to riders; rider tickets keep support_reply). v0.18.231: it now writes
-        a notice and a push, see chat.adminMessage.push. v0.18.260 (L-MOVERA-MSG-EMOJI; server live d2c24ddd, src/support/moveraMessage.ts):
+        the text). v0.18.231 (owner 2026-12-22): a message to a RIDER writes one notice and a push at once: kind support_reply,
+        bell true, title driverNoticeGroups.moveraSend.defaultTitle (''Message from Movera'') in his language, body = the
+        text (a push shows the start of it), deepLink movera://support/{ticketId}, data { ticketId }. A service message, sent
+        even with Rider.consents.rideUpdates false. A message to a DRIVER: driverNoticeGroups.moveraSend, unchanged. v0.18.202
+        (contract.json#driverNoticeGroups.moveraSend): POST /admin/drivers/{driverId}/message { text, title? } now opens the
+        ticket with origin movera (openedBy admin, visible to the driver). If the driver already has an open or pending movera
+        ticket the message is added to it instead (one open Movera ticket per driver); a solved or closed one stays closed
+        and a new ticket is opened. Each message writes one notice kind movera_message (group messages, important true, bell
+        true, push after commit), title = title or the default ''Message from Movera'' text in his language, body = the text,
+        deepLink movera-driver://support/{ticketId}, data { ticketId }. POST /admin/riders/{riderId}/message is unchanged
+        (origin person rules do not apply to riders; rider tickets keep support_reply). v0.18.231: it now writes a notice
+        and a push, see chat.adminMessage.push. v0.18.260 (L-MOVERA-MSG-EMOJI; server live d2c24ddd, src/support/moveraMessage.ts):
         the notice body is the text when it has at most 300 characters as people see them (an emoji, a flag or a letter with
         its accent counts as one); a longer text is cut to its first 299 such characters plus ''…'', never inside an emoji.
         The push shows that body (auth.devices.sending); the whole text stays in the ticket, which the driver opens from the
@@ -20117,18 +20114,14 @@ paths:
         zone_out_of_scope) → 201 SupportTicket: the server opens a support ticket for that person (openedBy admin, topic help,
         the text as its first message from support, zoneId = the person''s first zone), which the person sees in the app''s
         Support inbox (GET /support/tickets) and answers there. Audited driver.message / rider.message { ticketId } (never
-        the text). v0.18.303 (words only): zoneId of a NEW ticket = the first of the person''s zones that the writing admin
-        covers (a Super admin covers all: the person''s first zone), so the message lands in the writer''s own team; the same
-        for each driver of POST /admin/drivers/messages. A driver''s open or pending Movera ticket that the message is added
-        to keeps its own zone (driverNoticeGroups.moveraSend.single). v0.18.231 (owner 2026-12-22): a message to a RIDER writes
-        one notice and a push at once: kind support_reply, bell true, title driverNoticeGroups.moveraSend.defaultTitle (''Message
-        from Movera'') in his language, body = the text (a push shows the start of it), deepLink movera://support/{ticketId},
-        data { ticketId }. A service message, sent even with Rider.consents.rideUpdates false. A message to a DRIVER: driverNoticeGroups.moveraSend,
-        unchanged. (contract.json#chat.adminMessage.push) v0.18.231 (owner 2026-12-22): a message to a RIDER writes one notice
-        and a push at once: kind support_reply, bell true, title driverNoticeGroups.moveraSend.defaultTitle (''Message from
-        Movera'') in his language, body = the text (a push shows the start of it), deepLink movera://support/{ticketId}, data
-        { ticketId }. A service message, sent even with Rider.consents.rideUpdates false. A message to a DRIVER: driverNoticeGroups.moveraSend,
-        unchanged.'
+        the text). v0.18.231 (owner 2026-12-22): a message to a RIDER writes one notice and a push at once: kind support_reply,
+        bell true, title driverNoticeGroups.moveraSend.defaultTitle (''Message from Movera'') in his language, body = the
+        text (a push shows the start of it), deepLink movera://support/{ticketId}, data { ticketId }. A service message, sent
+        even with Rider.consents.rideUpdates false. A message to a DRIVER: driverNoticeGroups.moveraSend, unchanged. (contract.json#chat.adminMessage.push)
+        v0.18.231 (owner 2026-12-22): a message to a RIDER writes one notice and a push at once: kind support_reply, bell
+        true, title driverNoticeGroups.moveraSend.defaultTitle (''Message from Movera'') in his language, body = the text
+        (a push shows the start of it), deepLink movera://support/{ticketId}, data { ticketId }. A service message, sent even
+        with Rider.consents.rideUpdates false. A message to a DRIVER: driverNoticeGroups.moveraSend, unchanged.'
       tags:
       - Admin · Support
       x-actor:
@@ -55248,10 +55241,7 @@ components:
         zone_out_of_scope) → 201 SupportTicket: the server opens a support ticket for that person (openedBy admin, topic help,
         the text as its first message from support, zoneId = the person''s first zone), which the person sees in the app''s
         Support inbox (GET /support/tickets) and answers there. Audited driver.message / rider.message { ticketId } (never
-        the text). v0.18.303 (words only): zoneId of a NEW ticket = the first of the person''s zones that the writing admin
-        covers (a Super admin covers all: the person''s first zone), so the message lands in the writer''s own team; the same
-        for each driver of POST /admin/drivers/messages. A driver''s open or pending Movera ticket that the message is added
-        to keeps its own zone (driverNoticeGroups.moveraSend.single).'
+        the text).'
       required:
       - text
       properties:

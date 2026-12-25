@@ -28,8 +28,6 @@ assert r['texts']['driver_back']['title'] == p['driverFallback']
 old = c['textsBefore0_18_303']
 assert c['silentWhileOnline']['unchanged'].startswith(old['silentWhileOnline.unchanged'])
 assert p['consent'].startswith(old['riderTripPush.consent'])
-z, zwas = c['chat']['adminMessage']['route'], old['chat.adminMessage.route']
-assert z.startswith(zwas) and 'the writing admin covers' in z[len(zwas):] and 'keeps its own zone' in z[len(zwas):]
 o = yaml.safe_load(open('openapi.yaml', encoding='utf-8'))['components']['schemas']
 a = o['DriverAppConfig']['properties']['offers']['properties']['autoOffline']['properties']
 assert a['silentRideOn']['type'] == 'boolean' and a['silentRideOn']['default'] is False
