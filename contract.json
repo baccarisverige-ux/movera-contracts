@@ -5464,7 +5464,24 @@
           }
         }
       ],
-      "silenceStart": "v0.18.235 (Fable 3): A silence message is sent only for a silence that began after the message was switched on or its minutes were changed. (support_silent and person_silent; the server keeps that time for itself, nothing new in the API.)"
+      "silenceStart": "v0.18.235 (Fable 3): A silence message is sent only for a silence that began after the message was switched on or its minutes were changed. (support_silent and person_silent; the server keeps that time for itself, nothing new in the API.)",
+      "added": {
+        "since": "0.18.299",
+        "when": [
+          "reopened"
+        ],
+        "whenRules": {
+          "reopened": "Each time POST /admin/tickets/{ticketId}/reopen opens a resolved or closed ticket again. Nothing when the ticket was already open or pending. On a ticket opened by Movera (openedBy admin) only when the person can see it (visibleToPerson)."
+        },
+        "rule": "v0.18.299 (additive): one more moment for the same list (SupportSettings.autoMessages), written by staff in sv, fr and en and switched on like the others. It is not one of the five standard messages: the server never puts it in a country's list by itself, so a list without it sends nothing (off) and an older admin page never meets a moment it does not know. The admin page offers to add it, with the id `reopened`, which belongs to it only.",
+        "message": "A ticket message from support with TicketMessage.auto `reopened`, no adminName; it is not an answer (notAnAnswer) and pushes the person once (kind support_reply), as finished does. No {name} and no minutes: 400 invalid_request, reasons auto_message_name_not_allowed and auto_message_invalid. The reason the staff member gave is never sent.",
+        "suggestedText": {
+          "en": "Support opened your conversation again.",
+          "sv": "Supporten har öppnat ditt ärende igen.",
+          "fr": "L'assistance a rouvert votre conversation."
+        },
+        "wording": "PROPOSED: only what the admin page may fill in for staff to change; the server never sends it by itself. The three sentences wait for the owner's yes."
+      }
     },
     "autoFree": {
       "since": "0.18.231",
@@ -5528,18 +5545,16 @@
       "personList": "The person's own list, GET /support/tickets, keeps its own line (lastWords, v0.18.268).",
       "oldServers": "An older server sends no lastMessage on this list; the panel then shows the row as before."
     },
-    "reopenNotice": {
+    "staffInbox": {
       "since": "0.18.299",
-      "rule": "v0.18.299 (additive): when POST /admin/tickets/{ticketId}/reopen opens a resolved or closed ticket again, the server writes one notice, bell true, to the ticket's owner (rider or driver), in the same change. Kind support_reply; on an origin movera ticket of a driver, movera_message. The deep link is the one of support.answerPush, data { ticketId, texts }, so an open app reads the ticket again as it does after an answer. No new notice kind.",
-      "title": "driverNoticeGroups.moveraSend.defaultTitle in the person's language (support.answerPush language rule).",
-      "body": {
-        "en": "Support opened your conversation again.",
-        "sv": "Supporten har öppnat ditt ärende igen.",
-        "fr": "L'assistance a rouvert votre conversation."
-      },
-      "wording": "PROPOSED: the three sentences wait for the owner's yes.",
-      "never": "Never for a ticket that was already open or pending, never for a case the person cannot see (openedBy admin, visibleToPerson not true), and the reason the staff member gave is never sent.",
-      "messages": "The reopen writes no message on the ticket: messages[] and lastMessage stay as they were."
+      "note": "v0.18.299 (additive, optional): GET /admin/tickets takes three more query keys and each row carries two more fields. Without the new keys the list, its order and its cursors are exactly as before. An older server answers the new keys with 400 invalid_request, reason unknown_filter: the panel sends them only to a server of v0.18.299 or later.",
+      "order": "order = waiting (default, not sent: inboxOrder, the longest waiting first) or newest: the time of the ticket's last message, newest first, ties by ticketId descending; an automatic message counts as a message, a ticket without one has the time it was opened. A cursor belongs to its order: in the other order it is 400 invalid_request, reason invalid_cursor, and the panel starts again without a cursor.",
+      "personKind": "personKind = rider or driver: the side of the person the ticket belongs to (riderId or driverId), whoever opened it; a ticket Movera opened to a driver is on the driver side. origin (person or movera) says who began the conversation and stays as it is.",
+      "counts": "counts=true: the first page (no cursor) carries counts { rider, driver }, each { open, pending, resolved, closed, unread }: the number of tickets per state, and unread = those with unreadForAdmin true. They follow the admin's zones and every filter of the query except status and personKind (what the chips choose). Absent when not asked and on later pages.",
+      "unreadCountForAdmin": "Whole number, 0 or more: the rider's or driver's messages after the last staff answer (an automatic message is no answer). Above 0 exactly when unreadForAdmin is true. The server does not keep whether a staff member has opened a ticket: opening it changes nothing, an answer does.",
+      "trip": "The ticket's ride, when it has one: { tripId, startsAt, zoneId? }. startsAt = the booked time of a booked ride, else the time the ride was ordered; zoneId = the ride's zone, for its clock.",
+      "late": "SupportTicket.late { reply, solve, followUp? } stays on every row in both orders.",
+      "listOnly": "unreadCountForAdmin, trip and lastMessage are on the rows of GET /admin/tickets only, not on GET /admin/tickets/{ticketId} or the command answers."
     }
   },
   "alertDesk": {

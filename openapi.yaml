@@ -5980,7 +5980,10 @@ paths:
         from, text, at, and auto and adminName when that message has them). An automatic message (auto) counts as the newest
         like any other. A ticket without a message has no lastMessage. The text is the whole text, not cut (a message has
         at most 5000 characters); the screen shortens it. Reading the list changes nothing: no SupportTicket.unread, no unreadForAdmin,
-        no waitingSince and no notice.'
+        no waitingSince and no notice. v0.18.299 (contract.json#supportDesk.staffInbox): v0.18.299 (additive, optional): GET
+        /admin/tickets takes three more query keys and each row carries two more fields. Without the new keys the list, its
+        order and its cursors are exactly as before. An older server answers the new keys with 400 invalid_request, reason
+        unknown_filter: the panel sends them only to a server of v0.18.299 or later.'
       tags:
       - Admin · Lists
       x-actor:
@@ -6065,6 +6068,41 @@ paths:
           total=false, and the list keeps the number it already shows. absent or total=true: counted as before (the rule above),
           so an older panel is unchanged. A server before v0.18.83 answers total with 400 invalid_request (reason unknown_filter),
           so the panel sends it only to a server of v0.18.83 or later. Other routes never take it.'
+      - name: order
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - waiting
+          - newest
+          default: waiting
+        description: 'v0.18.299 (contract.json#supportDesk.staffInbox): order = waiting (default, not sent: inboxOrder, the
+          longest waiting first) or newest: the time of the ticket''s last message, newest first, ties by ticketId descending;
+          an automatic message counts as a message, a ticket without one has the time it was opened. A cursor belongs to its
+          order: in the other order it is 400 invalid_request, reason invalid_cursor, and the panel starts again without a
+          cursor.'
+      - name: personKind
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - rider
+          - driver
+        description: 'v0.18.299 (contract.json#supportDesk.staffInbox): personKind = rider or driver: the side of the person
+          the ticket belongs to (riderId or driverId), whoever opened it; a ticket Movera opened to a driver is on the driver
+          side. origin (person or movera) says who began the conversation and stays as it is.'
+      - name: counts
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+        description: 'v0.18.299 (contract.json#supportDesk.staffInbox): counts=true: the first page (no cursor) carries counts
+          { rider, driver }, each { open, pending, resolved, closed, unread }: the number of tickets per state, and unread
+          = those with unreadForAdmin true. They follow the admin''s zones and every filter of the query except status and
+          personKind (what the chips choose). Absent when not asked and on later pages.'
       responses:
         '200':
           description: OK
@@ -7873,13 +7911,7 @@ paths:
         ticket.reopen. The admin''s zones only (else 403 zone_out_of_scope). v0.18.202 (contract.json#driverNoticeGroups.moveraSend):
         POST /admin/tickets/{ticketId}/reopen on an origin movera ticket that is already open or pending is a no-op (200,
         the ticket unchanged, nothing audited); origin person tickets keep 409 ticket_not_solved. After a reopen the driver
-        can write on the ticket again. v0.18.299 (contract.json#supportDesk.reopenNotice): v0.18.299 (additive): when POST
-        /admin/tickets/{ticketId}/reopen opens a resolved or closed ticket again, the server writes one notice, bell true,
-        to the ticket''s owner (rider or driver), in the same change. Kind support_reply; on an origin movera ticket of a
-        driver, movera_message. The deep link is the one of support.answerPush, data { ticketId, texts }, so an open app reads
-        the ticket again as it does after an answer. No new notice kind. Never for a ticket that was already open or pending,
-        never for a case the person cannot see (openedBy admin, visibleToPerson not true), and the reason the staff member
-        gave is never sent.'
+        can write on the ticket again.'
       tags:
       - Admin · Support
       x-actor:
@@ -37190,6 +37222,30 @@ components:
             any other. A ticket without a message has no lastMessage. The text is the whole text, not cut (a message has at
             most 5000 characters); the screen shortens it. A staff member''s private note, the reason of a command and every
             other audit text are never in lastMessage: only what is written on the ticket itself.'
+        unreadCountForAdmin:
+          type: integer
+          minimum: 0
+          description: 'v0.18.299 (contract.json#supportDesk.staffInbox): Whole number, 0 or more: the rider''s or driver''s
+            messages after the last staff answer (an automatic message is no answer). Above 0 exactly when unreadForAdmin
+            is true. The server does not keep whether a staff member has opened a ticket: opening it changes nothing, an answer
+            does. unreadCountForAdmin, trip and lastMessage are on the rows of GET /admin/tickets only, not on GET /admin/tickets/{ticketId}
+            or the command answers.'
+        trip:
+          type: object
+          required:
+          - tripId
+          - startsAt
+          description: 'v0.18.299 (contract.json#supportDesk.staffInbox): The ticket''s ride, when it has one: { tripId, startsAt,
+            zoneId? }. startsAt = the booked time of a booked ride, else the time the ride was ordered; zoneId = the ride''s
+            zone, for its clock. unreadCountForAdmin, trip and lastMessage are on the rows of GET /admin/tickets only, not
+            on GET /admin/tickets/{ticketId} or the command answers.'
+          properties:
+            tripId:
+              $ref: '#/components/schemas/Id'
+            startsAt:
+              $ref: '#/components/schemas/Timestamp'
+            zoneId:
+              $ref: '#/components/schemas/Id'
     TicketMessage:
       type: object
       description: 'v0.9.0: one message on a support ticket.'
@@ -37229,9 +37285,14 @@ components:
           - support_silent
           - person_silent
           - finished
+          - reopened
           description: 'v0.18.231 (contract.json#supportDesk.autoMessages.message): An automatic message is a ticket message
             from support with TicketMessage.auto = its `when`. It has no adminName and no supportName (the apps show ''Movera
-            Support''), except support_took, which carries the first name. Older apps show it as an ordinary support message.'
+            Support''), except support_took, which carries the first name. Older apps show it as an ordinary support message.
+            v0.18.299 (contract.json#supportDesk.autoMessages.added): A ticket message from support with TicketMessage.auto
+            `reopened`, no adminName; it is not an answer (notAnAnswer) and pushes the person once (kind support_reply), as
+            finished does. No {name} and no minutes: 400 invalid_request, reasons auto_message_name_not_allowed and auto_message_invalid.
+            The reason the staff member gave is never sent.'
     TicketReplyCommand:
       type: object
       description: 'v0.9.0: Admin › Support answers a ticket.'
@@ -45890,6 +45951,20 @@ components:
               routes that answer the same page shapes (GET /rider/trips, /driver/vehicles, /driver/payouts, /support/tickets)
               never send total. The count is exact (the owner asked for a total count); this supersedes the S5 J16 idea of
               a totalAtLeast: there is no totalAtLeast.'
+          counts:
+            type: object
+            required:
+            - rider
+            - driver
+            description: 'v0.18.299 (contract.json#supportDesk.staffInbox): counts=true: the first page (no cursor) carries
+              counts { rider, driver }, each { open, pending, resolved, closed, unread }: the number of tickets per state,
+              and unread = those with unreadForAdmin true. They follow the admin''s zones and every filter of the query except
+              status and personKind (what the chips choose). Absent when not asked and on later pages.'
+            properties:
+              rider:
+                $ref: '#/components/schemas/TicketSideCounts'
+              driver:
+                $ref: '#/components/schemas/TicketSideCounts'
       description: Page<SupportTicket>
     IncidentPage:
       allOf:
@@ -66897,6 +66972,7 @@ components:
           - support_silent
           - person_silent
           - finished
+          - reopened
           description: 'person_wrote: Beginning. Once per ticket, right after the person''s FIRST message. support_took: Beginning.
             Once per ticket and staff member, at his first claim or his first answer, whichever comes first (with an answer:
             just before it). The same person taking it again sends nothing; a new person greets once. A ticket only GIVEN
@@ -66906,7 +66982,14 @@ components:
             the person writes again. person_silent: During. The ticket waits for the person (status pending), the last message
             that is not automatic is a staff member''s, and it is `minutes` or older. At most once per silence for each message
             in the list; a new silence starts when the person has written and a staff member has answered again. finished:
-            End. Once per finish (POST /admin/tickets/{ticketId}/finish); a reopened ticket can be finished again.'
+            End. Once per finish (POST /admin/tickets/{ticketId}/finish); a reopened ticket can be finished again. v0.18.299
+            (contract.json#supportDesk.autoMessages.added): v0.18.299 (additive): one more moment for the same list (SupportSettings.autoMessages),
+            written by staff in sv, fr and en and switched on like the others. It is not one of the five standard messages:
+            the server never puts it in a country''s list by itself, so a list without it sends nothing (off) and an older
+            admin page never meets a moment it does not know. The admin page offers to add it, with the id `reopened`, which
+            belongs to it only. reopened: Each time POST /admin/tickets/{ticketId}/reopen opens a resolved or closed ticket
+            again. Nothing when the ticket was already open or pending. On a ticket opened by Movera (openedBy admin) only
+            when the person can see it (visibleToPerson).'
         'on':
           type: boolean
           description: 'Default false: off until an admin switches it on.'
@@ -67896,3 +67979,31 @@ components:
           maxLength: 300
           description: Why the code ends.
       additionalProperties: false
+    TicketSideCounts:
+      type: object
+      required:
+      - open
+      - pending
+      - resolved
+      - closed
+      - unread
+      description: 'v0.18.299 (contract.json#supportDesk.staffInbox): counts=true: the first page (no cursor) carries counts
+        { rider, driver }, each { open, pending, resolved, closed, unread }: the number of tickets per state, and unread =
+        those with unreadForAdmin true. They follow the admin''s zones and every filter of the query except status and personKind
+        (what the chips choose). Absent when not asked and on later pages.'
+      properties:
+        open:
+          type: integer
+          minimum: 0
+        pending:
+          type: integer
+          minimum: 0
+        resolved:
+          type: integer
+          minimum: 0
+        closed:
+          type: integer
+          minimum: 0
+        unread:
+          type: integer
+          minimum: 0
