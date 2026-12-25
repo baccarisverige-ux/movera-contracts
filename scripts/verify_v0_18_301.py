@@ -22,6 +22,9 @@ for t in ('totpCode', 'recoveryCode', 'adminTwoFactor.freshCode', 'totp_not_enro
 a = b['audit']
 for t in ('payout.bank_hold_setting', 'payout.bank_hold_release', 'reason', 'one row', 'never the code'):
     assert t in a, t
+# Words only: the zone of a new ticket opened by an admin's message.
+z, zwas = c['chat']['adminMessage']['route'], old['chat.adminMessage.route']
+assert z.startswith(zwas) and 'the writing admin covers' in z[len(zwas):] and 'keeps its own zone' in z[len(zwas):]
 # The same names as the bank payouts switch.
 for t in ('super_admin_only', 'invalid_totp_code', 'totp_not_enrolled', 'sign_in_locked'):
     assert t in c['bankPayouts']['whoMayChange'] + c['bankPayouts']['freshCode'], t
