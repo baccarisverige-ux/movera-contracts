@@ -7,7 +7,7 @@ c = json.load(open('contract.json', encoding='utf-8'))
 assert tuple(int(x) for x in c['version'].split('.')) >= (0, 18, 314), c['version']
 P, D = c['cardPayments'], c['debtWallet']
 W = P['walletNeverAutomatic']
-assert set(W) == {'since', 'note', 'rule', 'end', 'renewal', 'debt', 'card'}
+assert set(W) >= {'since', 'note', 'rule', 'end', 'renewal', 'debt', 'card'}
 for k, words in {'rule': ('not the rest at the end', 'not the daily try', 'so it means no', 'finished under its own key'),
                  'end': ('at most the final price', 'no charge try'), 'renewal': ('confirm_needed', 'paid in the car from 2 hours'),
                  'debt': ('status next_payment with no stopReason', 'nextRetryAt null', 'Pay now', 'takes no debt'), 'card': ('exactly as before',)}.items():

@@ -1,11 +1,11 @@
-# Movera API v0.18.314 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.316 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.314
+  version: 0.18.316
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.314 in this folder; this file must agree with them.
+    v0.18.316 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.314
+  version: 0.18.316
   source: contract.json
 paths:
   /auth/otp/request:
@@ -27792,7 +27792,12 @@ paths:
         never two blocks); success, a 3-D Secure request or Stripe not answering removes it. A reservation older than 2 minutes
         (a server that stopped) no longer counts. Counting never uses the booking''s own transaction, so a booking that rolls
         back keeps its counted refusal. A refused adoption of a hold already on the rider''s OWN trip (the same booking sent
-        twice) is answered 402 payment_declined but not counted.'
+        twice) is answered 402 payment_declined but not counted. v0.18.316 (contract.json#debtWallet.newCard): When she adds
+        a card, each of her next_payment debts with tries left and a card added after it that can be tried is open again and
+        its stopReason is cleared. When a daily try stops the new card (hardStop, offSessionStopDeclineCodes) and another
+        card can be tried, the debt stays open and that card gets the next day''s try. When she removes the new card, the
+        ride''s own card is tried again; with no card to try the debt is next_payment. A card refused at Pay now or with a
+        next ride stops the debt as before. A disputed debt is not touched; taken out of the dispute it follows the same rule.'
       tags:
       - Rider · Payments
       x-actor:
@@ -30344,10 +30349,11 @@ paths:
         3-D Secure); notice tryNeedsYou. Soft declines (insufficient_funds, generic_decline, do_not_honor, try_again_later,
         processing_error, ...) are retried. Source: Stripe''s decline codes and advice codes, checked against the live pages
         docs.stripe.com/declines/codes and docs.stripe.com/declines/card on 2026-12-16 (Fable); check again when card is switched
-        ON. Card-network guard (Fable step-1 review; Visa about 15 tries in 30 days, Mastercard 10 in 24 hours and 35 in 30
-        days): an OFF-session try (daily or next ride) is skipped when that card already has 14 off-session tries for this
-        debt in the last 30 days, or 9 in the last 24 hours. A skipped try is not a try: no row, no notice, no charge. Pay
-        now (on-session) is not limited by it. While support handles an objection to the debt, an admin marks it disputed
+        ON. v0.18.316 (debtWallet.newCard): after a daily try stopped one card, the daily tries go on when another card can
+        be tried. Card-network guard (Fable step-1 review; Visa about 15 tries in 30 days, Mastercard 10 in 24 hours and 35
+        in 30 days): an OFF-session try (daily or next ride) is skipped when that card already has 14 off-session tries for
+        this debt in the last 30 days, or 9 in the last 24 hours. A skipped try is not a try: no row, no notice, no charge.
+        Pay now (on-session) is not limited by it. While support handles an objection to the debt, an admin marks it disputed
         (POST /admin/payments/card-debts/{tripId}/dispute { disputed: true, reason }, finance.edit, audited card_debt.dispute):
         no try of any kind (daily, next ride, Pay now: 409 card_debt_disputed) and credit does not pay it; it is still listed
         (cardDebt.debts, admin) but not counted in Wallet.balance or cardDebt.total. disputed: false resumes it (back to open
@@ -30356,7 +30362,9 @@ paths:
         debt of an Apple Pay or Google Pay ride has status next_payment with no stopReason from the start: no daily try, nextRetryAt
         null, and by debtWallet.stateTexts the app shows its amount and Pay now, never a promise to try again. Movera credit
         still pays it at once. The rider pays it herself (debtWallet.payNow), and a next ride paid by a saved card takes it
-        (debtWallet.nextRide). A next ride paid by Apple Pay or Google Pay takes no debt.'
+        (debtWallet.nextRide). A next ride paid by Apple Pay or Google Pay takes no debt. v0.18.316 (debtWallet.newCard):
+        when she saves a new card after that debt, the card gets the daily tries (status open, nextRetryAt set); Apple Pay
+        or Google Pay itself never does.'
       tags:
       - Rider · Payments
       x-actor:
@@ -63298,7 +63306,9 @@ components:
         old model still in the outbox at the switch is finished under its own key, never sent twice), so two server copies
         or a rerun never charge twice. The old model''s retries count as tries. All tries used without payment: status next_payment,
         stopReason max_tries. At most 3 a day (triesPerDay) and the networkGuard keep it within the card networks'' limits.
-        v0.18.314 (cardPayments.walletNeverAutomatic): never on the debt of an Apple Pay or Google Pay ride.'
+        v0.18.314 (cardPayments.walletNeverAutomatic): never on the debt of an Apple Pay or Google Pay ride. v0.18.316 (debtWallet.newCard):
+        the try goes to a card she added after the debt when there is one, else to the ride''s own card; so also for the debt
+        of an Apple Pay or Google Pay ride, on that card only.'
       required:
       - amount
       - tripId
@@ -63339,7 +63349,11 @@ components:
           - $ref: '#/components/schemas/Timestamp'
           - type: 'null'
           description: 'v0.18.228 (contract.json#debtWallet): the next daily try; null when none is planned (next_payment,
-            disputed, switch off). v0.18.245: null today; filled from a later server version. Which text a debt shows: contract.json#debtWallet.stateTexts.'
+            disputed, switch off). v0.18.245: null today; filled from a later server version. Which text a debt shows: contract.json#debtWallet.stateTexts.
+            v0.18.316 (contract.json#debtWallet.newCard): The ONE daily try of a debt goes to the newest saved card that the
+            rider added after the debt was made, is not removed and is not stopped for this debt; else to the ride''s own
+            card, when that one is not stopped; else there is no try. Apple Pay and Google Pay are never tried. The same card
+            saved again (same brand, last 4 and expiry) as one stopped for this debt counts as stopped.'
         tries:
           type: integer
           minimum: 0
@@ -63566,10 +63580,11 @@ components:
         (no payment_method_id, the card is gone): at once; or (d) status open and the day-N clock (clock) has passed. A TEMPORARY
         block (cardDebtRetry.enabled false in the zone, the networkGuard skipping the card) is not a reason to write off at
         once: tries may resume, so it falls under (d) only. Never while a card op (outbox) for that debt is pending or a try
-        is out. Never written off automatically: disputed (an admin paused it; it waits for the admin: the server writes ONE
-        card alert per debt, alert key erased_disputed:<debtId>, with the zone and the trip of the debt, detail = only the
-        debt id and the amount, no person data (no rider id, name, phone, e-mail or card); a replay writes no second alert),
-        paid, waived, written_off, and every debt of a rider who is not erased (a live rider at max tries stays next_payment).'
+        is out. v0.18.316: (a) not for the debt of an Apple Pay or Google Pay ride with no stopReason (walletRide): (d) applies.
+        Never written off automatically: disputed (an admin paused it; it waits for the admin: the server writes ONE card
+        alert per debt, alert key erased_disputed:<debtId>, with the zone and the trip of the debt, detail = only the debt
+        id and the amount, no person data (no rider id, name, phone, e-mail or card); a replay writes no second alert), paid,
+        waived, written_off, and every debt of a rider who is not erased (a live rider at max tries stays next_payment).'
       required:
       - debts
       - disputes
@@ -66542,7 +66557,8 @@ components:
         stopReason = that code), but Pay now with the SAME card is allowed (on-session, 3-D Secure); notice tryNeedsYou. Soft
         declines (insufficient_funds, generic_decline, do_not_honor, try_again_later, processing_error, ...) are retried.
         Source: Stripe''s decline codes and advice codes, checked against the live pages docs.stripe.com/declines/codes and
-        docs.stripe.com/declines/card on 2026-12-16 (Fable); check again when card is switched ON. Card-network guard (Fable
+        docs.stripe.com/declines/card on 2026-12-16 (Fable); check again when card is switched ON. v0.18.316 (debtWallet.newCard):
+        after a daily try stopped one card, the daily tries go on when another card can be tried. Card-network guard (Fable
         step-1 review; Visa about 15 tries in 30 days, Mastercard 10 in 24 hours and 35 in 30 days): an OFF-session try (daily
         or next ride) is skipped when that card already has 14 off-session tries for this debt in the last 30 days, or 9 in
         the last 24 hours. A skipped try is not a try: no row, no notice, no charge. Pay now (on-session) is not limited by
@@ -66633,7 +66649,9 @@ components:
         old model still in the outbox at the switch is finished under its own key, never sent twice), so two server copies
         or a rerun never charge twice. The old model''s retries count as tries. All tries used without payment: status next_payment,
         stopReason max_tries. At most 3 a day (triesPerDay) and the networkGuard keep it within the card networks'' limits.
-        v0.18.314 (cardPayments.walletNeverAutomatic): never on the debt of an Apple Pay or Google Pay ride.'
+        v0.18.314 (cardPayments.walletNeverAutomatic): never on the debt of an Apple Pay or Google Pay ride. v0.18.316 (debtWallet.newCard):
+        the try goes to a card she added after the debt when there is one, else to the ride''s own card; so also for the debt
+        of an Apple Pay or Google Pay ride, on that card only.'
       properties:
         enabled:
           type: boolean

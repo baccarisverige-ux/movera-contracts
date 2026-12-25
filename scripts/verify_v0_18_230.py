@@ -84,7 +84,7 @@ def decide(x):
         return dict(writtenOff=False, reason=None, alert='erased_disputed:' + x['debtId'])
     if x['status'] not in ('open', 'next_payment') or x['cardOpPending']:
         return dict(writtenOff=False, reason=None, alert=None)
-    if x['status'] == 'next_payment':
+    if x['status'] == 'next_payment' and not x.get('waitsForRider'):  # v0.18.316 erasedRider.walletRide
         r = 'next_payment'
     elif x['tries'] >= x['maxTries']:
         r = 'max_tries'

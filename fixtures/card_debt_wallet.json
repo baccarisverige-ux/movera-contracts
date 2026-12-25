@@ -1257,7 +1257,7 @@
     }
   ],
   "erasedWriteOff": {
-    "note": "v0.18.230 (contract.json#debtWallet.erasedRider): the automatic write-off of an erased rider's card debt (N = 14 days). reason: next_payment | max_tries | no_card | day_14; null = not written off now. Replayed by scripts/verify_v0_18_230.py.",
+    "note": "v0.18.230 (contract.json#debtWallet.erasedRider): the automatic write-off of an erased rider's card debt (N = 14 days). reason: next_payment | max_tries | no_card | day_14; null = not written off now. Replayed by scripts/verify_v0_18_230.py. v0.18.316: waitsForRider = the debt of an Apple Pay or Google Pay ride with no stopReason (erasedRider.walletRide); absent = false.",
     "cases": [
       {
         "id": "a-next-payment-written-off",
@@ -1573,6 +1573,94 @@
           "reason": null,
           "alert": null
         }
+      },
+      {
+        "id": "wallet-ride-not-at-once",
+        "debtId": "cd_1",
+        "erased": true,
+        "status": "next_payment",
+        "tries": 0,
+        "maxTries": 8,
+        "paymentMethodId": "pm_w",
+        "zoneRetryEnabled": true,
+        "networkGuardBlocks": false,
+        "cardOpPending": false,
+        "erasedAt": "2026-12-01T00:00:00Z",
+        "lastTryAt": null,
+        "createdAt": "2026-11-20T10:00:00Z",
+        "now": "2026-12-01T01:00:00Z",
+        "waitsForRider": true,
+        "expect": {
+          "writtenOff": false,
+          "reason": null,
+          "alert": null
+        }
+      },
+      {
+        "id": "wallet-ride-day-13",
+        "debtId": "cd_1",
+        "erased": true,
+        "status": "next_payment",
+        "tries": 0,
+        "maxTries": 8,
+        "paymentMethodId": "pm_w",
+        "zoneRetryEnabled": true,
+        "networkGuardBlocks": false,
+        "cardOpPending": false,
+        "erasedAt": "2026-12-01T00:00:00Z",
+        "lastTryAt": null,
+        "createdAt": "2026-11-20T10:00:00Z",
+        "now": "2026-12-14T23:00:00Z",
+        "waitsForRider": true,
+        "expect": {
+          "writtenOff": false,
+          "reason": null,
+          "alert": null
+        }
+      },
+      {
+        "id": "wallet-ride-day-14",
+        "debtId": "cd_1",
+        "erased": true,
+        "status": "next_payment",
+        "tries": 0,
+        "maxTries": 8,
+        "paymentMethodId": "pm_w",
+        "zoneRetryEnabled": true,
+        "networkGuardBlocks": false,
+        "cardOpPending": false,
+        "erasedAt": "2026-12-01T00:00:00Z",
+        "lastTryAt": null,
+        "createdAt": "2026-11-20T10:00:00Z",
+        "now": "2026-12-15T00:00:00Z",
+        "waitsForRider": true,
+        "expect": {
+          "writtenOff": true,
+          "reason": "day_14",
+          "alert": null
+        }
+      },
+      {
+        "id": "wallet-ride-tries-over-at-once",
+        "debtId": "cd_1",
+        "erased": true,
+        "status": "next_payment",
+        "tries": 8,
+        "maxTries": 8,
+        "paymentMethodId": "pm_w",
+        "zoneRetryEnabled": true,
+        "networkGuardBlocks": false,
+        "cardOpPending": false,
+        "erasedAt": "2026-12-01T00:00:00Z",
+        "lastTryAt": null,
+        "createdAt": "2026-11-20T10:00:00Z",
+        "now": "2026-12-01T01:00:00Z",
+        "waitsForRider": false,
+        "expect": {
+          "writtenOff": true,
+          "reason": "next_payment",
+          "alert": null
+        }
       }
     ],
     "lateTry": {
@@ -1630,5 +1718,126 @@
         ]
       }
     }
+  },
+  "newCard": {
+    "note": "v0.18.316 (contract.json#debtWallet.newCard): the card of the one daily try. own = the ride's own card, null for an Apple Pay or Google Pay ride; added = the saved cards added after the debt and not removed, newest first; stopped = the cards stopped for this debt. expect null = no daily try. Replayed by scripts/verify_v0_18_316.py.",
+    "cases": [
+      {
+        "id": "no-new-card",
+        "tries": 2,
+        "maxTries": 8,
+        "own": "pm_a",
+        "added": [],
+        "stopped": [],
+        "expect": "pm_a"
+      },
+      {
+        "id": "new-card-first",
+        "tries": 2,
+        "maxTries": 8,
+        "own": "pm_a",
+        "added": [
+          "pm_b"
+        ],
+        "stopped": [],
+        "expect": "pm_b"
+      },
+      {
+        "id": "newest-of-two",
+        "tries": 2,
+        "maxTries": 8,
+        "own": "pm_a",
+        "added": [
+          "pm_c",
+          "pm_b"
+        ],
+        "stopped": [],
+        "expect": "pm_c"
+      },
+      {
+        "id": "own-stopped-new-card",
+        "tries": 1,
+        "maxTries": 8,
+        "own": "pm_a",
+        "added": [
+          "pm_b"
+        ],
+        "stopped": [
+          "pm_a"
+        ],
+        "expect": "pm_b"
+      },
+      {
+        "id": "new-card-stopped-back-to-own",
+        "tries": 3,
+        "maxTries": 8,
+        "own": "pm_a",
+        "added": [
+          "pm_b"
+        ],
+        "stopped": [
+          "pm_b"
+        ],
+        "expect": "pm_a"
+      },
+      {
+        "id": "all-stopped",
+        "tries": 3,
+        "maxTries": 8,
+        "own": "pm_a",
+        "added": [
+          "pm_b"
+        ],
+        "stopped": [
+          "pm_a",
+          "pm_b"
+        ],
+        "expect": null
+      },
+      {
+        "id": "eight-used",
+        "tries": 8,
+        "maxTries": 8,
+        "own": "pm_a",
+        "added": [
+          "pm_b"
+        ],
+        "stopped": [],
+        "expect": null
+      },
+      {
+        "id": "wallet-ride-no-card",
+        "tries": 0,
+        "maxTries": 8,
+        "own": null,
+        "added": [],
+        "stopped": [],
+        "expect": null
+      },
+      {
+        "id": "wallet-ride-new-card",
+        "tries": 0,
+        "maxTries": 8,
+        "own": null,
+        "added": [
+          "pm_b"
+        ],
+        "stopped": [],
+        "expect": "pm_b"
+      },
+      {
+        "id": "wallet-ride-new-card-stopped",
+        "tries": 1,
+        "maxTries": 8,
+        "own": null,
+        "added": [
+          "pm_b"
+        ],
+        "stopped": [
+          "pm_b"
+        ],
+        "expect": null
+      }
+    ]
   }
 }
