@@ -1,11 +1,11 @@
-# Movera API v0.18.272 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.284 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.272
+  version: 0.18.284
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.272 in this folder; this file must agree with them.
+    v0.18.284 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.272
+  version: 0.18.284
   source: contract.json
 paths:
   /auth/otp/request:
@@ -3034,12 +3034,16 @@ paths:
         made late (serverTime − occurredAt ≥ ringSeconds: show nothing). The server decides: the sheet shows Answer and Decline,
         and Answer is POST /calls/{callId}/answer; a call that no longer rings answers 409 invalid_transition, reason call_not_live,
         and the app closes the sheet without ''Call failed'' and without a sound. The app never decides from its own clock.
-        iPhone (apns tokens): owner Q79: a plain notification first (the text below); the real call screen (CallKit with a
-        VoIP push) comes later (G13). During an answered call the microphone stays on with the screen locked: Android a microphone
-        foreground service (FOREGROUND_SERVICE_MICROPHONE, type phoneCall / microphone) with a "Movera call" notification
-        while the call lasts (+ the Play Console declaration); iOS the audio background mode in the driver app (the rider
-        app already has it). Built only after the device proof (global plan step 69, T7). Server environment names: MOVERA_STUN_URLS,
-        MOVERA_TURN_URLS, MOVERA_TURN_SECRET. v0.18.66 §87: TripCall.connectTimeoutSeconds (CountryRules.calls, default 25).'
+        v0.18.284 (A 1, 2026-12-25; it replaces ''that has no open trip stream''): the push is sent to every push device of
+        the callee, also when a trip stream is open: an open stream does not say that the app is on the screen (a driver app
+        behind a map app or on a locked phone keeps it). An app that is on the screen shows the call sheet from the stream
+        and does not show the push. iPhone (apns tokens): owner Q79: a plain notification first (the text below); the real
+        call screen (CallKit with a VoIP push) comes later (G13). During an answered call the microphone stays on with the
+        screen locked: Android a microphone foreground service (FOREGROUND_SERVICE_MICROPHONE, type phoneCall / microphone)
+        with a "Movera call" notification while the call lasts (+ the Play Console declaration); iOS the audio background
+        mode in the driver app (the rider app already has it). Built only after the device proof (global plan step 69, T7).
+        Server environment names: MOVERA_STUN_URLS, MOVERA_TURN_URLS, MOVERA_TURN_SECRET. v0.18.66 §87: TripCall.connectTimeoutSeconds
+        (CountryRules.calls, default 25).'
       tags:
       - Notifications & messages
       x-actor:
