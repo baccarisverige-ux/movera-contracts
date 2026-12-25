@@ -1,11 +1,11 @@
-# Movera API v0.18.272 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.320 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.272
+  version: 0.18.320
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.272 in this folder; this file must agree with them.
+    v0.18.320 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.272
+  version: 0.18.320
   source: contract.json
 paths:
   /auth/otp/request:
@@ -11043,7 +11043,7 @@ paths:
       - Admin · Governance
       x-actor:
       - admin
-      x-permission: approval.decide
+      x-permission: overview.read
       x-permission-v050: approval.read
       parameters:
       - $ref: '#/components/parameters/Cursor'
@@ -11093,6 +11093,11 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+      description: 'v0.18.320 (contract.json#adminApproval.page): GET /admin/approvals lists, waiting and history alike: for
+        an admin with approval.decide the requests his zones cover (one without a zone: an admin of every zone) and those
+        he asked for himself; for an admin without approval.decide only his own. History = status approved, rejected and expired,
+        newest first by when it was asked, in pages (cursor) as before. Exactly one admin can decide a request, so decidedBy
+        is everyone who acted; there is no cancelled request.'
   /admin/approvals/{approvalId}/approve:
     post:
       operationId: adminApprovalApprove
@@ -32503,6 +32508,47 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /admin/approvals/{approvalId}:
+    get:
+      operationId: adminGetApproval
+      summary: One request's details for who decides it
+      description: 'v0.18.320 (contract.json#adminApproval.page): Read only, waiting or finished: exactly who may decide that
+        request (its own permission and zones, as approve and reject), and the admin who asked for it. 404 not_found, reason
+        approval_not_found; 403 forbidden, reason missing_permission or zone_out_of_scope.'
+      tags:
+      - Admin · Governance
+      x-actor:
+      - admin
+      x-permission: overview.read
+      x-read-only: true
+      parameters:
+      - $ref: '#/components/parameters/ApprovalId'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalDetails'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
 components:
   securitySchemes:
     bearerAuth:
@@ -39065,6 +39111,9 @@ components:
           description: 'v0.18.226 (contract.json#adminApproval): the money asked for (absent on approvals that are not money).'
         reason:
           type: string
+          description: 'v0.18.320 (contract.json#adminApproval.page): The asker''s own words in full (his reason, or his note
+            where the action has only a note); a refund paid by hand without a note gives the refund''s reason. Absent when
+            nothing was written.'
         status:
           type: string
           enum:
@@ -39105,6 +39154,33 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/Money'
+        requestedByName:
+          type: string
+          description: 'v0.18.320 (contract.json#adminApproval.page): The admin''s first name; absent when he has none (never
+            his e-mail).'
+        decidedByName:
+          type: string
+          description: 'v0.18.320 (contract.json#adminApproval.page): The admin''s first name; absent when he has none (never
+            his e-mail).'
+        expiresAt:
+          allOf:
+          - $ref: '#/components/schemas/Timestamp'
+          description: 'v0.18.320 (contract.json#adminApproval.page): When a request that waits ends by itself (24 hours).
+            Absent on one approved with the admin''s own code.'
+        closedBy:
+          type: string
+          enum:
+          - admin
+          - changed
+          description: 'v0.18.320 (contract.json#adminApproval.page): Only on approved and rejected. admin = an admin decided
+            it. changed = an admin approved it, but the payout or the run had changed since it was asked, so the server rejected
+            it (decisionNote begins payout_changed or run_changed).'
+        approvedWithOwnCode:
+          type: boolean
+          description: 'v0.18.320 (contract.json#adminApproval.page): approvedWithOwnCode true: no other admin could approve
+            and the asker approved it with his own two-step code (selfApproval). It stands in the history as approved, read
+            from the audit, with the same admin as asker and approver; approvalId begins aud_ and it cannot be decided. Absent
+            on every other request.'
     AuditEntry:
       type: object
       required:
@@ -67878,3 +67954,135 @@ components:
           maxLength: 300
           description: Why the code ends.
       additionalProperties: false
+    ApprovalPerson:
+      type: object
+      required:
+      - type
+      - id
+      properties:
+        type:
+          type: string
+          enum:
+          - rider
+          - driver
+        id:
+          $ref: '#/components/schemas/Id'
+        firstName:
+          type: string
+    ApprovalRide:
+      type: object
+      required:
+      - tripId
+      - at
+      - status
+      - price
+      - paidByRider
+      - paymentMethod
+      - refunded
+      properties:
+        tripId:
+          $ref: '#/components/schemas/Id'
+        at:
+          $ref: '#/components/schemas/Timestamp'
+        status:
+          type: string
+        pickupAddress:
+          type: string
+        dropoffAddress:
+          type: string
+        price:
+          $ref: '#/components/schemas/Money'
+        paidByRider:
+          $ref: '#/components/schemas/Money'
+        paymentMethod:
+          type: string
+        paymentStatus:
+          type: string
+        refunded:
+          $ref: '#/components/schemas/Money'
+      description: 'v0.18.320 (contract.json#adminApproval.page): Only when the request is about one ride: the two addresses
+        (no position), the price, what the rider paid, how, and what was already given back.'
+    ApprovalPayout:
+      type: object
+      required:
+      - payoutId
+      - driverId
+      - rides
+      - amount
+      - status
+      properties:
+        payoutId:
+          $ref: '#/components/schemas/Id'
+        driverId:
+          $ref: '#/components/schemas/Id'
+        driverFirstName:
+          type: string
+        rides:
+          type: integer
+          minimum: 0
+        amount:
+          $ref: '#/components/schemas/Money'
+        status:
+          type: string
+          enum:
+          - pending_approval
+          - pending
+          - paid
+    ApprovalPayouts:
+      type: object
+      required:
+      - items
+      - total
+      - complete
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApprovalPayout'
+        total:
+          type: array
+          items:
+            $ref: '#/components/schemas/Money'
+        complete:
+          type: boolean
+      description: 'v0.18.320 (contract.json#adminApproval.page): Only for a weekly payout run: its payouts (driver''s first
+        name, rides, amount, status now) and the total per currency as asked. complete false = the exact payouts are not known
+        (a run asked before v0.18.320 that was not approved); then only the total is.'
+    ApprovalDetails:
+      type: object
+      required:
+      - approval
+      - earlier
+      properties:
+        approval:
+          $ref: '#/components/schemas/Approval'
+        person:
+          allOf:
+          - $ref: '#/components/schemas/ApprovalPerson'
+          description: 'The person the money is about: the rider of a refund, a refund paid by hand, a fee refund, a no-show
+            reversal or a wallet credit; the driver of a driver pay change, a bonus, a payout by hand or a payout adjustment.
+            Id and first name only. Absent for a weekly payout run.'
+        ride:
+          $ref: '#/components/schemas/ApprovalRide'
+        payer:
+          type: string
+          enum:
+          - driver
+          - movera
+          description: 'Only for refunds: driver when the reason pick is driver_fault, else movera.'
+        payouts:
+          $ref: '#/components/schemas/ApprovalPayouts'
+        earlier:
+          type: object
+          required:
+          - items
+          - more
+          properties:
+            items:
+              type: array
+              items:
+                $ref: '#/components/schemas/Approval'
+            more:
+              type: boolean
+          description: Requests about the same person asked before this one, newest 20, only those the reader may read himself;
+            more = there are older ones.
