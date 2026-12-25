@@ -5373,7 +5373,7 @@
     },
     "caseIncidentKind": "support_case",
     "next": "Rider and driver apps: reply box on the ticket, '<first name> · Movera Support', topics from GET /support/topics.",
-    "claimedOnly": "Owner 2026-11-02 'Leave ticket', 2026-11-03; v0.18.231: on a claimed ticket only the claiming admin acts (reply, assign, topic, waiting, solve, finish, reopen, case); others get 409 conflict, reason ticket_not_yours. He gives it back with leave, or it becomes free by itself (supportDesk.autoFree). A Super admin (role super) can take it over with claim (audited ticket.takeover with the previous admin). Solving (solve, finish, or an answer with status resolved) ends the claim, so any support admin of the ticket's country can reopen it.",
+    "claimedOnly": "Owner 2026-11-02 'Leave ticket', 2026-11-03; v0.18.231: on a claimed ticket only the claiming admin acts (reply, assign, topic, waiting, solve, finish, reopen, case); others get 409 conflict, reason ticket_not_yours. He gives it back with leave, or it becomes free by itself (supportDesk.autoFree). A Super admin (role super) can take it over with claim (audited ticket.takeover with the previous admin). Solving (solve, finish, or an answer with status resolved) ends the claim; a Super admin or a staff member who took part can then reopen it, and a reopened one is free for all. v0.18.308: a ticket nobody has is taken by claim or by an answer (access.answerTakes).",
     "claimedOnlyBefore": "Replaced in v0.18.231 (kept, Rule 21): Owner 2026-11-02 'Never' + 'Leave ticket', 2026-11-03: on a claimed ticket only the claiming admin acts (reply, assign, topic, waiting, solve, reopen, case); others get 409 conflict, reason ticket_not_yours. He gives it back with leave. A Super admin (role super) can take it over with claim (audited ticket.takeover with the previous admin); nobody else. Solving (solve, or an answer with status resolved) ends the claim (owner 'until solved or handed over'), so any support admin of the ticket's country can reopen it.",
     "countryTeam": "Owner 2026-11-03: a ticket without zone belongs to its country (the person's phone prefix: +46 SE, +33 FR, +216 TN, else the driver's country); the support admins with a zone in that country see and answer it (list and one ticket), get it assigned (assign) and auto-sorted to them (settings.autoSort), Super admins too (v0.18.79, owner Q93 'A) Yes'). Before: Super admins only (contract v0.13.0 §22). v0.18.231: a ticket with neither a zone nor a country: supportDesk.fallbackCountry.",
     "inboxOrder": {
@@ -5465,7 +5465,24 @@
           }
         }
       ],
-      "silenceStart": "v0.18.235 (Fable 3): A silence message is sent only for a silence that began after the message was switched on or its minutes were changed. (support_silent and person_silent; the server keeps that time for itself, nothing new in the API.)"
+      "silenceStart": "v0.18.235 (Fable 3): A silence message is sent only for a silence that began after the message was switched on or its minutes were changed. (support_silent and person_silent; the server keeps that time for itself, nothing new in the API.)",
+      "added": {
+        "since": "0.18.299",
+        "when": [
+          "reopened"
+        ],
+        "whenRules": {
+          "reopened": "Each time POST /admin/tickets/{ticketId}/reopen opens a resolved or closed ticket again. Nothing when the ticket was already open or pending. On a ticket opened by Movera (openedBy admin) only when the person can see it (visibleToPerson)."
+        },
+        "rule": "v0.18.299 (additive): one more moment for the same list (SupportSettings.autoMessages), written by staff in sv, fr and en and switched on like the others. It is not one of the five standard messages: the server never puts it in a country's list by itself, so a list without it sends nothing (off) and an older admin page never meets a moment it does not know. The admin page offers to add it, with the id `reopened`, which belongs to it only.",
+        "message": "A ticket message from support with TicketMessage.auto `reopened`, no adminName; it is not an answer (notAnAnswer) and pushes the person once (kind support_reply), as finished does. No {name} and no minutes: 400 invalid_request, reasons auto_message_name_not_allowed and auto_message_invalid. The reason the staff member gave is never sent.",
+        "suggestedText": {
+          "en": "Support opened your conversation again.",
+          "sv": "Supporten har öppnat ditt ärende igen.",
+          "fr": "L'assistance a rouvert votre conversation."
+        },
+        "wording": "PROPOSED: only what the admin page may fill in for staff to change; the server never sends it by itself. The three sentences wait for the owner's yes."
+      }
     },
     "autoFree": {
       "since": "0.18.231",
@@ -5530,7 +5547,88 @@
       "readsNothing": "Reading the list marks nothing read: GET /support/tickets changes no SupportTicket.unread (personUnread), no person_read mark and no notices (moveraSend.readOnOpen stays on GET /support/tickets/{ticketId} only). Only opening the ticket, or writing on it, reads it, as before.",
       "oldApps": "An app without the field ignores it and behaves as before; nothing is removed or renamed.",
       "notAdmin": "Person views only: GET /admin/tickets is not changed by this line."
-    }
+    },
+    "staffLastWords": {
+      "since": "0.18.299",
+      "rule": "v0.18.299 (additive, optional): each item of the staff ticket list, GET /admin/tickets, carries SupportTicket.lastMessage: the ticket's newest message, in the same shape as one item of messages[] of GET /admin/tickets/{ticketId} (messageId, from, text, at, and auto and adminName when that message has them). An automatic message (auto) counts as the newest like any other. A ticket without a message has no lastMessage. The text is the whole text, not cut (a message has at most 5000 characters); the screen shortens it.",
+      "notesNever": "A staff member's private note, the reason of a command and every other audit text are never in lastMessage: only what is written on the ticket itself.",
+      "readsNothing": "Reading the list changes nothing: no SupportTicket.unread, no unreadForAdmin, no waitingSince and no notice.",
+      "personList": "The person's own list, GET /support/tickets, keeps its own line (lastWords, v0.18.268).",
+      "oldServers": "An older server sends no lastMessage on this list; the panel then shows the row as before."
+    },
+    "staffInbox": {
+      "since": "0.18.299",
+      "note": "v0.18.299 (additive, optional): GET /admin/tickets takes four more query keys (order, personKind, stage, counts) and each row carries more fields (unreadCountForAdmin, trip, stage, personErased). Without the new keys the list, its order and its cursors are exactly as before. An older server answers the new keys with 400 invalid_request, reason unknown_filter: the panel sends them only to a server of v0.18.299 or later.",
+      "order": "order = waiting (default, not sent: inboxOrder, the longest waiting first) or newest: the time of the ticket's last message, newest first, ties by ticketId descending; an automatic message counts as a message, a ticket without one has the time it was opened. A cursor belongs to its order: in the other order it is 400 invalid_request, reason invalid_cursor, and the panel starts again without a cursor.",
+      "personKind": "personKind = rider or driver: the side of the person the ticket belongs to (riderId or driverId), whoever opened it; a ticket Movera opened to a driver is on the driver side. origin (person or movera) says who began the conversation and stays as it is.",
+      "counts": "counts=true: the first page (no cursor) carries counts { rider, driver }, each { new, ongoing, closed, open, pending, resolved, unread }: new, ongoing and closed = the number of tickets per stage (closed holds both stored states); open, pending and resolved = the number per status, resolved being a part of closed; and unread = those with unreadForAdmin true. They follow the admin's zones and every filter of the query except status, stage and personKind (what the chips choose). Absent when not asked and on later pages.",
+      "unreadCountForAdmin": "Whole number, 0 or more: the rider's or driver's messages after the last staff answer (an automatic message is no answer). Above 0 exactly when unreadForAdmin is true. The server does not keep whether a staff member has opened a ticket: opening it changes nothing, an answer does.",
+      "trip": "The ticket's ride, when it has one: { tripId, startsAt, zoneId? }. startsAt = the booked time of a booked ride, else the time the ride was ordered; zoneId = the ride's zone, for its clock.",
+      "late": "SupportTicket.late { reply, solve, followUp? } stays on every row in both orders.",
+      "listOnly": "unreadCountForAdmin, trip and lastMessage are on the rows of GET /admin/tickets only, not on GET /admin/tickets/{ticketId} or the command answers. stage and personErased are on both. None of them is ever on the person's own views.",
+      "safetyFirst": "order=newest: the open and pending safety tickets (category safety) always stand first, newest first among themselves, then every other ticket newest first; a resolved or closed safety ticket stands in the normal order. Under every filter and on every page; no ticket comes twice or is lost between pages. The default order is not changed. category = safety tells the panel that a row is a safety ticket.",
+      "stage": "SupportTicket.stage, and stage = new, ongoing or closed as a filter (one or several, like status). new = no staff member has ever had, taken or answered the ticket; ongoing = a staff member has it, had it or answered it and it is not ended; closed = it is ended, whatever its stored status (resolved or closed): one state for the staff (owner 2026-12-25). A new message of the person never turns ongoing back into new: unreadCountForAdmin shows it. The server decides it with one rule for the row, the filter and the counts. status stays as it is, with its four values. Known limit: a ticket ended by somebody who neither took nor answered it, and then reopened, counts as new.",
+      "personErased": "personErased true: the account of the ticket's rider or driver was erased; there is then no person (adminState.person), and the panel says so in its own words. Absent otherwise.",
+      "alert": "The alert ticket_open of a safety ticket has the title 'Safety ticket from {0}' in place of 'Support ticket from {0}'; the rest of the alert is the same. Proposed words for the panel: sv 'Säkerhetsärende från {0}', fr 'Ticket de sécurité de {0}'."
+    },
+    "reopenNotice": {
+      "since": "0.18.299",
+      "rule": "v0.18.299: POST /admin/tickets/{ticketId}/reopen sends nothing to the rider or driver by itself: no push, no notice and no message (a notice that says they have a reply would not be true, and the server has no push without words). The person's page shows the ticket open at its next read (opening it, coming back to the app, or the app's own regular read). Only when staff have written and switched on the automatic message `reopened` (autoMessages.added) is that message sent, with its one push."
+    },
+    "joinedLine": {
+      "since": "0.18.305",
+      "rule": "v0.18.305 (owner 2026-12-25; additive): each time another staff member comes into a support conversation, a line is written in it with that person's first name. Always written: not a setting, and not one of the automatic messages an admin edits (autoMessages stays as it is).",
+      "message": "One TicketMessage in messages[] of the person's and of the staff's ticket: { messageId, from: support, auto: support_joined, text, at, adminName?, supportName? }. text is always the whole sentence, in the person's language (autoMessages.language). The first name is also on its own, as on every support message: supportName on the person's views, adminName on both; both are absent without a first name. Never a last name or an e-mail.",
+      "text": {
+        "en": "{name} has joined the conversation",
+        "sv": "{name} har gått med i konversationen",
+        "fr": "{name} a rejoint la conversation"
+      },
+      "noName": "Movera Support",
+      "noNameRule": "A staff member with no first name in Team: {name} is Movera Support.",
+      "when": "When a staff member takes the ticket (claim, also after it was left or freed), takes it over, is given it by a colleague (assign to him), or answers on it, and he is another one than the last who joined. Anna, then Bo, then Anna again = three lines; the same one again = no new line. Opening to read, assign to nobody and the topic's assignTo at the opening of the ticket write nothing.",
+      "starter": "A staff member who began the conversation himself (a message or case from Movera) is already in it: his next answer writes no line, a colleague's does.",
+      "never": "Not on a ticket the person cannot see (visibleToPerson false) and not on an account_deletion ticket: there is nobody to read it.",
+      "order": "Oldest first by time like every message; in the same request it stands before the greeting support_took and before the answer.",
+      "once": "A repeated request (same Idempotency-Key) and two requests at once never write one twice.",
+      "notAnAnswer": "As autoMessages.notAnAnswer: it does not set firstReplyAt, does not clear waitingSince or unreadForAdmin, does not change the status and does not stop a clock (reply, solve, autoFree). It does not move lastMessageAt or the place in a list, never makes SupportTicket.unread true, is never SupportTicket.lastMessage of any list, and has no notice and no push of its own.",
+      "apps": "An app that knows support_joined shows text as a small line in the middle of the chat, not as a message. An older app does not know the word and shows it as an ordinary support message with the full sentence.",
+      "oldServers": "An older server writes no such line."
+    },
+    "access": {
+      "since": "0.18.308",
+      "rule": "v0.18.308 (owner 2026-12-25; additive): who opens a support conversation, decided by the server on every staff read. A Super admin opens every one, with its whole history. Another staff member opens one that nobody has, his own, and an ended one in which he took part (he had it, wrote in it or ended it). One that was left or freed, not finished, is free for all. One that ended with no staff member on it is opened by a Super admin only.",
+      "refused": "GET /admin/tickets/{ticketId}, and any command on a ticket that ended without him: 403 forbidden, reason ticket_held_by_other. details says why: [\"holder:<first name>\"] = who has it now ([\"holder\"] when that person has no first name in Team), [\"ended\"] = it has ended and he took no part in it.",
+      "row": "The list shows every ticket of his zones as before, under the same filters. SupportTicket.canOpen (staff views) says whether this staff member may open it. canOpen false: lastMessage is not sent, subject is an empty string (the field stays; the topic is in category), feedback.text is empty (stars and at stay), and no address of the ride is sent; the person's first name, topic, state, times, counts, assignedTo and workedBefore stay.",
+      "handOver": "The answer of assign to a colleague is that row (canOpen false, no messages), because the ticket is now his; a Super admin gets the whole ticket.",
+      "readingTakesNothing": "Opening, listing and searching never take a ticket, for nobody: the staff page takes a free one with claim. A Super admin who reads leaves the ticket with whoever has it.",
+      "answerTakes": "POST .../reply (and finish with text) on a ticket nobody has takes it in the same step: assignedTo and takenAt are set, the joined line is written (joinedLine), and with status resolved or closed the claim ends again at once. Of two answers at the same moment the first wins and the second is refused.",
+      "commandRefused": "A command on a ticket a colleague has stays refused as before (claim: 409 ticket_claimed; every other: 409 ticket_not_yours) and now carries details [\"holder:<first name>\"].",
+      "movera": "POST /admin/drivers/{driverId}/message into an open Movera conversation that a colleague has, and POST .../close of one: refused with 403 ticket_held_by_other, nothing is written. A message into a free one does not take it. POST /admin/drivers/messages (many drivers) is not changed.",
+      "reopen": "reopen: a Super admin, or a staff member who took part. The ticket is then free for all.",
+      "unchanged": "autoFree, leave, assign and a Super admin's take over work as before.",
+      "person": "The rider and the driver see nothing of this.",
+      "oldAdmin": "An older admin page does not know canOpen and gets the 403 with its message when it opens such a row.",
+      "search": "q finds a word of the subject only in tickets he may open; a ticketId or tripId is found as before."
+    },
+    "history": {
+      "since": "0.18.308",
+      "rule": "v0.18.308 (owner 2026-12-25; additive): GET /admin/tickets/{ticketId} and the command answers carry history: each time a staff member had the conversation, oldest first, one item per time (Anna, Bo, Anna = three): { adminFirstName?, from?, until?, ended? }. Without ended he has it now.",
+      "ended": {
+        "left": "he left it, or gave it to nobody",
+        "ended": "the conversation ended while he had it",
+        "auto_freed": "it became free by itself (autoFree, also staffOff)",
+        "handed_over": "it was given to a colleague (assign)",
+        "taken_over": "a Super admin took it over",
+        "unknown": "it is not known how it stopped"
+      },
+      "gaps": "From this release every time is exact. For older conversations from or until is absent and ended is unknown where nothing was written down; the server never makes up a time. adminFirstName is absent for a staff member without a first name in Team; never a last name, an e-mail or the id.",
+      "endedBy": "endedBy { adminFirstName?, at? } on the list row and the ticket, while it is ended: who ended it and when, for every way of ending (reply with status resolved or closed, solve, finish, close). {} = not known (ended before this release, or by the system). A conversation that was solved and then closed keeps the one who solved it.",
+      "names": "The list row carries no history: assignedTo.name is who has it, workedBefore the first names of those who had it before.",
+      "staffOnly": "Never on GET /support/tickets or GET /support/tickets/{ticketId}: the rider and the driver get neither history nor endedBy.",
+      "oldServers": "An older server sends none of these fields."
+    },
+    "claimedOnlyBefore308": "Replaced in v0.18.308 (kept, Rule 21): Owner 2026-11-02 'Leave ticket', 2026-11-03; v0.18.231: on a claimed ticket only the claiming admin acts (reply, assign, topic, waiting, solve, finish, reopen, case); others get 409 conflict, reason ticket_not_yours. He gives it back with leave, or it becomes free by itself (supportDesk.autoFree). A Super admin (role super) can take it over with claim (audited ticket.takeover with the previous admin). Solving (solve, finish, or an answer with status resolved) ends the claim, so any support admin of the ticket's country can reopen it."
   },
   "alertDesk": {
     "note": "v0.18.15 (build-all A1, owner 2026-11-02 Q5 'Alerts = FULL FLOW': take — the others see who has it, pass on, snooze, mute types, quiet hours, done). The admin panel finds the alerts from the live data (its alert engine, admin settings + rules); the SERVER keeps who works on each alert, the history, the mutes, every admin's quiet hours and the shared alert settings and rules, so every admin sees the same state on live.",

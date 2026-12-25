@@ -5974,7 +5974,25 @@ paths:
         made before v0.18.112 continues in the second part (updatedAt newest first), never 400. v0.18.231 (contract.json#supportDesk.fallbackCountry):
         For the ticket list and one ticket, assign, autoSort, topics, time limits, automatic messages, autoFree, the alert
         and the live event, such a ticket counts as a ticket of the fallback country without a zone (countryTeam). SupportTicket
-        shows no country for it. A Super admin sees it under every country filter of GET /admin/tickets.'
+        shows no country for it. A Super admin sees it under every country filter of GET /admin/tickets. v0.18.299 (contract.json#supportDesk.staffLastWords):
+        v0.18.299 (additive, optional): each item of the staff ticket list, GET /admin/tickets, carries SupportTicket.lastMessage:
+        the ticket''s newest message, in the same shape as one item of messages[] of GET /admin/tickets/{ticketId} (messageId,
+        from, text, at, and auto and adminName when that message has them). An automatic message (auto) counts as the newest
+        like any other. A ticket without a message has no lastMessage. The text is the whole text, not cut (a message has
+        at most 5000 characters); the screen shortens it. Reading the list changes nothing: no SupportTicket.unread, no unreadForAdmin,
+        no waitingSince and no notice. v0.18.299 (contract.json#supportDesk.staffInbox): v0.18.299 (additive, optional): GET
+        /admin/tickets takes four more query keys (order, personKind, stage, counts) and each row carries more fields (unreadCountForAdmin,
+        trip, stage, personErased). Without the new keys the list, its order and its cursors are exactly as before. An older
+        server answers the new keys with 400 invalid_request, reason unknown_filter: the panel sends them only to a server
+        of v0.18.299 or later. v0.18.308 (contract.json#supportDesk.access): v0.18.308 (owner 2026-12-25; additive): who opens
+        a support conversation, decided by the server on every staff read. A Super admin opens every one, with its whole history.
+        Another staff member opens one that nobody has, his own, and an ended one in which he took part (he had it, wrote
+        in it or ended it). One that was left or freed, not finished, is free for all. One that ended with no staff member
+        on it is opened by a Super admin only. The list shows every ticket of his zones as before, under the same filters.
+        SupportTicket.canOpen (staff views) says whether this staff member may open it. canOpen false: lastMessage is not
+        sent, subject is an empty string (the field stays; the topic is in category), feedback.text is empty (stars and at
+        stay), and no address of the ride is sent; the person''s first name, topic, state, times, counts, assignedTo and workedBefore
+        stay. q finds a word of the subject only in tickets he may open; a ticketId or tripId is found as before.'
       tags:
       - Admin · Lists
       x-actor:
@@ -6059,6 +6077,66 @@ paths:
           total=false, and the list keeps the number it already shows. absent or total=true: counted as before (the rule above),
           so an older panel is unchanged. A server before v0.18.83 answers total with 400 invalid_request (reason unknown_filter),
           so the panel sends it only to a server of v0.18.83 or later. Other routes never take it.'
+      - name: order
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - waiting
+          - newest
+          default: waiting
+        description: 'v0.18.299 (contract.json#supportDesk.staffInbox): order = waiting (default, not sent: inboxOrder, the
+          longest waiting first) or newest: the time of the ticket''s last message, newest first, ties by ticketId descending;
+          an automatic message counts as a message, a ticket without one has the time it was opened. A cursor belongs to its
+          order: in the other order it is 400 invalid_request, reason invalid_cursor, and the panel starts again without a
+          cursor. order=newest: the open and pending safety tickets (category safety) always stand first, newest first among
+          themselves, then every other ticket newest first; a resolved or closed safety ticket stands in the normal order.
+          Under every filter and on every page; no ticket comes twice or is lost between pages. The default order is not changed.
+          category = safety tells the panel that a row is a safety ticket.'
+      - name: personKind
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - rider
+          - driver
+        description: 'v0.18.299 (contract.json#supportDesk.staffInbox): personKind = rider or driver: the side of the person
+          the ticket belongs to (riderId or driverId), whoever opened it; a ticket Movera opened to a driver is on the driver
+          side. origin (person or movera) says who began the conversation and stays as it is.'
+      - name: stage
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - new
+            - ongoing
+            - closed
+        style: form
+        explode: true
+        description: 'v0.18.299 (contract.json#supportDesk.staffInbox): SupportTicket.stage, and stage = new, ongoing or closed
+          as a filter (one or several, like status). new = no staff member has ever had, taken or answered the ticket; ongoing
+          = a staff member has it, had it or answered it and it is not ended; closed = it is ended, whatever its stored status
+          (resolved or closed): one state for the staff (owner 2026-12-25). A new message of the person never turns ongoing
+          back into new: unreadCountForAdmin shows it. The server decides it with one rule for the row, the filter and the
+          counts. status stays as it is, with its four values. Known limit: a ticket ended by somebody who neither took nor
+          answered it, and then reopened, counts as new.'
+      - name: counts
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+        description: 'v0.18.299 (contract.json#supportDesk.staffInbox): counts=true: the first page (no cursor) carries counts
+          { rider, driver }, each { new, ongoing, closed, open, pending, resolved, unread }: new, ongoing and closed = the
+          number of tickets per stage (closed holds both stored states); open, pending and resolved = the number per status,
+          resolved being a part of closed; and unread = those with unreadForAdmin true. They follow the admin''s zones and
+          every filter of the query except status, stage and personKind (what the chips choose). Absent when not asked and
+          on later pages.'
       responses:
         '200':
           description: OK
@@ -7327,7 +7405,15 @@ paths:
       operationId: adminGetTicket
       summary: A support ticket with its messages
       description: 'v0.9.0. In the admin''s zones only (else 403 zone_out_of_scope). v0.13.0: support.reply is needed to read
-        too.'
+        too. v0.18.308 (contract.json#supportDesk.access): v0.18.308 (owner 2026-12-25; additive): who opens a support conversation,
+        decided by the server on every staff read. A Super admin opens every one, with its whole history. Another staff member
+        opens one that nobody has, his own, and an ended one in which he took part (he had it, wrote in it or ended it). One
+        that was left or freed, not finished, is free for all. One that ended with no staff member on it is opened by a Super
+        admin only. GET /admin/tickets/{ticketId}, and any command on a ticket that ended without him: 403 forbidden, reason
+        ticket_held_by_other. details says why: ["holder:<first name>"] = who has it now (["holder"] when that person has
+        no first name in Team), ["ended"] = it has ended and he took no part in it. Opening, listing and searching never take
+        a ticket, for nobody: the staff page takes a free one with claim. A Super admin who reads leaves the ticket with whoever
+        has it.'
       tags:
       - Admin · Support
       x-actor:
@@ -7369,7 +7455,11 @@ paths:
         zones only (else 403 zone_out_of_scope); audited. v0.18.53 (§75): the ticket''s owner gets a push at once (kind support_reply,
         contract.json#support.answerPush), whatever the rider''s Ride updates switch. v0.18.202 (contract.json#driverNoticeGroups.moveraSend):
         POST /admin/tickets/{ticketId}/reply on an origin movera ticket writes a movera_message notice (as above); on an origin
-        person ticket it stays support_reply.'
+        person ticket it stays support_reply. v0.18.308 (contract.json#supportDesk.access): POST .../reply (and finish with
+        text) on a ticket nobody has takes it in the same step: assignedTo and takenAt are set, the joined line is written
+        (joinedLine), and with status resolved or closed the claim ends again at once. Of two answers at the same moment the
+        first wins and the second is refused. A command on a ticket a colleague has stays refused as before (claim: 409 ticket_claimed;
+        every other: 409 ticket_not_yours) and now carries details ["holder:<first name>"].'
       tags:
       - Admin · Support
       x-actor:
@@ -7565,7 +7655,9 @@ paths:
         a claim ends when the ticket is solved, finished, left or handed over (assign), or by itself (supportDesk.autoFree).
         Another admin''s claim -> 409 conflict, reason ticket_claimed, except for a Super admin, who takes it over (owner
         2026-11-03, audited ticket.takeover); a solved or closed ticket -> 409 invalid_transition, reason ticket_not_open.
-        Audited ticket.claim. The admin''s zones only (else 403 zone_out_of_scope).'
+        Audited ticket.claim. The admin''s zones only (else 403 zone_out_of_scope). v0.18.308 (contract.json#supportDesk.access):
+        A command on a ticket a colleague has stays refused as before (claim: 409 ticket_claimed; every other: 409 ticket_not_yours)
+        and now carries details ["holder:<first name>"].'
       tags:
       - Admin · Support
       x-actor:
@@ -7669,7 +7761,9 @@ paths:
         ticket to an active admin who has support.reply and covers the ticket (its zone; a ticket without a zone: a zone in
         the ticket''s country, or all zones — the countryTeam rule) (else 400 invalid_request, reason assignee_not_allowed);
         null = nobody. Audited ticket.assign. The admin''s zones only; a ticket without a zone: an admin with a zone in its
-        country, or all zones (contract.json#supportDesk.countryTeam); else 403 zone_out_of_scope.'
+        country, or all zones (contract.json#supportDesk.countryTeam); else 403 zone_out_of_scope. v0.18.308 (contract.json#supportDesk.access):
+        The answer of assign to a colleague is that row (canOpen false, no messages), because the ticket is now his; a Super
+        admin gets the whole ticket.'
       tags:
       - Admin · Support
       x-actor:
@@ -7867,7 +7961,12 @@ paths:
         ticket.reopen. The admin''s zones only (else 403 zone_out_of_scope). v0.18.202 (contract.json#driverNoticeGroups.moveraSend):
         POST /admin/tickets/{ticketId}/reopen on an origin movera ticket that is already open or pending is a no-op (200,
         the ticket unchanged, nothing audited); origin person tickets keep 409 ticket_not_solved. After a reopen the driver
-        can write on the ticket again.'
+        can write on the ticket again. v0.18.299: POST /admin/tickets/{ticketId}/reopen sends nothing to the rider or driver
+        by itself: no push, no notice and no message (a notice that says they have a reply would not be true, and the server
+        has no push without words). The person''s page shows the ticket open at its next read (opening it, coming back to
+        the app, or the app''s own regular read). Only when staff have written and switched on the automatic message `reopened`
+        (autoMessages.added) is that message sent, with its one push. v0.18.308 (contract.json#supportDesk.access): reopen:
+        a Super admin, or a staff member who took part. The ticket is then free for all.'
       tags:
       - Admin · Support
       x-actor:
@@ -20061,7 +20160,9 @@ paths:
         the notice body is the text when it has at most 300 characters as people see them (an emoji, a flag or a letter with
         its accent counts as one); a longer text is cut to its first 299 such characters plus ''…'', never inside an emoji.
         The push shows that body (auth.devices.sending); the whole text stays in the ticket, which the driver opens from the
-        notice.'
+        notice. v0.18.308 (contract.json#supportDesk.access): POST /admin/drivers/{driverId}/message into an open Movera conversation
+        that a colleague has, and POST .../close of one: refused with 403 ticket_held_by_other, nothing is written. A message
+        into a free one does not take it. POST /admin/drivers/messages (many drivers) is not changed.'
       tags:
       - Admin · Support
       x-actor:
@@ -25541,7 +25642,10 @@ paths:
       description: 'v0.18.202 (contract.json#driverNoticeGroups.moveraSend): POST /admin/tickets/{ticketId}/close {} closes
         an origin movera ticket without a message: status closed, no notice and no push, audited ticket.close. An origin person
         ticket -> 409 invalid_transition, reason not_movera_ticket (it is closed by an answer with status closed, as before);
-        already closed -> 200, nothing changes.'
+        already closed -> 200, nothing changes. v0.18.308 (contract.json#supportDesk.access): POST /admin/drivers/{driverId}/message
+        into an open Movera conversation that a colleague has, and POST .../close of one: refused with 403 ticket_held_by_other,
+        nothing is written. A message into a free one does not take it. POST /admin/drivers/messages (many drivers) is not
+        changed.'
       tags:
       - Admin · Support
       x-actor:
@@ -30781,7 +30885,12 @@ paths:
         automatic messages that are on. The status becomes resolved, solvedBy / solvedAt are set and the claim ends, as with
         solve. One push for all of it; when nothing was sent (no text, no finished message on) there is no push. Another admin''s
         ticket: 409 conflict, reason ticket_not_yours. Closed: 409 invalid_transition, reason ticket_closed. Already solved:
-        409 invalid_transition, reason ticket_not_open. Audited ticket.finish (never the text).'
+        409 invalid_transition, reason ticket_not_open. Audited ticket.finish (never the text). v0.18.308 (contract.json#supportDesk.access):
+        POST .../reply (and finish with text) on a ticket nobody has takes it in the same step: assignedTo and takenAt are
+        set, the joined line is written (joinedLine), and with status resolved or closed the claim ends again at once. Of
+        two answers at the same moment the first wins and the second is refused. A command on a ticket a colleague has stays
+        refused as before (claim: 409 ticket_claimed; every other: 409 ticket_not_yours) and now carries details ["holder:<first
+        name>"].'
       tags:
       - Admin · Support
       x-actor:
@@ -37132,6 +37241,7 @@ components:
           pattern: ^[a-z][a-z0-9_]{0,63}$
         subject:
           type: string
+          description: 'v0.18.308 (contract.json#supportDesk.access): an empty string on a staff row with canOpen false.'
         status:
           type: string
           enum:
@@ -37336,7 +37446,109 @@ components:
             without opening each chat. Reading the list marks nothing read: GET /support/tickets changes no SupportTicket.unread
             (personUnread), no person_read mark and no notices (moveraSend.readOnOpen stays on GET /support/tickets/{ticketId}
             only). Only opening the ticket, or writing on it, reads it, as before. Person views only: GET /admin/tickets is
-            not changed by this line.'
+            not changed by this line. v0.18.299 (contract.json#supportDesk.staffLastWords): v0.18.299 (additive, optional):
+            each item of the staff ticket list, GET /admin/tickets, carries SupportTicket.lastMessage: the ticket''s newest
+            message, in the same shape as one item of messages[] of GET /admin/tickets/{ticketId} (messageId, from, text,
+            at, and auto and adminName when that message has them). An automatic message (auto) counts as the newest like
+            any other. A ticket without a message has no lastMessage. The text is the whole text, not cut (a message has at
+            most 5000 characters); the screen shortens it. A staff member''s private note, the reason of a command and every
+            other audit text are never in lastMessage: only what is written on the ticket itself. v0.18.305 (contract.json#supportDesk.joinedLine):
+            a support_joined line is never the last message of a list.'
+        stage:
+          type: string
+          enum:
+          - new
+          - ongoing
+          - closed
+          description: 'v0.18.299 (contract.json#supportDesk.staffInbox): SupportTicket.stage, and stage = new, ongoing or
+            closed as a filter (one or several, like status). new = no staff member has ever had, taken or answered the ticket;
+            ongoing = a staff member has it, had it or answered it and it is not ended; closed = it is ended, whatever its
+            stored status (resolved or closed): one state for the staff (owner 2026-12-25). A new message of the person never
+            turns ongoing back into new: unreadCountForAdmin shows it. The server decides it with one rule for the row, the
+            filter and the counts. status stays as it is, with its four values. Known limit: a ticket ended by somebody who
+            neither took nor answered it, and then reopened, counts as new. unreadCountForAdmin, trip and lastMessage are
+            on the rows of GET /admin/tickets only, not on GET /admin/tickets/{ticketId} or the command answers. stage and
+            personErased are on both. None of them is ever on the person''s own views.'
+        personErased:
+          type: boolean
+          description: 'v0.18.299 (contract.json#supportDesk.staffInbox): personErased true: the account of the ticket''s
+            rider or driver was erased; there is then no person (adminState.person), and the panel says so in its own words.
+            Absent otherwise. unreadCountForAdmin, trip and lastMessage are on the rows of GET /admin/tickets only, not on
+            GET /admin/tickets/{ticketId} or the command answers. stage and personErased are on both. None of them is ever
+            on the person''s own views.'
+        unreadCountForAdmin:
+          type: integer
+          minimum: 0
+          description: 'v0.18.299 (contract.json#supportDesk.staffInbox): Whole number, 0 or more: the rider''s or driver''s
+            messages after the last staff answer (an automatic message is no answer). Above 0 exactly when unreadForAdmin
+            is true. The server does not keep whether a staff member has opened a ticket: opening it changes nothing, an answer
+            does. unreadCountForAdmin, trip and lastMessage are on the rows of GET /admin/tickets only, not on GET /admin/tickets/{ticketId}
+            or the command answers. stage and personErased are on both. None of them is ever on the person''s own views.'
+        trip:
+          type: object
+          required:
+          - tripId
+          - startsAt
+          description: 'v0.18.299 (contract.json#supportDesk.staffInbox): The ticket''s ride, when it has one: { tripId, startsAt,
+            zoneId? }. startsAt = the booked time of a booked ride, else the time the ride was ordered; zoneId = the ride''s
+            zone, for its clock. unreadCountForAdmin, trip and lastMessage are on the rows of GET /admin/tickets only, not
+            on GET /admin/tickets/{ticketId} or the command answers. stage and personErased are on both. None of them is ever
+            on the person''s own views.'
+          properties:
+            tripId:
+              $ref: '#/components/schemas/Id'
+            startsAt:
+              $ref: '#/components/schemas/Timestamp'
+            zoneId:
+              $ref: '#/components/schemas/Id'
+        canOpen:
+          type: boolean
+          description: 'Staff views only. v0.18.308 (contract.json#supportDesk.access): The list shows every ticket of his
+            zones as before, under the same filters. SupportTicket.canOpen (staff views) says whether this staff member may
+            open it. canOpen false: lastMessage is not sent, subject is an empty string (the field stays; the topic is in
+            category), feedback.text is empty (stars and at stay), and no address of the ride is sent; the person''s first
+            name, topic, state, times, counts, assignedTo and workedBefore stay.'
+        history:
+          type: array
+          description: 'GET /admin/tickets/{ticketId} and the command answers only. v0.18.308 (contract.json#supportDesk.history):
+            v0.18.308 (owner 2026-12-25; additive): GET /admin/tickets/{ticketId} and the command answers carry history: each
+            time a staff member had the conversation, oldest first, one item per time (Anna, Bo, Anna = three): { adminFirstName?,
+            from?, until?, ended? }. Without ended he has it now. From this release every time is exact. For older conversations
+            from or until is absent and ended is unknown where nothing was written down; the server never makes up a time.
+            adminFirstName is absent for a staff member without a first name in Team; never a last name, an e-mail or the
+            id.'
+          items:
+            type: object
+            properties:
+              adminFirstName:
+                type: string
+              from:
+                type: string
+                format: date-time
+              until:
+                type: string
+                format: date-time
+              ended:
+                type: string
+                enum:
+                - left
+                - ended
+                - auto_freed
+                - handed_over
+                - taken_over
+                - unknown
+        endedBy:
+          type: object
+          description: 'Staff views only. v0.18.308 (contract.json#supportDesk.history): endedBy { adminFirstName?, at? }
+            on the list row and the ticket, while it is ended: who ended it and when, for every way of ending (reply with
+            status resolved or closed, solve, finish, close). {} = not known (ended before this release, or by the system).
+            A conversation that was solved and then closed keeps the one who solved it.'
+          properties:
+            adminFirstName:
+              type: string
+            at:
+              type: string
+              format: date-time
         notes:
           type: array
           items:
@@ -37398,9 +37610,24 @@ components:
           - support_silent
           - person_silent
           - finished
+          - reopened
+          - support_joined
           description: 'v0.18.231 (contract.json#supportDesk.autoMessages.message): An automatic message is a ticket message
             from support with TicketMessage.auto = its `when`. It has no adminName and no supportName (the apps show ''Movera
-            Support''), except support_took, which carries the first name. Older apps show it as an ordinary support message.'
+            Support''), except support_took, which carries the first name. Older apps show it as an ordinary support message.
+            v0.18.299 (contract.json#supportDesk.autoMessages.added): A ticket message from support with TicketMessage.auto
+            `reopened`, no adminName; it is not an answer (notAnAnswer) and pushes the person once (kind support_reply), as
+            finished does. No {name} and no minutes: 400 invalid_request, reasons auto_message_name_not_allowed and auto_message_invalid.
+            The reason the staff member gave is never sent. v0.18.305 (contract.json#supportDesk.joinedLine): v0.18.305 (owner
+            2026-12-25; additive): each time another staff member comes into a support conversation, a line is written in
+            it with that person''s first name. Always written: not a setting, and not one of the automatic messages an admin
+            edits (autoMessages stays as it is). One TicketMessage in messages[] of the person''s and of the staff''s ticket:
+            { messageId, from: support, auto: support_joined, text, at, adminName?, supportName? }. text is always the whole
+            sentence, in the person''s language (autoMessages.language). The first name is also on its own, as on every support
+            message: supportName on the person''s views, adminName on both; both are absent without a first name. Never a
+            last name or an e-mail. An app that knows support_joined shows text as a small line in the middle of the chat,
+            not as a message. An older app does not know the word and shows it as an ordinary support message with the full
+            sentence.'
     TicketReplyCommand:
       type: object
       description: 'v0.9.0: Admin › Support answers a ticket.'
@@ -46059,6 +46286,22 @@ components:
               routes that answer the same page shapes (GET /rider/trips, /driver/vehicles, /driver/payouts, /support/tickets)
               never send total. The count is exact (the owner asked for a total count); this supersedes the S5 J16 idea of
               a totalAtLeast: there is no totalAtLeast.'
+          counts:
+            type: object
+            required:
+            - rider
+            - driver
+            description: 'v0.18.299 (contract.json#supportDesk.staffInbox): counts=true: the first page (no cursor) carries
+              counts { rider, driver }, each { new, ongoing, closed, open, pending, resolved, unread }: new, ongoing and closed
+              = the number of tickets per stage (closed holds both stored states); open, pending and resolved = the number
+              per status, resolved being a part of closed; and unread = those with unreadForAdmin true. They follow the admin''s
+              zones and every filter of the query except status, stage and personKind (what the chips choose). Absent when
+              not asked and on later pages.'
+            properties:
+              rider:
+                $ref: '#/components/schemas/TicketSideCounts'
+              driver:
+                $ref: '#/components/schemas/TicketSideCounts'
       description: Page<SupportTicket>
     IncidentPage:
       allOf:
@@ -67066,6 +67309,7 @@ components:
           - support_silent
           - person_silent
           - finished
+          - reopened
           description: 'person_wrote: Beginning. Once per ticket, right after the person''s FIRST message. support_took: Beginning.
             Once per ticket and staff member, at his first claim or his first answer, whichever comes first (with an answer:
             just before it). The same person taking it again sends nothing; a new person greets once. A ticket only GIVEN
@@ -67075,7 +67319,14 @@ components:
             the person writes again. person_silent: During. The ticket waits for the person (status pending), the last message
             that is not automatic is a staff member''s, and it is `minutes` or older. At most once per silence for each message
             in the list; a new silence starts when the person has written and a staff member has answered again. finished:
-            End. Once per finish (POST /admin/tickets/{ticketId}/finish); a reopened ticket can be finished again.'
+            End. Once per finish (POST /admin/tickets/{ticketId}/finish); a reopened ticket can be finished again. v0.18.299
+            (contract.json#supportDesk.autoMessages.added): v0.18.299 (additive): one more moment for the same list (SupportSettings.autoMessages),
+            written by staff in sv, fr and en and switched on like the others. It is not one of the five standard messages:
+            the server never puts it in a country''s list by itself, so a list without it sends nothing (off) and an older
+            admin page never meets a moment it does not know. The admin page offers to add it, with the id `reopened`, which
+            belongs to it only. reopened: Each time POST /admin/tickets/{ticketId}/reopen opens a resolved or closed ticket
+            again. Nothing when the ticket was already open or pending. On a ticket opened by Movera (openedBy admin) only
+            when the person can see it (visibleToPerson).'
         'on':
           type: boolean
           description: 'Default false: off until an admin switches it on.'
@@ -69520,6 +69771,43 @@ components:
         driver:
           $ref: '#/components/schemas/TicketPersonReports'
       additionalProperties: false
+    TicketSideCounts:
+      type: object
+      required:
+      - open
+      - pending
+      - resolved
+      - closed
+      - new
+      - ongoing
+      - unread
+      description: 'v0.18.299 (contract.json#supportDesk.staffInbox): counts=true: the first page (no cursor) carries counts
+        { rider, driver }, each { new, ongoing, closed, open, pending, resolved, unread }: new, ongoing and closed = the number
+        of tickets per stage (closed holds both stored states); open, pending and resolved = the number per status, resolved
+        being a part of closed; and unread = those with unreadForAdmin true. They follow the admin''s zones and every filter
+        of the query except status, stage and personKind (what the chips choose). Absent when not asked and on later pages.'
+      properties:
+        open:
+          type: integer
+          minimum: 0
+        pending:
+          type: integer
+          minimum: 0
+        resolved:
+          type: integer
+          minimum: 0
+        closed:
+          type: integer
+          minimum: 0
+        new:
+          type: integer
+          minimum: 0
+        ongoing:
+          type: integer
+          minimum: 0
+        unread:
+          type: integer
+          minimum: 0
     TicketNoteCommand:
       type: object
       description: 'v0.18.317 (contract.json#supportDesk.privateNote): v0.18.317 (owner 2026-12-25; additive; X-Api-Version
