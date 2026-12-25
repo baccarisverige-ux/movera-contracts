@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.294 on v0.18.285 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.283 note (below).
+
+v0.18.283 (NAMES OF OWN ZONES FOR EVERY ADMIN; owner 2026-12-25 "Yes, only the names"; Rule 0; X-Api-Version stays `0.5`; additive; no migration; openapi part 2830; follows v0.18.272; Rule 25: the v0.18.271 note moved to CHANGELOG.md word for word): contract.json#zones.ownNames. New `GET /admin/zones/names`, read only, for every signed-in admin whatever the role: `{ zones: [{ zoneId, names { sv, fr, en }, country }] }` of the admin's own zones, open and closed, and no other field. `GET /admin/zones`, the settings, the prices and the outlines keep their permissions.
+
 v0.18.285 on v0.18.283 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.284 note (below).
 
 v0.18.284 (CALL PUSH ALWAYS; job A 1, 2026-12-25; Rule 0; X-Api-Version stays `0.5`; only added text: no field, no new call, no new sentence for a person, no admin setting, no migration; follows v0.18.272 on main, the numbers between are kept for other work; Rule 25: the v0.18.271 note moved to CHANGELOG.md word for word): the push for an incoming call (kind call_ringing) is sent to **every push device of the callee, also when a trip stream is open**. It replaces the words "that has no open trip stream" of v0.18.56: an open stream does not say that the app is on the screen. An app that is on the screen shows the call sheet from the stream and does not show the push. Unchanged: the texts, data, deepLink, not in GET /notifications, only while the call still rings (contract.json#inAppCalls.push.when).
