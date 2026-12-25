@@ -7238,7 +7238,13 @@ paths:
         at the moment the driver left and starts no earlier than the moment the driver joined that company (when that time
         is known) (409 conflict, reason nothing_for_company, when nothing in the range is from before it); Mark as paid for
         a payout that reaches past that moment: 409 conflict, reason holds_own_money. v0.18.246: both reasons are answered
-        for money from before the joining too.'
+        for money from before the joining too. v0.18.300 (contract.json#bankPayouts): the owner (2026-12-25): "In admin can
+        be manual or automatic". Automatic = the payout''s zone is on and the card job sends it. By hand = POST /admin/payouts/{payoutId}/paid.
+        While the payout''s zone is off, a driver''s active payout account no longer refuses the payment by hand: without
+        this the payout could be paid neither way. While the zone is on it stays 409 conflict, reason paid_by_card_transfer.
+        Never twice: a payout whose transfer was made or claimed stays 409 paid_by_card_transfer, also while the zone is off,
+        and a payout marked as paid is never sent by the card job, also when the zone goes on later. Both take the same payout
+        under one lock, so at the same moment exactly one pays. Every other rule of the payment by hand is as before.'
       tags:
       - Admin · Money
       x-actor:

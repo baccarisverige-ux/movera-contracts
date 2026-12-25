@@ -26,6 +26,10 @@ for t in ('country standard', 'never carries bankPayouts', 'keeps its own live v
     assert t in bp['copiedDocuments'], t
 for t in ('nextPayoutLocal', 'payoutDueLocal', 'left out, never null', 'active payout account', 'paid by hand', 'exactly as today'):
     assert t in bp['payoutDay'], t
+for t in ('manual or automatic', 'active payout account', 'no longer refuses', 'paid_by_card_transfer', 'Never twice', 'exactly one pays'):
+    assert t in bp['byHand'], t
+for t in ('active payout accounts', 'pending payouts above 0', 'card flow', 'must be 0'):
+    assert t in bp['releaseCheck'], t
 # The 0.18.272 texts are kept and point at what replaces a part of them.
 assert bp['whoMayChange'].startswith('v0.18.272 (') and 'v0.18.300' in bp['whoMayChange']
 assert bp['freshCode'].startswith('v0.18.272: ') and 'v0.18.300' in bp['freshCode']
@@ -41,6 +45,7 @@ assert 'v0.18.300' in S['DriverAppConfig']['properties']['bankPayouts']['descrip
 for n in ('nextPayoutAt', 'nextPayoutLocal', 'nextPayoutTimeZone'):
     assert n not in S['DriverPayoutPage'].get('required', []), n
 assert 'v0.18.300' in P['/driver/payouts']['get']['description'] and 'v0.18.300' in P['/driver/payouts/week']['get']['description']
+assert 'manual or automatic' in P['/admin/payouts/{payoutId}/paid']['post']['description']
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and len(md.split('\n')) <= 1500
 LINE = 'CHANGES 0.18.272: the code is asked once, at the publish, not also at the draft save; reason: a code works once and nothing is live before the publish.'

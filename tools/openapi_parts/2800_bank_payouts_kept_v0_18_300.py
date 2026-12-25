@@ -9,3 +9,5 @@ _B3 = S["DriverAppConfig"]["properties"]["bankPayouts"]
 _B3["description"] = _B3["description"] + " " + _V300 + _BP3["kept"] + " " + _BP3["copiedDocuments"]
 for _p in ("/driver/payouts", "/driver/payouts/week"):
     PATHS[_p]["get"]["description"] = (PATHS[_p]["get"].get("description", "") + " " + _V300 + _BP3["payoutDay"]).lstrip()
+_BH = PATHS["/admin/payouts/{payoutId}/paid"]["post"]
+_BH["description"] = _BH["description"] + " " + _V300 + _BP3["byHand"]
