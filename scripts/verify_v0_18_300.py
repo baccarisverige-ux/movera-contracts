@@ -43,6 +43,9 @@ for n in ('nextPayoutAt', 'nextPayoutLocal', 'nextPayoutTimeZone'):
 assert 'v0.18.300' in P['/driver/payouts']['get']['description'] and 'v0.18.300' in P['/driver/payouts/week']['get']['description']
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and len(md.split('\n')) <= 1500
+LINE = 'CHANGES 0.18.272: the code is asked once, at the publish, not also at the draft save; reason: a code works once and nothing is live before the publish.'
+assert LINE in bp['changes272']
 notes = md + open('CHANGELOG.md', encoding='utf-8').read()
 assert 'v0.18.300 (BANK PAYOUTS SWITCH: KEPT, ONE CODE AT THE PUBLISH' in notes
+assert LINE in next(x for x in notes.split('\n') if x.startswith('v0.18.300 (BANK'))
 print('v0.18.300 bank payouts switch: kept key, one code at the publish, payout day left out: ok')

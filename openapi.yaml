@@ -10598,7 +10598,8 @@ paths:
         characters is 400 invalid_request, reason reason_required). It holds never an amount and never a driver. The Dispatch
         publish''s own audit row stays as today; a refused call writes no row. v0.18.300: the row is written at the publish
         that makes the value live (bankPayouts.changeAtPublish); a draft save writes only its own config.draft row. v0.18.300
-        (contract.json#bankPayouts): bankPayouts is a kept key of driver_app_config (configDocs.keptKeys.driver_app_config):
+        (contract.json#bankPayouts): CHANGES 0.18.272: the code is asked once, at the publish, not also at the draft save;
+        reason: a code works once and nothing is live before the publish. bankPayouts is a kept key of driver_app_config (configDocs.keptKeys.driver_app_config):
         left out = kept, never = off, on every write path. PUT: a sent document without bankPayouts keeps the stored value
         (the draft''s, else the live one) and ConfigDraft.keptKeys names it. Publish: a draft that carries no bankPayouts
         (saved before the field was known) is published with the zone''s live value. Restore: a version without bankPayouts
@@ -10710,29 +10711,31 @@ paths:
         the save (reason = the publish note; required: a change without a reason of 3..300 characters is 400 invalid_request,
         reason reason_required). It holds never an amount and never a driver. The Dispatch publish''s own audit row stays
         as today; a refused call writes no row. v0.18.300: the row is written at the publish that makes the value live (bankPayouts.changeAtPublish);
-        a draft save writes only its own config.draft row. v0.18.300 (contract.json#bankPayouts): the fresh code and the reason
-        are asked once, at the publish. Why: a code works only once (adminTwoFactor.replay), so asking it at the draft save
-        and at the publish would need two codes for one change; and the value is live only at the publish. POST /admin/config/driver_app_config/publish
-        compares the draft''s value with the zone''s live value (missing = false). When they differ, all of this is required:
-        role super (else 403 forbidden, reason super_admin_only), a reason of 3..300 characters in note (else 400 invalid_request,
-        reason reason_required) and totpCode or recoveryCode, checked by adminTwoFactor.freshCode (missing, wrong or used
-        before = 403 forbidden, reason invalid_totp_code; not enrolled = 403 forbidden, reason totp_not_enrolled; locked =
-        429 rate_limited, reason sign_in_locked). On any refusal nothing is published, the other fields neither, and the live
-        value and the draft stay as they are. On success the audit row payout.bank_payouts_switch is written in the same transaction.
-        A publish that leaves the value as it is needs no code. while a zone''s draft holds a value that differs from the
-        live one, a publish of that zone''s driver_app_config by another admin is 403 forbidden, reason super_admin_only.
-        The admin page says why, and shows a Super admin the waiting change with two choices: publish it (reason and code),
-        or undo it (a draft save that stores the live value again, Super admin only, no code; when the live document has no
-        value, removeKeys names bankPayouts). The words get their own version, as noWords says. bankPayouts is a kept key
-        of driver_app_config (configDocs.keptKeys.driver_app_config): left out = kept, never = off, on every write path. PUT:
-        a sent document without bankPayouts keeps the stored value (the draft''s, else the live one) and ConfigDraft.keptKeys
-        names it. Publish: a draft that carries no bankPayouts (saved before the field was known) is published with the zone''s
-        live value. Restore: a version without bankPayouts is restored with the live value, so it is no change; a version
-        that carries another value than the live one is refused as whoMayChange says. use-standard: the zone then has no document
-        of its own and so no value; while the live value is on it is refused as whoMayChange says. removeKeys naming bankPayouts:
-        when the live document has no value, the draft has none either (the same as live, so a waiting change is undone);
-        when it has one, on false is stored, so a removed value is never taken for a kept one. Either way it is a change like
-        any other (draftSave, changeAtPublish). No admin page sends a default for a value it could not read.'
+        a draft save writes only its own config.draft row. v0.18.300 (contract.json#bankPayouts): CHANGES 0.18.272: the code
+        is asked once, at the publish, not also at the draft save; reason: a code works once and nothing is live before the
+        publish. the fresh code and the reason are asked once, at the publish. Why: a code works only once (adminTwoFactor.replay),
+        so asking it at the draft save and at the publish would need two codes for one change; and the value is live only
+        at the publish. POST /admin/config/driver_app_config/publish compares the draft''s value with the zone''s live value
+        (missing = false). When they differ, all of this is required: role super (else 403 forbidden, reason super_admin_only),
+        a reason of 3..300 characters in note (else 400 invalid_request, reason reason_required) and totpCode or recoveryCode,
+        checked by adminTwoFactor.freshCode (missing, wrong or used before = 403 forbidden, reason invalid_totp_code; not
+        enrolled = 403 forbidden, reason totp_not_enrolled; locked = 429 rate_limited, reason sign_in_locked). On any refusal
+        nothing is published, the other fields neither, and the live value and the draft stay as they are. On success the
+        audit row payout.bank_payouts_switch is written in the same transaction. A publish that leaves the value as it is
+        needs no code. while a zone''s draft holds a value that differs from the live one, a publish of that zone''s driver_app_config
+        by another admin is 403 forbidden, reason super_admin_only. The admin page says why, and shows a Super admin the waiting
+        change with two choices: publish it (reason and code), or undo it (a draft save that stores the live value again,
+        Super admin only, no code; when the live document has no value, removeKeys names bankPayouts). The words get their
+        own version, as noWords says. bankPayouts is a kept key of driver_app_config (configDocs.keptKeys.driver_app_config):
+        left out = kept, never = off, on every write path. PUT: a sent document without bankPayouts keeps the stored value
+        (the draft''s, else the live one) and ConfigDraft.keptKeys names it. Publish: a draft that carries no bankPayouts
+        (saved before the field was known) is published with the zone''s live value. Restore: a version without bankPayouts
+        is restored with the live value, so it is no change; a version that carries another value than the live one is refused
+        as whoMayChange says. use-standard: the zone then has no document of its own and so no value; while the live value
+        is on it is refused as whoMayChange says. removeKeys naming bankPayouts: when the live document has no value, the
+        draft has none either (the same as live, so a waiting change is undone); when it has one, on false is stored, so a
+        removed value is never taken for a kept one. Either way it is a change like any other (draftSave, changeAtPublish).
+        No admin page sends a default for a value it could not read.'
       tags:
       - Admin · Config
       x-actor:
