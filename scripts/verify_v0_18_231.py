@@ -31,7 +31,7 @@ for w in ('never an answer', 'does not set firstReplyAt', 'waitingSince', 'suppo
     assert w in A['notAnAnswer'], w
 AM = S['SupportAutoMessage']
 assert AM['required'] == ['id', 'when', 'on', 'text'] and AM['properties']['when']['enum'][:5] == A['when'] and set(AM['properties']['when']['enum'][5:]) <= {'reopened'} and AM['properties']['on']['default'] is False
-assert S['TicketMessage']['properties']['auto']['enum'][:5] == A['when'] and set(S['TicketMessage']['properties']['auto']['enum'][5:]) <= {'reopened', 'support_joined'} and 'auto' not in S['TicketMessage']['required']
+assert S['TicketMessage']['properties']['auto']['enum'][:5] == A['when'] and set(S['TicketMessage']['properties']['auto']['enum'][5:]) <= {'reopened', 'support_joined', 'ai', 'ai_handed', 'emergency'} and 'auto' not in S['TicketMessage']['required']
 assert S['SupportSettings']['required'] == ['country', 'topics'], 'older saves stay valid'
 # A chat that becomes free by itself; only a Super admin changes the time.
 F = SD['autoFree']
