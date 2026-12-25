@@ -15,7 +15,8 @@ for k, now in notes.items():
     for t in ('before 0.18.245', 'no version', 'raise_too_high'):
         assert t in now[len(B[k]):], (k, t)
 n = notes['dispatch.raisePrice.note'][len(B['dispatch.raisePrice.note']):]
-for t in ('only while what the ride holds covers the new price', '400 invalid_request', 'nothing is held or charged', 'pay-in-car ride is raised as before'):
+for t in ('only while what the ride holds covers the new price', '400 invalid_request', 'nothing is held or charged', 'pay-in-car ride is raised as before',
+          'that is not the true reason'):
     assert t in n, t
 o = yaml.safe_load(open('openapi.yaml', encoding='utf-8'))
 assert n.strip() in o['paths']['/trips/{tripId}/raise-price']['post']['description']

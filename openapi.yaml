@@ -12146,12 +12146,15 @@ paths:
         no version) cannot open the bank''s check on a raise: its raise on a card, Apple Pay or Google Pay ride is saved only
         while what the ride holds covers the new price; above that: 400 invalid_request, reason raise_too_high, no raise,
         and nothing is held or charged. This replaces the sentence that an older app''s raise is saved without a hold. A pay-in-car
-        ride is raised as before. v0.18.245: HTTP 402, code conflict: an Apple Pay or Google Pay ride without a saved agreement
-        (walletAgreement) cannot take a price above what is held. On POST /trips/{tripId}/raise-price (only from an app that
-        sends X-Contract-Version 0.18.245 or later) and on PATCH /trips/{tripId} with routeQuoteId. No bank is asked, nothing
-        is counted as a refused card, and the price and the route stay. v0.18.252: also on POST /trips/{tripId}/reschedule
-        to a dearer ride (bookLater.rider.changeCardHold). v0.18.302: a raise above what is held from an app before 0.18.245
-        (or one that sends no version) answers 400 raise_too_high instead (dispatch.raisePrice.note).'
+        ride is raised as before. What the rider reads in such an app is its sentence for raise_too_high ("That’s more than
+        the highest price you can offer for this trip. Pick a lower amount."); that is not the true reason (the true one:
+        the card hold does not cover the price), but it is the only one of its sentences that says what helps, a lower amount.
+        v0.18.245: HTTP 402, code conflict: an Apple Pay or Google Pay ride without a saved agreement (walletAgreement) cannot
+        take a price above what is held. On POST /trips/{tripId}/raise-price (only from an app that sends X-Contract-Version
+        0.18.245 or later) and on PATCH /trips/{tripId} with routeQuoteId. No bank is asked, nothing is counted as a refused
+        card, and the price and the route stay. v0.18.252: also on POST /trips/{tripId}/reschedule to a dearer ride (bookLater.rider.changeCardHold).
+        v0.18.302: a raise above what is held from an app before 0.18.245 (or one that sends no version) answers 400 raise_too_high
+        instead (dispatch.raisePrice.note).'
       tags:
       - Rider · Booking
       x-actor:
@@ -41929,7 +41932,10 @@ components:
                 version) cannot open the bank''s check on a raise: its raise on a card, Apple Pay or Google Pay ride is saved
                 only while what the ride holds covers the new price; above that: 400 invalid_request, reason raise_too_high,
                 no raise, and nothing is held or charged. This replaces the sentence that an older app''s raise is saved without
-                a hold. A pay-in-car ride is raised as before.'
+                a hold. A pay-in-car ride is raised as before. What the rider reads in such an app is its sentence for raise_too_high
+                ("That’s more than the highest price you can offer for this trip. Pick a lower amount."); that is not the
+                true reason (the true one: the card hold does not cover the price), but it is the only one of its sentences
+                that says what helps, a lower amount.'
         dontMatchAgain:
           allOf:
           - $ref: '#/components/schemas/DontMatchAgainSettings'
