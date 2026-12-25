@@ -82,7 +82,7 @@ _REPORT = OrderedDict([
     ("ref", obj(OrderedDict([("type", s(enum=["ticket", "incident", "trip", "cleaning_claim"])), ("id", ref("Id"))]), ["type", "id"], "Where the details are; opening it has its own rule.", addl=False)),
 ])
 S["TicketPersonReports"] = _part([
-    ("reports", _part([("count", i(minimum=0)), ("items", arr(obj(_REPORT, ["kind", "at", "from", "tripId", "outcome", "ref"], addl=False), maxItems=_TC["reportsLimit"])), ("outsideZones", b(_TC["reportsZones"]))], desc=_TC["reports"])),
+    ("reports", _part([("count", i(minimum=0)), ("items", arr(obj(_REPORT, ["kind", "at", "from", "tripId", "outcome", "ref"], addl=False), maxItems=_TC["reportsLimit"])), ("outsideZones", b(_TC["reportsZones"])), ("safetyHidden", b("Only when true: this admin is not shown the safety kinds (ticketContext.safety). It does not say that there is one."))], desc=_TC["reports"])),
     ("warnings", _part([("count", i(minimum=0)), ("items", arr(obj(OrderedDict([("kind", s(_TC["warnings"], enum=["warning", "pause", "ban", "blocked", "low_rating"])), ("at", _AT), ("until", _AT), ("reason", s("The staff's words at that step."))]), ["kind", "at"], addl=False)))],
                        desc="Newest first.")),
     ("rating", _part([("average", n(minimum=1, maximum=5)), ("count", i(minimum=0)),

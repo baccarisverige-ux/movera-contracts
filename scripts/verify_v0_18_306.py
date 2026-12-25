@@ -36,7 +36,7 @@ for k in ('who', 'scope', 'parts', 'never', 'erased', 'safety', 'reports', 'log'
     assert T[k], k
 for w in ('phone number', 'e-mail', 'bank or card number', 'identity', 'picture'):
     assert w in T['never'], w
-for w in ('holds the conversation', 'Super admin', 'incidents.read', 'no_right'):
+for w in ('holds the conversation', 'Super admin', 'incidents.read', 'no_right', 'safetyHidden'):
     assert w in T['safety'], w
 assert 'ride.safetyCases' in T['log'], 'log'
 md = open('CONTRACT.md', encoding='utf-8').read()

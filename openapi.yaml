@@ -32521,8 +32521,8 @@ paths:
         the staff''s note of a cleaning claim. A phone number and an e-mail address stay behind the logged reveal. Persons
         carry the first name only. Each read writes one row in the audit log before the answer is sent: support.ticket_context_viewed
         or support.ticket_reports_viewed, with the ticket, its zone, the ids of the ride and persons and the names of the
-        parts, never their content; ride.safetyCases and ride.rideChecks are named only when they were shown. If the row cannot
-        be written, nothing is answered.'
+        parts, never their content; ride.safetyCases, ride.rideChecks and reports.safety are named only when they were shown.
+        If the row cannot be written, nothing is answered.'
       tags:
       - Admin · Support
       x-actor:
@@ -32575,8 +32575,8 @@ paths:
         the staff''s note of a cleaning claim. A phone number and an e-mail address stay behind the logged reveal. Persons
         carry the first name only. Each read writes one row in the audit log before the answer is sent: support.ticket_context_viewed
         or support.ticket_reports_viewed, with the ticket, its zone, the ids of the ride and persons and the names of the
-        parts, never their content; ride.safetyCases and ride.rideChecks are named only when they were shown. If the row cannot
-        be written, nothing is answered.'
+        parts, never their content; ride.safetyCases, ride.rideChecks and reports.safety are named only when they were shown.
+        If the row cannot be written, nothing is answered.'
       tags:
       - Admin · Support
       x-actor:
@@ -68017,8 +68017,10 @@ components:
             kind, state and time, and which side raised it, read only. Shown to the admin who holds the conversation (its
             assignedTo is this admin) and to a Super admin, and to a role that has incidents.read, which reads the same cases
             on the safety page. For everyone else who may open the ticket, also when it is free or has ended (nobody holds
-            it then): not_readable, no_right. The staff''s closing note and the positions are never shown. TicketReports is
-            not changed by this rule.'
+            it then): not_readable, no_right. The staff''s closing note and the positions are never shown. In TicketReports
+            the kinds safety_ticket, safety_case and need_help, also from another ride, follow the same rule: for who may
+            not see them they are not listed and not counted, and the part always has safetyHidden true, whether there is
+            one or not.'
           required:
           - state
           properties:
@@ -69280,6 +69282,10 @@ components:
             outsideZones:
               type: boolean
               description: A report on a ride outside the admin's zones is not listed; the part then has outsideZones true.
+            safetyHidden:
+              type: boolean
+              description: 'Only when true: this admin is not shown the safety kinds (ticketContext.safety). It does not say
+                that there is one.'
           additionalProperties: false
         warnings:
           type: object
