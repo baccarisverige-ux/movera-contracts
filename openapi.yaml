@@ -5988,10 +5988,11 @@ paths:
         a support conversation, decided by the server on every staff read. A Super admin opens every one, with its whole history.
         Another staff member opens one that nobody has, his own, and an ended one in which he took part (he had it, wrote
         in it or ended it). One that was left or freed, not finished, is free for all. One that ended with no staff member
-        on it is opened by a Super admin only. The list shows every ticket of his zones as before, found by the same filters
-        and search. SupportTicket.canOpen (staff views) says whether this staff member may open it. canOpen false: lastMessage
-        is not sent, feedback.text is empty (stars and at stay), and no address of the ride is sent; the person''s first name,
-        topic, state, times, counts, assignedTo and workedBefore stay.'
+        on it is opened by a Super admin only. The list shows every ticket of his zones as before, under the same filters.
+        SupportTicket.canOpen (staff views) says whether this staff member may open it. canOpen false: lastMessage is not
+        sent, subject is an empty string (the field stays; the topic is in category), feedback.text is empty (stars and at
+        stay), and no address of the ride is sent; the person''s first name, topic, state, times, counts, assignedTo and workedBefore
+        stay. q finds a word of the subject only in tickets he may open; a ticketId or tripId is found as before.'
       tags:
       - Admin · Lists
       x-actor:
@@ -37075,6 +37076,7 @@ components:
           pattern: ^[a-z][a-z0-9_]{0,63}$
         subject:
           type: string
+          description: 'v0.18.308 (contract.json#supportDesk.access): an empty string on a staff row with canOpen false.'
         status:
           type: string
           enum:
@@ -37337,10 +37339,10 @@ components:
         canOpen:
           type: boolean
           description: 'Staff views only. v0.18.308 (contract.json#supportDesk.access): The list shows every ticket of his
-            zones as before, found by the same filters and search. SupportTicket.canOpen (staff views) says whether this staff
-            member may open it. canOpen false: lastMessage is not sent, feedback.text is empty (stars and at stay), and no
-            address of the ride is sent; the person''s first name, topic, state, times, counts, assignedTo and workedBefore
-            stay.'
+            zones as before, under the same filters. SupportTicket.canOpen (staff views) says whether this staff member may
+            open it. canOpen false: lastMessage is not sent, subject is an empty string (the field stays; the topic is in
+            category), feedback.text is empty (stars and at stay), and no address of the ride is sent; the person''s first
+            name, topic, state, times, counts, assignedTo and workedBefore stay.'
         history:
           type: array
           description: 'GET /admin/tickets/{ticketId} and the command answers only. v0.18.308 (contract.json#supportDesk.history):

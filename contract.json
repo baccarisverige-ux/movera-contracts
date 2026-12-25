@@ -5588,7 +5588,7 @@
       "since": "0.18.308",
       "rule": "v0.18.308 (owner 2026-12-25; additive): who opens a support conversation, decided by the server on every staff read. A Super admin opens every one, with its whole history. Another staff member opens one that nobody has, his own, and an ended one in which he took part (he had it, wrote in it or ended it). One that was left or freed, not finished, is free for all. One that ended with no staff member on it is opened by a Super admin only.",
       "refused": "GET /admin/tickets/{ticketId}, and any command on a ticket that ended without him: 403 forbidden, reason ticket_held_by_other. details says why: [\"holder:<first name>\"] = who has it now ([\"holder\"] when that person has no first name in Team), [\"ended\"] = it has ended and he took no part in it.",
-      "row": "The list shows every ticket of his zones as before, found by the same filters and search. SupportTicket.canOpen (staff views) says whether this staff member may open it. canOpen false: lastMessage is not sent, feedback.text is empty (stars and at stay), and no address of the ride is sent; the person's first name, topic, state, times, counts, assignedTo and workedBefore stay.",
+      "row": "The list shows every ticket of his zones as before, under the same filters. SupportTicket.canOpen (staff views) says whether this staff member may open it. canOpen false: lastMessage is not sent, subject is an empty string (the field stays; the topic is in category), feedback.text is empty (stars and at stay), and no address of the ride is sent; the person's first name, topic, state, times, counts, assignedTo and workedBefore stay.",
       "handOver": "The answer of assign to a colleague is that row (canOpen false, no messages), because the ticket is now his; a Super admin gets the whole ticket.",
       "readingTakesNothing": "Opening, listing and searching never take a ticket, for nobody: the staff page takes a free one with claim. A Super admin who reads leaves the ticket with whoever has it.",
       "answerTakes": "POST .../reply (and finish with text) on a ticket nobody has takes it in the same step: assignedTo and takenAt are set, the joined line is written (joinedLine), and with status resolved or closed the claim ends again at once. Of two answers at the same moment the first wins and the second is refused.",
@@ -5597,7 +5597,8 @@
       "reopen": "reopen: a Super admin, or a staff member who took part. The ticket is then free for all.",
       "unchanged": "autoFree, leave, assign and a Super admin's take over work as before.",
       "person": "The rider and the driver see nothing of this.",
-      "oldAdmin": "An older admin page does not know canOpen and gets the 403 with its message when it opens such a row."
+      "oldAdmin": "An older admin page does not know canOpen and gets the 403 with its message when it opens such a row.",
+      "search": "q finds a word of the subject only in tickets he may open; a ticketId or tripId is found as before."
     },
     "history": {
       "since": "0.18.308",

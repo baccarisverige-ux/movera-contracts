@@ -25,8 +25,9 @@ _ST308["endedBy"] = {
     "description": "Staff views only. " + _H308 + _HI["endedBy"],
     "properties": {"adminFirstName": {"type": "string"}, "at": {"type": "string", "format": "date-time"}},
 }
+_ST308["subject"]["description"] = (_ST308["subject"].get("description", "") + " " + _V308 + "an empty string on a staff row with canOpen false.").strip()
 for _p308, _m308, _t308 in (
-    ("/admin/tickets", "get", _AC["rule"] + " " + _AC["row"]),
+    ("/admin/tickets", "get", _AC["rule"] + " " + _AC["row"] + " " + _AC["search"]),
     ("/admin/tickets/{ticketId}", "get", _AC["rule"] + " " + _AC["refused"] + " " + _AC["readingTakesNothing"]),
     ("/admin/tickets/{ticketId}/claim", "post", _AC["commandRefused"]),
     ("/admin/tickets/{ticketId}/reply", "post", _AC["answerTakes"] + " " + _AC["commandRefused"]),

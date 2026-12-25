@@ -11,8 +11,8 @@ a, h = sd['access'], sd['history']
 assert a['since'] == h['since'] == '0.18.308'
 for k, words in {'rule': ('Super admin opens every one', 'took part', 'free for all', 'Super admin only'),
                  'refused': ('403', 'ticket_held_by_other', 'holder:<first name>', 'ended'),
-                 'row': ('canOpen', 'lastMessage is not sent', 'feedback.text is empty', 'no address'),
-                 'readingTakesNothing': ('never take',), 'answerTakes': ('nobody has takes it', 'the first wins'),
+                 'row': ('canOpen', 'lastMessage is not sent', 'subject is an empty string', 'feedback.text is empty', 'no address'),
+                 'search': ('only in tickets he may open',), 'readingTakesNothing': ('never take',), 'answerTakes': ('nobody has takes it', 'the first wins'),
                  'commandRefused': ('ticket_claimed', 'ticket_not_yours'), 'movera': ('nothing is written',),
                  'reopen': ('took part', 'free for all')}.items():
     assert all(w in a[k] for w in words), k
@@ -22,6 +22,7 @@ assert 'took part can then reopen' in sd['claimedOnly'] and 'any support admin o
 T = S['SupportTicket']['properties']
 assert T['canOpen']['type'] == 'boolean' and T['history']['items']['properties']['ended']['enum'] == list(h['ended'])
 assert set(T['endedBy']['properties']) == {'adminFirstName', 'at'}
+assert 'empty string' in T['subject']['description'] and 'minLength' not in T['subject'] and 'subject' in S['SupportTicket']['required']
 assert not {'canOpen', 'history', 'endedBy'} & set(S['SupportTicket']['required'])
 for p in ('/admin/tickets/{ticketId}', '/admin/tickets'):
     assert 'v0.18.308' in P[p]['get']['description'], p
