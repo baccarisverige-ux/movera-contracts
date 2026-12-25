@@ -1,11 +1,11 @@
-# Movera API v0.18.317 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.323 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.317
+  version: 0.18.323
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.317 in this folder; this file must agree with them.
+    v0.18.323 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.317
+  version: 0.18.323
   source: contract.json
 paths:
   /auth/otp/request:
@@ -32778,6 +32778,255 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /support/tickets/{ticketId}/solved:
+    post:
+      operationId: answerTicketSolved
+      summary: Answer the question whether the problem is solved
+      description: 'v0.18.323 (contract.json#supportDesk.aiFirst): POST /support/tickets/{ticketId}/solved { solved } (rider
+        / driver, own ticket, Idempotency-Key) -> 200 SupportTicket. Only while aiState is asked, else 409 invalid_transition,
+        reason ticket_not_asked. His choice is stored as his own message (Yes / No in the language of the conversation). true:
+        aiState solved, status resolved, the stars as after every solved conversation. false: a person. A whole message that
+        is only yes, ja, oui, no, nej or non while asked counts the same, for an app without the buttons.'
+      tags:
+      - Support
+      x-actor:
+      - rider
+      - driver
+      parameters:
+      - $ref: '#/components/parameters/TicketId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketSolvedAnswer'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportTicket'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/support/ai:
+    get:
+      operationId: adminGetSupportAi
+      summary: The AI of the support chat
+      description: 'v0.18.323 (contract.json#supportDesk.aiFirst): GET /admin/support/ai -> SupportAiSettings; PUT /admin/support/ai
+        { expectedRev, countries, model, limits } (another rev: 409 version_mismatch); POST /admin/support/ai/testers and
+        POST /admin/support/ai/testers/remove { person, personId }: a rider or driver the AI answers also while his country
+        is off. Only a Super admin, else 403 super_admin_only. Every change is in the audit log (support.ai_settings, support.ai_tester_add,
+        support.ai_tester_remove). Defaults: every country off, no model, no limits, nobody on the list. Switching a country
+        on while something is missing: 409 invalid_transition, reason ai_not_ready, details = what is missing (key, danger_words,
+        model, limits). These settings are apart from SupportSettings.'
+      tags:
+      - Admin · Support
+      x-actor:
+      - admin
+      x-permission: settings.edit
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportAiSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+    put:
+      operationId: adminPutSupportAi
+      summary: Save the AI of the support chat
+      description: 'v0.18.323 (contract.json#supportDesk.aiFirst): GET /admin/support/ai -> SupportAiSettings; PUT /admin/support/ai
+        { expectedRev, countries, model, limits } (another rev: 409 version_mismatch); POST /admin/support/ai/testers and
+        POST /admin/support/ai/testers/remove { person, personId }: a rider or driver the AI answers also while his country
+        is off. Only a Super admin, else 403 super_admin_only. Every change is in the audit log (support.ai_settings, support.ai_tester_add,
+        support.ai_tester_remove). Defaults: every country off, no model, no limits, nobody on the list. Switching a country
+        on while something is missing: 409 invalid_transition, reason ai_not_ready, details = what is missing (key, danger_words,
+        model, limits). These settings are apart from SupportSettings.'
+      tags:
+      - Admin · Support
+      x-actor:
+      - admin
+      x-permission: settings.edit
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportAiSettingsUpdate'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportAiSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/support/ai/testers:
+    post:
+      operationId: adminAddSupportAiTester
+      summary: Put a person on the AI's test list
+      description: 'v0.18.323 (contract.json#supportDesk.aiFirst): GET /admin/support/ai -> SupportAiSettings; PUT /admin/support/ai
+        { expectedRev, countries, model, limits } (another rev: 409 version_mismatch); POST /admin/support/ai/testers and
+        POST /admin/support/ai/testers/remove { person, personId }: a rider or driver the AI answers also while his country
+        is off. Only a Super admin, else 403 super_admin_only. Every change is in the audit log (support.ai_settings, support.ai_tester_add,
+        support.ai_tester_remove). Defaults: every country off, no model, no limits, nobody on the list. Switching a country
+        on while something is missing: 409 invalid_transition, reason ai_not_ready, details = what is missing (key, danger_words,
+        model, limits). These settings are apart from SupportSettings.'
+      tags:
+      - Admin · Support
+      x-actor:
+      - admin
+      x-permission: settings.edit
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportAiTester'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportAiSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/support/ai/testers/remove:
+    post:
+      operationId: adminRemoveSupportAiTester
+      summary: Take a person off the AI's test list
+      description: 'v0.18.323 (contract.json#supportDesk.aiFirst): GET /admin/support/ai -> SupportAiSettings; PUT /admin/support/ai
+        { expectedRev, countries, model, limits } (another rev: 409 version_mismatch); POST /admin/support/ai/testers and
+        POST /admin/support/ai/testers/remove { person, personId }: a rider or driver the AI answers also while his country
+        is off. Only a Super admin, else 403 super_admin_only. Every change is in the audit log (support.ai_settings, support.ai_tester_add,
+        support.ai_tester_remove). Defaults: every country off, no model, no limits, nobody on the list. Switching a country
+        on while something is missing: 409 invalid_transition, reason ai_not_ready, details = what is missing (key, danger_words,
+        model, limits). These settings are apart from SupportSettings.'
+      tags:
+      - Admin · Support
+      x-actor:
+      - admin
+      x-permission: settings.edit
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportAiTester'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportAiSettings'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
 components:
   securitySchemes:
     bearerAuth:
@@ -37572,6 +37821,40 @@ components:
             is now a colleague''s. An older server sends no notes. The rider and the driver never get a note: not in GET /support/tickets,
             GET /support/tickets/{ticketId} or the answer of POST .../messages or .../feedback, and no push, e-mail or SMS
             is sent.'
+        aiState:
+          type: string
+          enum:
+          - thinking
+          - talking
+          - asked
+          - handed
+          - solved
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): SupportTicket.aiState (person and staff views; absent
+            = a person has it from the start): thinking = the AI writes, talking = the AI asked something and it is the person''s
+            turn, asked = a full answer was given and the question Is your problem solved? is open, handed = a person has
+            it, solved = the person said Yes. An app shows Yes and No only while aiState is asked. handed never goes back
+            to the AI. Staff views also carry handedAt and handedReason, the person''s view never.'
+        handedAt:
+          allOf:
+          - $ref: '#/components/schemas/Timestamp'
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): staff views only: when a person got it from the AI.'
+        handedReason:
+          type: string
+          enum:
+          - not_solved
+          - asked_person
+          - danger
+          - does_not_know
+          - no_fact
+          - language
+          - text_refused
+          - too_long
+          - limit
+          - error
+          - slow
+          - switched_off
+          - staff
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): staff views only: why a person got it.'
     TicketMessage:
       type: object
       description: 'v0.9.0: one message on a support ticket.'
@@ -69823,3 +70106,221 @@ components:
           minLength: 1
           maxLength: 2000
           description: The private note.
+    TicketSolvedAnswer:
+      type: object
+      description: 'v0.18.323 (contract.json#supportDesk.aiFirst): POST /support/tickets/{ticketId}/solved { solved } (rider
+        / driver, own ticket, Idempotency-Key) -> 200 SupportTicket. Only while aiState is asked, else 409 invalid_transition,
+        reason ticket_not_asked. His choice is stored as his own message (Yes / No in the language of the conversation). true:
+        aiState solved, status resolved, the stars as after every solved conversation. false: a person. A whole message that
+        is only yes, ja, oui, no, nej or non while asked counts the same, for an app without the buttons.'
+      required:
+      - solved
+      properties:
+        solved:
+          type: boolean
+          description: Yes = true, No = false.
+    SupportAiLimits:
+      type: object
+      description: 'v0.18.323 (contract.json#supportDesk.aiFirst): Counted before the call is made; a call costs its highest
+        possible price until its real one is known. answersPerTicket: the last one must be a full answer. answersPerPersonDay:
+        the last 24 hours. usdPerDay, usdPerMonth: everybody together, UTC. pauseAfterErrors failed calls in a row: no call
+        for pauseMinutes. The numbers wait for the owner.'
+      required:
+      - answersPerTicket
+      - answersPerPersonDay
+      - usdPerDay
+      - usdPerMonth
+      - maxMessageChars
+      - answerSeconds
+      - pauseAfterErrors
+      - pauseMinutes
+      properties:
+        answersPerTicket:
+          type: integer
+          minimum: 1
+          maximum: 50
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): answers of the AI in one conversation.'
+        answersPerPersonDay:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): answers to one person in 24 hours.'
+        usdPerDay:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 1000
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): the most one day costs, US dollars, UTC; not more than
+            usdPerMonth.'
+        usdPerMonth:
+          type: number
+          exclusiveMinimum: 0
+          maximum: 10000
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): the most one month costs, US dollars, UTC.'
+        maxMessageChars:
+          type: integer
+          minimum: 1
+          maximum: 5000
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): a longer message of the person goes to a person.'
+        answerSeconds:
+          type: integer
+          minimum: 1
+          maximum: 60
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): after so long a person takes over.'
+        pauseAfterErrors:
+          type: integer
+          minimum: 1
+          maximum: 100
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): so many failed calls in a row pause the AI.'
+        pauseMinutes:
+          type: integer
+          minimum: 1
+          maximum: 1440
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): for so long.'
+    SupportAiSettingsUpdate:
+      type: object
+      description: 'v0.18.323 (contract.json#supportDesk.aiFirst): GET /admin/support/ai -> SupportAiSettings; PUT /admin/support/ai
+        { expectedRev, countries, model, limits } (another rev: 409 version_mismatch); POST /admin/support/ai/testers and
+        POST /admin/support/ai/testers/remove { person, personId }: a rider or driver the AI answers also while his country
+        is off. Only a Super admin, else 403 super_admin_only. Every change is in the audit log (support.ai_settings, support.ai_tester_add,
+        support.ai_tester_remove). Defaults: every country off, no model, no limits, nobody on the list. Switching a country
+        on while something is missing: 409 invalid_transition, reason ai_not_ready, details = what is missing (key, danger_words,
+        model, limits). These settings are apart from SupportSettings.'
+      required:
+      - expectedRev
+      - countries
+      - model
+      - limits
+      properties:
+        expectedRev:
+          type: integer
+          minimum: 0
+        countries:
+          type: object
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): the switch of each country.'
+          required:
+          - SE
+          - FR
+          - TN
+          properties:
+            SE:
+              type: boolean
+            FR:
+              type: boolean
+            TN:
+              type: boolean
+          additionalProperties: false
+        model:
+          type:
+          - string
+          - 'null'
+          maxLength: 80
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): one of models; null = not chosen.'
+        limits:
+          oneOf:
+          - $ref: '#/components/schemas/SupportAiLimits'
+          - type: 'null'
+    SupportAiTester:
+      type: object
+      description: 'v0.18.323 (contract.json#supportDesk.aiFirst): a person the AI answers also while his country is off.'
+      required:
+      - person
+      - personId
+      properties:
+        person:
+          type: string
+          enum:
+          - rider
+          - driver
+        personId:
+          type: string
+          minLength: 1
+          maxLength: 64
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): the account''s own id, never a phone number.'
+    SupportAiSettings:
+      type: object
+      description: 'v0.18.323 (contract.json#supportDesk.aiFirst): GET /admin/support/ai -> SupportAiSettings; PUT /admin/support/ai
+        { expectedRev, countries, model, limits } (another rev: 409 version_mismatch); POST /admin/support/ai/testers and
+        POST /admin/support/ai/testers/remove { person, personId }: a rider or driver the AI answers also while his country
+        is off. Only a Super admin, else 403 super_admin_only. Every change is in the audit log (support.ai_settings, support.ai_tester_add,
+        support.ai_tester_remove). Defaults: every country off, no model, no limits, nobody on the list. Switching a country
+        on while something is missing: 409 invalid_transition, reason ai_not_ready, details = what is missing (key, danger_words,
+        model, limits). These settings are apart from SupportSettings.'
+      required:
+      - rev
+      - countries
+      - model
+      - limits
+      - ready
+      - missing
+      - models
+      - testers
+      properties:
+        rev:
+          type: integer
+          minimum: 0
+        countries:
+          type: object
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): the switch of each country.'
+          required:
+          - SE
+          - FR
+          - TN
+          properties:
+            SE:
+              type: boolean
+            FR:
+              type: boolean
+            TN:
+              type: boolean
+          additionalProperties: false
+        model:
+          type:
+          - string
+          - 'null'
+          maxLength: 80
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): one of models; null = not chosen.'
+        limits:
+          oneOf:
+          - $ref: '#/components/schemas/SupportAiLimits'
+          - type: 'null'
+        ready:
+          type: boolean
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): nothing is missing: a country can be switched on.'
+        missing:
+          type: array
+          items:
+            type: string
+            enum:
+            - key
+            - danger_words
+            - model
+            - limits
+        models:
+          type: array
+          items:
+            type: string
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): the models that can be chosen.'
+        testers:
+          type: array
+          items:
+            type: object
+            required:
+            - person
+            - personId
+            - addedBy
+            - addedAt
+            properties:
+              person:
+                type: string
+                enum:
+                - rider
+                - driver
+              personId:
+                type: string
+                minLength: 1
+                maxLength: 64
+                description: 'v0.18.323 (contract.json#supportDesk.aiFirst): the account''s own id, never a phone number.'
+              addedBy:
+                type: string
+              addedAt:
+                $ref: '#/components/schemas/Timestamp'
