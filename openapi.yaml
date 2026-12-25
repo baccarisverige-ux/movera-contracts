@@ -10593,7 +10593,9 @@ paths:
         second factor and a reason, audited bank_details.mode_switch { adminId, zoneId, before, after, reason, at }: exactly
         the rule of bankPayouts.whoMayChange / freshCode / audit (0.18.272), on the same write paths, with the same refusals
         (403 forbidden super_admin_only; restore / use-standard that would change it: 409 conflict, reason bank_details_publish_only).
-        bankDetails is a kept key of driver_app_config (configDocs.keptKeys): left out of a save = kept, never = stripe.'
+        bankDetails is a kept key of driver_app_config (configDocs.keptKeys): left out of a save = kept, never = stripe. It
+        follows bankPayouts'' rule as it stands: with 0.18.300 the code is asked once, at the publish; a publish that changes
+        both switches takes one code and writes one audit row each.'
       tags:
       - Admin · Config
       x-actor:
@@ -10694,7 +10696,8 @@ paths:
         { adminId, zoneId, before, after, reason, at }: exactly the rule of bankPayouts.whoMayChange / freshCode / audit (0.18.272),
         on the same write paths, with the same refusals (403 forbidden super_admin_only; restore / use-standard that would
         change it: 409 conflict, reason bank_details_publish_only). bankDetails is a kept key of driver_app_config (configDocs.keptKeys):
-        left out of a save = kept, never = stripe.'
+        left out of a save = kept, never = stripe. It follows bankPayouts'' rule as it stands: with 0.18.300 the code is asked
+        once, at the publish; a publish that changes both switches takes one code and writes one audit row each.'
       tags:
       - Admin · Config
       x-actor:
@@ -10790,7 +10793,9 @@ paths:
         bank_details.mode_switch { adminId, zoneId, before, after, reason, at }: exactly the rule of bankPayouts.whoMayChange
         / freshCode / audit (0.18.272), on the same write paths, with the same refusals (403 forbidden super_admin_only; restore
         / use-standard that would change it: 409 conflict, reason bank_details_publish_only). bankDetails is a kept key of
-        driver_app_config (configDocs.keptKeys): left out of a save = kept, never = stripe.'
+        driver_app_config (configDocs.keptKeys): left out of a save = kept, never = stripe. It follows bankPayouts'' rule
+        as it stands: with 0.18.300 the code is asked once, at the publish; a publish that changes both switches takes one
+        code and writes one audit row each.'
       tags:
       - Admin · Config
       x-actor:
@@ -13548,7 +13553,9 @@ paths:
         bank_details.mode_switch { adminId, zoneId, before, after, reason, at }: exactly the rule of bankPayouts.whoMayChange
         / freshCode / audit (0.18.272), on the same write paths, with the same refusals (403 forbidden super_admin_only; restore
         / use-standard that would change it: 409 conflict, reason bank_details_publish_only). bankDetails is a kept key of
-        driver_app_config (configDocs.keptKeys): left out of a save = kept, never = stripe.'
+        driver_app_config (configDocs.keptKeys): left out of a save = kept, never = stripe. It follows bankPayouts'' rule
+        as it stands: with 0.18.300 the code is asked once, at the publish; a publish that changes both switches takes one
+        code and writes one audit row each.'
       tags:
       - Admin · Config
       x-actor:
@@ -32576,35 +32583,48 @@ paths:
         (the rule of the phone and e-mail change), else 403 reauth_required: the app asks for the SMS code again, then repeats
         the save. L 1 (stolen phone): a phone or e-mail change of the account in the last recentChangeHours (defaults 72;
         ownerOpen.q12) refuses a save with 409 conflict, reason recent_contact_change, nothing stored; the admins and the
-        old contact are told (beforeTyped.recentChangeAlert). A driver of a company (fleet) who is not its owner: 409 conflict,
-        reason company_driver_no_bank. The company is paid as today (Driver.payoutTo). Swedish details (kind se) and an IBAN
-        whose country is in countries (defaults SE, FR; ownerOpen.q4). Another IBAN country: 400 invalid_request, reason iban_country_not_supported.
-        A driver whose zones are only cash-only countries (Tunisia): 409 conflict, reason bank_country_not_supported (ownerOpen.q9).
-        Before storing: holderName trimmed 2..120 (else reason holder_missing); IBAN upper case without spaces, its length
-        for its country and the mod-97 check digits (else invalid_iban); BIC format when given (else invalid_bic); Swedish
-        clearing number 4-5 digits and in the banks'' clearing table, account number of the length that bank uses (the table
-        of the driver app''s bank_account.dart; else invalid_clearing / invalid_account). All 400 invalid_request with that
-        reason. L 4: the holder''s name is compared with the driver''s verified name (identity check / approved documents;
-        a fleet owner''s company account with the company name), ignoring case, accents and the order of the names. A difference
-        is saved and flagged: DriverBankDetailsAdmin.nameDiffers true (ownerOpen.q15: flag or refuse). The bank hold of payoutHold.bankChange
-        (its hours setting, its Release early, its payable rule) starts on every saved CHANGE, and on the FIRST add when the
-        driver has a pending payout above 0 or a balance Movera owes him (L 1). A first add with no money waiting starts no
-        hold (ownerOpen.q6). A typed change is a second source of the same hold, beside the Stripe external-account event.
-        Every save (first add and change), and every phone or e-mail change, notifies the driver as payoutHold.bankChange.notices
-        (app, SMS, verified e-mail; the new last 4 only) AND the OLD phone and the OLD verified e-mail when one was changed
-        in the last recentChangeHours (L 1). The admin row shows each channel''s state. Texts: ownerOpen.q10. This version
-        stores and shows only: it moves no money, marks nothing paid, plans no transfer and touches no payout''s status. Paying
-        (by hand from Movera''s bank) and marking paid stay the existing steps (ownerOpen.q1, q14). Reasons only, no words
-        in this version: 403 reauth_required; 403 forbidden super_admin_only, invalid_totp_code, totp_not_enrolled; 409 conflict
-        recent_contact_change, company_driver_no_bank, bank_country_not_supported, bank_details_mode_stripe, bank_details_publish_only;
-        400 invalid_request holder_missing, invalid_iban, iban_country_not_supported, invalid_bic, invalid_clearing, invalid_account;
-        429 rate_limited reveal_limit, sign_in_locked; 503 unavailable bank_storage_unavailable. the stored idempotency row''s
-        hash of a save''s body is a KEYED hash, HMAC-SHA-256 with a server key from the environment (not the encryption key;
-        rotated with it), never a plain hash (an account number is too short for one). The same rule for any other stored
-        hash of a bank number. a save refused with recent_contact_change (nothing stored) also sends an alert to the admins
-        on the existing alert channel (the driver, the time, the contact that changed; never a digit) and a notice to the
-        OLD phone and the OLD verified e-mail of the contact that changed (texts: ownerOpen.q10), and writes audit bank_details.save_refused
-        { driverId, reason, at }. At most one alert and one notice per driver per hour.'
+        old contact are told (beforeTyped.recentChangeAlert). The first e-mail of an account (none before) is no change. A
+        driver of a company (fleet) who is not its owner: 409 conflict, reason company_driver_no_bank. The company is paid
+        as today (Driver.payoutTo). So today only the company''s owner saves for a company, compared with the owner''s own
+        name (ownerOpen.q18 A). Swedish details (kind se) and an IBAN whose country is in countries (defaults SE, FR; ownerOpen.q4).
+        Another IBAN country: 400 invalid_request, reason iban_country_not_supported. A driver whose zones are only cash-only
+        countries (Tunisia): 409 conflict, reason bank_country_not_supported (ownerOpen.q9). Before storing: holderName trimmed
+        2..120 (else reason holder_missing); IBAN upper case without spaces, its length for its country and the mod-97 check
+        digits (else invalid_iban); BIC format when given (else invalid_bic); Swedish clearing number 4-5 digits and in the
+        banks'' clearing table, account number of the length that bank uses (the table of the driver app''s bank_account.dart;
+        else invalid_clearing / invalid_account). All 400 invalid_request with that reason. L 4, the owner 2026-12-25 (a different
+        name is refused until it is fixed; whose name: a driver of a company = the company owner''s, no company = the driver''s
+        own): the holder''s name is compared with that person''s first_name and last_name in Movera before anything is stored.
+        Another name: 400 invalid_request, reason holder_name_differs, nothing stored; details [whose:own | whose:company,
+        first:<first name>, last:<last name>] of the name that is needed, never what was typed. The same person when EVERY
+        word of the last name and ANY ONE of the first names are among the holder''s words, in any order; more words do not
+        matter. Small letters, accents away, dots dropped, every other sign (hyphen, apostrophe, comma, bracket) a space;
+        ø = o, ł = l, ß = ss, æ = ae, and ä / ö / ø / ü also as ae / oe / oe / ue; the particles de, van, der, af, von, ben,
+        el, al, la, le may be missing or joined to the next word; the parts of one name may be written as one word (Jean-Luc
+        / Jeanluc, O''Neill / ONeill). Refused: an initial for a first name, another spelling, one of two last names, another
+        alphabet, an empty first or last name in Movera, a company''s name (ownerOpen.q18 B). It stops a mistake, it proves
+        nothing: no bank confirms the name. DriverBankDetailsAdmin.nameDiffers and BankDetailsReveal.nameDiffers are true
+        when the name in Movera was changed after the save and no longer fits; nameDiffers is absent while the stored name
+        cannot be read (no key). The bank hold of payoutHold.bankChange (its hours setting, its Release early, its payable
+        rule) starts on every saved CHANGE, and on the FIRST add when the driver has a pending payout above 0 or a balance
+        Movera owes him (L 1). A first add with no money waiting starts no hold (ownerOpen.q6). A typed change is a second
+        source of the same hold, beside the Stripe external-account event. Every save (first add and change), and every phone
+        or e-mail change, notifies the driver as payoutHold.bankChange.notices (app, SMS, verified e-mail; the new last 4
+        only) AND the OLD phone and the OLD verified e-mail when one was changed in the last recentChangeHours (L 1). The
+        admin row shows each channel''s state. Texts: ownerOpen.q10. As built until those texts exist: the three notices of
+        payoutHold.bankChange go out when a save starts a pause; a first add without a pause sends none (its text speaks of
+        a pause). This version stores and shows only: it moves no money, marks nothing paid, plans no transfer and touches
+        no payout''s status. Paying (by hand from Movera''s bank) and marking paid stay the existing steps (ownerOpen.q1,
+        q14). Reasons only, no words in this version: 403 reauth_required; 403 forbidden super_admin_only, invalid_totp_code,
+        totp_not_enrolled; 409 conflict recent_contact_change, company_driver_no_bank, bank_country_not_supported, bank_details_mode_stripe,
+        bank_details_publish_only; 400 invalid_request holder_missing, holder_name_differs, invalid_iban, iban_country_not_supported,
+        invalid_bic, invalid_clearing, invalid_account; 429 rate_limited reveal_limit, sign_in_locked; 503 unavailable bank_storage_unavailable.
+        the stored idempotency row''s hash of a save''s body is a KEYED hash, HMAC-SHA-256 with a server key from the environment
+        (not the encryption key; rotated with it), never a plain hash (an account number is too short for one). The same rule
+        for any other stored hash of a bank number. a save refused with recent_contact_change (nothing stored) also sends
+        an alert to the admins on the existing alert channel (the driver, the time, the contact that changed; never a digit)
+        and a notice to the OLD phone and the OLD verified e-mail of the contact that changed (texts: ownerOpen.q10), and
+        writes audit bank_details.save_refused { driverId, reason, at }. At most one alert and one notice per driver per hour.'
       tags:
       - Driver · Money
       x-actor:
@@ -42882,14 +42902,15 @@ components:
             bank_details.mode_switch { adminId, zoneId, before, after, reason, at }: exactly the rule of bankPayouts.whoMayChange
             / freshCode / audit (0.18.272), on the same write paths, with the same refusals (403 forbidden super_admin_only;
             restore / use-standard that would change it: 409 conflict, reason bank_details_publish_only). bankDetails is a
-            kept key of driver_app_config (configDocs.keptKeys): left out of a save = kept, never = stripe. one way only per
-            zone. In a zone whose bankDetails.mode is typed, the card job plans and sends no Connect transfer for any driver
-            of that zone''s payouts, also for a driver with an active Stripe account and also when bankPayouts.on is true:
-            those payouts stay pending for the by-hand payment (bankPayouts.off''s meaning). In mode stripe the typed details
-            are never read by any money path. A zone switched from typed to stripe: pending payouts are sent by Stripe only
-            if bankPayouts.on (as 0.18.271) and none was marked paid by hand (a payout marked paid is never sent). Red test
-            by name: a typed zone + a driver with an active Stripe account + a pending payout + bankPayouts.on true: the card
-            job plans no transfer.'
+            kept key of driver_app_config (configDocs.keptKeys): left out of a save = kept, never = stripe. It follows bankPayouts''
+            rule as it stands: with 0.18.300 the code is asked once, at the publish; a publish that changes both switches
+            takes one code and writes one audit row each. one way only per zone. In a zone whose bankDetails.mode is typed,
+            the card job plans and sends no Connect transfer for any driver of that zone''s payouts, also for a driver with
+            an active Stripe account and also when bankPayouts.on is true: those payouts stay pending for the by-hand payment
+            (bankPayouts.off''s meaning). In mode stripe the typed details are never read by any money path. A zone switched
+            from typed to stripe: pending payouts are sent by Stripe only if bankPayouts.on (as 0.18.271) and none was marked
+            paid by hand (a payout marked paid is never sent). Red test by name: a typed zone + a driver with an active Stripe
+            account + a pending payout + bankPayouts.on true: the card job plans no transfer.'
           properties:
             mode:
               type: string
@@ -68295,9 +68316,19 @@ components:
           $ref: '#/components/schemas/Timestamp'
         nameDiffers:
           type: boolean
-          description: 'L 4: the holder''s name is compared with the driver''s verified name (identity check / approved documents;
-            a fleet owner''s company account with the company name), ignoring case, accents and the order of the names. A
-            difference is saved and flagged: DriverBankDetailsAdmin.nameDiffers true (ownerOpen.q15: flag or refuse).'
+          description: 'L 4, the owner 2026-12-25 (a different name is refused until it is fixed; whose name: a driver of
+            a company = the company owner''s, no company = the driver''s own): the holder''s name is compared with that person''s
+            first_name and last_name in Movera before anything is stored. Another name: 400 invalid_request, reason holder_name_differs,
+            nothing stored; details [whose:own | whose:company, first:<first name>, last:<last name>] of the name that is
+            needed, never what was typed. The same person when EVERY word of the last name and ANY ONE of the first names
+            are among the holder''s words, in any order; more words do not matter. Small letters, accents away, dots dropped,
+            every other sign (hyphen, apostrophe, comma, bracket) a space; ø = o, ł = l, ß = ss, æ = ae, and ä / ö / ø / ü
+            also as ae / oe / oe / ue; the particles de, van, der, af, von, ben, el, al, la, le may be missing or joined to
+            the next word; the parts of one name may be written as one word (Jean-Luc / Jeanluc, O''Neill / ONeill). Refused:
+            an initial for a first name, another spelling, one of two last names, another alphabet, an empty first or last
+            name in Movera, a company''s name (ownerOpen.q18 B). It stops a mistake, it proves nothing: no bank confirms the
+            name. DriverBankDetailsAdmin.nameDiffers and BankDetailsReveal.nameDiffers are true when the name in Movera was
+            changed after the save and no longer fits; nameDiffers is absent while the stored name cannot be read (no key).'
         history:
           type: array
           items:

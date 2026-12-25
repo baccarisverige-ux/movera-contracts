@@ -3,7 +3,7 @@
 points as hard lines): the driver types his bank details in the app, stored by Movera in their own table, encrypted; masked
 back; the admin sees them masked and one Super admin reveals one with a fresh code. Stores and shows only: moves no money,
 marks nothing paid. The four points that hold before any zone goes typed are part of it (beforeTyped).
-Owner questions kept OPEN with the strict default, except q9 (Tunisia: cash only, refused). Technical only. Additive; X-Api-Version 0.5."""
+Owner questions kept OPEN with the strict default, except q9 (Tunisia: cash only, refused) and q15 (another holder name: refused until fixed). Technical only. Additive; X-Api-Version 0.5."""
 import json, yaml
 c = json.load(open('contract.json', encoding='utf-8'))
 assert tuple(int(x) for x in c['version'].split('.')) >= (0, 18, 281), c['version']
@@ -29,7 +29,15 @@ for t in ('request body', 'idempotency', 'audit', 'notices', 'crash'):
 assert d['defaults'] == {'mode': 'stripe', 'countries': ['SE', 'FR'], 'recentChangeHours': 72, 'revealPerHour': 10, 'revealAlertCount': 5}
 assert c['configDefaults']['bankDetails'] == {'mode': 'stripe'}
 q = d['ownerOpen']
-assert len(q) == 17 and all(t.startswith('OPEN') for k, t in q.items() if k != 'q9_tunisia')
+assert len(q) == 18 and all(t.startswith('OPEN') for k, t in q.items() if k not in ('q9_tunisia', 'q15_nameDiffers'))
+assert q['q15_nameDiffers'].startswith('ANSWERED') and 'refused' in q['q15_nameDiffers']
+assert '400 invalid_request, reason holder_name_differs, nothing stored' in d['holderName'] and 'holder_name_differs' in d['refusals']
+assert 'saved and flagged' not in d['holderName']
+t = d['refusalTexts']
+assert t['status'].startswith('PROPOSED')
+for who in ('own', 'company'):
+    assert sorted(t[who]) == ['en', 'fr', 'sv'] and all('{first} {last}' in v for v in t[who].values()), who
+assert '0249' in d['store']
 assert q['q9_tunisia'].startswith('ANSWERED') and 'cash only' in q['q9_tunisia'] and 'refused' in q['q9_tunisia']
 assert 'bankDetails' in c['configDocs']['keptKeys']['driver_app_config'], 'kept key'
 assert 'arriveWide' not in c
