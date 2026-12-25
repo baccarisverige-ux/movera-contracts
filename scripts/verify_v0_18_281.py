@@ -6,9 +6,9 @@ marks nothing paid. The four points that hold before any zone goes typed are par
 Owner questions kept OPEN with the strict default, except q9 (Tunisia: cash only, refused) and q15 (another holder name: refused until fixed). Technical only. Additive; X-Api-Version 0.5."""
 import json, yaml
 c = json.load(open('contract.json', encoding='utf-8'))
-assert tuple(int(x) for x in c['version'].split('.')) >= (0, 18, 281), c['version']
+assert tuple(int(x) for x in c['version'].split('.')) >= (0, 18, 321), c['version']
 d = c['driverBankDetails']
-assert d['since'] == '0.18.281'
+assert d['since'] == '0.18.321'
 for k in ('note', 'mode', 'modeSwitch', 'driverRead', 'driverSave', 'reauth', 'recentContactChange', 'companyDriver', 'countries',
           'checks', 'holderName', 'hold', 'notices', 'adminRead', 'reveal', 'revealLimit', 'store', 'key', 'noDigits',
           'erase', 'paysNothing', 'stripeKept', 'oldApps', 'refusals', 'tests', 'ownerOpen', 'noWords', 'notTouched', 'defaults', 'beforeTyped'):

@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.300",
+  "version": "0.18.321",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -19022,7 +19022,7 @@
     "busyCategory.note": "Owner 2026-12-03 (Rules decisions/session-2026-12-01.md, mockups plan/screens-2026-12-03-busy/ V1): \"When categories not available write busy\", then \"Busy but still can book\" + \"V1 grey Busy pill\". On the rider 'Choose your ride' sheet a category with no free driver right now shows a small grey pill with the busy text exactly where the time line ('18:22 · 1 min') is. The row is NOT faded or disabled: it stays selectable and bookable, a booking searches as normal (dispatch unchanged); the selection never moves by itself; no popup, toast or snackbar. Rides booked for later never show busy. Fits the 2026-11-03 rule: never hide a category."
   },
   "driverBankDetails": {
-    "since": "0.18.281",
+    "since": "0.18.321",
     "note": "Row L-DRIVER-BANK-IN-APP (contract line 11; owner's order 2026-12-24 14:32; owner 12:53: 'He needs to add his bank details like before it was in the app. Then in the admin he can see like this.'). The order is plan/reports/driver-bank/ORDER.md (the boss's nine lines) with L's seven points as hard lines (Rules plan/second-account/BANK-DETAILS-CONTRACT-DRAFT.md §9). The driver types his name and Swedish clearing + account, or IBAN (+ BIC), in the app; Movera stores them in its own table, encrypted; the app and the admin see them masked; one Super admin reveals one with a fresh code. Additive; X-Api-Version stays 0.5; nothing removed or renamed. Every owner question stays OPEN (ownerOpen) with the strict default written beside it.",
     "defaults": {
       "mode": "stripe",
