@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.272",
+  "version": "0.18.303",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -1434,6 +1434,8 @@
         "appUpdate.minVersion",
         "appUpdate.storeUrls",
         "longRide",
+        "offers.autoOffline.silentRideOn",
+        "offers.autoOffline.silentRideMinutes",
         "offers.autoOffline.silentExcludeSeconds",
         "offers.autoOffline.silentPushSeconds"
       ],
@@ -4719,7 +4721,9 @@
     "cleaningClaimAskHours": 24,
     "bankPayouts": {
       "on": false
-    }
+    },
+    "silentRideOn": false,
+    "silentRideMinutes": 3
   },
   "realtime": {
     "envelope": [
@@ -8863,7 +8867,7 @@
       "en": "Your driver"
     },
     "bell": "v0.18.14: also kept in the rider's Notifications list (bell true), shown in his current language.",
-    "consent": "Owner 2026-11-02 (driver-g13) and 2026-11-09 (START-HERE Q36-Q39, v0.18.53 §75): Rider.consents.rideUpdates false stops ONLY 'driver_found' and 'driver_arriving'. ALWAYS sent, whatever the switch: 'driver_arrived', 'driver_changed' (a new driver), 'trip_cancelled', 'no_driver_found', 'trip_failed'; also the booked-ride kinds reservation_no_driver and reservation_no_driver_found (bookLater.push), and the support answer (support.answerPush). The server applies this in ONE place, the push dispatcher (the row is always stored for the bell). v0.18.246: kind trip_message (chat.awayPush) is always sent too when its switch is on."
+    "consent": "Owner 2026-11-02 (driver-g13) and 2026-11-09 (START-HERE Q36-Q39, v0.18.53 §75): Rider.consents.rideUpdates false stops ONLY 'driver_found' and 'driver_arriving'. ALWAYS sent, whatever the switch: 'driver_arrived', 'driver_changed' (a new driver), 'trip_cancelled', 'no_driver_found', 'trip_failed'; also the booked-ride kinds reservation_no_driver and reservation_no_driver_found (bookLater.push), and the support answer (support.answerPush). The server applies this in ONE place, the push dispatcher (the row is always stored for the bell). v0.18.246: kind trip_message (chat.awayPush) is always sent too when its switch is on. v0.18.303: 'driver_lost' and 'driver_back' are always sent too when the zone's silentRideOn is on (contract.json#silentOnRide.riderPush)."
   },
   "fleetShareRemoved": "v0.18.13 (owner G10-1 'Movera dont care about what fleet owner take from drivers … if there is any % u delete that'): PricingDocument.fleetCommissionPct is removed (schema, defaults, fixtures). For a fleet driver Movera pays the whole driver earnings to the fleet owner (Driver.payoutTo fleet); the owner settles with his drivers outside Movera. A document that still carries the key is accepted and the key ignored.",
   "fleetPayoutWhole": {
@@ -16276,11 +16280,80 @@
     },
     "offline": "Unchanged: DriverAppConfig.offers.autoOffline.noFixMinutes (default configDefaults.noFixMinutesBeforeOffline = 5; 0 = never) sets him offline with the set_offline bell + push notice (contract.json#driverHome.setOffline).",
     "oldApps": "Nothing depends on the driver app's version: an older app that goes silent is left out, pushed and set offline the same way; an app that keeps sending is never silent.",
-    "unchanged": "The trip ETA freshness, a driver on a trip (the driver-silent alarm of contract v0.7.0 covers him) and going online are unchanged.",
+    "unchanged": "The trip ETA freshness, a driver on a trip (the driver-silent alarm of contract v0.7.0 covers him) and going online are unchanged. v0.18.303: a driver on a ride gets his own push after silentPushSeconds (contract.json#silentOnRide).",
     "admin": "Dispatch › the driver app's Auto offline card, beside 'no position for … minutes': 'Leave out of offers after … seconds without a position' (silentExcludeSeconds) and 'Remind by push after … seconds' (silentPushSeconds), each with its help text.",
     "driverApp": "No change needed now: the push opens the app's Home (the existing deep link); an opened app sends positions again and the driver is back at once. Android keep-alive and the iPhone wake-up are later steps.",
     "riderApp": "No change.",
     "cases": "fixtures/silent_while_online.json"
+  },
+  "silentOnRide": {
+    "since": "0.18.303",
+    "note": "v0.18.303 (SAFETY; Rule 0; X-Api-Version stays 0.5; additive, optional; no migration; openapi part 3030; the rider's sentences and the minutes are PROPOSED, the owner decides them): what happens when the driver's phone sends no position while he has a ride.",
+    "driverPush": "From accept to drop-off (his current ride; not a booked ride he only holds, not a queued next ride): when the server received no position from him for silentPushSeconds (contract.json#silentWhileOnline.settings, the same setting, default 75), ONE push, once per silence (a new position ends the silence): kind still_online, pushText, deep link pushDeepLink, data { silentSince, tripId }. Push only, never a bell notice. Not behind silentRideOn. A driver with no ride gets the silentWhileOnline push as before.",
+    "pushKind": "still_online",
+    "pushDeepLink": "movera-driver://trips/{tripId}",
+    "pushText": {
+      "title": {
+        "sv": "Din position är gammal",
+        "fr": "Votre position est ancienne",
+        "en": "Your position is old"
+      },
+      "body": {
+        "sv": "Öppna Movera",
+        "fr": "Ouvrez Movera",
+        "en": "Open Movera"
+      }
+    },
+    "beforePickup": "Only with silentRideOn true (off by default), on a ride in status accepted, driver_to_pickup, arrived: no position for silentRideMinutes (counted from the later of the last received position and the accept): the ride gets TripProjection.driverSilentAlert (admin view only), a driver_silent case is opened, and the rider gets ONE trip_update push, moment driver_lost. With a position again: the mark goes, the case closes itself (resolution 'position back') and the rider gets one push, moment driver_back. Staff decide what to do: nothing is cancelled, no other driver is sent, no fee changes. When the ride goes to another driver the mark leaves with the old one, the case closes (resolution 'ride went to another driver') and no driver_back is sent. A mark that is up is also taken down after the switch was turned off, and at boarding without a push.",
+    "riderPush": {
+      "kind": "trip_update",
+      "deepLink": "movera://trips/{tripId}",
+      "moments": [
+        "driver_lost",
+        "driver_back"
+      ],
+      "rule": "As riderTripPush (push and bell, data { tripId, moment, texts }, the rider's language); two moments of their own, listed here. Always sent, whatever Rider.consents.rideUpdates says. The words are PROPOSED.",
+      "driver_lost": "v0.18.303 (contract.json#silentOnRide.beforePickup; words PROPOSED): before pickup the server has had no position from the driver for the zone's silentRideMinutes. Once per silence, only with silentRideOn.",
+      "driver_back": "v0.18.303 (contract.json#silentOnRide.beforePickup; words PROPOSED): the driver's position is back after driver_lost, before pickup.",
+      "texts": {
+        "driver_lost": {
+          "title": {
+            "sv": "Vi har tappat kontakten med din förare",
+            "fr": "Nous avons perdu le contact avec votre chauffeur",
+            "en": "We've lost contact with your driver"
+          },
+          "body": {
+            "sv": "Vi försöker nå föraren. Du får veta så fort vi har kontakt igen.",
+            "fr": "Nous essayons de le joindre. Nous vous prévenons dès que le contact revient.",
+            "en": "We're trying to reach the driver. We'll tell you as soon as contact is back."
+          }
+        },
+        "driver_back": {
+          "title": {
+            "sv": "Din förare",
+            "fr": "Votre chauffeur",
+            "en": "Your driver"
+          },
+          "body": {
+            "sv": "Kontakten med din förare är tillbaka.",
+            "fr": "Le contact avec votre chauffeur est rétabli.",
+            "en": "Contact with your driver is back."
+          }
+        }
+      }
+    },
+    "mark": "Before pickup too, in a zone with silentRideOn: no position for silentRideMinutes. autoFailAt is there only with the rider on board: before pickup the server never ends the ride for this.",
+    "onTrip": "With the rider on board the 30 min alert and the 3 h end without a charge are unchanged, and the rider gets no push.",
+    "settings": "DriverAppConfig.offers.autoOffline.silentRideOn (optional, true / false, default false) and silentRideMinutes (optional whole number, 2 to 15, default 3), of the ride's zone. Missing or out of range reads as the default. A wrong value is refused at save: 400 invalid_request, reason invalid_document. Both are kept keys of driver_app_config (contract.json#configDocs.keptKeys). Read by the server only; no admin page yet.",
+    "settingRanges": {
+      "silentRideMinutes": {
+        "min": 2,
+        "max": 15,
+        "default": 3
+      }
+    },
+    "jobEverySeconds": 15,
+    "oldApps": "Nothing depends on an app version: both apps show the push's own title and body and open its link; an unknown moment needs no app change."
   },
   "pickupLock": {
     "since": "0.18.222",
@@ -19002,5 +19075,10 @@
     "note": "v0.18.264: the texts before v0.18.264 (Rule 21).",
     "adminMasking.shapes.phone": "country code + one '•' per hidden digit + the last 2 digits, e.g. +46•••••••12 for +46701234512 (the country code = the zone countries' codes +46, +33, +216 when the number starts with one, else the longest match of 1–3 digits after '+'; never fewer than one '•').",
     "busyCategory.note": "Owner 2026-12-03 (Rules decisions/session-2026-12-01.md, mockups plan/screens-2026-12-03-busy/ V1): \"When categories not available write busy\", then \"Busy but still can book\" + \"V1 grey Busy pill\". On the rider 'Choose your ride' sheet a category with no free driver right now shows a small grey pill with the busy text exactly where the time line ('18:22 · 1 min') is. The row is NOT faded or disabled: it stays selectable and bookable, a booking searches as normal (dispatch unchanged); the selection never moves by itself; no popup, toast or snackbar. Rides booked for later never show busy. Fits the 2026-11-03 rule: never hide a category."
+  },
+  "textsBefore0_18_303": {
+    "note": "v0.18.303: the texts before v0.18.303 (Rule 21).",
+    "silentWhileOnline.unchanged": "The trip ETA freshness, a driver on a trip (the driver-silent alarm of contract v0.7.0 covers him) and going online are unchanged.",
+    "riderTripPush.consent": "Owner 2026-11-02 (driver-g13) and 2026-11-09 (START-HERE Q36-Q39, v0.18.53 §75): Rider.consents.rideUpdates false stops ONLY 'driver_found' and 'driver_arriving'. ALWAYS sent, whatever the switch: 'driver_arrived', 'driver_changed' (a new driver), 'trip_cancelled', 'no_driver_found', 'trip_failed'; also the booked-ride kinds reservation_no_driver and reservation_no_driver_found (bookLater.push), and the support answer (support.answerPush). The server applies this in ONE place, the push dispatcher (the row is always stored for the bell). v0.18.246: kind trip_message (chat.awayPush) is always sent too when its switch is on."
   }
 }

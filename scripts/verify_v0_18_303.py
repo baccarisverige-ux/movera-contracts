@@ -16,12 +16,15 @@ for t in ('silentRideOn', 'off by default', 'accepted, driver_to_pickup, arrived
 for t in ('30 min', '3 h', 'unchanged'):
     assert t in s['onTrip'], t
 assert s['pushText'] == {'title': {'sv': 'Din position är gammal', 'fr': 'Votre position est ancienne', 'en': 'Your position is old'}, 'body': {'sv': 'Öppna Movera', 'fr': 'Ouvrez Movera', 'en': 'Open Movera'}}
+r = s['riderPush']
 p = c['riderTripPush']
-for m in ('driver_lost', 'driver_back'):
-    assert m in p['moments'] and 'PROPOSED' in p['rules'][m] and m in p['consent'], m
+assert r['kind'] == p['kind'] and r['deepLink'] == p['deepLink'] and r['moments'] == ['driver_lost', 'driver_back'] and 'PROPOSED' in r['rule']
+assert not set(r['moments']) & set(p['moments'])
+for m in r['moments']:
+    assert m in p['consent'] and r[m].startswith('v0.18.303'), m
     for part in ('title', 'body'):
-        assert set(p['texts'][m][part]) == {'sv', 'fr', 'en'} and all(p['texts'][m][part].values()), (m, part)
-assert p['texts']['driver_back']['title'] == p['driverFallback']
+        assert set(r['texts'][m][part]) == {'sv', 'fr', 'en'} and all(r['texts'][m][part].values()), (m, part)
+assert r['texts']['driver_back']['title'] == p['driverFallback']
 old = c['textsBefore0_18_303']
 assert c['silentWhileOnline']['unchanged'].startswith(old['silentWhileOnline.unchanged'])
 assert p['consent'].startswith(old['riderTripPush.consent'])
