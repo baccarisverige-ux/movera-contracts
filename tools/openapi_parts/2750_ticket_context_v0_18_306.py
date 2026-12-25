@@ -23,11 +23,11 @@ def _who(id_field):
 S["TicketContextRide"] = _part([
     ("tripId", ref("Id")), ("status", ref("TripStatus")),
     ("safetyCases", _items([("incidentId", ref("Id")), ("kind", s()), ("status", s(enum=C["safety"]["statuses"])), ("at", _AT), ("pressedAt", _AT),
-                            ("raisedBy", s("Only with incidents.read.", enum=C["safety"]["raisedBy"])), ("whoHidden", b())],
-                           ["incidentId", "kind", "status", "at"], "SOS and other safety cases. " + _TC["safety"])),
+                            ("raisedBy", s(enum=C["safety"]["raisedBy"]))],
+                           ["incidentId", "kind", "status", "at", "raisedBy"], "SOS and other safety cases. " + _TC["safety"])),
     ("rideChecks", _items([("checkId", s(maxLength=64)), ("trigger", ref("RideCheckTrigger")), ("at", _AT), ("answer", s(enum=["ok", "need_help", "no_answer", "waiting"])),
-                           ("side", s("Only with incidents.read.", enum=["rider", "driver"])), ("whoHidden", b()), ("incidentId", ref("Id"))],
-                          ["checkId", "trigger", "at", "answer"])),
+                           ("side", s(enum=["rider", "driver"])), ("incidentId", ref("Id"))],
+                          ["checkId", "trigger", "at", "answer", "side"])),
     ("refunds", _items([("refundId", ref("Id")), ("amount", ref("Money")), ("status", ref("RefundStatus")), ("reasonCode", ref("RefundReasonCode")), ("at", _AT)],
                        ["refundId", "amount", "status", "at"])),
     ("cleaningClaim", _part([("claimId", ref("Id")), ("claimState", ref("CleaningClaimState")), ("askedAmount", ref("Money")), ("approvedAmount", ref("Money")), ("at", _AT)])),
@@ -50,7 +50,7 @@ _COMMON = [
     ("cancellations", _part([("cancelled", i(minimum=0)), ("noShows", i(minimum=0)), ("cancelPct", i(minimum=0, maximum=100))], desc=_TC["counts"])),
     ("earlierTickets", _part([("count", i("The person's other tickets, in the admin's zones.", minimum=0)), ("lastAt", _AT)])),
     ("blockedPairs", _part([("count", i("Active pairs.", minimum=0)), ("withThisRide", b("The ride's rider and driver are never matched again."))])),
-    ("notes", _part([("count", i("Staff notes on the person's rides; the server keeps no note on a person.", minimum=0))])),
+    ("rideNotes", _part([("count", i("Staff notes on the person's rides (the server keeps no note on a person).", minimum=0)), ("lastAt", _AT)])),
     ("deletion", _part([("requestedAt", _AT), ("eraseDueAt", _AT), ("erasedAt", _AT)])),
 ]
 S["TicketContextRider"] = _part(_who("riderId") + [
@@ -60,7 +60,7 @@ S["TicketContextRider"] = _part(_who("riderId") + [
     ("payment", _part([("savedCard", b("A saved card; no number, no brand.")), ("lastUsed", ref("PaymentMethod"))])),
 ] + _COMMON, desc=_V306 + _TC["never"])
 S["TicketContextDriver"] = _part(_who("driverId") + [
-    ("account", _part([("status", ref("DriverAccountStatus")), ("since", _AT), ("note", s("The staff's note of the last change; only with drivers.read."))], desc=_TC["accountReason"])),
+    ("account", _part([("status", ref("DriverAccountStatus")), ("since", _AT), ("note", s("The staff's note of the last change, when one was written."))], desc=_TC["accountReason"])),
     ("online", b()), ("lastSeenAt", _AT), ("zoneIds", arr(ref("Id"))),
     ("acceptancePct", n(minimum=0, maximum=100)), ("cancellationPct", n(minimum=0, maximum=100)),
     ("car", _part([("plate", s()), ("make", s()), ("model", s()), ("color", s()), ("year", i()), ("categoryIds", arr(ref("CategoryId")))])),
@@ -75,15 +75,14 @@ S["TicketContext"] = obj(OrderedDict([("ticketId", ref("Id")), ("at", _AT), ("ri
 
 _REPORT = OrderedDict([
     ("kind", s(enum=["ride_dispute", "safety_ticket", "safety_case", "need_help", "low_rating", "block", "cleaning_claim"])), ("at", _AT),
-    ("from", s("Which side reported it.", enum=["rider", "driver"])), ("fromFirstName", s(maxLength=100)), ("fromErased", b("Only when true.")),
-    ("whoHidden", b("Only when true: a safety report, and this admin has no incidents.read; from, fromFirstName and words are then absent.")),
+    ("from", s("Which side of the same ride said it.", enum=["rider", "driver"])), ("fromFirstName", s(maxLength=100)), ("fromErased", b("Only when true.")),
     ("tripId", ref("Id")), ("stars", i("Only on low_rating.", minimum=1, maximum=5)),
     ("words", s("The reporter's own first message, or the words of the rating or claim. Absent when there are none.")),
     ("outcome", s(_TC["outcome"], enum=["open", "ended", "not_kept"])),
     ("ref", obj(OrderedDict([("type", s(enum=["ticket", "incident", "trip", "cleaning_claim"])), ("id", ref("Id"))]), ["type", "id"], "Where the details are; opening it has its own rule.", addl=False)),
 ])
 S["TicketPersonReports"] = _part([
-    ("reports", _part([("count", i(minimum=0)), ("items", arr(obj(_REPORT, ["kind", "at", "outcome", "ref"], addl=False), maxItems=_TC["reportsLimit"])), ("outsideZones", b(_TC["reportsZones"]))], desc=_TC["reports"])),
+    ("reports", _part([("count", i(minimum=0)), ("items", arr(obj(_REPORT, ["kind", "at", "from", "tripId", "outcome", "ref"], addl=False), maxItems=_TC["reportsLimit"])), ("outsideZones", b(_TC["reportsZones"]))], desc=_TC["reports"])),
     ("warnings", _part([("count", i(minimum=0)), ("items", arr(obj(OrderedDict([("kind", s("low_rating = the automatic warning at a low average.", enum=["warning", "pause", "ban", "low_rating"])), ("at", _AT), ("until", _AT), ("reason", s("The rider's reason; never for a driver."))]), ["kind", "at"], addl=False)))],
                        desc="Newest first.")),
     ("rating", _part([("average", n(minimum=1, maximum=5)), ("count", i(minimum=0)),

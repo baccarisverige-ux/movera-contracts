@@ -68011,8 +68011,8 @@ components:
           $ref: '#/components/schemas/TripStatus'
         safetyCases:
           type: object
-          description: SOS and other safety cases. Kind, state and time of a safety case or ride check are shown to every
-            admin who may open the ticket. Who raised it is shown only with incidents.read (else absent, with whoHidden true).
+          description: SOS and other safety cases. The kind, state and time of a safety case or ride check, and which side
+            raised it, are shown to every admin who may open the ticket. The staff's closing note and the positions are not.
           required:
           - state
           properties:
@@ -68038,6 +68038,7 @@ components:
                 - kind
                 - status
                 - at
+                - raisedBy
                 properties:
                   incidentId:
                     $ref: '#/components/schemas/Id'
@@ -68060,9 +68061,6 @@ components:
                     - rider
                     - driver
                     - system
-                    description: Only with incidents.read.
-                  whoHidden:
-                    type: boolean
                 additionalProperties: false
           additionalProperties: false
         rideChecks:
@@ -68092,6 +68090,7 @@ components:
                 - trigger
                 - at
                 - answer
+                - side
                 properties:
                   checkId:
                     type: string
@@ -68112,9 +68111,6 @@ components:
                     enum:
                     - rider
                     - driver
-                    description: Only with incidents.read.
-                  whoHidden:
-                    type: boolean
                   incidentId:
                     $ref: '#/components/schemas/Id'
                 additionalProperties: false
@@ -68472,8 +68468,8 @@ components:
           description: 'Only when true: the account is erased.'
         account:
           type: object
-          description: 'rider: the reason of the present warning, pause or ban, and until when. driver: the state and since
-            when; the staff''s note of the last change only with drivers.read.'
+          description: 'rider: the reason of the present warning, pause or ban, and until when. driver: the state, since when,
+            and the staff''s note of the last change, to every admin who may open the ticket.'
           required:
           - state
           properties:
@@ -68694,7 +68690,7 @@ components:
               type: boolean
               description: The ride's rider and driver are never matched again.
           additionalProperties: false
-        notes:
+        rideNotes:
           type: object
           required:
           - state
@@ -68715,7 +68711,9 @@ components:
             count:
               type: integer
               minimum: 0
-              description: Staff notes on the person's rides; the server keeps no note on a person.
+              description: Staff notes on the person's rides (the server keeps no note on a person).
+            lastAt:
+              $ref: '#/components/schemas/Timestamp'
           additionalProperties: false
         deletion:
           type: object
@@ -68777,8 +68775,8 @@ components:
           description: 'Only when true: the account is erased.'
         account:
           type: object
-          description: 'rider: the reason of the present warning, pause or ban, and until when. driver: the state and since
-            when; the staff''s note of the last change only with drivers.read.'
+          description: 'rider: the reason of the present warning, pause or ban, and until when. driver: the state, since when,
+            and the staff''s note of the last change, to every admin who may open the ticket.'
           required:
           - state
           properties:
@@ -68801,7 +68799,7 @@ components:
               $ref: '#/components/schemas/Timestamp'
             note:
               type: string
-              description: The staff's note of the last change; only with drivers.read.
+              description: The staff's note of the last change, when one was written.
           additionalProperties: false
         online:
           type: boolean
@@ -69062,7 +69060,7 @@ components:
               type: boolean
               description: The ride's rider and driver are never matched again.
           additionalProperties: false
-        notes:
+        rideNotes:
           type: object
           required:
           - state
@@ -69083,7 +69081,9 @@ components:
             count:
               type: integer
               minimum: 0
-              description: Staff notes on the person's rides; the server keeps no note on a person.
+              description: Staff notes on the person's rides (the server keeps no note on a person).
+            lastAt:
+              $ref: '#/components/schemas/Timestamp'
           additionalProperties: false
         deletion:
           type: object
@@ -69137,13 +69137,13 @@ components:
       additionalProperties: false
     TicketPersonReports:
       type: object
-      description: 'v0.18.306 (contract.json#ticketContext): Reports are what somebody ELSE reported about this person; what
-        the person reported is not here. Only what is surely tied to the person is listed, by kind. ride_dispute and safety_ticket:
-        a ticket of that topic opened by the other side of a ride with this person; its words are that person''s own first
-        message, never the conversation. safety_case: a safety case the other side raised on such a ride. need_help: the other
-        side answered ''I need help'' on a ride check. low_rating: stars at or under lowRatingMaxStars with words. block:
-        the other side chose never to be matched again. cleaning_claim: the driver''s claim about the rider. It says what
-        was reported on a ride with this person, not who was at fault.'
+      description: 'v0.18.306 (contract.json#ticketContext): What the other side of a ride with this person said or did, by
+        kind; what the person said is not here. Only what is surely tied to the ride and the person is listed. ride_dispute
+        and safety_ticket: a ticket of that topic about the same ride, opened by the other side; its words are that person''s
+        own first message, never the conversation. safety_case: a safety case the other side raised on that ride. need_help:
+        the other side answered ''I need help'' on a ride check. low_rating: stars at or under lowRatingMaxStars with words.
+        block: the other side chose never to be matched again. cleaning_claim: the driver''s claim on that ride. The screens
+        name each line by its ride and topic; no line says who was at fault.'
       required:
       - state
       properties:
@@ -69162,13 +69162,13 @@ components:
           description: Only with state not_readable.
         reports:
           type: object
-          description: 'Reports are what somebody ELSE reported about this person; what the person reported is not here. Only
-            what is surely tied to the person is listed, by kind. ride_dispute and safety_ticket: a ticket of that topic opened
-            by the other side of a ride with this person; its words are that person''s own first message, never the conversation.
-            safety_case: a safety case the other side raised on such a ride. need_help: the other side answered ''I need help''
-            on a ride check. low_rating: stars at or under lowRatingMaxStars with words. block: the other side chose never
-            to be matched again. cleaning_claim: the driver''s claim about the rider. It says what was reported on a ride
-            with this person, not who was at fault.'
+          description: 'What the other side of a ride with this person said or did, by kind; what the person said is not here.
+            Only what is surely tied to the ride and the person is listed. ride_dispute and safety_ticket: a ticket of that
+            topic about the same ride, opened by the other side; its words are that person''s own first message, never the
+            conversation. safety_case: a safety case the other side raised on that ride. need_help: the other side answered
+            ''I need help'' on a ride check. low_rating: stars at or under lowRatingMaxStars with words. block: the other
+            side chose never to be matched again. cleaning_claim: the driver''s claim on that ride. The screens name each
+            line by its ride and topic; no line says who was at fault.'
           required:
           - state
           properties:
@@ -69195,6 +69195,8 @@ components:
                 required:
                 - kind
                 - at
+                - from
+                - tripId
                 - outcome
                 - ref
                 properties:
@@ -69215,17 +69217,13 @@ components:
                     enum:
                     - rider
                     - driver
-                    description: Which side reported it.
+                    description: Which side of the same ride said it.
                   fromFirstName:
                     type: string
                     maxLength: 100
                   fromErased:
                     type: boolean
                     description: Only when true.
-                  whoHidden:
-                    type: boolean
-                    description: 'Only when true: a safety report, and this admin has no incidents.read; from, fromFirstName
-                      and words are then absent.'
                   tripId:
                     $ref: '#/components/schemas/Id'
                   stars:
@@ -69243,8 +69241,10 @@ components:
                     - open
                     - ended
                     - not_kept
-                    description: 'The report''s own state: open, ended or not_kept. A warning or a pause is not stored with
-                      the report that led to it, so the two are never tied together: warnings have their own list with dates.'
+                    description: 'The state of the line itself only: open, ended or not_kept. A warning or a pause is not
+                      stored with what led to it, so the two are never tied together: warnings and pauses have their own list
+                      with dates. The server keeps no staff warning for a driver; only the automatic low-rating warning, named
+                      as that.'
                   ref:
                     type: object
                     description: Where the details are; opening it has its own rule.
