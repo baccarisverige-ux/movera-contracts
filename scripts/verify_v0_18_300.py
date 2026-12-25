@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""v0.18.300 (bank payouts switch, on 0.18.272): bankPayouts is a kept key of driver_app_config (left out = kept, never = off);
+the code and the reason are asked once, at the publish; a draft save that changes the value is for a Super admin only; the
+payout day is left out for a driver whose payout waits for the switch. The 0.18.271 and 0.18.272 texts stay. Technical only.
+Additive; X-Api-Version 0.5."""
+import json, yaml
+c = json.load(open('contract.json', encoding='utf-8'))
+assert tuple(int(x) for x in c['version'].split('.')) >= (0, 18, 300), c['version']
+bp = c['bankPayouts']
+KEYS = ('kept', 'draftSave', 'changeAtPublish', 'pendingDraft', 'copiedDocuments', 'payoutDay')
+for k in KEYS:
+    assert bp[k].startswith('v0.18.300'), k
+kk = c['configDocs']['keptKeys']
+assert 'bankPayouts' in kk['driver_app_config'] and 'v0.18.300' in kk['driverAppConfigNote']
+assert c['configDefaults']['bankPayouts'] == {'on': False}
+for t in ('left out = kept, never = off', 'every write path', 'PUT', 'publish', 'restore', 'use-standard', 'removeKeys', 'on false'):
+    assert t in bp['kept'], t
+for t in ('Super admin', '403 forbidden, reason super_admin_only', 'no code', 'changes nothing live', 'stored value'):
+    assert t in bp['draftSave'], t
+for t in ('once, at the publish', 'a code works only once', 'live only at the publish', 'totpCode or recoveryCode', 'reason_required',
+          'invalid_totp_code', 'totp_not_enrolled', 'sign_in_locked', 'nothing is published', 'payout.bank_payouts_switch'):
+    assert t in bp['changeAtPublish'], t
+for t in ('another admin', 'super_admin_only', 'admin page', 'publish', 'undo'):
+    assert t in bp['pendingDraft'], t
+for t in ('country standard', 'never carries bankPayouts', 'keeps its own live value'):
+    assert t in bp['copiedDocuments'], t
+for t in ('nextPayoutLocal', 'payoutDueLocal', 'left out, never null', 'active payout account', 'paid by hand', 'exactly as today'):
+    assert t in bp['payoutDay'], t
+# The 0.18.272 texts are kept and point at what replaces a part of them.
+assert bp['whoMayChange'].startswith('v0.18.272 (') and 'v0.18.300' in bp['whoMayChange']
+assert bp['freshCode'].startswith('v0.18.272: ') and 'v0.18.300' in bp['freshCode']
+assert bp['audit'].startswith('v0.18.272: ') and 'v0.18.300' in bp['audit']
+assert 'v0.18.300' in c['payouts']['schedule']['nextPayout']['rule'] and 'v0.18.300' in c['driverPayoutDetails']['payoutDueLocal']
+o = yaml.safe_load(open('openapi.yaml', encoding='utf-8'))
+S, P = o['components']['schemas'], o['paths']
+u = S['ConfigDraftUpdate']['properties']['removeKeys']
+assert 'bankPayouts' in u['items']['enum'] and u['maxItems'] == len(u['items']['enum'])
+for m, p in (('put', ''), ('post', '/publish'), ('post', '/restore'), ('post', '/use-standard')):
+    assert 'v0.18.300 (contract.json#bankPayouts)' in P['/admin/config/{doc}' + p][m]['description'], p
+assert 'v0.18.300' in S['DriverAppConfig']['properties']['bankPayouts']['description']
+for n in ('nextPayoutAt', 'nextPayoutLocal', 'nextPayoutTimeZone'):
+    assert n not in S['DriverPayoutPage'].get('required', []), n
+assert 'v0.18.300' in P['/driver/payouts']['get']['description'] and 'v0.18.300' in P['/driver/payouts/week']['get']['description']
+md = open('CONTRACT.md', encoding='utf-8').read()
+assert md.startswith('# Movera shared contract v' + c['version']) and len(md.split('\n')) <= 1500
+notes = md + open('CHANGELOG.md', encoding='utf-8').read()
+assert 'v0.18.300 (BANK PAYOUTS SWITCH: KEPT, ONE CODE AT THE PUBLISH' in notes
+print('v0.18.300 bank payouts switch: kept key, one code at the publish, payout day left out: ok')
