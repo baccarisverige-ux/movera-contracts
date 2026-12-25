@@ -13,9 +13,11 @@ assert 'never' in s['notesNever']
 assert r['when'] == ['reopened'] == list(r['whenRules']) and 'reopened' not in sd['autoMessages']['when'], 'not a standard message'
 assert 'reopened' not in [m['id'] for m in sd['autoMessages']['defaults']] and 'never puts it' in r['rule']
 assert set(r['suggestedText']) == {'en', 'sv', 'fr'} and 'PROPOSED' in r['wording'] and 'never sent' in r['message']
-for k, words in {'order': ('default', 'inboxOrder', 'invalid_cursor'), 'personKind': ('whoever opened it', 'origin'), 'counts': ("admin's zones", 'except status and personKind'),
-                 'unreadCountForAdmin': ('last staff answer', 'exactly when unreadForAdmin'), 'trip': ('startsAt', 'zoneId')}.items():
+for k, words in {'order': ('default', 'inboxOrder', 'invalid_cursor'), 'personKind': ('whoever opened it', 'origin'), 'counts': ("admin's zones", 'except status, stage and personKind'),
+                 'unreadCountForAdmin': ('last staff answer', 'exactly when unreadForAdmin'), 'trip': ('startsAt', 'zoneId'),
+                 'stage': ('new', 'ongoing', 'never turns ongoing back', 'one rule', 'Known limit'), 'safetyFirst': ('category safety', 'default order is not changed', 'lost between pages'), 'personErased': ('erased', 'Absent otherwise')}.items():
     assert all(w in n[k] for w in words), k
+assert sd['reopenNotice']['since'] == '0.18.299' and 'no push, no notice and no message' in sd['reopenNotice']['rule']
 assert sd['lastWords']['since'] == '0.18.268' and sd['lastWords']['notAdmin'] == 'Person views only: GET /admin/tickets is not changed by this line.'
 o = yaml.safe_load(open('openapi.yaml', encoding='utf-8'))
 t = o['components']['schemas']['SupportTicket']
@@ -25,6 +27,8 @@ assert 'v0.18.299' in o['paths']['/admin/tickets']['get']['description']
 q = {p['name']: p for p in o['paths']['/admin/tickets']['get']['parameters'] if 'name' in p}
 assert q['order']['schema'] == {'type': 'string', 'enum': ['waiting', 'newest'], 'default': 'waiting'} and q['personKind']['schema']['enum'] == ['rider', 'driver'] and q['counts']['schema']['default'] is False
 assert not [k for k in ('order', 'personKind', 'counts') if q[k].get('required')]
+assert t['properties']['stage']['enum'] == ['new', 'ongoing', 'closed'] == q['stage']['schema']['items']['enum'] and t['properties']['personErased']['type'] == 'boolean'
+assert not {'stage', 'personErased'} & set(t.get('required', []))
 assert list(t['properties']['trip']['properties']) == ['tripId', 'startsAt', 'zoneId'] and not {'trip', 'unreadCountForAdmin'} & set(t.get('required', []))
 page = o['components']['schemas']['SupportTicketPage']['allOf'][1]
 assert sorted(page['properties']['counts']['properties']) == ['driver', 'rider'] and 'counts' not in page.get('required', [])
