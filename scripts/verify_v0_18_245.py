@@ -53,7 +53,7 @@ assert 'Sent again without paymentIntentId, the server also finds its own waitin
 assert 'was never charged: a refund gives back only the credit that was used, as credit.' in P['refundDestinationCard']
 # The card refund row.
 _r = _y['components']['schemas']['RiderRefund']
-assert 'cardRefund' in _r['properties'] and 'cardRefund' not in _r['required'] and _y['components']['schemas']['RiderCardRefund']['properties']['state']['enum'][:4] == ['on_its_way', 'sent', 'failed', 'not_charged']  # v0.18.293 adds given_back after them
+assert 'cardRefund' in _r['properties'] and 'cardRefund' not in _r['required'] and _y['components']['schemas']['RiderCardRefund']['properties']['state']['enum'] == ['on_its_way', 'sent', 'failed', 'not_charged', 'given_back']  # given_back: v0.18.293
 assert set(P['webhooks']['events']['platform']) - set(B['cardPayments.webhooks.events.platform']) == {'refund.updated'}
 assert "never says 'refunded'" in P['refundDestinationCardRow']['cardRefund'] and 'may still become failed' in P['refundDestinationCardRow']['cardRefund']
 # Credit notes: the list and the route of v0.18.238 are there; not sent = unknown.
