@@ -30880,13 +30880,16 @@ paths:
   /support/tickets/{ticketId}/solved:
     post:
       operationId: answerTicketSolved
-      summary: Answer the question whether the problem is solved
-      description: 'v0.18.323 (contract.json#supportDesk.aiFirst): POST /support/tickets/{ticketId}/solved { solved } (rider
-        / driver, own ticket, Idempotency-Key) -> 200 SupportTicket. Only while aiState is asked, else 409 invalid_transition,
-        reason ticket_not_asked. His choice is stored as his own message (Yes / No in the language of the conversation). true:
-        aiState solved, status resolved, the stars as after every solved conversation. false: a person. A whole message that
-        is only yes, ja, oui, no, nej or non while asked counts the same, for an app without the buttons. Open for a paused
-        rider too, as writing to support (riderModeration.limitedSession).'
+      summary: Answer the open question under the AI's answer
+      description: 'v0.18.323 (contract.json#supportDesk.aiFirst): POST /support/tickets/{ticketId}/solved, body exactly one
+        of { solved } or { person } (rider / driver, own ticket, Idempotency-Key) -> 200 SupportTicket. { solved: true | false
+        } answers Is your problem solved?, only while aiState is asked: true = aiState solved, status resolved, the stars
+        as after every solved conversation; false = a person. { person: true | false } answers Do you want to talk to an agent?,
+        only while aiState is offered: true = a person at once; false = the AI goes on (aiState thinking). An answer to a
+        question that is not open: 409 invalid_transition, reason ticket_not_asked; both or none: 400. His choice is stored
+        as his own message (Yes / No in the language of his app). For an app without the buttons: while asked, a whole message
+        that is only yes, ja, oui, no, nej or non; while offered, a message of at most six words that begins with yes, ja
+        or oui (Yes please). Open for a paused rider too, as writing to support (riderModeration.limitedSession).'
       tags:
       - Support
       x-actor:
@@ -37841,14 +37844,17 @@ components:
           - thinking
           - talking
           - asked
+          - offered
           - handed
           - solved
           description: 'v0.18.323 (contract.json#supportDesk.aiFirst): SupportTicket.aiState (person and staff views; absent
             = a person''s chat): thinking = the AI writes, talking = it is his turn, asked = a full answer was given and the
-            question Is your problem solved? is open, handed = a person has it, solved = he said Yes or did not answer for
-            24 hours. An app shows the AI''s name in the header only while aiState is thinking, talking or asked, and Yes
-            and No only while it is asked. When the AI itself does not work the person''s view has no aiState at all. handed
-            never goes back to the AI. Staff views also carry handedAt and handedReason, the person''s view never.'
+            question Is your problem solved? is open, offered = in danger the server''s question Do you want to talk to an
+            agent? is open, handed = a person has it, solved = he said Yes or did not answer for 24 hours. An app shows the
+            AI''s name in the header only while aiState is thinking, talking, asked or offered, and the buttons Yes and No
+            only while it is asked (they answer { solved }) or offered (they answer { person }). When the AI itself does not
+            work the person''s view has no aiState at all. handed never goes back to the AI. Staff views also carry handedAt
+            and handedReason, the person''s view never.'
         handedAt:
           allOf:
           - $ref: '#/components/schemas/Timestamp'
@@ -37910,6 +37916,9 @@ components:
           - finished
           - reopened
           - support_joined
+          - ai
+          - ai_handed
+          - emergency
           description: 'v0.18.231 (contract.json#supportDesk.autoMessages.message): An automatic message is a ticket message
             from support with TicketMessage.auto = its `when`. It has no adminName and no supportName (the apps show ''Movera
             Support''), except support_took, which carries the first name. Older apps show it as an ordinary support message.
@@ -37925,7 +37934,11 @@ components:
             message: supportName on the person''s views, adminName on both; both are absent without a first name. Never a
             last name or an e-mail. An app that knows support_joined shows text as a small line in the middle of the chat,
             not as a message. An older app does not know the word and shows it as an ordinary support message with the full
-            sentence.'
+            sentence. v0.18.323 (contract.json#supportDesk.aiFirst): A message of the AI is a TicketMessage with from support
+            and auto ai; supportName (the person''s view) is Movera AI assistant, the same in every language. The question
+            stands under a full answer in the same message, after an empty line. The line at the hand-over is one message
+            with auto ai_handed, written exactly once. An app that does not know these values shows them as support''s words.
+            The emergency number on a line of its own is a message with auto emergency: the server''s words, without supportName.'
     TicketReplyCommand:
       type: object
       description: 'v0.9.0: Admin › Support answers a ticket.'
@@ -67581,19 +67594,30 @@ components:
           - type: 'null'
       additionalProperties: false
     TicketSolvedAnswer:
-      type: object
-      description: 'v0.18.323 (contract.json#supportDesk.aiFirst): POST /support/tickets/{ticketId}/solved { solved } (rider
-        / driver, own ticket, Idempotency-Key) -> 200 SupportTicket. Only while aiState is asked, else 409 invalid_transition,
-        reason ticket_not_asked. His choice is stored as his own message (Yes / No in the language of the conversation). true:
-        aiState solved, status resolved, the stars as after every solved conversation. false: a person. A whole message that
-        is only yes, ja, oui, no, nej or non while asked counts the same, for an app without the buttons. Open for a paused
-        rider too, as writing to support (riderModeration.limitedSession).'
-      required:
-      - solved
-      properties:
-        solved:
-          type: boolean
-          description: Yes = true, No = false.
+      oneOf:
+      - type: object
+        required:
+        - solved
+        properties:
+          solved:
+            type: boolean
+            description: 'The answer to Is your problem solved?: Yes = true, No = false.'
+      - type: object
+        required:
+        - person
+        properties:
+          person:
+            type: boolean
+            description: 'The answer to Do you want to talk to an agent?: Yes = true, No = false.'
+      description: 'v0.18.323 (contract.json#supportDesk.aiFirst): POST /support/tickets/{ticketId}/solved, body exactly one
+        of { solved } or { person } (rider / driver, own ticket, Idempotency-Key) -> 200 SupportTicket. { solved: true | false
+        } answers Is your problem solved?, only while aiState is asked: true = aiState solved, status resolved, the stars
+        as after every solved conversation; false = a person. { person: true | false } answers Do you want to talk to an agent?,
+        only while aiState is offered: true = a person at once; false = the AI goes on (aiState thinking). An answer to a
+        question that is not open: 409 invalid_transition, reason ticket_not_asked; both or none: 400. His choice is stored
+        as his own message (Yes / No in the language of his app). For an app without the buttons: while asked, a whole message
+        that is only yes, ja, oui, no, nej or non; while offered, a message of at most six words that begins with yes, ja
+        or oui (Yes please). Open for a paused rider too, as writing to support (riderModeration.limitedSession).'
     SupportAutoMessage:
       type: object
       description: 'v0.18.231 (contract.json#supportDesk.autoMessages): At most 30 messages per country; id 1-40 characters

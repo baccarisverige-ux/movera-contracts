@@ -4,7 +4,7 @@ _AI = C["supportDesk"]["aiFirst"]
 _V323 = "v0.18.323 (contract.json#supportDesk.aiFirst): "
 _T = S["SupportTicket"]["properties"]
 assert "aiState" not in _T, "SupportTicket.aiState exists before v0.18.323"
-_T["aiState"] = s(_V323 + _AI["state"], enum=["thinking", "talking", "asked", "handed", "solved"])
+_T["aiState"] = s(_V323 + _AI["state"], enum=["thinking", "talking", "asked", "offered", "handed", "solved"])
 _T["handedAt"] = {"allOf": [ref("Timestamp")], "description": _V323 + "staff views only: when a person got it from the AI."}
 _T["handedReason"] = s(_V323 + "staff views only: why a person got it.", enum=_AI["handedReasons"])
 _count = lambda top, d: i(_V323 + d, minimum=1, maximum=top)
@@ -37,3 +37,6 @@ op("get", "/admin/support/ai", "adminGetSupportAi", "The AI of the support chat"
 op("put", "/admin/support/ai", "adminPutSupportAi", "Save the AI of the support chat", body="SupportAiSettingsUpdate", mutation=True, **_ST)
 op("post", "/admin/support/ai/testers", "adminAddSupportAiTester", "Put a person on the AI's test list", body="SupportAiTester", mutation=True, **_ST)
 op("post", "/admin/support/ai/testers/remove", "adminRemoveSupportAiTester", "Take a person off the AI's test list", body="SupportAiTester", mutation=True, **_ST)
+_AU323 = S["TicketMessage"]["properties"]["auto"]
+_AU323["enum"] = list(_AU323["enum"]) + ["ai", "ai_handed", "emergency"]
+_AU323["description"] += " " + _V323 + _AI["messages"]
