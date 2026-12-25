@@ -1,11 +1,11 @@
-# Movera API v0.18.272 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.300 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.272
+  version: 0.18.300
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.272 in this folder; this file must agree with them.
+    v0.18.300 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.272
+  version: 0.18.300
   source: contract.json
 paths:
   /auth/otp/request:
@@ -4300,6 +4300,12 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+      description: 'v0.18.300 (contract.json#bankPayouts): a day is not shown for a bank payout that the switch holds back.
+        GET /driver/payouts: nextPayoutLocal, with nextPayoutAt and nextPayoutTimeZone (the same moment), is left out, never
+        null, for a driver with an active payout account whose next payout belongs to a zone that is off. Payout.payoutDueLocal
+        in the driver views is left out, never null, on an unpaid payout of such a driver when the payout''s zone is off.
+        A driver without an active payout account is paid by hand and keeps his day exactly as today, in every zone. GET /driver/payout-account:
+        nextPayoutAt is null, as driverView says.'
   /driver/profile:
     get:
       operationId: getDriverProfile
@@ -10539,14 +10545,15 @@ paths:
         that adds it. ConfigDraftUpdate.removeKeys (optional, array of dotted paths): each must be a kept key of that document,
         else 400 invalid_request, reason unknown_kept_key, details ["key:<path>"], nothing saved. A named key that the sent
         document carries is saved as sent (removeKeys only stops the keep). v0.18.130 (configDocs.keptKeys; driver_app_config:
-        realtime.oneStream, realtime.oneStreamFallback, longRide, offers.autoOffline.silentExcludeSeconds, offers.autoOffline.silentPushSeconds):
+        realtime.oneStream, realtime.oneStreamFallback, longRide, bankPayouts, offers.autoOffline.silentExcludeSeconds, offers.autoOffline.silentPushSeconds):
         v0.18.130 (SCS guard re-check follow-up, owner Q-SCS-1 "Keep values, save rest (Rec.)"): the driver document keeps
         realtime.oneStream (driverOneStream, v0.18.122) when a save leaves out realtime, so the one-live-connection switch
         never falls back to off by a save from another screen. offers.autoOffline is not listed: every admin save of the driver
         document starts from the server document and writes offers whole from the Dispatch page that owns it. Publish and
         Restore are unchanged (Restore names a removed kept key in removeKeys, as for the other documents). v0.18.150 (driverOneStreamFallback):
         the driver document also keeps realtime.oneStreamFallback (the two backup numbers under the switch) when a save leaves
-        it out, the same way. v0.18.139 (driverPayRequest): CountryRules.driverPayRequest { enabled (default false), dayOfMonth
+        it out, the same way. v0.18.300: the driver document also keeps bankPayouts, whole (bankPayouts.kept): left out =
+        kept, never = off. v0.18.139 (driverPayRequest): CountryRules.driverPayRequest { enabled (default false), dayOfMonth
         (1-28, default 1), payLink (an https:// link, at most 500 characters, '''' = none), minAmount (Money in the country''s
         currency, 0 or above, or null) } on the country standard only (Admin > Pricing > Tips & limits; a zone''s own value
         is ignored). configDefaults.driverPayRequest: off, day 1, no link, no amount, in every country. Saving enabled true
@@ -10584,10 +10591,25 @@ paths:
         admin, 409 conflict, reason bank_payouts_publish_only from a Super admin; nothing is restored. The value is changed
         only by a draft save and a publish. A call that leaves the value as it is saves as today, for every admin with the
         right permission. The Super admin is the owner''s role today (the owner''s account); if more Super admins ever exist,
-        each of them may change it. v0.18.272: every change of the value writes one audit row payout.bank_payouts_switch {
-        adminId, zoneId, before, after, reason, at } in the same transaction as the save (reason = the publish note; required:
-        a change without a reason of 3..300 characters is 400 invalid_request, reason reason_required). It holds never an
-        amount and never a driver. The Dispatch publish''s own audit row stays as today; a refused call writes no row.'
+        each of them may change it. v0.18.300: which value a draft save is compared with, and where the code is asked: bankPayouts.draftSave
+        and bankPayouts.changeAtPublish; a call that leaves bankPayouts out never changes it (bankPayouts.kept). v0.18.272:
+        every change of the value writes one audit row payout.bank_payouts_switch { adminId, zoneId, before, after, reason,
+        at } in the same transaction as the save (reason = the publish note; required: a change without a reason of 3..300
+        characters is 400 invalid_request, reason reason_required). It holds never an amount and never a driver. The Dispatch
+        publish''s own audit row stays as today; a refused call writes no row. v0.18.300: the row is written at the publish
+        that makes the value live (bankPayouts.changeAtPublish); a draft save writes only its own config.draft row. v0.18.300
+        (contract.json#bankPayouts): bankPayouts is a kept key of driver_app_config (configDocs.keptKeys.driver_app_config):
+        left out = kept, never = off, on every write path. PUT: a sent document without bankPayouts keeps the stored value
+        (the draft''s, else the live one) and ConfigDraft.keptKeys names it. Publish: a draft that carries no bankPayouts
+        (saved before the field was known) is published with the zone''s live value. Restore: a version without bankPayouts
+        is restored with the live value, so it is no change; a version that carries another value than the live one is refused
+        as whoMayChange says. use-standard: the zone then has no document of its own and so no value; while the live value
+        is on it is refused as whoMayChange says. removeKeys naming bankPayouts stores on false; it is a change like any other
+        (draftSave, changeAtPublish). No admin page sends a default for a value it could not read. PUT /admin/config/driver_app_config
+        compares the value it would store with the stored value (the draft''s, else the live one; missing = false). A different
+        value, either way, is for a Super admin only: another admin gets 403 forbidden, reason super_admin_only, and nothing
+        is saved. The Super admin''s draft save needs no code and no reason: a draft changes nothing live. A save that keeps
+        the stored value goes through as today for every admin with settings.edit, also while a draft holds a changed value.'
       tags:
       - Admin · Config
       x-actor:
@@ -10679,11 +10701,34 @@ paths:
         factor): 403 forbidden, reason super_admin_only from another admin, 409 conflict, reason bank_payouts_publish_only
         from a Super admin; nothing is restored. The value is changed only by a draft save and a publish. A call that leaves
         the value as it is saves as today, for every admin with the right permission. The Super admin is the owner''s role
-        today (the owner''s account); if more Super admins ever exist, each of them may change it. v0.18.272: every change
-        of the value writes one audit row payout.bank_payouts_switch { adminId, zoneId, before, after, reason, at } in the
-        same transaction as the save (reason = the publish note; required: a change without a reason of 3..300 characters
-        is 400 invalid_request, reason reason_required). It holds never an amount and never a driver. The Dispatch publish''s
-        own audit row stays as today; a refused call writes no row.'
+        today (the owner''s account); if more Super admins ever exist, each of them may change it. v0.18.300: which value
+        a draft save is compared with, and where the code is asked: bankPayouts.draftSave and bankPayouts.changeAtPublish;
+        a call that leaves bankPayouts out never changes it (bankPayouts.kept). v0.18.272: every change of the value writes
+        one audit row payout.bank_payouts_switch { adminId, zoneId, before, after, reason, at } in the same transaction as
+        the save (reason = the publish note; required: a change without a reason of 3..300 characters is 400 invalid_request,
+        reason reason_required). It holds never an amount and never a driver. The Dispatch publish''s own audit row stays
+        as today; a refused call writes no row. v0.18.300: the row is written at the publish that makes the value live (bankPayouts.changeAtPublish);
+        a draft save writes only its own config.draft row. v0.18.300 (contract.json#bankPayouts): the fresh code and the reason
+        are asked once, at the publish. Why: a code works only once (adminTwoFactor.replay), so asking it at the draft save
+        and at the publish would need two codes for one change; and the value is live only at the publish. POST /admin/config/driver_app_config/publish
+        compares the draft''s value with the zone''s live value (missing = false). When they differ, all of this is required:
+        role super (else 403 forbidden, reason super_admin_only), a reason of 3..300 characters in note (else 400 invalid_request,
+        reason reason_required) and totpCode or recoveryCode, checked by adminTwoFactor.freshCode (missing, wrong or used
+        before = 403 forbidden, reason invalid_totp_code; not enrolled = 403 forbidden, reason totp_not_enrolled; locked =
+        429 rate_limited, reason sign_in_locked). On any refusal nothing is published, the other fields neither, and the live
+        value and the draft stay as they are. On success the audit row payout.bank_payouts_switch is written in the same transaction.
+        A publish that leaves the value as it is needs no code. while a zone''s draft holds a value that differs from the
+        live one, a publish of that zone''s driver_app_config by another admin is 403 forbidden, reason super_admin_only.
+        The admin page says why, and shows a Super admin the waiting change with two choices: publish it (reason and code),
+        or undo it (a draft save that stores the live value again, Super admin only, no code). The words get their own version,
+        as noWords says. bankPayouts is a kept key of driver_app_config (configDocs.keptKeys.driver_app_config): left out
+        = kept, never = off, on every write path. PUT: a sent document without bankPayouts keeps the stored value (the draft''s,
+        else the live one) and ConfigDraft.keptKeys names it. Publish: a draft that carries no bankPayouts (saved before the
+        field was known) is published with the zone''s live value. Restore: a version without bankPayouts is restored with
+        the live value, so it is no change; a version that carries another value than the live one is refused as whoMayChange
+        says. use-standard: the zone then has no document of its own and so no value; while the live value is on it is refused
+        as whoMayChange says. removeKeys naming bankPayouts stores on false; it is a change like any other (draftSave, changeAtPublish).
+        No admin page sends a default for a value it could not read.'
       tags:
       - Admin · Config
       x-actor:
@@ -10771,10 +10816,21 @@ paths:
         409 conflict, reason bank_payouts_publish_only from a Super admin; nothing is restored. The value is changed only
         by a draft save and a publish. A call that leaves the value as it is saves as today, for every admin with the right
         permission. The Super admin is the owner''s role today (the owner''s account); if more Super admins ever exist, each
-        of them may change it. v0.18.272: every change of the value writes one audit row payout.bank_payouts_switch { adminId,
-        zoneId, before, after, reason, at } in the same transaction as the save (reason = the publish note; required: a change
-        without a reason of 3..300 characters is 400 invalid_request, reason reason_required). It holds never an amount and
-        never a driver. The Dispatch publish''s own audit row stays as today; a refused call writes no row.'
+        of them may change it. v0.18.300: which value a draft save is compared with, and where the code is asked: bankPayouts.draftSave
+        and bankPayouts.changeAtPublish; a call that leaves bankPayouts out never changes it (bankPayouts.kept). v0.18.272:
+        every change of the value writes one audit row payout.bank_payouts_switch { adminId, zoneId, before, after, reason,
+        at } in the same transaction as the save (reason = the publish note; required: a change without a reason of 3..300
+        characters is 400 invalid_request, reason reason_required). It holds never an amount and never a driver. The Dispatch
+        publish''s own audit row stays as today; a refused call writes no row. v0.18.300: the row is written at the publish
+        that makes the value live (bankPayouts.changeAtPublish); a draft save writes only its own config.draft row. v0.18.300
+        (contract.json#bankPayouts): bankPayouts is a kept key of driver_app_config (configDocs.keptKeys.driver_app_config):
+        left out = kept, never = off, on every write path. PUT: a sent document without bankPayouts keeps the stored value
+        (the draft''s, else the live one) and ConfigDraft.keptKeys names it. Publish: a draft that carries no bankPayouts
+        (saved before the field was known) is published with the zone''s live value. Restore: a version without bankPayouts
+        is restored with the live value, so it is no change; a version that carries another value than the live one is refused
+        as whoMayChange says. use-standard: the zone then has no document of its own and so no value; while the live value
+        is on it is refused as whoMayChange says. removeKeys naming bankPayouts stores on false; it is a change like any other
+        (draftSave, changeAtPublish). No admin page sends a default for a value it could not read.'
       tags:
       - Admin · Config
       x-actor:
@@ -13524,10 +13580,21 @@ paths:
         409 conflict, reason bank_payouts_publish_only from a Super admin; nothing is restored. The value is changed only
         by a draft save and a publish. A call that leaves the value as it is saves as today, for every admin with the right
         permission. The Super admin is the owner''s role today (the owner''s account); if more Super admins ever exist, each
-        of them may change it. v0.18.272: every change of the value writes one audit row payout.bank_payouts_switch { adminId,
-        zoneId, before, after, reason, at } in the same transaction as the save (reason = the publish note; required: a change
-        without a reason of 3..300 characters is 400 invalid_request, reason reason_required). It holds never an amount and
-        never a driver. The Dispatch publish''s own audit row stays as today; a refused call writes no row.'
+        of them may change it. v0.18.300: which value a draft save is compared with, and where the code is asked: bankPayouts.draftSave
+        and bankPayouts.changeAtPublish; a call that leaves bankPayouts out never changes it (bankPayouts.kept). v0.18.272:
+        every change of the value writes one audit row payout.bank_payouts_switch { adminId, zoneId, before, after, reason,
+        at } in the same transaction as the save (reason = the publish note; required: a change without a reason of 3..300
+        characters is 400 invalid_request, reason reason_required). It holds never an amount and never a driver. The Dispatch
+        publish''s own audit row stays as today; a refused call writes no row. v0.18.300: the row is written at the publish
+        that makes the value live (bankPayouts.changeAtPublish); a draft save writes only its own config.draft row. v0.18.300
+        (contract.json#bankPayouts): bankPayouts is a kept key of driver_app_config (configDocs.keptKeys.driver_app_config):
+        left out = kept, never = off, on every write path. PUT: a sent document without bankPayouts keeps the stored value
+        (the draft''s, else the live one) and ConfigDraft.keptKeys names it. Publish: a draft that carries no bankPayouts
+        (saved before the field was known) is published with the zone''s live value. Restore: a version without bankPayouts
+        is restored with the live value, so it is no change; a version that carries another value than the live one is refused
+        as whoMayChange says. use-standard: the zone then has no document of its own and so no value; while the live value
+        is on it is refused as whoMayChange says. removeKeys naming bankPayouts stores on false; it is a change like any other
+        (draftSave, changeAtPublish). No admin page sends a default for a value it could not read.'
       tags:
       - Admin · Config
       x-actor:
@@ -28432,7 +28499,13 @@ paths:
         his payout whose period starts at that moment (Payout.periodStart, compared as an instant), with breakdown and adjustments,
         the same view as one item of GET /driver/payouts. Optional currency=SEK|EUR|TND when he has payouts of that week in
         two currencies (else the newest one). None: 404 not_found reason payout_not_found. periodStart missing or not a timestamp:
-        400 invalid_request. Read only. v0.18.263: optional payee (weekReadPayee).'
+        400 invalid_request. Read only. v0.18.263: optional payee (weekReadPayee). v0.18.300 (contract.json#bankPayouts):
+        a day is not shown for a bank payout that the switch holds back. GET /driver/payouts: nextPayoutLocal, with nextPayoutAt
+        and nextPayoutTimeZone (the same moment), is left out, never null, for a driver with an active payout account whose
+        next payout belongs to a zone that is off. Payout.payoutDueLocal in the driver views is left out, never null, on an
+        unpaid payout of such a driver when the payout''s zone is off. A driver without an active payout account is paid by
+        hand and keeps his day exactly as today, in every zone. GET /driver/payout-account: nextPayoutAt is null, as driverView
+        says.'
       tags:
       - Driver · Money
       x-actor:
@@ -38518,7 +38591,8 @@ components:
           description: 'v0.18.225 (contract.json#driverPayoutDetails): Driver view, unpaid payout only (pending; pending_approval
             is shown to him as pending): when it is paid at the latest, as the wall clock of his payout time zone ''YYYY-MM-DDTHH:MM''
             (no offset), the same moment as GET /driver/payouts nextPayoutLocal (payouts.schedule.nextPayout). Absent while
-            his payouts are paused, and on a paid payout (paidAt is there).'
+            his payouts are paused, and on a paid payout (paidAt is there). v0.18.300: also absent while the payout waits
+            for its zone''s bank payouts switch (bankPayouts.payoutDay).'
         payee:
           allOf:
           - $ref: '#/components/schemas/PayoutPayee'
@@ -42621,7 +42695,20 @@ components:
             another admin, 409 conflict, reason bank_payouts_publish_only from a Super admin; nothing is restored. The value
             is changed only by a draft save and a publish. A call that leaves the value as it is saves as today, for every
             admin with the right permission. The Super admin is the owner''s role today (the owner''s account); if more Super
-            admins ever exist, each of them may change it.'
+            admins ever exist, each of them may change it. v0.18.300: which value a draft save is compared with, and where
+            the code is asked: bankPayouts.draftSave and bankPayouts.changeAtPublish; a call that leaves bankPayouts out never
+            changes it (bankPayouts.kept). v0.18.300 (contract.json#bankPayouts): bankPayouts is a kept key of driver_app_config
+            (configDocs.keptKeys.driver_app_config): left out = kept, never = off, on every write path. PUT: a sent document
+            without bankPayouts keeps the stored value (the draft''s, else the live one) and ConfigDraft.keptKeys names it.
+            Publish: a draft that carries no bankPayouts (saved before the field was known) is published with the zone''s
+            live value. Restore: a version without bankPayouts is restored with the live value, so it is no change; a version
+            that carries another value than the live one is refused as whoMayChange says. use-standard: the zone then has
+            no document of its own and so no value; while the live value is on it is refused as whoMayChange says. removeKeys
+            naming bankPayouts stores on false; it is a change like any other (draftSave, changeAtPublish). No admin page
+            sends a default for a value it could not read. a write that copies another document into a zone (a zone that gets
+            its first own driver_app_config from the country standard, or a publish of another document that rewrites the
+            app documents) never carries bankPayouts over: the zone keeps its own live value, and a zone that had none has
+            none, so off. The country standard''s value turns no zone on (zoneSwitch).'
           properties:
             'on':
               type: boolean
@@ -47846,6 +47933,7 @@ components:
             enum:
             - appUpdate.minVersion
             - appUpdate.storeUrls
+            - bankPayouts
             - calls.adminCallRoles
             - calls.phoneProvider
             - driverOwesLimit
@@ -47865,7 +47953,7 @@ components:
             - riderFeeStripe
             - searchStopAfterMin
             - smsSignInOtherCountries
-          maxItems: 21
+          maxItems: 22
           description: 'v0.18.123 (configDocs.keptKeys.removeKeys): ConfigDraftUpdate.removeKeys (optional, array of dotted
             paths): each must be a kept key of that document, else 400 invalid_request, reason unknown_kept_key, details ["key:<path>"],
             nothing saved. A named key that the sent document carries is saved as sent (removeKeys only stops the keep).'
@@ -47878,7 +47966,9 @@ components:
             fresh second factor, totpCode or recoveryCode (optional fields of the publish body and of the draft save), checked
             by adminTwoFactor.freshCode: missing or wrong = 403 forbidden, reason invalid_totp_code (counted as a failure);
             not enrolled = 403 forbidden, reason totp_not_enrolled; locked = 429 rate_limited, reason sign_in_locked. Nothing
-            is saved on any refusal. So a stolen Super admin session alone cannot turn payouts on.'
+            is saved on any refusal. So a stolen Super admin session alone cannot turn payouts on. v0.18.300: the code is
+            asked once, at the publish (bankPayouts.changeAtPublish); the draft save needs none. The two optional fields of
+            the draft save stay in the schema and are not read.'
         recoveryCode:
           type: string
           minLength: 10
@@ -47911,7 +48001,9 @@ components:
             fresh second factor, totpCode or recoveryCode (optional fields of the publish body and of the draft save), checked
             by adminTwoFactor.freshCode: missing or wrong = 403 forbidden, reason invalid_totp_code (counted as a failure);
             not enrolled = 403 forbidden, reason totp_not_enrolled; locked = 429 rate_limited, reason sign_in_locked. Nothing
-            is saved on any refusal. So a stolen Super admin session alone cannot turn payouts on.'
+            is saved on any refusal. So a stolen Super admin session alone cannot turn payouts on. v0.18.300: the code is
+            asked once, at the publish (bankPayouts.changeAtPublish); the draft save needs none. The two optional fields of
+            the draft save stay in the schema and are not read.'
         recoveryCode:
           type: string
           minLength: 10
@@ -55619,7 +55711,8 @@ components:
               next period). Left out (absent, never null) when his payouts are paused (payoutHold: no scheduled payout is
               made while held; the app is not told the reason) or the server cannot work it out; the app then shows its old
               ''payout date is not available'' line. payoutMode manual does not change it: the run is still made at that moment
-              and waits for the admin''s approval (shown as pending).'
+              and waits for the admin''s approval (shown as pending). v0.18.300: also left out when his next payout waits
+              for the zone''s bank payouts switch (bankPayouts.payoutDay).'
           nextPayoutLocal:
             type: string
             pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
