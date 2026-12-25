@@ -1,11 +1,11 @@
-# Movera API v0.18.272 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.301 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.272
+  version: 0.18.301
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.272 in this folder; this file must agree with them.
+    v0.18.301 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.272
+  version: 0.18.301
   source: contract.json
 paths:
   /auth/otp/request:
@@ -28825,7 +28825,18 @@ paths:
         oldLast4?, bankName?, notices[] { channel sms | email | app, status sent | failed | pending | none } } (admin view
         only, absent = none running), shown apart from payoutHold, with Release early: POST /admin/drivers/{driverId}/bank-hold/release
         { reason } (finance.edit, Idempotency-Key, reason 3..300 else 400 reason_required, 409 conflict reason bank_hold_not_found
-        when none runs; audited payout.bank_hold_release). The release pays him at the next run.'
+        when none runs; audited payout.bank_hold_release). The release pays him at the next run. v0.18.301: only a Super admin
+        with a fresh second factor ends a pause early: { reason, totpCode | recoveryCode } (whoMayShorten, freshCode). v0.18.301
+        (contract.json#payoutHold.bankChange): v0.18.301 (BANK CHANGE PAUSE: SUPER ADMIN ONLY; the rule of bankPayouts.whoMayChange):
+        the SERVER decides who may weaken the pause, not the admin page. ONLY a Super admin (role super) may (1) make the
+        pause shorter than the hours stored now, 0 included (never saved = defaults.hours): PUT /admin/payments/bank-change-hold;
+        (2) end one driver''s running pause early: POST /admin/drivers/{driverId}/bank-hold/release. A call from any other
+        admin is 403 forbidden, reason super_admin_only, and nothing is saved or released. The permissions of the two calls
+        (settings.publish, finance.edit) and the driver''s zone are still needed too. The same hours, or a longer pause, saves
+        as before for every admin with settings.publish. Mark as paid (markPaidByHand) is not changed. An older admin page
+        sends no code: the server refuses it (freshCode), it is never let through. v0.18.301: each change writes one row,
+        in the same transaction, as before: payout.bank_hold_setting { before, after, reason } or payout.bank_hold_release
+        { reason, until }, with the admin and the time; never the code.'
       tags:
       - Admin · Money
       x-actor:
@@ -28871,7 +28882,9 @@ paths:
       description: 'v0.18.226 (contract.json#payoutHold.bankChange): GET /admin/payments/bank-change-hold (finance.read) →
         { hours, updatedAt, updatedBy? }; PUT (settings.publish) { hours, reason } (hours integer 0..168, 0 = off: no pause
         and no notice; reason 3..300; audited payout.bank_hold_setting with before / after). A change applies to the next
-        bank change; a pause already running keeps its end.'
+        bank change; a pause already running keeps its end. v0.18.301: a PUT that makes the pause shorter than it is now,
+        0 included, is a Super admin''s with a fresh second factor: { hours, reason, totpCode | recoveryCode } (whoMayShorten,
+        freshCode); the same hours or longer as before.'
       tags:
       - Admin · Money
       x-actor:
@@ -28911,7 +28924,18 @@ paths:
       description: 'v0.18.226 (contract.json#payoutHold.bankChange): GET /admin/payments/bank-change-hold (finance.read) →
         { hours, updatedAt, updatedBy? }; PUT (settings.publish) { hours, reason } (hours integer 0..168, 0 = off: no pause
         and no notice; reason 3..300; audited payout.bank_hold_setting with before / after). A change applies to the next
-        bank change; a pause already running keeps its end.'
+        bank change; a pause already running keeps its end. v0.18.301: a PUT that makes the pause shorter than it is now,
+        0 included, is a Super admin''s with a fresh second factor: { hours, reason, totpCode | recoveryCode } (whoMayShorten,
+        freshCode); the same hours or longer as before. v0.18.301 (contract.json#payoutHold.bankChange): v0.18.301 (BANK CHANGE
+        PAUSE: SUPER ADMIN ONLY; the rule of bankPayouts.whoMayChange): the SERVER decides who may weaken the pause, not the
+        admin page. ONLY a Super admin (role super) may (1) make the pause shorter than the hours stored now, 0 included (never
+        saved = defaults.hours): PUT /admin/payments/bank-change-hold; (2) end one driver''s running pause early: POST /admin/drivers/{driverId}/bank-hold/release.
+        A call from any other admin is 403 forbidden, reason super_admin_only, and nothing is saved or released. The permissions
+        of the two calls (settings.publish, finance.edit) and the driver''s zone are still needed too. The same hours, or
+        a longer pause, saves as before for every admin with settings.publish. Mark as paid (markPaidByHand) is not changed.
+        An older admin page sends no code: the server refuses it (freshCode), it is never let through. v0.18.301: each change
+        writes one row, in the same transaction, as before: payout.bank_hold_setting { before, after, reason } or payout.bank_hold_release
+        { reason, until }, with the admin and the time; never the code.'
       tags:
       - Admin · Money
       x-actor:
@@ -64540,7 +64564,8 @@ components:
         oldLast4?, bankName?, notices[] { channel sms | email | app, status sent | failed | pending | none } } (admin view
         only, absent = none running), shown apart from payoutHold, with Release early: POST /admin/drivers/{driverId}/bank-hold/release
         { reason } (finance.edit, Idempotency-Key, reason 3..300 else 400 reason_required, 409 conflict reason bank_hold_not_found
-        when none runs; audited payout.bank_hold_release). The release pays him at the next run.'
+        when none runs; audited payout.bank_hold_release). The release pays him at the next run. v0.18.301: only a Super admin
+        with a fresh second factor ends a pause early: { reason, totpCode | recoveryCode } (whoMayShorten, freshCode).'
       required:
       - since
       - until
@@ -64606,7 +64631,8 @@ components:
         oldLast4?, bankName?, notices[] { channel sms | email | app, status sent | failed | pending | none } } (admin view
         only, absent = none running), shown apart from payoutHold, with Release early: POST /admin/drivers/{driverId}/bank-hold/release
         { reason } (finance.edit, Idempotency-Key, reason 3..300 else 400 reason_required, 409 conflict reason bank_hold_not_found
-        when none runs; audited payout.bank_hold_release). The release pays him at the next run.'
+        when none runs; audited payout.bank_hold_release). The release pays him at the next run. v0.18.301: only a Super admin
+        with a fresh second factor ends a pause early: { reason, totpCode | recoveryCode } (whoMayShorten, freshCode).'
       required:
       - reason
       properties:
@@ -64615,13 +64641,32 @@ components:
           minLength: 3
           maxLength: 300
           description: 3..300 characters (trimmed).
+        totpCode:
+          type: string
+          pattern: ^[0-9]{6}$
+          writeOnly: true
+          description: 'v0.18.301 (contract.json#payoutHold.bankChange): The Super admin''s fresh authenticator code. v0.18.301:
+            the two calls of whoMayShorten also carry the Super admin''s fresh second factor, totpCode or recoveryCode (optional
+            fields of both bodies), checked by adminTwoFactor.freshCode: missing or wrong = 403 forbidden, reason invalid_totp_code
+            (counted as a failure); not enrolled = 403 forbidden, reason totp_not_enrolled; locked = 429 rate_limited, reason
+            sign_in_locked. Nothing is saved or released on any refusal. The reason (3 to 300 characters) stays required:
+            400 reason_required. No pause running stays 409 bank_hold_not_found.'
+        recoveryCode:
+          type: string
+          minLength: 10
+          maxLength: 20
+          writeOnly: true
+          description: 'v0.18.301 (contract.json#payoutHold.bankChange): Instead of totpCode: one of the Super admin''s recovery
+            codes.'
       additionalProperties: false
     AdminBankChangeHoldSetting:
       type: object
       description: 'v0.18.226 (contract.json#payoutHold.bankChange): GET /admin/payments/bank-change-hold (finance.read) →
         { hours, updatedAt, updatedBy? }; PUT (settings.publish) { hours, reason } (hours integer 0..168, 0 = off: no pause
         and no notice; reason 3..300; audited payout.bank_hold_setting with before / after). A change applies to the next
-        bank change; a pause already running keeps its end.'
+        bank change; a pause already running keeps its end. v0.18.301: a PUT that makes the pause shorter than it is now,
+        0 included, is a Super admin''s with a fresh second factor: { hours, reason, totpCode | recoveryCode } (whoMayShorten,
+        freshCode); the same hours or longer as before.'
       required:
       - hours
       - updatedAt
@@ -64642,7 +64687,9 @@ components:
       description: 'v0.18.226 (contract.json#payoutHold.bankChange): GET /admin/payments/bank-change-hold (finance.read) →
         { hours, updatedAt, updatedBy? }; PUT (settings.publish) { hours, reason } (hours integer 0..168, 0 = off: no pause
         and no notice; reason 3..300; audited payout.bank_hold_setting with before / after). A change applies to the next
-        bank change; a pause already running keeps its end.'
+        bank change; a pause already running keeps its end. v0.18.301: a PUT that makes the pause shorter than it is now,
+        0 included, is a Super admin''s with a fresh second factor: { hours, reason, totpCode | recoveryCode } (whoMayShorten,
+        freshCode); the same hours or longer as before.'
       required:
       - hours
       - reason
@@ -64655,6 +64702,23 @@ components:
           type: string
           minLength: 3
           maxLength: 300
+        totpCode:
+          type: string
+          pattern: ^[0-9]{6}$
+          writeOnly: true
+          description: 'v0.18.301 (contract.json#payoutHold.bankChange): The Super admin''s fresh authenticator code. v0.18.301:
+            the two calls of whoMayShorten also carry the Super admin''s fresh second factor, totpCode or recoveryCode (optional
+            fields of both bodies), checked by adminTwoFactor.freshCode: missing or wrong = 403 forbidden, reason invalid_totp_code
+            (counted as a failure); not enrolled = 403 forbidden, reason totp_not_enrolled; locked = 429 rate_limited, reason
+            sign_in_locked. Nothing is saved or released on any refusal. The reason (3 to 300 characters) stays required:
+            400 reason_required. No pause running stays 409 bank_hold_not_found.'
+        recoveryCode:
+          type: string
+          minLength: 10
+          maxLength: 20
+          writeOnly: true
+          description: 'v0.18.301 (contract.json#payoutHold.bankChange): Instead of totpCode: one of the Super admin''s recovery
+            codes.'
       additionalProperties: false
     AdminTotpEnrolStart:
       type: object

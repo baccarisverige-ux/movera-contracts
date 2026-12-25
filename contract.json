@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.272",
+  "version": "0.18.301",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -9988,8 +9988,11 @@
           "fr": "Versements suspendus jusqu'au {until} car votre compte bancaire a été modifié."
         }
       },
-      "admin": "Admin driver page: Driver.bankHold { since, until, newLast4, oldLast4?, bankName?, notices[] { channel sms | email | app, status sent | failed | pending | none } } (admin view only, absent = none running), shown apart from payoutHold, with Release early: POST /admin/drivers/{driverId}/bank-hold/release { reason } (finance.edit, Idempotency-Key, reason 3..300 else 400 reason_required, 409 conflict reason bank_hold_not_found when none runs; audited payout.bank_hold_release). The release pays him at the next run.",
-      "setting": "GET /admin/payments/bank-change-hold (finance.read) → { hours, updatedAt, updatedBy? }; PUT (settings.publish) { hours, reason } (hours integer 0..168, 0 = off: no pause and no notice; reason 3..300; audited payout.bank_hold_setting with before / after). A change applies to the next bank change; a pause already running keeps its end.",
+      "admin": "Admin driver page: Driver.bankHold { since, until, newLast4, oldLast4?, bankName?, notices[] { channel sms | email | app, status sent | failed | pending | none } } (admin view only, absent = none running), shown apart from payoutHold, with Release early: POST /admin/drivers/{driverId}/bank-hold/release { reason } (finance.edit, Idempotency-Key, reason 3..300 else 400 reason_required, 409 conflict reason bank_hold_not_found when none runs; audited payout.bank_hold_release). The release pays him at the next run. v0.18.301: only a Super admin with a fresh second factor ends a pause early: { reason, totpCode | recoveryCode } (whoMayShorten, freshCode).",
+      "setting": "GET /admin/payments/bank-change-hold (finance.read) → { hours, updatedAt, updatedBy? }; PUT (settings.publish) { hours, reason } (hours integer 0..168, 0 = off: no pause and no notice; reason 3..300; audited payout.bank_hold_setting with before / after). A change applies to the next bank change; a pause already running keeps its end. v0.18.301: a PUT that makes the pause shorter than it is now, 0 included, is a Super admin's with a fresh second factor: { hours, reason, totpCode | recoveryCode } (whoMayShorten, freshCode); the same hours or longer as before.",
+      "whoMayShorten": "v0.18.301 (BANK CHANGE PAUSE: SUPER ADMIN ONLY; the rule of bankPayouts.whoMayChange): the SERVER decides who may weaken the pause, not the admin page. ONLY a Super admin (role super) may (1) make the pause shorter than the hours stored now, 0 included (never saved = defaults.hours): PUT /admin/payments/bank-change-hold; (2) end one driver's running pause early: POST /admin/drivers/{driverId}/bank-hold/release. A call from any other admin is 403 forbidden, reason super_admin_only, and nothing is saved or released. The permissions of the two calls (settings.publish, finance.edit) and the driver's zone are still needed too. The same hours, or a longer pause, saves as before for every admin with settings.publish. Mark as paid (markPaidByHand) is not changed. An older admin page sends no code: the server refuses it (freshCode), it is never let through.",
+      "freshCode": "v0.18.301: the two calls of whoMayShorten also carry the Super admin's fresh second factor, totpCode or recoveryCode (optional fields of both bodies), checked by adminTwoFactor.freshCode: missing or wrong = 403 forbidden, reason invalid_totp_code (counted as a failure); not enrolled = 403 forbidden, reason totp_not_enrolled; locked = 429 rate_limited, reason sign_in_locked. Nothing is saved or released on any refusal. The reason (3 to 300 characters) stays required: 400 reason_required. No pause running stays 409 bank_hold_not_found.",
+      "audit": "v0.18.301: each change writes one row, in the same transaction, as before: payout.bank_hold_setting { before, after, reason } or payout.bank_hold_release { reason, until }, with the admin and the time; never the code.",
       "defaults": {
         "hours": 72,
         "hoursMin": 0,
@@ -19002,5 +19005,10 @@
     "note": "v0.18.264: the texts before v0.18.264 (Rule 21).",
     "adminMasking.shapes.phone": "country code + one '•' per hidden digit + the last 2 digits, e.g. +46•••••••12 for +46701234512 (the country code = the zone countries' codes +46, +33, +216 when the number starts with one, else the longest match of 1–3 digits after '+'; never fewer than one '•').",
     "busyCategory.note": "Owner 2026-12-03 (Rules decisions/session-2026-12-01.md, mockups plan/screens-2026-12-03-busy/ V1): \"When categories not available write busy\", then \"Busy but still can book\" + \"V1 grey Busy pill\". On the rider 'Choose your ride' sheet a category with no free driver right now shows a small grey pill with the busy text exactly where the time line ('18:22 · 1 min') is. The row is NOT faded or disabled: it stays selectable and bookable, a booking searches as normal (dispatch unchanged); the selection never moves by itself; no popup, toast or snackbar. Rides booked for later never show busy. Fits the 2026-11-03 rule: never hide a category."
+  },
+  "textsBefore0_18_301": {
+    "note": "v0.18.301: the texts before v0.18.301 (Rule 21).",
+    "payoutHold.bankChange.admin": "Admin driver page: Driver.bankHold { since, until, newLast4, oldLast4?, bankName?, notices[] { channel sms | email | app, status sent | failed | pending | none } } (admin view only, absent = none running), shown apart from payoutHold, with Release early: POST /admin/drivers/{driverId}/bank-hold/release { reason } (finance.edit, Idempotency-Key, reason 3..300 else 400 reason_required, 409 conflict reason bank_hold_not_found when none runs; audited payout.bank_hold_release). The release pays him at the next run.",
+    "payoutHold.bankChange.setting": "GET /admin/payments/bank-change-hold (finance.read) → { hours, updatedAt, updatedBy? }; PUT (settings.publish) { hours, reason } (hours integer 0..168, 0 = off: no pause and no notice; reason 3..300; audited payout.bank_hold_setting with before / after). A change applies to the next bank change; a pause already running keeps its end."
   }
 }
