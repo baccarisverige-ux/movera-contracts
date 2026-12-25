@@ -69234,6 +69234,10 @@ components:
                     minimum: 1
                     maximum: 5
                     description: Only on low_rating.
+                  hidden:
+                    type: boolean
+                    description: 'Only when true, on low_rating: staff hid this rating; it is in no spread and no written
+                      review.'
                   words:
                     type: string
                     description: The reporter's own first message, or the words of the rating or claim. Absent when there

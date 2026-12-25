@@ -76,7 +76,7 @@ S["TicketContext"] = obj(OrderedDict([("ticketId", ref("Id")), ("at", _AT), ("ri
 _REPORT = OrderedDict([
     ("kind", s(enum=["ride_dispute", "safety_ticket", "safety_case", "need_help", "low_rating", "block", "cleaning_claim"])), ("at", _AT),
     ("from", s("Which side of the same ride said it.", enum=["rider", "driver"])), ("fromFirstName", s(maxLength=100)), ("fromErased", b("Only when true.")),
-    ("tripId", ref("Id")), ("stars", i("Only on low_rating.", minimum=1, maximum=5)),
+    ("tripId", ref("Id")), ("stars", i("Only on low_rating.", minimum=1, maximum=5)), ("hidden", b("Only when true, on low_rating: staff hid this rating; it is in no spread and no written review.")),
     ("words", s("The reporter's own first message, or the words of the rating or claim. Absent when there are none.")),
     ("outcome", s(_TC["outcome"], enum=["open", "ended", "not_kept"])),
     ("ref", obj(OrderedDict([("type", s(enum=["ticket", "incident", "trip", "cleaning_claim"])), ("id", ref("Id"))]), ["type", "id"], "Where the details are; opening it has its own rule.", addl=False)),
