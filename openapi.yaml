@@ -1,11 +1,11 @@
-# Movera API v0.18.272 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.295 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.272
+  version: 0.18.295
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.272 in this folder; this file must agree with them.
+    v0.18.295 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.272
+  version: 0.18.295
   source: contract.json
 paths:
   /auth/otp/request:
@@ -38189,6 +38189,15 @@ components:
             the earlier of `at` and the received time) of the SOS that opened the case, on a live or an ended trip; Incident.openedAt
             is when the server received it. A later SOS that joins the case leaves pressedAt unchanged. Cases opened before
             v0.18.148 and other kinds have no pressedAt.'
+        driver:
+          allOf:
+          - $ref: '#/components/schemas/IncidentDriver'
+          description: 'v0.18.295 (contract.json#caseDriver): v0.18.295 (additive, optional): Incident.driver { name, car?,
+            plate? } on GET /admin/incidents, GET /admin/incidents/{incidentId} and the answers of the case commands (take,
+            resolve, dismiss, level), for every admin who may read the case: a safety admin needs no drivers.read. Only when
+            the case has a ride (tripId) with a driver (driverId). Not on the events of GET /admin/incidents/stream: they
+            are stored and, after escalation, go to every signed-in admin. The panel keeps the driver it has, or reads the
+            case.'
     RideCheckTrigger:
       type: string
       enum:
@@ -67878,3 +67887,25 @@ components:
           maxLength: 300
           description: Why the code ends.
       additionalProperties: false
+    IncidentDriver:
+      type: object
+      required:
+      - name
+      description: 'v0.18.295 (contract.json#caseDriver): No driver when the case has no ride or no driver, when his account
+        is erased, or when he has no name. No car and no plate when the ride no longer holds this driver''s car (for example
+        the ride went to another driver): never another car''s. Never the phone, the e-mail or any other field: the numbers
+        stay behind POST /admin/incidents/{incidentId}/reveal-contacts, logged (owner Q41).'
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: The driver's first and last name.
+        car:
+          type: string
+          minLength: 1
+          description: The make, model and colour of the ride's car, as one text, e.g. 'Volvo V60, Black'; the car kept on
+            the ride when the driver took it, not a car he chose later.
+        plate:
+          type: string
+          minLength: 1
+          description: The plate of that same car.
