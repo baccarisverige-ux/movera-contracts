@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.288",
+  "version": "0.18.290",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -7086,7 +7086,7 @@
       "windowSeconds": 120
     },
     "performance": {
-      "note": "G3-D2 (owner 2026-10-30, 'Real numbers'). The server computes the driver's own numbers over the last windowDays days (rolling, server clock) and sends them as Driver.performance on GET /driver/profile (the driver himself) and GET /admin/drivers/{driverId} (admin). Same counts as the dispatch score inputs (CONTRACT.md §3.6 factors acceptance and cancel): offersAnswerable = the driver's offers of kind exclusive or assigned sent in the window that ended claimed, declined or expired (withdrawn and claimed_elsewhere are not counted: he could not answer them); offersAccepted = those claimed; acceptancePct = round(offersAccepted / offersAnswerable × 100); tripsCancelled = the driver's cancels after accepting (driver_cancels) in the window; cancellationPct = round(min(100, tripsCancelled / offersAccepted × 100)). acceptancePct is null while offersAnswerable < minOffers; cancellationPct is null while offersAccepted < minTrips. rating = the average of the riders' visible ratings (hidden ratings not counted, 2 decimals), null while ratingCount < minRatings. The app shows '—' for null (sv/fr/en: same dash). Dispatch (§3.6) uses these same counts unrounded as soon as there is any data (the minimums only decide what the apps show); with no data at all it uses the §3.6 defaults (rating 4.7, acceptance 85 %, cancels 5 %).",
+      "note": "G3-D2 (owner 2026-10-30, 'Real numbers'). The server computes the driver's own numbers over the last windowDays days (rolling, server clock) and sends them as Driver.performance on GET /driver/profile (the driver himself) and GET /admin/drivers/{driverId} (admin). Same counts as the dispatch score inputs (CONTRACT.md §3.6 factors acceptance and cancel): offersAnswerable = the driver's offers of kind exclusive or assigned sent in the window that ended claimed, declined or expired (withdrawn and claimed_elsewhere are not counted: he could not answer them); offersAccepted = those claimed; acceptancePct = round(offersAccepted / offersAnswerable × 100); tripsCancelled = the driver's cancels after accepting (driver_cancels) in the window; cancellationPct = round(min(100, tripsCancelled / offersAccepted × 100)). acceptancePct is null while offersAnswerable < minOffers; cancellationPct is null while offersAccepted < minTrips. rating = the average of the riders' visible ratings (hidden ratings not counted, 2 decimals), null while ratingCount < minRatings. The app shows '—' for null (sv/fr/en: same dash). Dispatch (§3.6) uses these same counts unrounded as soon as there is any data (the minimums only decide what the apps show); with no data at all it uses the §3.6 defaults (rating 4.7, acceptance 85 %, cancels 5 %). v0.18.290 (W1-15; it replaces 'cancellationPct = round(min(100, tripsCancelled / offersAccepted × 100))' and 'cancellationPct is null while offersAccepted < minTrips'): the base of the cancellation rate is every ride the driver confirmed in the window, however he got it: ridesConfirmed = his claimed offers of every kind (exclusive, assigned, radar and the others) plus the booked rides he took from the list without an offer, also those he gave back later. cancellationPct = round(min(100, tripsCancelled / ridesConfirmed × 100)), null while ridesConfirmed < minTrips. tripsCancelled, the 30 days, the minimums and the acceptance rate stay as they are. The driver app, the admin and dispatch (§3.6) read the same number from one place. A booked ride that an admin or the rider took back from him leaves no record and is in neither number.",
       "windowDays": 30,
       "minOffers": 10,
       "minTrips": 10,
@@ -7096,7 +7096,15 @@
         "acceptancePct": 85,
         "cancellationPct": 5
       },
-      "emptyText": "—"
+      "emptyText": "—",
+      "cancelRateWords": {
+        "status": "proposal, words shown to the owner before release",
+        "key": "cancelRateHowBody",
+        "why": "The driver app says 'your last 100 confirmed trip requests'; the server counts the last 30 days (windowDays).",
+        "en": "Your cancellation rate compares the trips you cancel with all the trips you confirm. We count the last {days} days.",
+        "sv": "Din avbokningsgrad jämför antalet resor du avbokar med alla resor du bekräftar. Vi räknar de senaste {days} dagarna.",
+        "fr": "Votre taux d’annulation compare le nombre de courses que vous annulez au total des courses que vous confirmez. Nous comptons les {days} derniers jours."
+      }
     },
     "nearbyBlur": {
       "note": "G3-D4 (owner 2026-10-30, 'Slightly moved'). GET /rider/nearby-vehicles never gives a driver's exact position: each car is moved by an offset of minMeters..maxMeters in a direction, both taken from an HMAC of the driver id and the time slot of stableMinutes (server clock), so a car does not jump between answers inside a slot; the offset changes at the next slot. The answer still carries no identity (opaque key, contract.json#riderNearby). The exact position is shown only to the rider of a trip a driver accepted, through the existing trip views (TripProjection driver location).",
