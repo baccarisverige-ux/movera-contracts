@@ -6,7 +6,7 @@ c = json.load(open('contract.json', encoding='utf-8'))
 assert tuple(int(x) for x in c['version'].split('.')) >= (0, 18, 309), c['version']
 t = c['driverOnlineTime']
 for k, words in {'field': ('whole asked time', 'exactly the days'), 'counting': ('good places', 'online or on_trip', '120 seconds', "server's clock"),
-                 'storage': ('same transaction', 'at most 4 extra rows'), 'exactness': ('never too high', '15 minutes'),
+                 'storage': ('is shared', 'same transaction', 'at most 4 extra rows'), 'exactness': ('never too high', '15 minutes'),
                  'unknown': ('never 0', 'before the server started'), 'erase': ('removes',)}.items():
     for w in words:
         assert w in t[k], (k, w)
