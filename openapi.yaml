@@ -1,11 +1,11 @@
-# Movera API v0.18.284 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.285 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.284
+  version: 0.18.285
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.284 in this folder; this file must agree with them.
+    v0.18.285 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.284
+  version: 0.18.285
   source: contract.json
 paths:
   /auth/otp/request:
@@ -9479,7 +9479,15 @@ paths:
         v0.18.239 (contract.json#riderModeration.limitedSession.runningRide.afterEnd): v0.18.239 (Fable 3, safety): POST /rider/trips/{tripId}/sos
         and POST /rider/trips/{tripId}/ride-check stay open for the rider''s own trip as long as they are open for any rider,
         also after the ride has ended. Only the route''s own time rule decides (the SOS: sosPressTime; the ride check: safety.rideCheck.riderStatuses
-        and completedWithinMinutes), never the block.'
+        and completedWithinMinutes), never the block. v0.18.285 (contract.json#safety.rideCheck.details): the body can carry
+        details. v0.18.285 (owner Q3, 2026-12-11): an answer that is not need_help, with a reasonCode in silentCaseReasons,
+        opens (or joins) the trip''s ONE ride_check incident without the alarm (alarm false, never escalated by itself), raisedBy
+        the side, rideCheck { checkId, trigger, by, answer: reported, reasonCode, answers?, note? }. Once per check: the same
+        check sent again only brings its details up to date. A no-answer case that is still open becomes reported (rideCheck.lateAnswer
+        stays when the same check answered late) and keeps its own alarm. A case with need_help, or one already reported by
+        another check, is joined and keeps its own words; both checks are in GET /admin/ride-checks. need_help after it turns
+        the same case into the alarm (oneIncidentPerTrip). Every other reasonCode is stored and shown to the admin, without
+        a case.'
       tags:
       - Safety
       x-actor:
@@ -9530,7 +9538,15 @@ paths:
         after it completed (contract.json#safety.rideCheck.driverStatuses); otherwise 409 invalid_transition with the trip.
         Without answer: the card showed; the server opens a ride_check incident without the alarm when no answer comes within
         noAnswerSeconds (120 s). answer ok: saved on the trip only. answer need_help: opens or joins the trip''s ride_check
-        incident with the alarm. Idempotent by checkId and by Idempotency-Key (contract.json#safety.rideCheck.idempotency).'
+        incident with the alarm. Idempotent by checkId and by Idempotency-Key (contract.json#safety.rideCheck.idempotency).
+        v0.18.285 (contract.json#safety.rideCheck.details): the body can carry details. v0.18.285 (owner Q3, 2026-12-11):
+        an answer that is not need_help, with a reasonCode in silentCaseReasons, opens (or joins) the trip''s ONE ride_check
+        incident without the alarm (alarm false, never escalated by itself), raisedBy the side, rideCheck { checkId, trigger,
+        by, answer: reported, reasonCode, answers?, note? }. Once per check: the same check sent again only brings its details
+        up to date. A no-answer case that is still open becomes reported (rideCheck.lateAnswer stays when the same check answered
+        late) and keeps its own alarm. A case with need_help, or one already reported by another check, is joined and keeps
+        its own words; both checks are in GET /admin/ride-checks. need_help after it turns the same case into the alarm (oneIncidentPerTrip).
+        Every other reasonCode is stored and shown to the admin, without a case.'
       tags:
       - Safety
       x-actor:
@@ -16341,7 +16357,8 @@ paths:
       operationId: adminListRideChecks
       summary: Every ride check (server and app), newest first
       description: 'v0.18.9: GET /admin/ride-checks?zoneId=&tripId=&trigger=&answer=&origin=&from=&to=&cursor=&limit= (incidents.read;
-        the admin''s zones) answer = ok | need_help | no_answer | waiting (no answer yet, not timed out).'
+        the admin''s zones) answer = ok | need_help | no_answer | waiting (no answer yet, not timed out). v0.18.285 (safety.rideCheck.details):
+        the row also carries reasonCode?, answers?: [{ questionId, optionId }], note? as the person answered.'
       tags:
       - Admin · Safety
       x-actor:
@@ -38232,7 +38249,9 @@ components:
           enum:
           - need_help
           - no_answer
-          description: need_help = someone asked for help (alarm); no_answer = nobody answered within contract.json#safety.rideCheck.noAnswerSeconds.
+          - reported
+          description: 'need_help = someone asked for help (alarm); no_answer = nobody answered within contract.json#safety.rideCheck.noAnswerSeconds.
+            v0.18.285: reported = a silent case for a reason in contract.json#safety.rideCheck.silentCaseReasons.'
         shownAt:
           allOf:
           - $ref: '#/components/schemas/Timestamp'
@@ -38245,6 +38264,30 @@ components:
           - ok
           - need_help
           description: An answer that came after the no-answer incident opened; the incident stays open for the admin.
+        reasonCode:
+          type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[a-z0-9_]+$
+          description: 'v0.18.285 (contract.json#safety.rideCheck.details): the row the person tapped. Rider: accident, someone_hurt,
+            feel_unsafe, wrong_place, asked_to_leave, car_broke_down, asked_to_stop, asked_for_route, something_else. Driver:
+            accident, someone_hurt, feel_unsafe, car_problem, rider_asked_stop, traffic, rider_stop_here, rider_changed_destination,
+            road_closed, rider_other_route, something_else. A reasonCode that is not in the lists is stored as sent (lower
+            case, at most limits.reasonCode characters), never refused: a newer app must not lose an answer. A reader shows
+            a code it does not know as it is.'
+        answers:
+          type: array
+          maxItems: 6
+          items:
+            $ref: '#/components/schemas/RideCheckAnswer'
+          description: 'v0.18.285 (contract.json#safety.rideCheck.details): the follow-up answers.'
+        note:
+          type: string
+          maxLength: 280
+          description: 'v0.18.285 (contract.json#safety.rideCheck.details): the person''s own words. note is private free
+            text: never in a log, a trace, an alert or a push; only for admins who may read incidents (incidents.read, their
+            zones): the incident feed sends an escalated case to every signed-in admin without the note when the admin may
+            not read the case. Removed from the check and from its case when the person''s account is erased (accountDeletion.erase).'
     RideCheckReport:
       type: object
       description: v0.12.0 (CONTRACT.md §22).
@@ -38274,6 +38317,10 @@ components:
           allOf:
           - $ref: '#/components/schemas/IncidentPosition'
           description: The phone's last GPS, when it has one.
+        details:
+          allOf:
+          - $ref: '#/components/schemas/RideCheckDetails'
+          description: 'v0.18.285 (contract.json#safety.rideCheck.details): optional; absent = nothing more was answered.'
     RideCheckReceipt:
       type: object
       description: 'v0.12.0: the report reached Movera. The app shows only "Sent" after an answer.'
@@ -52044,6 +52091,30 @@ components:
               $ref: '#/components/schemas/Timestamp'
         createdAt:
           $ref: '#/components/schemas/Timestamp'
+        reasonCode:
+          type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[a-z0-9_]+$
+          description: 'v0.18.285 (contract.json#safety.rideCheck.details): the row the person tapped. Rider: accident, someone_hurt,
+            feel_unsafe, wrong_place, asked_to_leave, car_broke_down, asked_to_stop, asked_for_route, something_else. Driver:
+            accident, someone_hurt, feel_unsafe, car_problem, rider_asked_stop, traffic, rider_stop_here, rider_changed_destination,
+            road_closed, rider_other_route, something_else. A reasonCode that is not in the lists is stored as sent (lower
+            case, at most limits.reasonCode characters), never refused: a newer app must not lose an answer. A reader shows
+            a code it does not know as it is.'
+        answers:
+          type: array
+          maxItems: 6
+          items:
+            $ref: '#/components/schemas/RideCheckAnswer'
+          description: 'v0.18.285 (contract.json#safety.rideCheck.details): the follow-up answers.'
+        note:
+          type: string
+          maxLength: 280
+          description: 'v0.18.285 (contract.json#safety.rideCheck.details): the person''s own words. note is private free
+            text: never in a log, a trace, an alert or a push; only for admins who may read incidents (incidents.read, their
+            zones): the incident feed sends an escalated case to every signed-in admin without the note when the admin may
+            not read the case. Removed from the check and from its case when the person''s account is erased (accountDeletion.erase).'
     RideCheckList:
       type: object
       required:
@@ -67882,3 +67953,60 @@ components:
           maxLength: 300
           description: Why the code ends.
       additionalProperties: false
+    RideCheckAnswer:
+      type: object
+      description: 'v0.18.285 (contract.json#safety.rideCheck.details): questionId and optionId are the apps'' own saved ids
+        (anyone_hurt, car_safe_place, other_person_ok, who_needs_help, in_danger, can_continue; yes, no, not_sure, me, the_driver,
+        someone_else), at most limits.id characters each, at most limits.answers of them.'
+      required:
+      - questionId
+      - optionId
+      properties:
+        questionId:
+          type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[a-z0-9_]+$
+          description: The app's own id of the follow-up question.
+        optionId:
+          type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[a-z0-9_]+$
+          description: The app's own id of the option the person chose.
+    RideCheckDetails:
+      type: object
+      description: 'v0.18.285 (only added): what the person answered on the card. RideCheckReport.details { reasonCode, answers?:
+        [{ questionId, optionId }], note? }, optional on both ride-check calls, with any send of the check (at the alert and
+        again at the close). An answer is never lost because of its details: a part outside the limits is cut (note) or left
+        out (reasonCode, one answer), and the report itself is taken as without it. The apps keep the limits. On the check,
+        by checkId. The same checkId again: the newest non-empty details win. With the same reasonCode, a part that is missing
+        in the later send keeps what was stored; with another reasonCode the new details replace the old ones. A send without
+        details changes none.'
+      required:
+      - reasonCode
+      properties:
+        reasonCode:
+          type: string
+          minLength: 1
+          maxLength: 40
+          pattern: ^[a-z0-9_]+$
+          description: 'v0.18.285 (contract.json#safety.rideCheck.details): the row the person tapped. Rider: accident, someone_hurt,
+            feel_unsafe, wrong_place, asked_to_leave, car_broke_down, asked_to_stop, asked_for_route, something_else. Driver:
+            accident, someone_hurt, feel_unsafe, car_problem, rider_asked_stop, traffic, rider_stop_here, rider_changed_destination,
+            road_closed, rider_other_route, something_else. A reasonCode that is not in the lists is stored as sent (lower
+            case, at most limits.reasonCode characters), never refused: a newer app must not lose an answer. A reader shows
+            a code it does not know as it is.'
+        answers:
+          type: array
+          maxItems: 6
+          items:
+            $ref: '#/components/schemas/RideCheckAnswer'
+          description: 'v0.18.285 (contract.json#safety.rideCheck.details): the follow-up answers.'
+        note:
+          type: string
+          maxLength: 280
+          description: 'v0.18.285 (contract.json#safety.rideCheck.details): the person''s own words. note is private free
+            text: never in a log, a trace, an alert or a push; only for admins who may read incidents (incidents.read, their
+            zones): the incident feed sends an escalated case to every signed-in admin without the note when the admin may
+            not read the case. Removed from the check and from its case when the person''s account is erased (accountDeletion.erase).'

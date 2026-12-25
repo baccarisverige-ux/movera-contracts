@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.284",
+  "version": "0.18.285",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -5090,7 +5090,8 @@
       ],
       "incidentAnswers": [
         "need_help",
-        "no_answer"
+        "no_answer",
+        "reported"
       ],
       "noAnswerSeconds": 120,
       "riderStatuses": [
@@ -5115,7 +5116,55 @@
       ],
       "completedWithinMinutes": 30,
       "idempotency": "checkId is the app's id of one check (unique per trip and side). The same checkId again is the same check: a shown report after it is known changes nothing; ok then need_help moves it to need_help; need_help then ok keeps need_help; a repeat answer returns the same receipt. The Idempotency-Key retry returns the stored answer.",
-      "oneIncidentPerTrip": "At most one open ride_check incident per trip, for both sides: a no-answer incident that later gets need_help (either side) becomes alarm true (incident_updated, the 2-minute escalation starts then); a need_help incident is joined by later checks. An answer that comes after the no-answer incident opened is kept as rideCheck.lateAnswer (incident_updated) and the incident stays for the admin to close."
+      "oneIncidentPerTrip": "At most one open ride_check incident per trip, for both sides: a no-answer incident that later gets need_help (either side) becomes alarm true (incident_updated, the 2-minute escalation starts then); a need_help incident is joined by later checks. An answer that comes after the no-answer incident opened is kept as rideCheck.lateAnswer (incident_updated) and the incident stays for the admin to close.",
+      "silentCaseReasons": [
+        "wrong_place",
+        "asked_to_leave"
+      ],
+      "silentCase": "v0.18.285 (owner Q3, 2026-12-11): an answer that is not need_help, with a reasonCode in silentCaseReasons, opens (or joins) the trip's ONE ride_check incident without the alarm (alarm false, never escalated by itself), raisedBy the side, rideCheck { checkId, trigger, by, answer: reported, reasonCode, answers?, note? }. Once per check: the same check sent again only brings its details up to date. A no-answer case that is still open becomes reported (rideCheck.lateAnswer stays when the same check answered late) and keeps its own alarm. A case with need_help, or one already reported by another check, is joined and keeps its own words; both checks are in GET /admin/ride-checks. need_help after it turns the same case into the alarm (oneIncidentPerTrip). Every other reasonCode is stored and shown to the admin, without a case.",
+      "details": {
+        "note": "v0.18.285 (only added): what the person answered on the card. RideCheckReport.details { reasonCode, answers?: [{ questionId, optionId }], note? }, optional on both ride-check calls, with any send of the check (at the alert and again at the close).",
+        "reasonCodes": {
+          "rider": [
+            "accident",
+            "someone_hurt",
+            "feel_unsafe",
+            "wrong_place",
+            "asked_to_leave",
+            "car_broke_down",
+            "asked_to_stop",
+            "asked_for_route",
+            "something_else"
+          ],
+          "driver": [
+            "accident",
+            "someone_hurt",
+            "feel_unsafe",
+            "car_problem",
+            "rider_asked_stop",
+            "traffic",
+            "rider_stop_here",
+            "rider_changed_destination",
+            "road_closed",
+            "rider_other_route",
+            "something_else"
+          ]
+        },
+        "unknownReason": "A reasonCode that is not in the lists is stored as sent (lower case, at most limits.reasonCode characters), never refused: a newer app must not lose an answer. A reader shows a code it does not know as it is.",
+        "answers": "questionId and optionId are the apps' own saved ids (anyone_hurt, car_safe_place, other_person_ok, who_needs_help, in_danger, can_continue; yes, no, not_sure, me, the_driver, someone_else), at most limits.id characters each, at most limits.answers of them.",
+        "limits": {
+          "reasonCode": 40,
+          "answers": 6,
+          "id": 40,
+          "note": 280
+        },
+        "neverRefused": "An answer is never lost because of its details: a part outside the limits is cut (note) or left out (reasonCode, one answer), and the report itself is taken as without it. The apps keep the limits.",
+        "stored": "On the check, by checkId. The same checkId again: the newest non-empty details win. With the same reasonCode, a part that is missing in the later send keeps what was stored; with another reasonCode the new details replace the old ones. A send without details changes none.",
+        "incident": "Incident.rideCheck carries reasonCode?, answers?, note? of its check for need_help and reported, and for a late ok on a no-answer case.",
+        "admin": "GET /admin/ride-checks rows (RideCheckRow) carry reasonCode?, answers?, note?.",
+        "privacy": "note is private free text: never in a log, a trace, an alert or a push; only for admins who may read incidents (incidents.read, their zones): the incident feed sends an escalated case to every signed-in admin without the note when the admin may not read the case. Removed from the check and from its case when the person's account is erased (accountDeletion.erase).",
+        "bothOrdersSafe": "An older server ignores details; an older app sends none. The receipt is unchanged. Nothing is removed or renamed."
+      }
     },
     "onlyDuringTrip": {
       "note": "v0.18.5 (owner 2026-10-30 \"Only during a trip (Recommended)\"): with no trip the shield shows only 'Call 112' (opens the phone's dialer, nothing sent to Movera) and Safety preferences; during a trip it shows SOS (112 + alert Movera), Share trip and Ride check. Same in the rider app; sv / fr / en. No demo words (\"others in preview\").",
@@ -7937,7 +7986,8 @@
       "adminList": {
         "endpoint": "GET /admin/ride-checks?zoneId=&tripId=&trigger=&answer=&origin=&from=&to=&cursor=&limit= (incidents.read; the admin's zones)",
         "row": "RideCheckRow { tripId, zoneId, side: rider | driver, checkId, origin: server | app, trigger, shownAt?, answer?: ok | need_help, answeredAt?, noAnswerAt?, incidentId?, position?, measured?: { value, unit: min | km | m } (server checks: minutes stopped, km off the route, metres from the drop-off when asked), answerSeconds? (the zone's noAnswerSeconds when asked), createdAt }, newest first; nextCursor. A served DriverAppConfig / RiderAppConfig rideCheck never carries the pre-v0.18.9 finishFarFromDropoffKm; endFarMeters is the one setting.",
-        "answerFilter": "answer = ok | need_help | no_answer | waiting (no answer yet, not timed out)."
+        "answerFilter": "answer = ok | need_help | no_answer | waiting (no answer yet, not timed out).",
+        "details": "v0.18.285 (safety.rideCheck.details): the row also carries reasonCode?, answers?: [{ questionId, optionId }], note? as the person answered."
       },
       "texts": {
         "title": {
