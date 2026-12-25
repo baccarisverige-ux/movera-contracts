@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.306",
+  "version": "0.18.317",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -5306,7 +5306,8 @@
       "solve": "POST /admin/tickets/{ticketId}/solve { note? } -> SupportTicket: status resolved, solvedBy / solvedAt; the note is private (never sent to the app). Closed -> 409 ticket_closed. Audited ticket.solve.",
       "reopen": "POST /admin/tickets/{ticketId}/reopen { reason } -> SupportTicket: resolved or closed -> open; solvedBy / solvedAt cleared. Already open or pending -> 409 invalid_transition, reason ticket_not_solved. Audited ticket.reopen.",
       "case": "POST /admin/tickets/{ticketId}/case { reason } -> SupportTicket with incidentId: opens a support_case incident on the ticket's trip for the safety team (Incidents; severity medium, no alarm; the safety team changes the level). A ticket without trip -> 409 invalid_transition, reason ticket_without_trip; one open support_case per trip (the open one is linked). Audited ticket.case.",
-      "finish": "v0.18.231: supportDesk.finish."
+      "finish": "v0.18.231: supportDesk.finish.",
+      "note": "v0.18.317: supportDesk.privateNote."
     },
     "adminView": "Admin views of SupportTicket add assignedTo { adminId, name }, solvedBy, solvedAt, incidentId, firstReplyAt, firstReplyDueAt and solveDueAt (created + the topic's firstReplyMin / solveHours of the ticket's country), late { reply, solve }. GET /admin/tickets?assignedTo=me|none|<adminId>.",
     "settings": {
@@ -5484,6 +5485,16 @@
       "since": "0.18.231",
       "note": "v0.18.231 (job 19, owner 2026-12-22): a ticket with no zone and no country (foreign number, no ride) belongs to the support team of ONE country, configDefaults.supportFallbackCountry (SE). The server reads the value from here, in one place, never a fixed word in the code.",
       "rule": "For the ticket list and one ticket, assign, autoSort, topics, time limits, automatic messages, autoFree, the alert and the live event, such a ticket counts as a ticket of the fallback country without a zone (countryTeam). SupportTicket shows no country for it. A Super admin sees it under every country filter of GET /admin/tickets."
+    },
+    "privateNote": {
+      "since": "0.18.317",
+      "rule": "v0.18.317 (owner 2026-12-25; additive; X-Api-Version stays 0.5): POST /admin/tickets/{ticketId}/note { note } -> 200 SupportTicket (staff view, with notes): a private note for colleagues, saved without ending the conversation. note: 1-2000 characters, spaces at the ends are cut; none, an empty one or only spaces -> 400, as for a staff reply.",
+      "changesNothing": "Nothing else of the ticket changes: status, assignedTo, takenAt and the time of autoFree, waitingSince, updatedAt, unread, messages and history stay. A note is no answer and takes nothing: a free conversation stays free.",
+      "who": "Permission support.reply and the rules of a staff reply on that ticket: 403 zone_out_of_scope; a colleague has it: 409 conflict, reason ticket_not_yours, also for a Super admin until he takes it over; ended without him: 403 ticket_held_by_other (v0.18.308). A solved conversation takes a note and stays solved; a closed one: 409 invalid_transition, reason ticket_closed, as with solve.",
+      "read": "SupportTicket.notes, staff views only: GET /admin/tickets/{ticketId} and the answers of its commands, for who may open the ticket: every private note, oldest first, those written with solve too: { adminFirstName?, at, text }. [] = none. adminFirstName is absent for a staff member without a first name in Team; never a last name, an e-mail or an id. Not sent on a row of the list, nor when the ticket is now a colleague's. An older server sends no notes.",
+      "person": "The rider and the driver never get a note: not in GET /support/tickets, GET /support/tickets/{ticketId} or the answer of POST .../messages or .../feedback, and no push, e-mail or SMS is sent.",
+      "log": "Audited ticket.note with the note, as ticket.solve has its note.",
+      "solve": "POST .../solve { note? } stays for older admins."
     },
     "finish": {
       "since": "0.18.231",

@@ -1,11 +1,11 @@
-# Movera API v0.18.306 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.317 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.306
+  version: 0.18.317
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.306 in this folder; this file must agree with them.
+    v0.18.317 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.306
+  version: 0.18.317
   source: contract.json
 paths:
   /auth/otp/request:
@@ -32611,6 +32611,63 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /admin/tickets/{ticketId}/note:
+    post:
+      operationId: adminTicketNote
+      summary: Save a private note on a conversation
+      description: 'v0.18.317 (contract.json#supportDesk.privateNote): v0.18.317 (owner 2026-12-25; additive; X-Api-Version
+        stays 0.5): POST /admin/tickets/{ticketId}/note { note } -> 200 SupportTicket (staff view, with notes): a private
+        note for colleagues, saved without ending the conversation. note: 1-2000 characters, spaces at the ends are cut; none,
+        an empty one or only spaces -> 400, as for a staff reply. Nothing else of the ticket changes: status, assignedTo,
+        takenAt and the time of autoFree, waitingSince, updatedAt, unread, messages and history stay. A note is no answer
+        and takes nothing: a free conversation stays free. Permission support.reply and the rules of a staff reply on that
+        ticket: 403 zone_out_of_scope; a colleague has it: 409 conflict, reason ticket_not_yours, also for a Super admin until
+        he takes it over; ended without him: 403 ticket_held_by_other (v0.18.308). A solved conversation takes a note and
+        stays solved; a closed one: 409 invalid_transition, reason ticket_closed, as with solve. The rider and the driver
+        never get a note: not in GET /support/tickets, GET /support/tickets/{ticketId} or the answer of POST .../messages
+        or .../feedback, and no push, e-mail or SMS is sent. Audited ticket.note with the note, as ticket.solve has its note.'
+      tags:
+      - Admin · Support
+      x-actor:
+      - admin
+      x-permission: support.reply
+      parameters:
+      - $ref: '#/components/parameters/TicketId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketNoteCommand'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportTicket'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
 components:
   securitySchemes:
     bearerAuth:
@@ -37280,6 +37337,28 @@ components:
             (personUnread), no person_read mark and no notices (moveraSend.readOnOpen stays on GET /support/tickets/{ticketId}
             only). Only opening the ticket, or writing on it, reads it, as before. Person views only: GET /admin/tickets is
             not changed by this line.'
+        notes:
+          type: array
+          items:
+            type: object
+            required:
+            - at
+            - text
+            properties:
+              adminFirstName:
+                type: string
+              at:
+                $ref: '#/components/schemas/Timestamp'
+              text:
+                type: string
+                maxLength: 2000
+          description: 'v0.18.317 (contract.json#supportDesk.privateNote): SupportTicket.notes, staff views only: GET /admin/tickets/{ticketId}
+            and the answers of its commands, for who may open the ticket: every private note, oldest first, those written
+            with solve too: { adminFirstName?, at, text }. [] = none. adminFirstName is absent for a staff member without
+            a first name in Team; never a last name, an e-mail or an id. Not sent on a row of the list, nor when the ticket
+            is now a colleague''s. An older server sends no notes. The rider and the driver never get a note: not in GET /support/tickets,
+            GET /support/tickets/{ticketId} or the answer of POST .../messages or .../feedback, and no push, e-mail or SMS
+            is sent.'
     TicketMessage:
       type: object
       description: 'v0.9.0: one message on a support ticket.'
@@ -69441,3 +69520,17 @@ components:
         driver:
           $ref: '#/components/schemas/TicketPersonReports'
       additionalProperties: false
+    TicketNoteCommand:
+      type: object
+      description: 'v0.18.317 (contract.json#supportDesk.privateNote): v0.18.317 (owner 2026-12-25; additive; X-Api-Version
+        stays 0.5): POST /admin/tickets/{ticketId}/note { note } -> 200 SupportTicket (staff view, with notes): a private
+        note for colleagues, saved without ending the conversation. note: 1-2000 characters, spaces at the ends are cut; none,
+        an empty one or only spaces -> 400, as for a staff reply.'
+      required:
+      - note
+      properties:
+        note:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          description: The private note.
