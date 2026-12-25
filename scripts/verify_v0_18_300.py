@@ -34,8 +34,8 @@ for t in ('active payout accounts', 'pending payouts above 0', 'card flow', 'mus
 for k, words in {
     'noZone': ('first zone', 'at the moment', 'waits', 'GET /admin/payouts', 'every zone'),
     'standardRefused': ('country standard', '409 conflict, reason bank_payouts_zone_only', 'draft', 'publish', 'restore', 'turned off'),
-    'waitingSum': ('heldBalance', 'by its own zone', 'in no payout yet', 'active payout account'),
-    'notSentByHand': ('reason', '5-500', 'not_sent', 'reason_required', 'paid_by_card_transfer', 'card_job_running', 'never sends it after', 'first asks Stripe'),
+    'waitingSum': ('heldBalance', 'by its own zone', 'active payout account', 'the same planned amount', 'after what the driver owes', 'not in it', 'as before'),
+    'notSentByHand': ('reason', '5-500', 'not_sent', 'reason_required', 'paid_by_card_transfer', 'card_job_running', 'at every such click', 'never closed blind', 'never sends it after', 'first asks Stripe'),
 }.items():
     assert bp[k].startswith('v0.18.300'), k
     for t in words:
