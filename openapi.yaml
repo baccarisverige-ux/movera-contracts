@@ -39197,13 +39197,24 @@ components:
             and history, the same as the details give it: first name only, never more.'
         country:
           type: string
-          description: 'v0.18.320 (contract.json#adminApproval.page): A weekly payout run carries country and periodEnd (the
-            end of its period) as fields of their own; they are never read from targetId. Absent on every other request.'
+          description: 'v0.18.320 (contract.json#adminApproval.page): A weekly payout run carries country, periodStart and
+            periodEnd as fields of their own; they are never read from targetId. periodStart is the earliest period start
+            of the run''s own payouts; when those are not all known it is left out, and it is never worked out from periodEnd
+            (a country can pay every two weeks). Absent on every other request.'
+        periodStart:
+          allOf:
+          - $ref: '#/components/schemas/Timestamp'
+          description: 'v0.18.320 (contract.json#adminApproval.page): A weekly payout run carries country, periodStart and
+            periodEnd as fields of their own; they are never read from targetId. periodStart is the earliest period start
+            of the run''s own payouts; when those are not all known it is left out, and it is never worked out from periodEnd
+            (a country can pay every two weeks). Absent on every other request.'
         periodEnd:
           allOf:
           - $ref: '#/components/schemas/Timestamp'
-          description: 'v0.18.320 (contract.json#adminApproval.page): A weekly payout run carries country and periodEnd (the
-            end of its period) as fields of their own; they are never read from targetId. Absent on every other request.'
+          description: 'v0.18.320 (contract.json#adminApproval.page): A weekly payout run carries country, periodStart and
+            periodEnd as fields of their own; they are never read from targetId. periodStart is the earliest period start
+            of the run''s own payouts; when those are not all known it is left out, and it is never worked out from periodEnd
+            (a country can pay every two weeks). Absent on every other request.'
     AuditEntry:
       type: object
       required:

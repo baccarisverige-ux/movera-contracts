@@ -11,6 +11,7 @@ _agp["closedBy"] = {"type": "string", "enum": ["admin", "changed"], "description
 _agp["approvedWithOwnCode"] = {"type": "boolean", "description": _VG + _AG["list"]["ownCode"]}
 _agp["person"] = {"allOf": [ref("ApprovalPerson")], "description": _VG + _AG["list"]["person"]}
 _agp["country"] = {"type": "string", "description": _VG + _AG["list"]["runPeriod"]}
+_agp["periodStart"] = {"allOf": [ref("Timestamp")], "description": _VG + _AG["list"]["runPeriod"]}
 _agp["periodEnd"] = {"allOf": [ref("Timestamp")], "description": _VG + _AG["list"]["runPeriod"]}
 _agl = PATHS["/admin/approvals"]["get"]
 _agl["x-permission"] = "overview.read"

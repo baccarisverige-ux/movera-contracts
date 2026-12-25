@@ -12999,7 +12999,7 @@
         "closedBy": "Only on approved and rejected. admin = an admin decided it. changed = an admin approved it, but the payout or the run had changed since it was asked, so the server rejected it (decisionNote begins payout_changed or run_changed).",
         "ownCode": "approvedWithOwnCode true: no other admin could approve and the asker approved it with his own two-step code (selfApproval). It stands in the history as approved, read from the audit, with the same admin as asker and approver; approvalId begins aud_ and it cannot be decided. Absent on every other request.",
         "person": "person { type, id, firstName? } on every row, waiting and history, the same as the details give it: first name only, never more.",
-        "runPeriod": "A weekly payout run carries country and periodEnd (the end of its period) as fields of their own; they are never read from targetId. Absent on every other request.",
+        "runPeriod": "A weekly payout run carries country, periodStart and periodEnd as fields of their own; they are never read from targetId. periodStart is the earliest period start of the run's own payouts; when those are not all known it is left out, and it is never worked out from periodEnd (a country can pay every two weeks). Absent on every other request.",
         "refundedAt": "An approved refund needs no date of its own: decidedAt is the moment it was made (a refund paid by hand: the moment it was marked as paid). The bank can show the money later."
       },
       "refusalReason": "POST /admin/approvals/{approvalId}/reject takes a note; it stays optional, nothing refuses an empty one. It is kept with the request and sent as decisionNote in the list, the history and the details, also to the asker.",
