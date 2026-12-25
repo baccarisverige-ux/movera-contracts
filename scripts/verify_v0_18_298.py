@@ -14,6 +14,7 @@ for r in ('assign', 'radar-group', 'cancel', 'reassign'):
 for t in ('money.driver_bonus', 'never waits', 'without the bonus', 'bonusApproval', '409 conflict reason admin_update_required',
           'the driver who LOST the trip', 'sends no offer', 'within the maximum'):
     assert t in a, t
+assert 'Priority chosen with a bonus that waits, waits with it.' in a
 o = yaml.safe_load(open('openapi.yaml', encoding='utf-8'))
 S = o['components']['schemas']
 for r, n in (('assign', 'AdminAssignCommand'), ('radar-group', 'AdminRadarGroupCommand'), ('cancel', 'AdminCancelCommand'), ('reassign', 'AdminReassignCommand')):
