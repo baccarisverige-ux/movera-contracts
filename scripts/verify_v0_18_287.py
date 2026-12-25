@@ -7,7 +7,7 @@ assert tuple(int(x) for x in c['version'].split('.')) >= (0, 18, 287), c['versio
 d = c['driverIncomeYear']
 old, new = d['payee'].split(' v0.18.287 ', 1)
 assert old.endswith('so bank is null until a later job stores them as data.'), 'the old text stays, text added'
-for t in ('the payee is read per ride, not per year', 'the company the driver drove for at that moment', 'never guessed', 'unstampedCheck { entries, payouts, driverIds }', "stays under the payee of today"):
+for t in ('the payee is read per ride, not per year', 'the company the driver drove for at that moment', 'never guessed', 'which means check by hand', 'Open for the accountant: whether the tax office wants', 'unstampedCheck { entries, payouts, driverIds }', "stays under the payee of today"):
     assert t in new, t
 assert 'v0.18.287: one more column, the last: unstampedCheck' in d['admin']['csv'], 'csv column'
 assert 'v0.18.287: one row per payee he had in the year' in d['driver']['fleetDriver'], 'the driver sees both rows'
