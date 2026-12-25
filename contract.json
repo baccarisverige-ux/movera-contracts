@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.272",
+  "version": "0.18.294",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -19002,5 +19002,11 @@
     "note": "v0.18.264: the texts before v0.18.264 (Rule 21).",
     "adminMasking.shapes.phone": "country code + one '•' per hidden digit + the last 2 digits, e.g. +46•••••••12 for +46701234512 (the country code = the zone countries' codes +46, +33, +216 when the number starts with one, else the longest match of 1–3 digits after '+'; never fewer than one '•').",
     "busyCategory.note": "Owner 2026-12-03 (Rules decisions/session-2026-12-01.md, mockups plan/screens-2026-12-03-busy/ V1): \"When categories not available write busy\", then \"Busy but still can book\" + \"V1 grey Busy pill\". On the rider 'Choose your ride' sheet a category with no free driver right now shows a small grey pill with the busy text exactly where the time line ('18:22 · 1 min') is. The row is NOT faded or disabled: it stays selectable and bookable, a booking searches as normal (dispatch unchanged); the selection never moves by itself; no popup, toast or snackbar. Rides booked for later never show busy. Fits the 2026-11-03 rule: never hide a category."
+  },
+  "auditZone": {
+    "since": "0.18.294",
+    "rule": "v0.18.294 (additive, optional): each row of GET /admin/audit carries AuditEntry.zoneId, the one zone the row belongs to, as the server stored it when the change was made. A row without one zone (a change of several zones at once, or of no zone) has no zoneId: the field is then absent, never null and never a guess.",
+    "whoSees": "Not changed: an admin with zones gets the rows of his zones and his own rows; the field shows nothing about a row he does not already get.",
+    "oldServers": "An older server sends no zoneId; the panel then shows the row as before."
   }
 }
