@@ -23,6 +23,7 @@ for _n in ("IncidentRideCheck", "RideCheckRow"):
     for _k, _f in _rd_fields().items():
         assert _k not in S[_n]["properties"], (_n, _k)
         S[_n]["properties"][_k] = _f
+S["RideCheckReceipt"]["properties"]["detailsStored"] = {"type": "boolean", "description": _V285 + _RD["receipt"]}
 _IA = S["IncidentRideCheck"]["properties"]["answer"]
 _IA["description"] = _IA["description"] + " v0.18.285: reported = a silent case for a reason in contract.json#safety.rideCheck.silentCaseReasons."
 for _p in ("/rider/trips/{tripId}/ride-check", "/driver/trips/{tripId}/ride-check"):

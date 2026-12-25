@@ -7,7 +7,8 @@ assert tuple(int(x) for x in c['version'].split('.')) >= (0, 18, 285), c['versio
 r = c['safety']['rideCheck']
 assert r['answers'] == ['ok', 'need_help'], 'the wire answers stay'
 assert r['incidentAnswers'][:3] == ['need_help', 'no_answer', 'reported']
-assert {'wrong_place', 'asked_to_leave'} <= set(r['silentCaseReasons'])
+assert r['silentCaseReasons'][:4] == ['wrong_place', 'asked_to_leave', 'car_broke_down', 'something_else']
+assert set(r['silentCaseNeedsNote']) <= set(r['silentCaseReasons']) and 'something_else' in r['silentCaseNeedsNote']
 d = r['details']
 R, D = d['reasonCodes']['rider'], d['reasonCodes']['driver']
 assert R[:9] == ['accident', 'someone_hurt', 'feel_unsafe', 'wrong_place', 'asked_to_leave', 'car_broke_down', 'asked_to_stop', 'asked_for_route', 'something_else']
@@ -17,7 +18,7 @@ assert all(len(x) <= 40 and x == x.lower() for x in R + D + r['silentCaseReasons
 assert set(r['silentCaseReasons']) <= set(R) | set(D)
 for t in ('never in a log', 'incidents.read', 'account is erased'):
     assert t in d['privacy'], t
-assert 'older server ignores details' in d['bothOrdersSafe'] and 'receipt is unchanged' in d['bothOrdersSafe']
+assert 'older server ignores details' in d['bothOrdersSafe'] and 'only gains detailsStored' in d['bothOrdersSafe']
 assert 'never refused' in d['unknownReason'] and 'never lost' in d['neverRefused']
 for t in ('alarm false', 'Once per check', 'ONE ride_check incident', 'need_help after it'):
     assert t in r['silentCase'], t
@@ -33,7 +34,9 @@ assert det['properties']['answers']['maxItems'] == 6 and det['properties']['note
 for n in ('IncidentRideCheck', 'RideCheckRow'):
     assert {'reasonCode', 'answers', 'note'} <= set(S[n]['properties']) and not {'reasonCode', 'answers', 'note'} & set(S[n]['required']), n
 assert 'reported' in S['IncidentRideCheck']['properties']['answer']['enum']
-assert not {'reasonCode', 'answers', 'note', 'details'} & set(S['RideCheckReceipt']['properties']), 'the receipt is unchanged'
+rr = S['RideCheckReceipt']
+assert not {'reasonCode', 'answers', 'note', 'details'} & set(rr['properties']), 'the receipt never carries the words back'
+assert rr['properties']['detailsStored']['type'] == 'boolean' and 'detailsStored' not in rr['required']
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and len(md.split('\n')) <= 1500
 notes = md + open('CHANGELOG.md', encoding='utf-8').read()

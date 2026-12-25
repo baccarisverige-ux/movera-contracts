@@ -9480,10 +9480,11 @@ paths:
         and POST /rider/trips/{tripId}/ride-check stay open for the rider''s own trip as long as they are open for any rider,
         also after the ride has ended. Only the route''s own time rule decides (the SOS: sosPressTime; the ride check: safety.rideCheck.riderStatuses
         and completedWithinMinutes), never the block. v0.18.285 (contract.json#safety.rideCheck.details): the body can carry
-        details. v0.18.285 (owner Q3, 2026-12-11): an answer that is not need_help, with a reasonCode in silentCaseReasons,
-        opens (or joins) the trip''s ONE ride_check incident without the alarm (alarm false, never escalated by itself), raisedBy
-        the side, rideCheck { checkId, trigger, by, answer: reported, reasonCode, answers?, note? }. Once per check: the same
-        check sent again only brings its details up to date. A no-answer case that is still open becomes reported (rideCheck.lateAnswer
+        details. v0.18.285 (owner Q3, 2026-12-11; car_broke_down and own words added 2026-12-25): an answer that is not need_help,
+        with a reasonCode in silentCaseReasons (one in silentCaseNeedsNote only when the person wrote a note), opens (or joins)
+        the trip''s ONE ride_check incident without the alarm (alarm false, never escalated by itself), raisedBy the side,
+        rideCheck { checkId, trigger, by, answer: reported, reasonCode, answers?, note? }. Once per check: the same check
+        sent again only brings its details up to date. A no-answer case that is still open becomes reported (rideCheck.lateAnswer
         stays when the same check answered late) and keeps its own alarm. A case with need_help, or one already reported by
         another check, is joined and keeps its own words; both checks are in GET /admin/ride-checks. need_help after it turns
         the same case into the alarm (oneIncidentPerTrip). Every other reasonCode is stored and shown to the admin, without
@@ -9539,14 +9540,15 @@ paths:
         Without answer: the card showed; the server opens a ride_check incident without the alarm when no answer comes within
         noAnswerSeconds (120 s). answer ok: saved on the trip only. answer need_help: opens or joins the trip''s ride_check
         incident with the alarm. Idempotent by checkId and by Idempotency-Key (contract.json#safety.rideCheck.idempotency).
-        v0.18.285 (contract.json#safety.rideCheck.details): the body can carry details. v0.18.285 (owner Q3, 2026-12-11):
-        an answer that is not need_help, with a reasonCode in silentCaseReasons, opens (or joins) the trip''s ONE ride_check
-        incident without the alarm (alarm false, never escalated by itself), raisedBy the side, rideCheck { checkId, trigger,
-        by, answer: reported, reasonCode, answers?, note? }. Once per check: the same check sent again only brings its details
-        up to date. A no-answer case that is still open becomes reported (rideCheck.lateAnswer stays when the same check answered
-        late) and keeps its own alarm. A case with need_help, or one already reported by another check, is joined and keeps
-        its own words; both checks are in GET /admin/ride-checks. need_help after it turns the same case into the alarm (oneIncidentPerTrip).
-        Every other reasonCode is stored and shown to the admin, without a case.'
+        v0.18.285 (contract.json#safety.rideCheck.details): the body can carry details. v0.18.285 (owner Q3, 2026-12-11; car_broke_down
+        and own words added 2026-12-25): an answer that is not need_help, with a reasonCode in silentCaseReasons (one in silentCaseNeedsNote
+        only when the person wrote a note), opens (or joins) the trip''s ONE ride_check incident without the alarm (alarm
+        false, never escalated by itself), raisedBy the side, rideCheck { checkId, trigger, by, answer: reported, reasonCode,
+        answers?, note? }. Once per check: the same check sent again only brings its details up to date. A no-answer case
+        that is still open becomes reported (rideCheck.lateAnswer stays when the same check answered late) and keeps its own
+        alarm. A case with need_help, or one already reported by another check, is joined and keeps its own words; both checks
+        are in GET /admin/ride-checks. need_help after it turns the same case into the alarm (oneIncidentPerTrip). Every other
+        reasonCode is stored and shown to the admin, without a case.'
       tags:
       - Safety
       x-actor:
@@ -38346,6 +38348,11 @@ components:
           allOf:
           - $ref: '#/components/schemas/Id'
           description: Set when this check is part of a ride_check incident.
+        detailsStored:
+          type: boolean
+          description: 'v0.18.285 (contract.json#safety.rideCheck.details): RideCheckReceipt.detailsStored is true when details
+            of this check are stored; absent when none are, and on an older server. An app says that the words arrived only
+            when it is true.'
     SosRequest:
       type: object
       description: v0.7.0 (CONTRACT.md §15).

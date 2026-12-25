@@ -5119,9 +5119,14 @@
       "oneIncidentPerTrip": "At most one open ride_check incident per trip, for both sides: a no-answer incident that later gets need_help (either side) becomes alarm true (incident_updated, the 2-minute escalation starts then); a need_help incident is joined by later checks. An answer that comes after the no-answer incident opened is kept as rideCheck.lateAnswer (incident_updated) and the incident stays for the admin to close.",
       "silentCaseReasons": [
         "wrong_place",
-        "asked_to_leave"
+        "asked_to_leave",
+        "car_broke_down",
+        "something_else"
       ],
-      "silentCase": "v0.18.285 (owner Q3, 2026-12-11): an answer that is not need_help, with a reasonCode in silentCaseReasons, opens (or joins) the trip's ONE ride_check incident without the alarm (alarm false, never escalated by itself), raisedBy the side, rideCheck { checkId, trigger, by, answer: reported, reasonCode, answers?, note? }. Once per check: the same check sent again only brings its details up to date. A no-answer case that is still open becomes reported (rideCheck.lateAnswer stays when the same check answered late) and keeps its own alarm. A case with need_help, or one already reported by another check, is joined and keeps its own words; both checks are in GET /admin/ride-checks. need_help after it turns the same case into the alarm (oneIncidentPerTrip). Every other reasonCode is stored and shown to the admin, without a case.",
+      "silentCaseNeedsNote": [
+        "something_else"
+      ],
+      "silentCase": "v0.18.285 (owner Q3, 2026-12-11; car_broke_down and own words added 2026-12-25): an answer that is not need_help, with a reasonCode in silentCaseReasons (one in silentCaseNeedsNote only when the person wrote a note), opens (or joins) the trip's ONE ride_check incident without the alarm (alarm false, never escalated by itself), raisedBy the side, rideCheck { checkId, trigger, by, answer: reported, reasonCode, answers?, note? }. Once per check: the same check sent again only brings its details up to date. A no-answer case that is still open becomes reported (rideCheck.lateAnswer stays when the same check answered late) and keeps its own alarm. A case with need_help, or one already reported by another check, is joined and keeps its own words; both checks are in GET /admin/ride-checks. need_help after it turns the same case into the alarm (oneIncidentPerTrip). Every other reasonCode is stored and shown to the admin, without a case.",
       "details": {
         "note": "v0.18.285 (only added): what the person answered on the card. RideCheckReport.details { reasonCode, answers?: [{ questionId, optionId }], note? }, optional on both ride-check calls, with any send of the check (at the alert and again at the close).",
         "reasonCodes": {
@@ -5163,7 +5168,8 @@
         "incident": "Incident.rideCheck carries reasonCode?, answers?, note? of its check for need_help and reported, and for a late ok on a no-answer case.",
         "admin": "GET /admin/ride-checks rows (RideCheckRow) carry reasonCode?, answers?, note?.",
         "privacy": "note is private free text: never in a log, a trace, an alert or a push; only for admins who may read incidents (incidents.read, their zones): the incident feed sends an escalated case to every signed-in admin without the note when the admin may not read the case. Removed from the check and from its case when the person's account is erased (accountDeletion.erase).",
-        "bothOrdersSafe": "An older server ignores details; an older app sends none. The receipt is unchanged. Nothing is removed or renamed."
+        "receipt": "RideCheckReceipt.detailsStored is true when details of this check are stored; absent when none are, and on an older server. An app says that the words arrived only when it is true.",
+        "bothOrdersSafe": "An older server ignores details; an older app sends none. The receipt only gains detailsStored. Nothing is removed or renamed."
       }
     },
     "onlyDuringTrip": {
