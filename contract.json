@@ -7101,7 +7101,7 @@
         "status": "proposal, words shown to the owner before release",
         "key": "cancelRateHowBody",
         "why": "The driver app says 'your last 100 confirmed trip requests'; the server counts the last 30 days (windowDays).",
-        "en": "Your cancellation rate compares the trips you cancel with all the trips you confirm. We count the last {days} days.",
+        "en": "Your cancellation rate is calculated based on the number of trips you cancel compared to the total trips you confirm. We count the last {days} days.",
         "sv": "Din avbokningsgrad jämför antalet resor du avbokar med alla resor du bekräftar. Vi räknar de senaste {days} dagarna.",
         "fr": "Votre taux d’annulation compare le nombre de courses que vous annulez au total des courses que vous confirmez. Nous comptons les {days} derniers jours."
       }
