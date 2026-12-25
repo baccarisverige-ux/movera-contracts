@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.272",
+  "version": "0.18.296",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -6096,7 +6096,8 @@
     "admin": "GET /admin/content?zoneId (settings.read) → { items: ContentItem[] } (the zone's published items); POST /admin/content/{slot}/publish { zoneIds: [ZoneId], title, text, image?, expiresAt?, reaccept?, versions? } (settings.publish) → { items: ContentItem[] } one new version per zone, written in the audit; GET /admin/content/{slot}/history?zoneId; POST /admin/content/{slot}/rollback { zoneId, version } → the earlier version again as the next version.",
     "apps_read": "GET /rider/content?zoneId and GET /driver/content?zoneId → { items: ContentItem[] } for that app's slots (and 'both'), expired items left out. Apps read on start and on config_published with doc content; they keep the last answer when offline.",
     "appVersions": "Below the minimum version of its app: a full screen 'Uppdatera appen' / 'Mettre à jour l'app' / 'Update the app' with a store button; the app is blocked. Below the recommended version: a message the user can close. During a trip (rider on board, or driver on a trip) only a small message: the block starts after the trip ends. SOS always works.",
-    "legal": "When a legal item is published with reaccept true: the next time the app opens (never during a trip) it shows the new terms with 'Jag godkänner' / 'J'accepte' / 'I accept'; POST /account/terms/accept { contentVersion } stores who accepted and when (GET /admin/content/legal/acceptances?zoneId lists them). Until accepted, the rider cannot book and the driver cannot go online."
+    "legal": "When a legal item is published with reaccept true: the next time the app opens (never during a trip) it shows the new terms with 'Jag godkänner' / 'J'accepte' / 'I accept'; POST /account/terms/accept { contentVersion } stores who accepted and when (GET /admin/content/legal/acceptances?zoneId lists them). Until accepted, the rider cannot book and the driver cannot go online.",
+    "reacceptRetired": "v0.18.296 (W1-20): reaccept on the zone content item legal is retired: POST /admin/content/legal/publish with reaccept true is 400 invalid_request, reason reaccept_retired, and nothing is published; reaccept false or no reaccept publishes as before, and a rollback restores the earlier version, never with reaccept true. People accept terms per country (legal.accept); POST /admin/legal/{country}/publish keeps its reaccept. An item already stored with reaccept true keeps the rule of content.legal until the next version of that zone is published."
   },
   "zones": {
     "note": "v0.11.0 (owner 2026-10-28 and decision #9 'the server's list is the truth; the admin reads it and creates zones on the server'): the zones live on the server. The admin's Zones page reads, creates, edits (outline drawn on the map) and opens or closes them; the apps read the open zones with their outline and names.",

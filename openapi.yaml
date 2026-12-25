@@ -1,11 +1,11 @@
-# Movera API v0.18.272 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.296 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.272
+  version: 0.18.296
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.272 in this folder; this file must agree with them.
+    v0.18.296 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.272
+  version: 0.18.296
   source: contract.json
 paths:
   /auth/otp/request:
@@ -13997,7 +13997,11 @@ paths:
       summary: Publish a content place to the chosen zones
       description: 'v0.10.0. v0.10.0 (owner Content answers 2026-10-28): the admin''s Content page publishes texts to the
         apps. One admin is enough (no second admin). A publish goes only to the zones chosen at the top (''All zones'' = every
-        zone of the country).'
+        zone of the country). v0.18.296 (W1-20): reaccept on the zone content item legal is retired: POST /admin/content/legal/publish
+        with reaccept true is 400 invalid_request, reason reaccept_retired, and nothing is published; reaccept false or no
+        reaccept publishes as before, and a rollback restores the earlier version, never with reaccept true. People accept
+        terms per country (legal.accept); POST /admin/legal/{country}/publish keeps its reaccept. An item already stored with
+        reaccept true keeps the rule of content.legal until the next version of that zone is published.'
       tags:
       - Admin · Config
       x-actor:
@@ -14128,6 +14132,11 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+      description: 'v0.18.296 (W1-20): reaccept on the zone content item legal is retired: POST /admin/content/legal/publish
+        with reaccept true is 400 invalid_request, reason reaccept_retired, and nothing is published; reaccept false or no
+        reaccept publishes as before, and a rollback restores the earlier version, never with reaccept true. People accept
+        terms per country (legal.accept); POST /admin/legal/{country}/publish keeps its reaccept. An item already stored with
+        reaccept true keeps the rule of content.legal until the next version of that zone is published.'
   /admin/content/legal/acceptances:
     get:
       operationId: adminTermsAcceptances
@@ -50182,6 +50191,11 @@ components:
           $ref: '#/components/schemas/Timestamp'
         reaccept:
           type: boolean
+          description: 'v0.18.296 (W1-20): reaccept on the zone content item legal is retired: POST /admin/content/legal/publish
+            with reaccept true is 400 invalid_request, reason reaccept_retired, and nothing is published; reaccept false or
+            no reaccept publishes as before, and a rollback restores the earlier version, never with reaccept true. People
+            accept terms per country (legal.accept); POST /admin/legal/{country}/publish keeps its reaccept. An item already
+            stored with reaccept true keeps the rule of content.legal until the next version of that zone is published.'
         versions:
           $ref: '#/components/schemas/AppVersions'
     ContentRollbackCommand:
