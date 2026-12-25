@@ -8,3 +8,9 @@ S["SupportTicket"]["properties"]["notes"] = arr(obj(OrderedDict([("adminFirstNam
 op("post", "/admin/tickets/{ticketId}/note", "adminTicketNote", "Save a private note on a conversation", ["admin"], "Admin \u00b7 Support",
    params=[pref("TicketId")], body="TicketNoteCommand", ok=(200, "SupportTicket"), mutation=True, permission="support.reply",
    desc=_V317 + " ".join(_PN[_k] for _k in ("rule", "changesNothing", "who", "person", "log")))
+# The clock beside the zone, for staff who may not read the zones.
+_TZ317 = C["supportDesk"]["timeZone"] + " (contract.json#supportDesk.timeZone)"
+_ST317 = S["SupportTicket"]["properties"]
+assert "timeZone" not in _ST317 and "timeZone" not in _ST317["trip"]["properties"]
+_ST317["timeZone"] = s(_TZ317)
+_ST317["trip"]["properties"]["timeZone"] = s("The clock of the ride's zone (contract.json#supportDesk.timeZone).")

@@ -21,3 +21,8 @@ print('v0.18.317 a private note on a support conversation: ok')
 # An ended conversation is not handed to a colleague: the refusal of claim and waiting.
 _assign = json.load(open('contract.json', encoding='utf-8'))['supportDesk']['adminCommands']['assign']
 assert 'Closed or solved, to an admin -> 409 invalid_transition, reason ticket_not_open' in _assign, _assign
+# The clock beside the zone, for staff who may not read the zones.
+assert 'countryTimeZones' in c['supportDesk']['timeZone'] and 'never carry it' in c['supportDesk']['timeZone']
+for props in (S['SupportTicket']['properties'], S['SupportTicket']['properties']['trip']['properties']):
+    assert props['timeZone']['type'] == 'string' and 'zoneId' in props
+assert 'timeZone' not in S['SupportTicket'].get('required', []) and 'timeZone' not in S['SupportTicket']['properties']['trip']['required']

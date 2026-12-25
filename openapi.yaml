@@ -37502,6 +37502,9 @@ components:
               $ref: '#/components/schemas/Timestamp'
             zoneId:
               $ref: '#/components/schemas/Id'
+            timeZone:
+              type: string
+              description: The clock of the ride's zone (contract.json#supportDesk.timeZone).
         canOpen:
           type: boolean
           description: 'Staff views only. v0.18.308 (contract.json#supportDesk.access): The list shows every ticket of his
@@ -37572,6 +37575,15 @@ components:
             is now a colleague''s. An older server sends no notes. The rider and the driver never get a note: not in GET /support/tickets,
             GET /support/tickets/{ticketId} or the answer of POST .../messages or .../feedback, and no push, e-mail or SMS
             is sent.'
+        timeZone:
+          type: string
+          description: 'v0.18.317 (additive, admin panel only, no new right): SupportTicket.timeZone and SupportTicket.trip.timeZone,
+            an IANA name (Europe/Stockholm), stand beside zoneId on every staff view, the list and the opened ticket, of riders
+            and drivers, because GET /admin/zones is not open to the Support role. On the ticket: the clock of its zone, else
+            of its country (payouts.schedule.countryTimeZones; no country = the fallback country of supportDesk). On trip
+            (in the list): the clock of the ride''s zone; absent when the ride has none. The panel shows the ride''s time
+            and the times of the messages by it, never by the clock of the staff member''s computer; absent (an older server)
+            = as before. The rider''s and the driver''s own views never carry it. (contract.json#supportDesk.timeZone)'
     TicketMessage:
       type: object
       description: 'v0.9.0: one message on a support ticket.'
