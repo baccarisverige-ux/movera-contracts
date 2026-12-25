@@ -1,11 +1,11 @@
-# Movera API v0.18.272 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.302 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.272
+  version: 0.18.302
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.272 in this folder; this file must agree with them.
+    v0.18.302 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.272
+  version: 0.18.302
   source: contract.json
 paths:
   /auth/otp/request:
@@ -1195,12 +1195,14 @@ paths:
         price. Another amount = a new hold, the waiting one is cancelled. Stripe cannot be asked: 503 unavailable, reason
         payments_unavailable, no raise. v0.18.245, a dearer route change: Sent again without paymentIntentId, the server also
         finds its own waiting hold for this route price. A refused extra hold may be tried again with the same price (a new
-        key). Sending paymentIntentId stays as it is. Payment method after booking (owner 2026-12-14, final): after booking,
-        a ride can NEVER switch to pay in car (cash) from card/Apple Pay/Google Pay. A pay-in-car ride CAN switch to card/Apple
-        Pay/Google Pay, and non-cash methods can switch between each other; the new method gets its hold first, and if it
-        is refused the ride keeps its old method. The server refuses a switch from card/Apple Pay/Google Pay to pay in car
-        with HTTP 400, code invalid_request, reason payment_method_locked. A ride paid from the Movera wallet balance IS allowed
-        to switch to pay in car (owner 2026-12-14); only card/Apple Pay/Google Pay rides are locked against switching to cash.
+        key). Sending paymentIntentId stays as it is. v0.18.302: a raise from an app before 0.18.245 (or one that sends no
+        version) above what is held: 400 raise_too_high, no raise (dispatch.raisePrice.note). A route change asks its hold
+        from every app, as before. Payment method after booking (owner 2026-12-14, final): after booking, a ride can NEVER
+        switch to pay in car (cash) from card/Apple Pay/Google Pay. A pay-in-car ride CAN switch to card/Apple Pay/Google
+        Pay, and non-cash methods can switch between each other; the new method gets its hold first, and if it is refused
+        the ride keeps its old method. The server refuses a switch from card/Apple Pay/Google Pay to pay in car with HTTP
+        400, code invalid_request, reason payment_method_locked. A ride paid from the Movera wallet balance IS allowed to
+        switch to pay in car (owner 2026-12-14); only card/Apple Pay/Google Pay rides are locked against switching to cash.
         v0.18.253 (question 16, leading session 2026-12-23): the same lock holds for every method paid in the app (card, Apple
         Pay, Google Pay and, when they come, Klarna, Revolut Pay, Link; server #477); the words of payment_method_locked name
         them all as "paid in the app" (errorTexts.payment_method_locked; the old words in textsBefore0_18_253). v0.18.223
@@ -1251,18 +1253,20 @@ paths:
         Apple Pay or Google Pay ride without a saved agreement (walletAgreement) cannot take a price above what is held. On
         POST /trips/{tripId}/raise-price (only from an app that sends X-Contract-Version 0.18.245 or later) and on PATCH /trips/{tripId}
         with routeQuoteId. No bank is asked, nothing is counted as a refused card, and the price and the route stay. v0.18.252:
-        also on POST /trips/{tripId}/reschedule to a dearer ride (bookLater.rider.changeCardHold). v0.18.263: v0.18.263 (L-MOVED-PICKUP-TERMINAL;
-        leading session A 2026-12-23 18:00; server main, PR #476: the moved pickup goes through the same terminal check as
-        a booking; only words, nothing new on the wire): PATCH /trips/{tripId} { pickup } names its terminal as a booking
-        does (airportPickup.validation). (1) The pickup sent again exactly where the trip has it (same lat and lng, no other
-        airportPointId) keeps the trip''s terminal (airportPointId and the server''s airportLabel), also without airportPointId
-        and also when that airport was changed since the booking. (2) Any other pickup with airportPointId must name a point
-        of an enabled airport and lie within 30 m of it; it then gets the server''s airportLabel, never the app''s. Else 400
-        invalid_request, reason airport_point_invalid: nothing changes, the pickup stays as it was, the version stays. (3)
-        A label without a point is dropped: only the server names a terminal. (4) A pickup moved off the point without airportPointId
-        is a plain place (no terminal). The distance check (pickup_move_too_far) comes before the terminal check: a move too
-        far answers pickup_move_too_far even when its terminal point is wrong. The rider app moving within an airport sends
-        the chosen point''s airportPointId; on airport_point_invalid it opens the terminal choice again.'
+        also on POST /trips/{tripId}/reschedule to a dearer ride (bookLater.rider.changeCardHold). v0.18.302: a raise above
+        what is held from an app before 0.18.245 (or one that sends no version) answers 400 raise_too_high instead (dispatch.raisePrice.note).
+        v0.18.263: v0.18.263 (L-MOVED-PICKUP-TERMINAL; leading session A 2026-12-23 18:00; server main, PR #476: the moved
+        pickup goes through the same terminal check as a booking; only words, nothing new on the wire): PATCH /trips/{tripId}
+        { pickup } names its terminal as a booking does (airportPickup.validation). (1) The pickup sent again exactly where
+        the trip has it (same lat and lng, no other airportPointId) keeps the trip''s terminal (airportPointId and the server''s
+        airportLabel), also without airportPointId and also when that airport was changed since the booking. (2) Any other
+        pickup with airportPointId must name a point of an enabled airport and lie within 30 m of it; it then gets the server''s
+        airportLabel, never the app''s. Else 400 invalid_request, reason airport_point_invalid: nothing changes, the pickup
+        stays as it was, the version stays. (3) A label without a point is dropped: only the server names a terminal. (4)
+        A pickup moved off the point without airportPointId is a plain place (no terminal). The distance check (pickup_move_too_far)
+        comes before the terminal check: a move too far answers pickup_move_too_far even when its terminal point is wrong.
+        The rider app moving within an airport sends the chosen point''s airportPointId; on airport_point_invalid it opens
+        the terminal choice again.'
   /trips/{tripId}/route-quote:
     post:
       operationId: quoteRouteChange
@@ -12138,11 +12142,16 @@ paths:
         hold, the waiting one is cancelled. Stripe cannot be asked: 503 unavailable, reason payments_unavailable, no raise.
         The hold is asked only from an app that sends X-Contract-Version 0.18.245 or later; an older app''s raise is saved
         without a hold, as before. An Apple Pay or Google Pay ride without a saved agreement whose new price is above what
-        is held: 402 conflict, reason wallet_no_higher_price, no raise. v0.18.245: HTTP 402, code conflict: an Apple Pay or
-        Google Pay ride without a saved agreement (walletAgreement) cannot take a price above what is held. On POST /trips/{tripId}/raise-price
-        (only from an app that sends X-Contract-Version 0.18.245 or later) and on PATCH /trips/{tripId} with routeQuoteId.
-        No bank is asked, nothing is counted as a refused card, and the price and the route stay. v0.18.252: also on POST
-        /trips/{tripId}/reschedule to a dearer ride (bookLater.rider.changeCardHold).'
+        is held: 402 conflict, reason wallet_no_higher_price, no raise. v0.18.302: An app before 0.18.245 (or one that sends
+        no version) cannot open the bank''s check on a raise: its raise on a card, Apple Pay or Google Pay ride is saved only
+        while what the ride holds covers the new price; above that: 400 invalid_request, reason raise_too_high, no raise,
+        and nothing is held or charged. This replaces the sentence that an older app''s raise is saved without a hold. A pay-in-car
+        ride is raised as before. v0.18.245: HTTP 402, code conflict: an Apple Pay or Google Pay ride without a saved agreement
+        (walletAgreement) cannot take a price above what is held. On POST /trips/{tripId}/raise-price (only from an app that
+        sends X-Contract-Version 0.18.245 or later) and on PATCH /trips/{tripId} with routeQuoteId. No bank is asked, nothing
+        is counted as a refused card, and the price and the route stay. v0.18.252: also on POST /trips/{tripId}/reschedule
+        to a dearer ride (bookLater.rider.changeCardHold). v0.18.302: a raise above what is held from an app before 0.18.245
+        (or one that sends no version) answers 400 raise_too_high instead (dispatch.raisePrice.note).'
       tags:
       - Rider · Booking
       x-actor:
@@ -41916,7 +41925,11 @@ components:
                 Stripe cannot be asked: 503 unavailable, reason payments_unavailable, no raise. The hold is asked only from
                 an app that sends X-Contract-Version 0.18.245 or later; an older app''s raise is saved without a hold, as
                 before. An Apple Pay or Google Pay ride without a saved agreement whose new price is above what is held: 402
-                conflict, reason wallet_no_higher_price, no raise.'
+                conflict, reason wallet_no_higher_price, no raise. v0.18.302: An app before 0.18.245 (or one that sends no
+                version) cannot open the bank''s check on a raise: its raise on a card, Apple Pay or Google Pay ride is saved
+                only while what the ride holds covers the new price; above that: 400 invalid_request, reason raise_too_high,
+                no raise, and nothing is held or charged. This replaces the sentence that an older app''s raise is saved without
+                a hold. A pay-in-car ride is raised as before.'
         dontMatchAgain:
           allOf:
           - $ref: '#/components/schemas/DontMatchAgainSettings'
@@ -46501,7 +46514,9 @@ components:
             finds its own waiting hold for this ride and this new price. Another amount = a new hold, the waiting one is cancelled.
             Stripe cannot be asked: 503 unavailable, reason payments_unavailable, no raise. v0.18.245, a dearer route change:
             Sent again without paymentIntentId, the server also finds its own waiting hold for this route price. A refused
-            extra hold may be tried again with the same price (a new key). Sending paymentIntentId stays as it is.'
+            extra hold may be tried again with the same price (a new key). Sending paymentIntentId stays as it is. v0.18.302:
+            a raise from an app before 0.18.245 (or one that sends no version) above what is held: 400 raise_too_high, no
+            raise (dispatch.raisePrice.note). A route change asks its hold from every app, as before.'
         walletAgreement:
           allOf:
           - $ref: '#/components/schemas/WalletAgreementAccept'
