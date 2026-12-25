@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""The shared trip page in the look of the app's ride page (contract.json#shareTrip.ridePage; owner 2026-12-26 "Approved").
-Gets its verify_v<number>.py name with the contract number; until then: python3 scripts/share_trip_page_check.py."""
+"""v0.18.325 (SHARED TRIP PAGE, contract.json#shareTrip.ridePage; owner 2026-12-26 "Approved", "No only stopped and
+finished"): the page in the look of the app's ride page. Additive; X-Api-Version 0.5."""
 import json, re, yaml
 c = json.load(open('contract.json', encoding='utf-8'))
+assert tuple(int(x) for x in c['version'].split('.')) >= (0, 18, 325), c['version']
 st = c['shareTrip']; rp = st['ridePage']
 S = (spec := yaml.safe_load(open('openapi.yaml', encoding='utf-8')))['components']['schemas']
 # Open with the owner: today's rule until he answers.
@@ -34,4 +35,6 @@ assert m['security'] == [] and m['parameters'] == [] and m['servers'][0]['url'].
 en = st['texts']['en']
 assert all(set(st['texts'][l]) == set(en) and all(st['texts'][l].values()) for l in ('sv', 'fr'))
 assert [en[k] for k in ('stepOnTheWay', 'stepAtPickup', 'stepOnTrip', 'stepArriving', 'notExact', 'stoppedTitle')] == ['On the way', 'At pickup', 'On trip', 'Arriving', 'This is not the exact location', 'The ride stopped here'], 'the words of the approved film'
-print('shared trip page ok')
+notes = open('CONTRACT.md', encoding='utf-8').read() + open('CHANGELOG.md', encoding='utf-8').read()
+assert 'v0.18.325 (SHARED TRIP PAGE' in notes
+print('v0.18.325 shared trip page, the ride page look, old links keep their promise: ok')
