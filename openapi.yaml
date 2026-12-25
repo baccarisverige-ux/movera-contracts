@@ -10604,12 +10604,14 @@ paths:
         (saved before the field was known) is published with the zone''s live value. Restore: a version without bankPayouts
         is restored with the live value, so it is no change; a version that carries another value than the live one is refused
         as whoMayChange says. use-standard: the zone then has no document of its own and so no value; while the live value
-        is on it is refused as whoMayChange says. removeKeys naming bankPayouts stores on false; it is a change like any other
-        (draftSave, changeAtPublish). No admin page sends a default for a value it could not read. PUT /admin/config/driver_app_config
-        compares the value it would store with the stored value (the draft''s, else the live one; missing = false). A different
-        value, either way, is for a Super admin only: another admin gets 403 forbidden, reason super_admin_only, and nothing
-        is saved. The Super admin''s draft save needs no code and no reason: a draft changes nothing live. A save that keeps
-        the stored value goes through as today for every admin with settings.edit, also while a draft holds a changed value.'
+        is on it is refused as whoMayChange says. removeKeys naming bankPayouts: when the live document has no value, the
+        draft has none either (the same as live, so a waiting change is undone); when it has one, on false is stored, so a
+        removed value is never taken for a kept one. Either way it is a change like any other (draftSave, changeAtPublish).
+        No admin page sends a default for a value it could not read. PUT /admin/config/driver_app_config compares the value
+        it would store with the stored value (the draft''s, else the live one; missing = false). A different value, either
+        way, is for a Super admin only: another admin gets 403 forbidden, reason super_admin_only, and nothing is saved. The
+        Super admin''s draft save needs no code and no reason: a draft changes nothing live. A save that keeps the stored
+        value goes through as today for every admin with settings.edit, also while a draft holds a changed value.'
       tags:
       - Admin · Config
       x-actor:
@@ -10720,15 +10722,17 @@ paths:
         A publish that leaves the value as it is needs no code. while a zone''s draft holds a value that differs from the
         live one, a publish of that zone''s driver_app_config by another admin is 403 forbidden, reason super_admin_only.
         The admin page says why, and shows a Super admin the waiting change with two choices: publish it (reason and code),
-        or undo it (a draft save that stores the live value again, Super admin only, no code). The words get their own version,
-        as noWords says. bankPayouts is a kept key of driver_app_config (configDocs.keptKeys.driver_app_config): left out
-        = kept, never = off, on every write path. PUT: a sent document without bankPayouts keeps the stored value (the draft''s,
-        else the live one) and ConfigDraft.keptKeys names it. Publish: a draft that carries no bankPayouts (saved before the
-        field was known) is published with the zone''s live value. Restore: a version without bankPayouts is restored with
-        the live value, so it is no change; a version that carries another value than the live one is refused as whoMayChange
-        says. use-standard: the zone then has no document of its own and so no value; while the live value is on it is refused
-        as whoMayChange says. removeKeys naming bankPayouts stores on false; it is a change like any other (draftSave, changeAtPublish).
-        No admin page sends a default for a value it could not read.'
+        or undo it (a draft save that stores the live value again, Super admin only, no code; when the live document has no
+        value, removeKeys names bankPayouts). The words get their own version, as noWords says. bankPayouts is a kept key
+        of driver_app_config (configDocs.keptKeys.driver_app_config): left out = kept, never = off, on every write path. PUT:
+        a sent document without bankPayouts keeps the stored value (the draft''s, else the live one) and ConfigDraft.keptKeys
+        names it. Publish: a draft that carries no bankPayouts (saved before the field was known) is published with the zone''s
+        live value. Restore: a version without bankPayouts is restored with the live value, so it is no change; a version
+        that carries another value than the live one is refused as whoMayChange says. use-standard: the zone then has no document
+        of its own and so no value; while the live value is on it is refused as whoMayChange says. removeKeys naming bankPayouts:
+        when the live document has no value, the draft has none either (the same as live, so a waiting change is undone);
+        when it has one, on false is stored, so a removed value is never taken for a kept one. Either way it is a change like
+        any other (draftSave, changeAtPublish). No admin page sends a default for a value it could not read.'
       tags:
       - Admin · Config
       x-actor:
@@ -10829,8 +10833,10 @@ paths:
         (saved before the field was known) is published with the zone''s live value. Restore: a version without bankPayouts
         is restored with the live value, so it is no change; a version that carries another value than the live one is refused
         as whoMayChange says. use-standard: the zone then has no document of its own and so no value; while the live value
-        is on it is refused as whoMayChange says. removeKeys naming bankPayouts stores on false; it is a change like any other
-        (draftSave, changeAtPublish). No admin page sends a default for a value it could not read.'
+        is on it is refused as whoMayChange says. removeKeys naming bankPayouts: when the live document has no value, the
+        draft has none either (the same as live, so a waiting change is undone); when it has one, on false is stored, so a
+        removed value is never taken for a kept one. Either way it is a change like any other (draftSave, changeAtPublish).
+        No admin page sends a default for a value it could not read.'
       tags:
       - Admin · Config
       x-actor:
@@ -13593,8 +13599,10 @@ paths:
         (saved before the field was known) is published with the zone''s live value. Restore: a version without bankPayouts
         is restored with the live value, so it is no change; a version that carries another value than the live one is refused
         as whoMayChange says. use-standard: the zone then has no document of its own and so no value; while the live value
-        is on it is refused as whoMayChange says. removeKeys naming bankPayouts stores on false; it is a change like any other
-        (draftSave, changeAtPublish). No admin page sends a default for a value it could not read.'
+        is on it is refused as whoMayChange says. removeKeys naming bankPayouts: when the live document has no value, the
+        draft has none either (the same as live, so a waiting change is undone); when it has one, on false is stored, so a
+        removed value is never taken for a kept one. Either way it is a change like any other (draftSave, changeAtPublish).
+        No admin page sends a default for a value it could not read.'
       tags:
       - Admin · Config
       x-actor:
@@ -42704,11 +42712,13 @@ components:
             live value. Restore: a version without bankPayouts is restored with the live value, so it is no change; a version
             that carries another value than the live one is refused as whoMayChange says. use-standard: the zone then has
             no document of its own and so no value; while the live value is on it is refused as whoMayChange says. removeKeys
-            naming bankPayouts stores on false; it is a change like any other (draftSave, changeAtPublish). No admin page
-            sends a default for a value it could not read. a write that copies another document into a zone (a zone that gets
-            its first own driver_app_config from the country standard, or a publish of another document that rewrites the
-            app documents) never carries bankPayouts over: the zone keeps its own live value, and a zone that had none has
-            none, so off. The country standard''s value turns no zone on (zoneSwitch).'
+            naming bankPayouts: when the live document has no value, the draft has none either (the same as live, so a waiting
+            change is undone); when it has one, on false is stored, so a removed value is never taken for a kept one. Either
+            way it is a change like any other (draftSave, changeAtPublish). No admin page sends a default for a value it could
+            not read. a write that copies another document into a zone (a zone that gets its first own driver_app_config from
+            the country standard, or a publish of another document that rewrites the app documents) never carries bankPayouts
+            over: the zone keeps its own live value, and a zone that had none has none, so off. The country standard''s value
+            turns no zone on (zoneSwitch).'
           properties:
             'on':
               type: boolean

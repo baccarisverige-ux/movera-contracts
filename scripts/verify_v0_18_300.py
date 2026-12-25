@@ -13,7 +13,7 @@ for k in KEYS:
 kk = c['configDocs']['keptKeys']
 assert 'bankPayouts' in kk['driver_app_config'] and 'v0.18.300' in kk['driverAppConfigNote']
 assert c['configDefaults']['bankPayouts'] == {'on': False}
-for t in ('left out = kept, never = off', 'every write path', 'PUT', 'publish', 'restore', 'use-standard', 'removeKeys', 'on false'):
+for t in ('left out = kept, never = off', 'every write path', 'PUT', 'publish', 'restore', 'use-standard', 'removeKeys', 'on false', 'a waiting change is undone'):
     assert t in bp['kept'], t
 for t in ('Super admin', '403 forbidden, reason super_admin_only', 'no code', 'changes nothing live', 'stored value'):
     assert t in bp['draftSave'], t
