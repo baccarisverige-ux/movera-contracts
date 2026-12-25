@@ -39190,6 +39190,20 @@ components:
             and the asker approved it with his own two-step code (selfApproval). It stands in the history as approved, read
             from the audit, with the same admin as asker and approver; approvalId begins aud_ and it cannot be decided. Absent
             on every other request.'
+        person:
+          allOf:
+          - $ref: '#/components/schemas/ApprovalPerson'
+          description: 'v0.18.320 (contract.json#adminApproval.page): person { type, id, firstName? } on every row, waiting
+            and history, the same as the details give it: first name only, never more.'
+        country:
+          type: string
+          description: 'v0.18.320 (contract.json#adminApproval.page): A weekly payout run carries country and periodEnd (the
+            end of its period) as fields of their own; they are never read from targetId. Absent on every other request.'
+        periodEnd:
+          allOf:
+          - $ref: '#/components/schemas/Timestamp'
+          description: 'v0.18.320 (contract.json#adminApproval.page): A weekly payout run carries country and periodEnd (the
+            end of its period) as fields of their own; they are never read from targetId. Absent on every other request.'
     AuditEntry:
       type: object
       required:
@@ -68069,8 +68083,8 @@ components:
           allOf:
           - $ref: '#/components/schemas/ApprovalPerson'
           description: 'The person the money is about: the rider of a refund, a refund paid by hand, a fee refund, a no-show
-            reversal or a wallet credit; the driver of a driver pay change, a bonus, a payout by hand or a payout adjustment.
-            Id and first name only. Absent for a weekly payout run.'
+            reversal or a wallet credit; the driver of a trip adjust, a driver pay change, a bonus, a payout by hand or a
+            payout adjustment. Id and first name only. Absent for a weekly payout run.'
         ride:
           $ref: '#/components/schemas/ApprovalRide'
         payer:

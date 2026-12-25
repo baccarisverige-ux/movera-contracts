@@ -12997,14 +12997,17 @@
         "reason": "The asker's own words in full (his reason, or his note where the action has only a note); a refund paid by hand without a note gives the refund's reason. Absent when nothing was written.",
         "expiresAt": "When a request that waits ends by itself (24 hours). Absent on one approved with the admin's own code.",
         "closedBy": "Only on approved and rejected. admin = an admin decided it. changed = an admin approved it, but the payout or the run had changed since it was asked, so the server rejected it (decisionNote begins payout_changed or run_changed).",
-        "ownCode": "approvedWithOwnCode true: no other admin could approve and the asker approved it with his own two-step code (selfApproval). It stands in the history as approved, read from the audit, with the same admin as asker and approver; approvalId begins aud_ and it cannot be decided. Absent on every other request."
+        "ownCode": "approvedWithOwnCode true: no other admin could approve and the asker approved it with his own two-step code (selfApproval). It stands in the history as approved, read from the audit, with the same admin as asker and approver; approvalId begins aud_ and it cannot be decided. Absent on every other request.",
+        "person": "person { type, id, firstName? } on every row, waiting and history, the same as the details give it: first name only, never more.",
+        "runPeriod": "A weekly payout run carries country and periodEnd (the end of its period) as fields of their own; they are never read from targetId. Absent on every other request.",
+        "refundedAt": "An approved refund needs no date of its own: decidedAt is the moment it was made (a refund paid by hand: the moment it was marked as paid). The bank can show the money later."
       },
       "refusalReason": "POST /admin/approvals/{approvalId}/reject takes a note; it stays optional, nothing refuses an empty one. It is kept with the request and sent as decisionNote in the list, the history and the details, also to the asker.",
       "details": {
         "route": "GET /admin/approvals/{approvalId}",
         "who": "Read only, waiting or finished: exactly who may decide that request (its own permission and zones, as approve and reject), and the admin who asked for it.",
         "errors": "404 not_found, reason approval_not_found; 403 forbidden, reason missing_permission or zone_out_of_scope.",
-        "person": "The person the money is about: the rider of a refund, a refund paid by hand, a fee refund, a no-show reversal or a wallet credit; the driver of a driver pay change, a bonus, a payout by hand or a payout adjustment. Id and first name only. Absent for a weekly payout run.",
+        "person": "The person the money is about: the rider of a refund, a refund paid by hand, a fee refund, a no-show reversal or a wallet credit; the driver of a trip adjust, a driver pay change, a bonus, a payout by hand or a payout adjustment. Id and first name only. Absent for a weekly payout run.",
         "ride": "Only when the request is about one ride: the two addresses (no position), the price, what the rider paid, how, and what was already given back.",
         "payer": "Only for refunds: driver when the reason pick is driver_fault, else movera.",
         "payouts": "Only for a weekly payout run: its payouts (driver's first name, rides, amount, status now) and the total per currency as asked. complete false = the exact payouts are not known (a run asked before v0.18.320 that was not approved); then only the total is.",
