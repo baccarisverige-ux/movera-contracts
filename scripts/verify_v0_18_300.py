@@ -30,6 +30,18 @@ for t in ('manual or automatic', 'active payout account', 'no longer refuses', '
     assert t in bp['byHand'], t
 for t in ('active payout accounts', 'pending payouts above 0', 'card flow', 'must be 0'):
     assert t in bp['releaseCheck'], t
+# The owner's four answers of 25 December 2026.
+for k, words in {
+    'noZone': ('first zone', 'at the moment', 'waits', 'GET /admin/payouts', 'every zone'),
+    'standardRefused': ('country standard', '409 conflict, reason bank_payouts_zone_only', 'draft', 'publish', 'restore', 'turned off'),
+    'waitingSum': ('heldBalance', 'by its own zone', 'in no payout yet', 'active payout account'),
+    'notSentByHand': ('reason', '5-500', 'not_sent', 'reason_required', 'paid_by_card_transfer', 'card_job_running', 'never sends it after', 'first asks Stripe'),
+}.items():
+    assert bp[k].startswith('v0.18.300'), k
+    for t in words:
+        assert t in bp[k], (k, t)
+assert 'heldBalance unchanged' not in bp['driverView'] and 'bankPayouts.waitingSum' in bp['driverView']
+assert 'bankPayouts.noZone' in bp['zoneSwitch'] and 'bankPayouts.notSentByHand' in bp['byHand']
 # The 0.18.272 texts are kept and point at what replaces a part of them.
 assert bp['whoMayChange'].startswith('v0.18.272 (') and 'v0.18.300' in bp['whoMayChange']
 assert bp['freshCode'].startswith('v0.18.272: ') and 'v0.18.300' in bp['freshCode']
@@ -45,7 +57,10 @@ assert 'v0.18.300' in S['DriverAppConfig']['properties']['bankPayouts']['descrip
 for n in ('nextPayoutAt', 'nextPayoutLocal', 'nextPayoutTimeZone'):
     assert n not in S['DriverPayoutPage'].get('required', []), n
 assert 'v0.18.300' in P['/driver/payouts']['get']['description'] and 'v0.18.300' in P['/driver/payouts/week']['get']['description']
-assert 'manual or automatic' in P['/admin/payouts/{payoutId}/paid']['post']['description']
+assert 'manual or automatic' in P['/admin/payouts/{payoutId}/paid']['post']['description'] and 'not_sent' in P['/admin/payouts/{payoutId}/paid']['post']['description']
+assert 'the switch holds back' in S['DriverPayoutAccount']['properties']['heldBalance']['description']
+for p in ('put', ''), ('post', '/publish'), ('post', '/restore'):
+    assert 'bank_payouts_zone_only' in P['/admin/config/{doc}' + p[1]][p[0]]['description'], p
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and len(md.split('\n')) <= 1500
 LINE = 'CHANGES 0.18.272: the code is asked once, at the publish, not also at the draft save; reason: a code works once and nothing is live before the publish.'
