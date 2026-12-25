@@ -7,7 +7,6 @@ assert "aiState" not in _T, "SupportTicket.aiState exists before v0.18.323"
 _T["aiState"] = s(_V323 + _AI["state"], enum=["thinking", "talking", "asked", "handed", "solved"])
 _T["handedAt"] = {"allOf": [ref("Timestamp")], "description": _V323 + "staff views only: when a person got it from the AI."}
 _T["handedReason"] = s(_V323 + "staff views only: why a person got it.", enum=_AI["handedReasons"])
-S["TicketSolvedAnswer"] = obj(OrderedDict([("solved", b("Yes = true, No = false."))]), ["solved"], _V323 + _AI["solvedCall"])
 _count = lambda top, d: i(_V323 + d, minimum=1, maximum=top)
 _usd = lambda top, d: {"type": "number", "exclusiveMinimum": 0, "maximum": top, "description": _V323 + d}
 S["SupportAiLimits"] = obj(OrderedDict([
@@ -33,8 +32,6 @@ S["SupportAiSettings"] = obj(OrderedDict([
     ("models", arr(s(), description=_V323 + "the models that can be chosen.")),
     ("testers", arr(obj(OrderedDict([*_PERSON, ("addedBy", s()), ("addedAt", ref("Timestamp"))]), ["person", "personId", "addedBy", "addedAt"]))),
 ]), ["rev", "countries", "model", "limits", "ready", "missing", "models", "testers"], _V323 + _AI["settings"])
-op("post", "/support/tickets/{ticketId}/solved", "answerTicketSolved", "Answer the question whether the problem is solved", ["rider", "driver"], "Support",
-   params=[pref("TicketId")], body="TicketSolvedAnswer", ok=(200, "SupportTicket"), mutation=True, desc=_V323 + _AI["solvedCall"])
 _ST = dict(actors=["admin"], tag="Admin \u00b7 Support", ok=(200, "SupportAiSettings"), permission="settings.edit", desc=_V323 + _AI["settings"])
 op("get", "/admin/support/ai", "adminGetSupportAi", "The AI of the support chat", **_ST)
 op("put", "/admin/support/ai", "adminPutSupportAi", "Save the AI of the support chat", body="SupportAiSettingsUpdate", mutation=True, **_ST)

@@ -30877,6 +30877,59 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+  /support/tickets/{ticketId}/solved:
+    post:
+      operationId: answerTicketSolved
+      summary: Answer the question whether the problem is solved
+      description: 'v0.18.323 (contract.json#supportDesk.aiFirst): POST /support/tickets/{ticketId}/solved { solved } (rider
+        / driver, own ticket, Idempotency-Key) -> 200 SupportTicket. Only while aiState is asked, else 409 invalid_transition,
+        reason ticket_not_asked. His choice is stored as his own message (Yes / No in the language of the conversation). true:
+        aiState solved, status resolved, the stars as after every solved conversation. false: a person. A whole message that
+        is only yes, ja, oui, no, nej or non while asked counts the same, for an app without the buttons. Open for a paused
+        rider too, as writing to support (riderModeration.limitedSession).'
+      tags:
+      - Support
+      x-actor:
+      - rider
+      - driver
+      parameters:
+      - $ref: '#/components/parameters/TicketId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketSolvedAnswer'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportTicket'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-limited-session: true
   /admin/tickets/{ticketId}/finish:
     post:
       operationId: adminTicketFinish
@@ -32752,57 +32805,6 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/TicketNoteCommand'
-      responses:
-        '200':
-          description: OK
-          headers:
-            X-Request-Id:
-              description: Echo of the request id (server-generated if absent).
-              schema:
-                type: string
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SupportTicket'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthenticated'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-        '429':
-          $ref: '#/components/responses/RateLimited'
-        '503':
-          $ref: '#/components/responses/Unavailable'
-  /support/tickets/{ticketId}/solved:
-    post:
-      operationId: answerTicketSolved
-      summary: Answer the question whether the problem is solved
-      description: 'v0.18.323 (contract.json#supportDesk.aiFirst): POST /support/tickets/{ticketId}/solved { solved } (rider
-        / driver, own ticket, Idempotency-Key) -> 200 SupportTicket. Only while aiState is asked, else 409 invalid_transition,
-        reason ticket_not_asked. His choice is stored as his own message (Yes / No in the language of the conversation). true:
-        aiState solved, status resolved, the stars as after every solved conversation. false: a person. A whole message that
-        is only yes, ja, oui, no, nej or non while asked counts the same, for an app without the buttons.'
-      tags:
-      - Support
-      x-actor:
-      - rider
-      - driver
-      parameters:
-      - $ref: '#/components/parameters/TicketId'
-      - $ref: '#/components/parameters/IdempotencyKey'
-      - $ref: '#/components/parameters/RequestId'
-      - $ref: '#/components/parameters/ApiVersion'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/TicketSolvedAnswer'
       responses:
         '200':
           description: OK
@@ -37830,10 +37832,11 @@ components:
           - handed
           - solved
           description: 'v0.18.323 (contract.json#supportDesk.aiFirst): SupportTicket.aiState (person and staff views; absent
-            = a person has it from the start): thinking = the AI writes, talking = the AI asked something and it is the person''s
-            turn, asked = a full answer was given and the question Is your problem solved? is open, handed = a person has
-            it, solved = the person said Yes. An app shows Yes and No only while aiState is asked. handed never goes back
-            to the AI. Staff views also carry handedAt and handedReason, the person''s view never.'
+            = a person''s chat): thinking = the AI writes, talking = it is his turn, asked = a full answer was given and the
+            question Is your problem solved? is open, handed = a person has it, solved = he said Yes or did not answer for
+            24 hours. An app shows the AI''s name in the header only while aiState is thinking, talking or asked, and Yes
+            and No only while it is asked. When the AI itself does not work the person''s view has no aiState at all. handed
+            never goes back to the AI. Staff views also carry handedAt and handedReason, the person''s view never.'
         handedAt:
           allOf:
           - $ref: '#/components/schemas/Timestamp'
@@ -37843,15 +37846,14 @@ components:
           enum:
           - not_solved
           - asked_person
-          - danger
           - does_not_know
           - no_fact
-          - language
           - text_refused
           - too_long
           - limit
           - error
           - slow
+          - budget
           - switched_off
           - staff
           description: 'v0.18.323 (contract.json#supportDesk.aiFirst): staff views only: why a person got it.'
@@ -67566,6 +67568,20 @@ components:
           - type: string
           - type: 'null'
       additionalProperties: false
+    TicketSolvedAnswer:
+      type: object
+      description: 'v0.18.323 (contract.json#supportDesk.aiFirst): POST /support/tickets/{ticketId}/solved { solved } (rider
+        / driver, own ticket, Idempotency-Key) -> 200 SupportTicket. Only while aiState is asked, else 409 invalid_transition,
+        reason ticket_not_asked. His choice is stored as his own message (Yes / No in the language of the conversation). true:
+        aiState solved, status resolved, the stars as after every solved conversation. false: a person. A whole message that
+        is only yes, ja, oui, no, nej or non while asked counts the same, for an app without the buttons. Open for a paused
+        rider too, as writing to support (riderModeration.limitedSession).'
+      required:
+      - solved
+      properties:
+        solved:
+          type: boolean
+          description: Yes = true, No = false.
     SupportAutoMessage:
       type: object
       description: 'v0.18.231 (contract.json#supportDesk.autoMessages): At most 30 messages per country; id 1-40 characters
@@ -70106,19 +70122,6 @@ components:
           minLength: 1
           maxLength: 2000
           description: The private note.
-    TicketSolvedAnswer:
-      type: object
-      description: 'v0.18.323 (contract.json#supportDesk.aiFirst): POST /support/tickets/{ticketId}/solved { solved } (rider
-        / driver, own ticket, Idempotency-Key) -> 200 SupportTicket. Only while aiState is asked, else 409 invalid_transition,
-        reason ticket_not_asked. His choice is stored as his own message (Yes / No in the language of the conversation). true:
-        aiState solved, status resolved, the stars as after every solved conversation. false: a person. A whole message that
-        is only yes, ja, oui, no, nej or non while asked counts the same, for an app without the buttons.'
-      required:
-      - solved
-      properties:
-        solved:
-          type: boolean
-          description: Yes = true, No = false.
     SupportAiLimits:
       type: object
       description: 'v0.18.323 (contract.json#supportDesk.aiFirst): Counted before the call is made; a call costs its highest

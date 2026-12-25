@@ -7,7 +7,7 @@ T = S['SupportTicket']['properties']
 assert T['aiState']['enum'] == ['thinking', 'talking', 'asked', 'handed', 'solved']
 assert T['handedReason']['enum'] == A['handedReasons'] and 'handedAt' in T
 assert not {'aiState', 'handedAt', 'handedReason'} & set(S['SupportTicket'].get('required', []))
-for name in ('question', 'yes', 'no', 'handOverAfterNoOrAsked', 'handOverElse'):
+for name in ('question', 'yes', 'no', 'handOverAfterNoOrAsked', 'handOverElse', 'wantPerson', 'emergency'):
     assert set(A['words'][name]) == {'en', 'sv', 'fr'}, name
 assert A['words']['name'] == 'Movera AI assistant'
 assert P['/support/tickets/{ticketId}/solved']['post']['x-actor'] == ['rider', 'driver']
