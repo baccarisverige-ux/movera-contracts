@@ -1,11 +1,11 @@
-# Movera API v0.18.311 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.314 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.311
+  version: 0.18.314
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.311 in this folder; this file must agree with them.
+    v0.18.314 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.311
+  version: 0.18.314
   source: contract.json
 paths:
   /auth/otp/request:
@@ -27959,7 +27959,9 @@ paths:
         that renewal is NOT tried again blindly (the payment_failed alert renewal_refused is raised at once) and the server
         waits for the rider (holdReconfirm); without her the end charges off-session as before. v0.18.252 (owner decision
         122, 2026-12-23): when that new hold is refused, cardPayments.renewalRefused applies: the rider is told at once, may
-        choose another card, and the ride becomes pay in the car 2 hours before pickup if no card holds it; never cancelled.'
+        choose another card, and the ride becomes pay in the car 2 hours before pickup if no card holds it; never cancelled.
+        v0.18.314 (cardPayments.walletNeverAutomatic): an Apple Pay or Google Pay ride is not renewed off-session; the rider
+        is asked in the app.'
       tags:
       - Rider · Payments
       x-actor:
@@ -29426,7 +29428,8 @@ paths:
         payment consent is in the Terms. If an app still sends walletAgreement it is accepted and may be stored as before.
         Nothing is removed (Rule 21): the rule above, the texts, sheet, errorTexts, GET /rider/wallet-agreement, the table
         wallet_agreements and its rows stay; no migration. A later required true brings the rule back as written. Admin and
-        driver: no change (contract copy only).'
+        driver: no change (contract copy only). v0.18.314 (cardPayments.walletNeverAutomatic): "offSession charges do not
+        wait for an agreement row" is no longer so: an Apple Pay or Google Pay payment is never charged automatically.'
       tags:
       - Rider · Payments
       x-actor:
@@ -30349,7 +30352,11 @@ paths:
         no try of any kind (daily, next ride, Pay now: 409 card_debt_disputed) and credit does not pay it; it is still listed
         (cardDebt.debts, admin) but not counted in Wallet.balance or cardDebt.total. disputed: false resumes it (back to open
         if tries < maxTries and its card is not hard-stopped, else next_payment). v0.18.230 (contract.json#debtWallet.erasedRider):
-        a written_off debt answers 409 card_debt_not_open.'
+        a written_off debt answers 409 card_debt_not_open. v0.18.314 (contract.json#cardPayments.walletNeverAutomatic): The
+        debt of an Apple Pay or Google Pay ride has status next_payment with no stopReason from the start: no daily try, nextRetryAt
+        null, and by debtWallet.stateTexts the app shows its amount and Pay now, never a promise to try again. Movera credit
+        still pays it at once. The rider pays it herself (debtWallet.payNow), and a next ride paid by a saved card takes it
+        (debtWallet.nextRide). A next ride paid by Apple Pay or Google Pay takes no debt.'
       tags:
       - Rider · Payments
       x-actor:
@@ -35183,11 +35190,12 @@ components:
             try. After the 8 tries are used (W2) each next in-app ride still tries once; a card hard-stopped for the debt
             is NEVER tried again for it, and a card stopped for authentication_required / authentication_not_handled is not
             tried off-session again (another card, Apple Pay or Google Pay is; hardStop). The networkGuard applies. A pay-in-car
-            or wallet ride takes nothing (noCash). A disputed debt is not taken. Owner Q15 (2026-12-16, NO): a pay-in-car
-            trip never collects a card debt: it is not in the outstanding_fee line, not in cashToCollect / cashDue, not in
-            Rider.outstanding / outstandingByCurrency, not in the driver''s earnings, and nothing new goes to the driver app.
-            The debt stays for the daily try, the next ride paid in the app or Pay now. The older pay-in-car fee debts (real
-            negative balance) are collected in the car exactly as before.'
+            or wallet ride takes nothing (noCash). A disputed debt is not taken. v0.18.314 (cardPayments.walletNeverAutomatic):
+            a next ride paid by Apple Pay or Google Pay takes nothing; one paid by a saved card does. Owner Q15 (2026-12-16,
+            NO): a pay-in-car trip never collects a card debt: it is not in the outstanding_fee line, not in cashToCollect
+            / cashDue, not in Rider.outstanding / outstandingByCurrency, not in the driver''s earnings, and nothing new goes
+            to the driver app. The debt stays for the daily try, the next ride paid in the app or Pay now. The older pay-in-car
+            fee debts (real negative balance) are collected in the car exactly as before.'
         noDiscountReason:
           type: string
           enum:
@@ -63280,15 +63288,17 @@ components:
         each next in-app ride still tries once; a card hard-stopped for the debt is NEVER tried again for it, and a card stopped
         for authentication_required / authentication_not_handled is not tried off-session again (another card, Apple Pay or
         Google Pay is; hardStop). The networkGuard applies. A pay-in-car or wallet ride takes nothing (noCash). A disputed
-        debt is not taken. Owner 2026-12-15: a server job tries each open card debt on its saved card / Apple Pay / Google
-        Pay (the ride''s payment method, off-session) once a day: due when 24 h / triesPerDay have passed since its last try
-        (or since it was made), while tries < maxTries, never when cardDebtRetry.enabled is false (of the zone of the debt''s
-        ride), never while disputed, never on a hard-stopped card or a card stopped for authentication_required / authentication_not_handled,
-        never past the networkGuard. One outbox key per try (card_debt:<debtId>:<k>, k = the number of tries made before it
-        (0 for the first); the same keys as the retries since v0.18.223, so a retry of the old model still in the outbox at
-        the switch is finished under its own key, never sent twice), so two server copies or a rerun never charge twice. The
-        old model''s retries count as tries. All tries used without payment: status next_payment, stopReason max_tries. At
-        most 3 a day (triesPerDay) and the networkGuard keep it within the card networks'' limits.'
+        debt is not taken. v0.18.314 (cardPayments.walletNeverAutomatic): a next ride paid by Apple Pay or Google Pay takes
+        nothing; one paid by a saved card does. Owner 2026-12-15: a server job tries each open card debt on its saved card
+        / Apple Pay / Google Pay (the ride''s payment method, off-session) once a day: due when 24 h / triesPerDay have passed
+        since its last try (or since it was made), while tries < maxTries, never when cardDebtRetry.enabled is false (of the
+        zone of the debt''s ride), never while disputed, never on a hard-stopped card or a card stopped for authentication_required
+        / authentication_not_handled, never past the networkGuard. One outbox key per try (card_debt:<debtId>:<k>, k = the
+        number of tries made before it (0 for the first); the same keys as the retries since v0.18.223, so a retry of the
+        old model still in the outbox at the switch is finished under its own key, never sent twice), so two server copies
+        or a rerun never charge twice. The old model''s retries count as tries. All tries used without payment: status next_payment,
+        stopReason max_tries. At most 3 a day (triesPerDay) and the networkGuard keep it within the card networks'' limits.
+        v0.18.314 (cardPayments.walletNeverAutomatic): never on the debt of an Apple Pay or Google Pay ride.'
       required:
       - amount
       - tripId
@@ -66622,7 +66632,8 @@ components:
         number of tries made before it (0 for the first); the same keys as the retries since v0.18.223, so a retry of the
         old model still in the outbox at the switch is finished under its own key, never sent twice), so two server copies
         or a rerun never charge twice. The old model''s retries count as tries. All tries used without payment: status next_payment,
-        stopReason max_tries. At most 3 a day (triesPerDay) and the networkGuard keep it within the card networks'' limits.'
+        stopReason max_tries. At most 3 a day (triesPerDay) and the networkGuard keep it within the card networks'' limits.
+        v0.18.314 (cardPayments.walletNeverAutomatic): never on the debt of an Apple Pay or Google Pay ride.'
       properties:
         enabled:
           type: boolean
