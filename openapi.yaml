@@ -1,11 +1,11 @@
-# Movera API v0.18.272 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.306 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.272
+  version: 0.18.306
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.272 in this folder; this file must agree with them.
+    v0.18.306 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.272
+  version: 0.18.306
   source: contract.json
 paths:
   /auth/otp/request:
@@ -32499,6 +32499,112 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/tickets/{ticketId}/context:
+    get:
+      operationId: adminTicketContext
+      summary: The ride, the rider and the driver beside a ticket
+      description: 'v0.18.306 (contract.json#ticketContext): Permission support.reply. The caller must be allowed to open
+        this ticket: the same rule and the same refusals as opening it (403 zone_out_of_scope for a ticket outside the admin''s
+        zones, 403 ticket_held_by_other as v0.18.308 has it, 404 ticket_not_found). It gives no right to read any other ride
+        or person. Only the ticket''s own ride and the rider and driver of that ride. Without a ride: only the person of the
+        ticket; the ride and the other person then have state none. No id of a ride or person can be sent. Every part carries
+        state. present = read, and there is something. none = read, and there is nothing. not_readable = it is not shown,
+        with why: failed (the read failed; the other parts are still answered), no_right (this admin''s role may not see it)
+        or not_kept (the server does not keep it, or no longer). An empty list is never sent in place of not_readable. Never
+        in the answers: a phone number, an e-mail address, a home address or any address outside the ride''s own route, an
+        identity or licence number, a date of birth, a bank or card number, the last digits of a card, a picture or file of
+        a paper, a position of a person, a PIN, a secret, the staff''s closing note of a safety case, the staff''s note of
+        a cleaning claim. A phone number and an e-mail address stay behind the logged reveal. Persons carry the first name
+        only. Each read writes one row in the audit log before the answer is sent: support.ticket_context_viewed or support.ticket_reports_viewed,
+        with the ticket, its zone, the ids of the ride and persons and the names of the parts, never their content. If the
+        row cannot be written, nothing is answered.'
+      tags:
+      - Admin · Support
+      x-actor:
+      - admin
+      x-permission: support.reply
+      x-read-only: true
+      parameters:
+      - $ref: '#/components/parameters/TicketId'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketContext'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /admin/tickets/{ticketId}/context/reports:
+    get:
+      operationId: adminTicketReports
+      summary: What others reported about the ticket's rider and driver, and their reviews
+      description: 'v0.18.306 (contract.json#ticketContext): Permission support.reply. The caller must be allowed to open
+        this ticket: the same rule and the same refusals as opening it (403 zone_out_of_scope for a ticket outside the admin''s
+        zones, 403 ticket_held_by_other as v0.18.308 has it, 404 ticket_not_found). It gives no right to read any other ride
+        or person. Only the ticket''s own ride and the rider and driver of that ride. Without a ride: only the person of the
+        ticket; the ride and the other person then have state none. No id of a ride or person can be sent. Every part carries
+        state. present = read, and there is something. none = read, and there is nothing. not_readable = it is not shown,
+        with why: failed (the read failed; the other parts are still answered), no_right (this admin''s role may not see it)
+        or not_kept (the server does not keep it, or no longer). An empty list is never sent in place of not_readable. Never
+        in the answers: a phone number, an e-mail address, a home address or any address outside the ride''s own route, an
+        identity or licence number, a date of birth, a bank or card number, the last digits of a card, a picture or file of
+        a paper, a position of a person, a PIN, a secret, the staff''s closing note of a safety case, the staff''s note of
+        a cleaning claim. A phone number and an e-mail address stay behind the logged reveal. Persons carry the first name
+        only. Each read writes one row in the audit log before the answer is sent: support.ticket_context_viewed or support.ticket_reports_viewed,
+        with the ticket, its zone, the ids of the ride and persons and the names of the parts, never their content. If the
+        row cannot be written, nothing is answered.'
+      tags:
+      - Admin · Support
+      x-actor:
+      - admin
+      x-permission: support.reply
+      x-read-only: true
+      parameters:
+      - $ref: '#/components/parameters/TicketId'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/ApiVersion'
+      responses:
+        '200':
+          description: OK
+          headers:
+            X-Request-Id:
+              description: Echo of the request id (server-generated if absent).
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketReports'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
@@ -67877,4 +67983,1439 @@ components:
           minLength: 3
           maxLength: 300
           description: Why the code ends.
+      additionalProperties: false
+    TicketContextRide:
+      type: object
+      description: 'v0.18.306 (contract.json#ticketContext): Only the ticket''s own ride and the rider and driver of that
+        ride. Without a ride: only the person of the ticket; the ride and the other person then have state none. No id of
+        a ride or person can be sent.'
+      required:
+      - state
+      properties:
+        state:
+          type: string
+          enum:
+          - present
+          - none
+          - not_readable
+        why:
+          type: string
+          enum:
+          - failed
+          - no_right
+          - not_kept
+          description: Only with state not_readable.
+        tripId:
+          $ref: '#/components/schemas/Id'
+        status:
+          $ref: '#/components/schemas/TripStatus'
+        safetyCases:
+          type: object
+          description: SOS and other safety cases. Kind, state and time of a safety case or ride check are shown to every
+            admin who may open the ticket. Who raised it is shown only with incidents.read (else absent, with whoHidden true).
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            items:
+              type: array
+              items:
+                type: object
+                required:
+                - incidentId
+                - kind
+                - status
+                - at
+                properties:
+                  incidentId:
+                    $ref: '#/components/schemas/Id'
+                  kind:
+                    type: string
+                  status:
+                    type: string
+                    enum:
+                    - open
+                    - investigating
+                    - resolved
+                    - dismissed
+                  at:
+                    $ref: '#/components/schemas/Timestamp'
+                  pressedAt:
+                    $ref: '#/components/schemas/Timestamp'
+                  raisedBy:
+                    type: string
+                    enum:
+                    - rider
+                    - driver
+                    - system
+                    description: Only with incidents.read.
+                  whoHidden:
+                    type: boolean
+                additionalProperties: false
+          additionalProperties: false
+        rideChecks:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            items:
+              type: array
+              items:
+                type: object
+                required:
+                - checkId
+                - trigger
+                - at
+                - answer
+                properties:
+                  checkId:
+                    type: string
+                    maxLength: 64
+                  trigger:
+                    $ref: '#/components/schemas/RideCheckTrigger'
+                  at:
+                    $ref: '#/components/schemas/Timestamp'
+                  answer:
+                    type: string
+                    enum:
+                    - ok
+                    - need_help
+                    - no_answer
+                    - waiting
+                  side:
+                    type: string
+                    enum:
+                    - rider
+                    - driver
+                    description: Only with incidents.read.
+                  whoHidden:
+                    type: boolean
+                  incidentId:
+                    $ref: '#/components/schemas/Id'
+                additionalProperties: false
+          additionalProperties: false
+        refunds:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            items:
+              type: array
+              items:
+                type: object
+                required:
+                - refundId
+                - amount
+                - status
+                - at
+                properties:
+                  refundId:
+                    $ref: '#/components/schemas/Id'
+                  amount:
+                    $ref: '#/components/schemas/Money'
+                  status:
+                    $ref: '#/components/schemas/RefundStatus'
+                  reasonCode:
+                    $ref: '#/components/schemas/RefundReasonCode'
+                  at:
+                    $ref: '#/components/schemas/Timestamp'
+                additionalProperties: false
+          additionalProperties: false
+        cleaningClaim:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            claimId:
+              $ref: '#/components/schemas/Id'
+            claimState:
+              $ref: '#/components/schemas/CleaningClaimState'
+            askedAmount:
+              $ref: '#/components/schemas/Money'
+            approvedAmount:
+              $ref: '#/components/schemas/Money'
+            at:
+              $ref: '#/components/schemas/Timestamp'
+          additionalProperties: false
+        reviews:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            items:
+              type: array
+              items:
+                type: object
+                required:
+                - from
+                - stars
+                - hidden
+                - at
+                properties:
+                  from:
+                    type: string
+                    enum:
+                    - rider
+                    - driver
+                  stars:
+                    type: integer
+                    minimum: 1
+                    maximum: 5
+                  comment:
+                    type: string
+                  tags:
+                    type: array
+                    items:
+                      type: string
+                  hidden:
+                    type: boolean
+                    description: An admin hid it.
+                  at:
+                    $ref: '#/components/schemas/Timestamp'
+                additionalProperties: false
+          additionalProperties: false
+        flag:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            reason:
+              type: string
+            at:
+              $ref: '#/components/schemas/Timestamp'
+            byName:
+              type: string
+              description: The staff member's first name.
+          additionalProperties: false
+        notes:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            items:
+              type: array
+              items:
+                type: object
+                required:
+                - noteId
+                - text
+                - at
+                properties:
+                  noteId:
+                    $ref: '#/components/schemas/Id'
+                  text:
+                    type: string
+                  at:
+                    $ref: '#/components/schemas/Timestamp'
+                  byName:
+                    type: string
+                    description: The staff member's first name.
+                additionalProperties: false
+          additionalProperties: false
+        earlierDrivers:
+          type: object
+          description: The drivers who had the ride before the present one, oldest first.
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            items:
+              type: array
+              items:
+                type: object
+                required:
+                - driverId
+                properties:
+                  driverId:
+                    $ref: '#/components/schemas/Id'
+                  firstName:
+                    type: string
+                    maxLength: 100
+                    description: Absent when erased.
+                  erased:
+                    type: boolean
+                    description: 'Only when true: the account is erased.'
+                  tookAt:
+                    $ref: '#/components/schemas/Timestamp'
+                  leftAt:
+                    $ref: '#/components/schemas/Timestamp'
+                  leftReason:
+                    type: string
+                    description: The driver's own cancel reason code; absent when the driver did not cancel.
+                additionalProperties: false
+          additionalProperties: false
+        routeChanges:
+          type: object
+          description: Every route change, oldest first.
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            items:
+              type: array
+              items:
+                type: object
+                required:
+                - changeId
+                - status
+                - askedAt
+                - dropoff
+                - stops
+                properties:
+                  changeId:
+                    $ref: '#/components/schemas/Id'
+                  status:
+                    type: string
+                    enum:
+                    - pending
+                    - accepted
+                    - refused
+                    - expired
+                    - withdrawn
+                  askedAt:
+                    $ref: '#/components/schemas/Timestamp'
+                  answeredAt:
+                    $ref: '#/components/schemas/Timestamp'
+                  answeredBy:
+                    type: string
+                    enum:
+                    - driver
+                    - rider
+                    - system
+                  pickup:
+                    $ref: '#/components/schemas/Place'
+                  dropoff:
+                    $ref: '#/components/schemas/Place'
+                  stops:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Place'
+                  total:
+                    $ref: '#/components/schemas/Money'
+                  difference:
+                    $ref: '#/components/schemas/Money'
+                additionalProperties: false
+          additionalProperties: false
+        driven:
+          type: object
+          description: 'Kilometres are worked out from the car''s stored positions from boarding to the end, as the fare is;
+            when these are no longer kept: not_readable, not_kept. The booked route''s distance is never sent as driven.'
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            km:
+              type: number
+              minimum: 0
+            minutes:
+              type: number
+              minimum: 0
+          additionalProperties: false
+      additionalProperties: false
+    TicketContextRider:
+      type: object
+      description: 'v0.18.306 (contract.json#ticketContext): Never in the answers: a phone number, an e-mail address, a home
+        address or any address outside the ride''s own route, an identity or licence number, a date of birth, a bank or card
+        number, the last digits of a card, a picture or file of a paper, a position of a person, a PIN, a secret, the staff''s
+        closing note of a safety case, the staff''s note of a cleaning claim. A phone number and an e-mail address stay behind
+        the logged reveal. Persons carry the first name only.'
+      required:
+      - state
+      properties:
+        state:
+          type: string
+          enum:
+          - present
+          - none
+          - not_readable
+        why:
+          type: string
+          enum:
+          - failed
+          - no_right
+          - not_kept
+          description: Only with state not_readable.
+        riderId:
+          $ref: '#/components/schemas/Id'
+        firstName:
+          type: string
+          maxLength: 100
+          description: Absent when erased.
+        erased:
+          type: boolean
+          description: 'Only when true: the account is erased.'
+        account:
+          type: object
+          description: 'rider: the reason of the present warning, pause or ban, and until when. driver: the state and since
+            when; the staff''s note of the last change only with drivers.read.'
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            level:
+              type: string
+              enum:
+              - active
+              - warning
+              - paused
+              - banned
+              - blocked
+            reason:
+              type: string
+            until:
+              $ref: '#/components/schemas/Timestamp'
+            since:
+              $ref: '#/components/schemas/Timestamp'
+          additionalProperties: false
+        language:
+          type: string
+        lastRideAt:
+          $ref: '#/components/schemas/Timestamp'
+        unpaid:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            amounts:
+              type: array
+              items:
+                $ref: '#/components/schemas/Money'
+          additionalProperties: false
+        credit:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            amounts:
+              type: array
+              items:
+                $ref: '#/components/schemas/Money'
+          additionalProperties: false
+        payment:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            savedCard:
+              type: boolean
+              description: A saved card; no number, no brand.
+            lastUsed:
+              $ref: '#/components/schemas/PaymentMethod'
+          additionalProperties: false
+        rating:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            average:
+              type: number
+              minimum: 1
+              maximum: 5
+            count:
+              type: integer
+              minimum: 0
+          additionalProperties: false
+        memberSince:
+          $ref: '#/components/schemas/Timestamp'
+        rides:
+          type: integer
+          minimum: 0
+          description: Completed rides.
+        cancellations:
+          type: object
+          description: rides = completed rides. cancelPct = rides the person cancelled out of the rides that ended, whole
+            percent; absent when no ride has ended. For the driver, acceptancePct and cancellationPct are Driver.performance
+            (last 30 days; absent below its minimum).
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            cancelled:
+              type: integer
+              minimum: 0
+            noShows:
+              type: integer
+              minimum: 0
+            cancelPct:
+              type: integer
+              minimum: 0
+              maximum: 100
+          additionalProperties: false
+        earlierTickets:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            count:
+              type: integer
+              minimum: 0
+              description: The person's other tickets, in the admin's zones.
+            lastAt:
+              $ref: '#/components/schemas/Timestamp'
+          additionalProperties: false
+        blockedPairs:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            count:
+              type: integer
+              minimum: 0
+              description: Active pairs.
+            withThisRide:
+              type: boolean
+              description: The ride's rider and driver are never matched again.
+          additionalProperties: false
+        notes:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            count:
+              type: integer
+              minimum: 0
+              description: Staff notes on the person's rides; the server keeps no note on a person.
+          additionalProperties: false
+        deletion:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            requestedAt:
+              $ref: '#/components/schemas/Timestamp'
+            eraseDueAt:
+              $ref: '#/components/schemas/Timestamp'
+            erasedAt:
+              $ref: '#/components/schemas/Timestamp'
+          additionalProperties: false
+      additionalProperties: false
+    TicketContextDriver:
+      type: object
+      description: 'v0.18.306 (contract.json#ticketContext): Never in the answers: a phone number, an e-mail address, a home
+        address or any address outside the ride''s own route, an identity or licence number, a date of birth, a bank or card
+        number, the last digits of a card, a picture or file of a paper, a position of a person, a PIN, a secret, the staff''s
+        closing note of a safety case, the staff''s note of a cleaning claim. A phone number and an e-mail address stay behind
+        the logged reveal. Persons carry the first name only.'
+      required:
+      - state
+      properties:
+        state:
+          type: string
+          enum:
+          - present
+          - none
+          - not_readable
+        why:
+          type: string
+          enum:
+          - failed
+          - no_right
+          - not_kept
+          description: Only with state not_readable.
+        driverId:
+          $ref: '#/components/schemas/Id'
+        firstName:
+          type: string
+          maxLength: 100
+          description: Absent when erased.
+        erased:
+          type: boolean
+          description: 'Only when true: the account is erased.'
+        account:
+          type: object
+          description: 'rider: the reason of the present warning, pause or ban, and until when. driver: the state and since
+            when; the staff''s note of the last change only with drivers.read.'
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            status:
+              $ref: '#/components/schemas/DriverAccountStatus'
+            since:
+              $ref: '#/components/schemas/Timestamp'
+            note:
+              type: string
+              description: The staff's note of the last change; only with drivers.read.
+          additionalProperties: false
+        online:
+          type: boolean
+        lastSeenAt:
+          $ref: '#/components/schemas/Timestamp'
+        zoneIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+        acceptancePct:
+          type: number
+          minimum: 0
+          maximum: 100
+        cancellationPct:
+          type: number
+          minimum: 0
+          maximum: 100
+        car:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            plate:
+              type: string
+            make:
+              type: string
+            model:
+              type: string
+            color:
+              type: string
+            year:
+              type: integer
+            categoryIds:
+              type: array
+              items:
+                $ref: '#/components/schemas/CategoryId'
+          additionalProperties: false
+        company:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            name:
+              type: string
+            role:
+              type: string
+          additionalProperties: false
+        papers:
+          type: object
+          description: State and end date only.
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            summary:
+              type: string
+              enum:
+              - all_valid
+              - ends_soon
+              - missing
+              - in_review
+              description: all_valid, ends_soon (endsOn = the nearest), or missing (one is missing, refused or has ended).
+            endsOn:
+              type: string
+              format: date
+            items:
+              type: array
+              items:
+                type: object
+                required:
+                - type
+                - status
+                properties:
+                  type:
+                    $ref: '#/components/schemas/DocumentType'
+                  status:
+                    $ref: '#/components/schemas/DocumentStatus'
+                  expiresOn:
+                    type: string
+                    format: date
+                additionalProperties: false
+          additionalProperties: false
+        balance:
+          type: object
+          description: What the driver is owed, and what he owes, are shown only to a role with finance.read (else not_readable,
+            no_right).
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            moveraOwes:
+              $ref: '#/components/schemas/Money'
+            owesMovera:
+              $ref: '#/components/schemas/Money'
+          additionalProperties: false
+        rating:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            average:
+              type: number
+              minimum: 1
+              maximum: 5
+            count:
+              type: integer
+              minimum: 0
+          additionalProperties: false
+        memberSince:
+          $ref: '#/components/schemas/Timestamp'
+        rides:
+          type: integer
+          minimum: 0
+          description: Completed rides.
+        cancellations:
+          type: object
+          description: rides = completed rides. cancelPct = rides the person cancelled out of the rides that ended, whole
+            percent; absent when no ride has ended. For the driver, acceptancePct and cancellationPct are Driver.performance
+            (last 30 days; absent below its minimum).
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            cancelled:
+              type: integer
+              minimum: 0
+            noShows:
+              type: integer
+              minimum: 0
+            cancelPct:
+              type: integer
+              minimum: 0
+              maximum: 100
+          additionalProperties: false
+        earlierTickets:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            count:
+              type: integer
+              minimum: 0
+              description: The person's other tickets, in the admin's zones.
+            lastAt:
+              $ref: '#/components/schemas/Timestamp'
+          additionalProperties: false
+        blockedPairs:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            count:
+              type: integer
+              minimum: 0
+              description: Active pairs.
+            withThisRide:
+              type: boolean
+              description: The ride's rider and driver are never matched again.
+          additionalProperties: false
+        notes:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            count:
+              type: integer
+              minimum: 0
+              description: Staff notes on the person's rides; the server keeps no note on a person.
+          additionalProperties: false
+        deletion:
+          type: object
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            requestedAt:
+              $ref: '#/components/schemas/Timestamp'
+            eraseDueAt:
+              $ref: '#/components/schemas/Timestamp'
+            erasedAt:
+              $ref: '#/components/schemas/Timestamp'
+          additionalProperties: false
+      additionalProperties: false
+    TicketContext:
+      type: object
+      description: 'v0.18.306 (contract.json#ticketContext): Every part carries state. present = read, and there is something.
+        none = read, and there is nothing. not_readable = it is not shown, with why: failed (the read failed; the other parts
+        are still answered), no_right (this admin''s role may not see it) or not_kept (the server does not keep it, or no
+        longer). An empty list is never sent in place of not_readable.'
+      required:
+      - ticketId
+      - at
+      - ride
+      - rider
+      - driver
+      properties:
+        ticketId:
+          $ref: '#/components/schemas/Id'
+        at:
+          $ref: '#/components/schemas/Timestamp'
+        ride:
+          $ref: '#/components/schemas/TicketContextRide'
+        rider:
+          $ref: '#/components/schemas/TicketContextRider'
+        driver:
+          $ref: '#/components/schemas/TicketContextDriver'
+      additionalProperties: false
+    TicketPersonReports:
+      type: object
+      description: 'v0.18.306 (contract.json#ticketContext): Reports are what somebody ELSE reported about this person; what
+        the person reported is not here. Only what is surely tied to the person is listed, by kind. ride_dispute and safety_ticket:
+        a ticket of that topic opened by the other side of a ride with this person; its words are that person''s own first
+        message, never the conversation. safety_case: a safety case the other side raised on such a ride. need_help: the other
+        side answered ''I need help'' on a ride check. low_rating: stars at or under lowRatingMaxStars with words. block:
+        the other side chose never to be matched again. cleaning_claim: the driver''s claim about the rider. It says what
+        was reported on a ride with this person, not who was at fault.'
+      required:
+      - state
+      properties:
+        state:
+          type: string
+          enum:
+          - present
+          - none
+          - not_readable
+        why:
+          type: string
+          enum:
+          - failed
+          - no_right
+          - not_kept
+          description: Only with state not_readable.
+        reports:
+          type: object
+          description: 'Reports are what somebody ELSE reported about this person; what the person reported is not here. Only
+            what is surely tied to the person is listed, by kind. ride_dispute and safety_ticket: a ticket of that topic opened
+            by the other side of a ride with this person; its words are that person''s own first message, never the conversation.
+            safety_case: a safety case the other side raised on such a ride. need_help: the other side answered ''I need help''
+            on a ride check. low_rating: stars at or under lowRatingMaxStars with words. block: the other side chose never
+            to be matched again. cleaning_claim: the driver''s claim about the rider. It says what was reported on a ride
+            with this person, not who was at fault.'
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            count:
+              type: integer
+              minimum: 0
+            items:
+              type: array
+              items:
+                type: object
+                required:
+                - kind
+                - at
+                - outcome
+                - ref
+                properties:
+                  kind:
+                    type: string
+                    enum:
+                    - ride_dispute
+                    - safety_ticket
+                    - safety_case
+                    - need_help
+                    - low_rating
+                    - block
+                    - cleaning_claim
+                  at:
+                    $ref: '#/components/schemas/Timestamp'
+                  from:
+                    type: string
+                    enum:
+                    - rider
+                    - driver
+                    description: Which side reported it.
+                  fromFirstName:
+                    type: string
+                    maxLength: 100
+                  fromErased:
+                    type: boolean
+                    description: Only when true.
+                  whoHidden:
+                    type: boolean
+                    description: 'Only when true: a safety report, and this admin has no incidents.read; from, fromFirstName
+                      and words are then absent.'
+                  tripId:
+                    $ref: '#/components/schemas/Id'
+                  stars:
+                    type: integer
+                    minimum: 1
+                    maximum: 5
+                    description: Only on low_rating.
+                  words:
+                    type: string
+                    description: The reporter's own first message, or the words of the rating or claim. Absent when there
+                      are none.
+                  outcome:
+                    type: string
+                    enum:
+                    - open
+                    - ended
+                    - not_kept
+                    description: 'The report''s own state: open, ended or not_kept. A warning or a pause is not stored with
+                      the report that led to it, so the two are never tied together: warnings have their own list with dates.'
+                  ref:
+                    type: object
+                    description: Where the details are; opening it has its own rule.
+                    required:
+                    - type
+                    - id
+                    properties:
+                      type:
+                        type: string
+                        enum:
+                        - ticket
+                        - incident
+                        - trip
+                        - cleaning_claim
+                      id:
+                        $ref: '#/components/schemas/Id'
+                    additionalProperties: false
+                additionalProperties: false
+              maxItems: 50
+            outsideZones:
+              type: boolean
+              description: A report on a ride outside the admin's zones is not listed; the part then has outsideZones true.
+          additionalProperties: false
+        warnings:
+          type: object
+          description: Newest first.
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            count:
+              type: integer
+              minimum: 0
+            items:
+              type: array
+              items:
+                type: object
+                required:
+                - kind
+                - at
+                properties:
+                  kind:
+                    type: string
+                    enum:
+                    - warning
+                    - pause
+                    - ban
+                    - low_rating
+                    description: low_rating = the automatic warning at a low average.
+                  at:
+                    $ref: '#/components/schemas/Timestamp'
+                  until:
+                    $ref: '#/components/schemas/Timestamp'
+                  reason:
+                    type: string
+                    description: The rider's reason; never for a driver.
+                additionalProperties: false
+          additionalProperties: false
+        rating:
+          type: object
+          description: average and count are the person's stored rating. spread counts the shown ratings by whole stars 1
+            to 5; a rating an admin hid is not counted. reviews are the ratings with words, newest first, with the ride and
+            the reviewer's first name.
+          required:
+          - state
+          properties:
+            state:
+              type: string
+              enum:
+              - present
+              - none
+              - not_readable
+            why:
+              type: string
+              enum:
+              - failed
+              - no_right
+              - not_kept
+              description: Only with state not_readable.
+            average:
+              type: number
+              minimum: 1
+              maximum: 5
+            count:
+              type: integer
+              minimum: 0
+            spread:
+              type: object
+              required:
+              - '5'
+              - '4'
+              - '3'
+              - '2'
+              - '1'
+              properties:
+                '5':
+                  type: integer
+                  minimum: 0
+                '4':
+                  type: integer
+                  minimum: 0
+                '3':
+                  type: integer
+                  minimum: 0
+                '2':
+                  type: integer
+                  minimum: 0
+                '1':
+                  type: integer
+                  minimum: 0
+              additionalProperties: false
+            reviews:
+              type: array
+              items:
+                type: object
+                required:
+                - stars
+                - words
+                - at
+                - tripId
+                properties:
+                  stars:
+                    type: integer
+                    minimum: 1
+                    maximum: 5
+                  words:
+                    type: string
+                  at:
+                    $ref: '#/components/schemas/Timestamp'
+                  tripId:
+                    $ref: '#/components/schemas/Id'
+                  firstName:
+                    type: string
+                    maxLength: 100
+                  erased:
+                    type: boolean
+                    description: Only when true.
+                additionalProperties: false
+              maxItems: 50
+          additionalProperties: false
+      additionalProperties: false
+    TicketReports:
+      type: object
+      description: 'v0.18.306 (contract.json#ticketContext): Every part carries state. present = read, and there is something.
+        none = read, and there is nothing. not_readable = it is not shown, with why: failed (the read failed; the other parts
+        are still answered), no_right (this admin''s role may not see it) or not_kept (the server does not keep it, or no
+        longer). An empty list is never sent in place of not_readable.'
+      required:
+      - ticketId
+      - at
+      - rider
+      - driver
+      properties:
+        ticketId:
+          $ref: '#/components/schemas/Id'
+        at:
+          $ref: '#/components/schemas/Timestamp'
+        rider:
+          $ref: '#/components/schemas/TicketPersonReports'
+        driver:
+          $ref: '#/components/schemas/TicketPersonReports'
       additionalProperties: false

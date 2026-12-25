@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.272",
+  "version": "0.18.306",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -19002,5 +19002,26 @@
     "note": "v0.18.264: the texts before v0.18.264 (Rule 21).",
     "adminMasking.shapes.phone": "country code + one '•' per hidden digit + the last 2 digits, e.g. +46•••••••12 for +46701234512 (the country code = the zone countries' codes +46, +33, +216 when the number starts with one, else the longest match of 1–3 digits after '+'; never fewer than one '•').",
     "busyCategory.note": "Owner 2026-12-03 (Rules decisions/session-2026-12-01.md, mockups plan/screens-2026-12-03-busy/ V1): \"When categories not available write busy\", then \"Busy but still can book\" + \"V1 grey Busy pill\". On the rider 'Choose your ride' sheet a category with no free driver right now shows a small grey pill with the busy text exactly where the time line ('18:22 · 1 min') is. The row is NOT faded or disabled: it stays selectable and bookable, a booking searches as normal (dispatch unchanged); the selection never moves by itself; no popup, toast or snackbar. Rides booked for later never show busy. Fits the 2026-11-03 rule: never hide a category."
+  },
+  "ticketContext": {
+    "note": "v0.18.306 (ride and persons beside a support ticket, owner 2026-12-25: the admin checks everything in the conversation and need not look anywhere else). Two reads for the admin panel only. Additive; X-Api-Version stays 0.5. No app, push or e-mail gets any of it, and neither the rider nor the driver is told that these facts are shown to staff.",
+    "reads": "GET /admin/tickets/{ticketId}/context (the ride, the rider, the driver) and GET /admin/tickets/{ticketId}/context/reports (what others reported about each of them, and their reviews). Both read only; nothing is changed except the log row.",
+    "who": "Permission support.reply. The caller must be allowed to open this ticket: the same rule and the same refusals as opening it (403 zone_out_of_scope for a ticket outside the admin's zones, 403 ticket_held_by_other as v0.18.308 has it, 404 ticket_not_found). It gives no right to read any other ride or person.",
+    "scope": "Only the ticket's own ride and the rider and driver of that ride. Without a ride: only the person of the ticket; the ride and the other person then have state none. No id of a ride or person can be sent.",
+    "parts": "Every part carries state. present = read, and there is something. none = read, and there is nothing. not_readable = it is not shown, with why: failed (the read failed; the other parts are still answered), no_right (this admin's role may not see it) or not_kept (the server does not keep it, or no longer). An empty list is never sent in place of not_readable.",
+    "never": "Never in the answers: a phone number, an e-mail address, a home address or any address outside the ride's own route, an identity or licence number, a date of birth, a bank or card number, the last digits of a card, a picture or file of a paper, a position of a person, a PIN, a secret, the staff's closing note of a safety case, the staff's note of a cleaning claim. A phone number and an e-mail address stay behind the logged reveal. Persons carry the first name only.",
+    "erased": "An erased account has erased true and no first name. Nothing is made up in its place.",
+    "money": "What the driver is owed, and what he owes, are shown only to a role with finance.read (else not_readable, no_right).",
+    "safety": "Kind, state and time of a safety case or ride check are shown to every admin who may open the ticket. Who raised it is shown only with incidents.read (else absent, with whoHidden true).",
+    "accountReason": "rider: the reason of the present warning, pause or ban, and until when. driver: the state and since when; the staff's note of the last change only with drivers.read.",
+    "driven": "Kilometres are worked out from the car's stored positions from boarding to the end, as the fare is; when these are no longer kept: not_readable, not_kept. The booked route's distance is never sent as driven.",
+    "counts": "rides = completed rides. cancelPct = rides the person cancelled out of the rides that ended, whole percent; absent when no ride has ended. For the driver, acceptancePct and cancellationPct are Driver.performance (last 30 days; absent below its minimum).",
+    "reports": "Reports are what somebody ELSE reported about this person; what the person reported is not here. Only what is surely tied to the person is listed, by kind. ride_dispute and safety_ticket: a ticket of that topic opened by the other side of a ride with this person; its words are that person's own first message, never the conversation. safety_case: a safety case the other side raised on such a ride. need_help: the other side answered 'I need help' on a ride check. low_rating: stars at or under lowRatingMaxStars with words. block: the other side chose never to be matched again. cleaning_claim: the driver's claim about the rider. It says what was reported on a ride with this person, not who was at fault.",
+    "lowRatingMaxStars": 3,
+    "reportsLimit": 50,
+    "outcome": "The report's own state: open, ended or not_kept. A warning or a pause is not stored with the report that led to it, so the two are never tied together: warnings have their own list with dates.",
+    "reportsZones": "A report on a ride outside the admin's zones is not listed; the part then has outsideZones true.",
+    "rating": "average and count are the person's stored rating. spread counts the shown ratings by whole stars 1 to 5; a rating an admin hid is not counted. reviews are the ratings with words, newest first, with the ride and the reviewer's first name.",
+    "log": "Each read writes one row in the audit log before the answer is sent: support.ticket_context_viewed or support.ticket_reports_viewed, with the ticket, its zone, the ids of the ride and persons and the names of the parts, never their content. If the row cannot be written, nothing is answered."
   }
 }
