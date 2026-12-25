@@ -32510,18 +32510,18 @@ paths:
       description: 'v0.18.306 (contract.json#ticketContext): Permission support.reply. The caller must be allowed to open
         this ticket: the same rule and the same refusals as opening it (403 zone_out_of_scope for a ticket outside the admin''s
         zones, 403 ticket_held_by_other as v0.18.308 has it, 404 ticket_not_found). It gives no right to read any other ride
-        or person. Only the ticket''s own ride and the rider and driver of that ride. Without a ride: only the person of the
-        ticket; the ride and the other person then have state none. No id of a ride or person can be sent. Every part carries
-        state. present = read, and there is something. none = read, and there is nothing. not_readable = it is not shown,
-        with why: failed (the read failed; the other parts are still answered), no_right (this admin''s role may not see it)
-        or not_kept (the server does not keep it, or no longer). An empty list is never sent in place of not_readable. Never
-        in the answers: a phone number, an e-mail address, a home address or any address outside the ride''s own route, an
-        identity or licence number, a date of birth, a bank or card number, the last digits of a card, a picture or file of
-        a paper, a position of a person, a PIN, a secret, the staff''s closing note of a safety case, the staff''s note of
-        a cleaning claim. A phone number and an e-mail address stay behind the logged reveal. Persons carry the first name
-        only. Each read writes one row in the audit log before the answer is sent: support.ticket_context_viewed or support.ticket_reports_viewed,
-        with the ticket, its zone, the ids of the ride and persons and the names of the parts, never their content. If the
-        row cannot be written, nothing is answered.'
+        or person. Only the ticket''s own ride, the person of the ticket and the other person of that ride. Without a ride:
+        only the person of the ticket; the ride and the other person then have state none. No id of a ride or person can be
+        sent. Every part carries state. present = read, and there is something. none = read, and there is nothing. not_readable
+        = it is not shown, with why: failed (the read failed; the other parts are still answered), no_right (this admin''s
+        role may not see it) or not_kept (the server does not keep it, or no longer). An empty list is never sent in place
+        of not_readable. Never in the answers: a phone number, an e-mail address, a home address or any address outside the
+        ride''s own route, an identity or licence number, a date of birth, a bank or card number, the last digits of a card,
+        a picture or file of a paper, a position of a person, a PIN, a secret, the staff''s closing note of a safety case,
+        the staff''s note of a cleaning claim. A phone number and an e-mail address stay behind the logged reveal. Persons
+        carry the first name only. Each read writes one row in the audit log before the answer is sent: support.ticket_context_viewed
+        or support.ticket_reports_viewed, with the ticket, its zone, the ids of the ride and persons and the names of the
+        parts, never their content. If the row cannot be written, nothing is answered.'
       tags:
       - Admin · Support
       x-actor:
@@ -32563,18 +32563,18 @@ paths:
       description: 'v0.18.306 (contract.json#ticketContext): Permission support.reply. The caller must be allowed to open
         this ticket: the same rule and the same refusals as opening it (403 zone_out_of_scope for a ticket outside the admin''s
         zones, 403 ticket_held_by_other as v0.18.308 has it, 404 ticket_not_found). It gives no right to read any other ride
-        or person. Only the ticket''s own ride and the rider and driver of that ride. Without a ride: only the person of the
-        ticket; the ride and the other person then have state none. No id of a ride or person can be sent. Every part carries
-        state. present = read, and there is something. none = read, and there is nothing. not_readable = it is not shown,
-        with why: failed (the read failed; the other parts are still answered), no_right (this admin''s role may not see it)
-        or not_kept (the server does not keep it, or no longer). An empty list is never sent in place of not_readable. Never
-        in the answers: a phone number, an e-mail address, a home address or any address outside the ride''s own route, an
-        identity or licence number, a date of birth, a bank or card number, the last digits of a card, a picture or file of
-        a paper, a position of a person, a PIN, a secret, the staff''s closing note of a safety case, the staff''s note of
-        a cleaning claim. A phone number and an e-mail address stay behind the logged reveal. Persons carry the first name
-        only. Each read writes one row in the audit log before the answer is sent: support.ticket_context_viewed or support.ticket_reports_viewed,
-        with the ticket, its zone, the ids of the ride and persons and the names of the parts, never their content. If the
-        row cannot be written, nothing is answered.'
+        or person. Only the ticket''s own ride, the person of the ticket and the other person of that ride. Without a ride:
+        only the person of the ticket; the ride and the other person then have state none. No id of a ride or person can be
+        sent. Every part carries state. present = read, and there is something. none = read, and there is nothing. not_readable
+        = it is not shown, with why: failed (the read failed; the other parts are still answered), no_right (this admin''s
+        role may not see it) or not_kept (the server does not keep it, or no longer). An empty list is never sent in place
+        of not_readable. Never in the answers: a phone number, an e-mail address, a home address or any address outside the
+        ride''s own route, an identity or licence number, a date of birth, a bank or card number, the last digits of a card,
+        a picture or file of a paper, a position of a person, a PIN, a secret, the staff''s closing note of a safety case,
+        the staff''s note of a cleaning claim. A phone number and an e-mail address stay behind the logged reveal. Persons
+        carry the first name only. Each read writes one row in the audit log before the answer is sent: support.ticket_context_viewed
+        or support.ticket_reports_viewed, with the ticket, its zone, the ids of the ride and persons and the names of the
+        parts, never their content. If the row cannot be written, nothing is answered.'
       tags:
       - Admin · Support
       x-actor:
@@ -67986,9 +67986,9 @@ components:
       additionalProperties: false
     TicketContextRide:
       type: object
-      description: 'v0.18.306 (contract.json#ticketContext): Only the ticket''s own ride and the rider and driver of that
-        ride. Without a ride: only the person of the ticket; the ride and the other person then have state none. No id of
-        a ride or person can be sent.'
+      description: 'v0.18.306 (contract.json#ticketContext): Only the ticket''s own ride, the person of the ticket and the
+        other person of that ride. Without a ride: only the person of the ticket; the ride and the other person then have
+        state none. No id of a ride or person can be sent.'
       required:
       - state
       properties:
@@ -68409,7 +68409,8 @@ components:
         driven:
           type: object
           description: 'Kilometres are worked out from the car''s stored positions from boarding to the end, as the fare is;
-            when these are no longer kept: not_readable, not_kept. The booked route''s distance is never sent as driven.'
+            when these are no longer kept: not_readable, not_kept, and only the minutes (boarding to end) are sent. The booked
+            route''s distance is never sent as driven.'
           required:
           - state
           properties:
@@ -68609,9 +68610,10 @@ components:
           description: Completed rides.
         cancellations:
           type: object
-          description: rides = completed rides. cancelPct = rides the person cancelled out of the rides that ended, whole
-            percent; absent when no ride has ended. For the driver, acceptancePct and cancellationPct are Driver.performance
-            (last 30 days; absent below its minimum).
+          description: 'rides = completed rides. For the rider: cancelled = the rides the rider cancelled, noShows = the rides
+            where the rider did not come, cancelPct = cancelled out of all rides that ended, whole percent. For the driver:
+            cancelled = the rides the driver gave up, noShows = the driver''s rides where the rider did not come, no cancelPct;
+            acceptancePct and cancellationPct are Driver.performance (last 30 days; absent below its minimum).'
           required:
           - state
           properties:
@@ -68979,9 +68981,10 @@ components:
           description: Completed rides.
         cancellations:
           type: object
-          description: rides = completed rides. cancelPct = rides the person cancelled out of the rides that ended, whole
-            percent; absent when no ride has ended. For the driver, acceptancePct and cancellationPct are Driver.performance
-            (last 30 days; absent below its minimum).
+          description: 'rides = completed rides. For the rider: cancelled = the rides the rider cancelled, noShows = the rides
+            where the rider did not come, cancelPct = cancelled out of all rides that ended, whole percent. For the driver:
+            cancelled = the rides the driver gave up, noShows = the driver''s rides where the rider did not come, no cancelPct;
+            acceptancePct and cancellationPct are Driver.performance (last 30 days; absent below its minimum).'
           required:
           - state
           properties:
@@ -69304,15 +69307,18 @@ components:
                     - warning
                     - pause
                     - ban
+                    - blocked
                     - low_rating
-                    description: low_rating = the automatic warning at a low average.
+                    description: 'Steps on the account, newest first, with their date, from the audit log. rider: warning,
+                      pause (until), ban, blocked. driver: pause (on hold) and blocked (suspended); the server keeps no staff
+                      warning for a driver. low_rating = the automatic warning at a low average, for either.'
                   at:
                     $ref: '#/components/schemas/Timestamp'
                   until:
                     $ref: '#/components/schemas/Timestamp'
                   reason:
                     type: string
-                    description: The rider's reason; never for a driver.
+                    description: The staff's words at that step.
                 additionalProperties: false
           additionalProperties: false
         rating:

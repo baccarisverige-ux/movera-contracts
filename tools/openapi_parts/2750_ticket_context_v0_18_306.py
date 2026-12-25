@@ -83,7 +83,7 @@ _REPORT = OrderedDict([
 ])
 S["TicketPersonReports"] = _part([
     ("reports", _part([("count", i(minimum=0)), ("items", arr(obj(_REPORT, ["kind", "at", "from", "tripId", "outcome", "ref"], addl=False), maxItems=_TC["reportsLimit"])), ("outsideZones", b(_TC["reportsZones"]))], desc=_TC["reports"])),
-    ("warnings", _part([("count", i(minimum=0)), ("items", arr(obj(OrderedDict([("kind", s("low_rating = the automatic warning at a low average.", enum=["warning", "pause", "ban", "low_rating"])), ("at", _AT), ("until", _AT), ("reason", s("The rider's reason; never for a driver."))]), ["kind", "at"], addl=False)))],
+    ("warnings", _part([("count", i(minimum=0)), ("items", arr(obj(OrderedDict([("kind", s(_TC["warnings"], enum=["warning", "pause", "ban", "blocked", "low_rating"])), ("at", _AT), ("until", _AT), ("reason", s("The staff's words at that step."))]), ["kind", "at"], addl=False)))],
                        desc="Newest first.")),
     ("rating", _part([("average", n(minimum=1, maximum=5)), ("count", i(minimum=0)),
                       ("spread", obj(OrderedDict([(str(_k), i(minimum=0)) for _k in (5, 4, 3, 2, 1)]), ["5", "4", "3", "2", "1"], addl=False)),
