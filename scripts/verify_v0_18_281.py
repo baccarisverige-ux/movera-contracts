@@ -37,6 +37,8 @@ t = d['refusalTexts']
 assert t['status'].startswith('PROPOSED')
 for who in ('own', 'company'):
     assert sorted(t[who]) == ['en', 'fr', 'sv'] and all('{first} {last}' in v for v in t[who].values()), who
+assert 'company: PROPOSED, NOT IN USE' in t['status'] and 'whose:own' in t['status'] and 'l’entreprise' in t['company']['fr'] and "l'" not in t['company']['fr']
+assert 'A) ANSWERED' in q['q18_names'] and 'never sent today' in d['holderName']
 assert '0249' in d['store']
 assert q['q9_tunisia'].startswith('ANSWERED') and 'cash only' in q['q9_tunisia'] and 'refused' in q['q9_tunisia']
 assert 'bankDetails' in c['configDocs']['keptKeys']['driver_app_config'], 'kept key'
