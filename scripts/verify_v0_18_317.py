@@ -18,3 +18,6 @@ md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and len(md.split('\n')) <= 1500
 assert 'v0.18.317 (PRIVATE NOTE ON A SUPPORT CONVERSATION' in md + open('CHANGELOG.md', encoding='utf-8').read()
 print('v0.18.317 a private note on a support conversation: ok')
+# An ended conversation is not handed to a colleague: the refusal of claim and waiting.
+_assign = json.load(open('contract.json', encoding='utf-8'))['supportDesk']['adminCommands']['assign']
+assert 'Closed or solved, to an admin -> 409 invalid_transition, reason ticket_not_open' in _assign, _assign

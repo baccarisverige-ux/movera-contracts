@@ -7760,8 +7760,9 @@ paths:
       description: 'v0.18.15. POST /admin/tickets/{ticketId}/assign { adminId | null, reason } -> SupportTicket: hands the
         ticket to an active admin who has support.reply and covers the ticket (its zone; a ticket without a zone: a zone in
         the ticket''s country, or all zones — the countryTeam rule) (else 400 invalid_request, reason assignee_not_allowed);
-        null = nobody. Audited ticket.assign. The admin''s zones only; a ticket without a zone: an admin with a zone in its
-        country, or all zones (contract.json#supportDesk.countryTeam); else 403 zone_out_of_scope. v0.18.308 (contract.json#supportDesk.access):
+        null = nobody. Closed or solved, to an admin -> 409 invalid_transition, reason ticket_not_open (null is taken as before).
+        Audited ticket.assign. The admin''s zones only; a ticket without a zone: an admin with a zone in its country, or all
+        zones (contract.json#supportDesk.countryTeam); else 403 zone_out_of_scope. v0.18.308 (contract.json#supportDesk.access):
         The answer of assign to a colleague is that row (canOpen false, no messages), because the ticket is now his; a Super
         admin gets the whole ticket.'
       tags:
