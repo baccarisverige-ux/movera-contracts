@@ -85,7 +85,7 @@ assert set(re.findall(r'#/components/schemas/(\w+)', json.dumps(ps))) <= {'Times
 assert ps['properties']['phase']['enum'] == list(pub['phases']) + ['queued'], 'phase enum'
 se = S['PublicTripShareSearching']
 assert list(se['properties']) == ['state', 'updatedAt', 'refreshSeconds'] == se['required'] and se['additionalProperties'] is False, 'searching body: no trip data'
-assert P['/share/{token}']['get']['responses']['200']['content']['application/json']['schema'] == {'oneOf': [{'$ref': '#/components/schemas/PublicTripShare'}, {'$ref': '#/components/schemas/PublicTripShareSearching'}]}, '200 = live or searching'
+assert P['/share/{token}']['get']['responses']['200']['content']['application/json']['schema'] == {'oneOf': [{'$ref': '#/components/schemas/' + n} for n in ('PublicTripShare', 'PublicTripShareSearching', 'PublicTripShareRoute', 'PublicTripShareStopped')]}, '200 = live or searching'
 assert list(S['PublicTripShareEnded']['properties']) == ['state', 'reason'] and S['PublicTripShareEnded']['additionalProperties'] is False, 'ended body'
 for path, ok in (('/share/{token}', 'application/json'), ('/s/{token}', 'text/html')):
     o = P[path]['get']
