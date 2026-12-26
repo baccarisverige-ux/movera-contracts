@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.327 (join; Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.307 note (below).
+
+v0.18.307 (ROUTE KEPT AFTER A CHANGE; Fable 1's order of 2026-12-25, builder P8; Rule 0; X-Api-Version stays `0.5`; words only, nothing new on the wire; server migration 0245 (one nullable column, route_quotes.route_polyline); no admin setting, no sentence for a person; openapi part 2770; follows v0.18.304; Rule 25: the v0.18.294 note moved to CHANGELOG.md word for word): **a route changed before boarding keeps its road line** (contract.json#offerRouteLine.afterChange): the Google line the new price was worked out on becomes the trip's line, while searching and until the rider is on board, so Offer.routePolyline, the rider's TripProjection.routePolyline and DriverReservation.routePolyline draw the new road. No extra Google call. After boarding the line is empty, as before. Known limit: a pickup moved between the price and the yes leaves the line starting at the old pickup.
+
 v0.18.327 (join; Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.326, v0.18.322 and v0.18.304 notes (below).
 
 v0.18.326 (RELEASE 2: ONE NUMBER FOR ITS WHOLE TEXT; 2026-12-26; Rule 0; X-Api-Version stays `0.5`; a join, no new text of its own, no new call or field; follows v0.18.294; Rule 25: the v0.18.294 and v0.18.285 notes moved to CHANGELOG.md word for word): this number holds v0.18.294 with everything under it (v0.18.283, v0.18.284, v0.18.285) and **v0.18.322** (old contacts go with the erase). v0.18.322 is not published by itself; its note and its check stay as they are.
