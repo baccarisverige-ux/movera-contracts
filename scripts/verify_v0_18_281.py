@@ -68,7 +68,7 @@ assert not any(k in db for k in ('iban', 'accountNumber', 'clearingNumber')), 'd
 u = S['DriverBankDetailsUpdate']
 assert u['properties']['se']['$ref'].endswith('/SwedishBankAccountNumbers') and u['properties']['iban']['$ref'].endswith('/IbanBankAccountNumbers')
 _rv = ['kind', 'holderName', 'se', 'iban', 'revealedAt', 'changedAt', 'holdUntil', 'manualHold', 'nameDiffers']
-assert sorted(S['BankDetailsReveal']['properties']) == sorted(_rv)
+assert sorted(S['BankDetailsReveal']['properties']) == sorted([*_rv, 'state'])  # + state in v0.18.332 (driverBankDetails.review)
 R = o['components']['schemas']['BankDetailsReveal']
 for k in ('holdUntil', 'nameDiffers', 'manualHold'):
     assert k in R['properties'], k

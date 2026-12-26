@@ -1,21 +1,53 @@
 #!/usr/bin/env python3
-"""v0.18.332: a payout above 0 leaves to a driver only while his bank is approved (contract.json#driverBankDetails.approvedBank);
-one new reason value, bank_not_approved. The number also holds v0.18.321 and v0.18.301. Additive; X-Api-Version 0.5."""
+"""v0.18.332: money above 0 leaves only while the bank of the one who is paid is approved, in every zone; staff approve the
+statement and the typed details together, in two steps (contract.json#driverBankDetails.approvedBank, .review). The number
+also holds v0.18.321 and v0.18.301. Additive; X-Api-Version 0.5."""
 import json, yaml
 c = json.load(open('contract.json', encoding='utf-8'))
 assert tuple(int(x) for x in c['version'].split('.')) >= (0, 18, 332), c['version']
 d = c['driverBankDetails']
-a = d['approvedBank']
-assert a['since'] == d['since'] == '0.18.332' and 'only while his bank is approved' in a['rule']
-for t in ('409 conflict, reason bank_not_approved', 'nothing is written', 'confirmBankHold does not pass it'):
+a, r = d['approvedBank'], d['review']
+assert a['since'] == r['since'] == d['since'] == '0.18.332'
+for t in ('Every zone, no exception', 'A clear statement alone opens nothing', 'the approval AND the pause over', 'never lost'):
+    assert t in a['rule'], t
+assert "the company's owner" in a['whoIsPaid']
+for t in ('409 conflict, reason bank_not_approved', 'Nothing is written', 'confirmBankHold does not pass it', "company owner's"):
     assert t in a['markPaidByHand'], t
-for t in ('no new claim', 'no release of a held share', 'never sent again'):
+for t in ('no new claim', 'no release of a held share', 'only looked up at Stripe', 'at the moment of its release'):
     assert t in a['cardJob'], t
-for t in ('0 or less', 'paid to that company outside Movera'):
-    assert t in a['open'], t
-assert a['zones'].startswith('OPEN (owner)') and 'approvedBank' in d['paysNothing']
+assert 'FOR UPDATE' in a['race'] and 'is not called back' in a['race'] and '0 or less' in a['open'] and 'nextPayoutAt is null' in a['payoutDay']
+for t in ('none =', 'statement_missing =', 'in_review =', 'refused =', 'approved =', 'in the same transaction'):
+    assert t in r['state'], t
+for t in ('bank_not_uploaded', 'bank_details_missing', 'bank_statement_not_clear', 'bank_changed', 'bank_already_decided', 'row lock'):
+    assert t in r['step2'], t
+assert 'counts as clear' in r['step1'] and 'no reviewNote' in r['driverView'] and 'bank_details.view' in r['window'] and 'no-store' in r['window']
+assert 'running week is not in it' in r['waitingPayouts'] and r['noticeTexts']['status'].startswith('PROPOSED')
+for k in ('bank_approved', 'bank_refused'):
+    for part in ('title', 'body'):
+        assert set(r['noticeTexts'][k][part]) == {'sv', 'fr', 'en'} and '{' not in ''.join(r['noticeTexts'][k][part].values())
+g = {k['kind']: k for k in json.load(open('fixtures/notice_groups.json', encoding='utf-8'))['kinds']}
+for k in ('bank_approved', 'bank_refused'):
+    assert g[k]['group'] == 'money' and g[k]['important'] is True, k
 y = yaml.safe_load(open('openapi.yaml', encoding='utf-8'))
-assert 'bank_not_approved' in y['paths']['/admin/payouts/{payoutId}/paid']['post']['description']
+S, P = y['components']['schemas'], y['paths']
+states = ['none', 'statement_missing', 'in_review', 'refused', 'approved']
+for n in ('DriverBankDetails', 'DriverBankDetailsAdmin', 'BankDetailsReveal', 'AdminBankReview', 'BankReviewWindow'):
+    assert S[n]['properties']['state']['enum'] == states, n
+assert S['DriverBankDetails']['properties']['status']['enum'] == ['none', 'saved'] and S['DriverBankDetails']['required'] == ['status']
+assert S['DriverBankDetails']['properties']['waitingPayouts']['items'] == {'$ref': '#/components/schemas/Money'}
+assert S['DocumentStatus']['enum'] == ['missing', 'in_review', 'approved', 'rejected', 'expired'], 'Document.status keeps its values'
+for n in ('Driver', 'Payout', 'Document'):
+    assert S[n]['properties']['bankReview']['allOf'] == [{'$ref': '#/components/schemas/AdminBankReview'}] and 'bankReview' not in S[n].get('required', []), n
+assert S['AdminBankReview']['properties']['statement']['enum'] == ['none', 'in_review', 'clear', 'rejected', 'approved']
+q = S['AdminBankReviewCommand']
+assert {'documentId', 'documentVersion', 'bankId'} <= set(q['properties']) and q['required'] == ['decision']
+assert set(S['DocumentReviewCommand']['properties']['decision']['enum']) == {'approved', 'rejected', 'clear'}
+for path, op in (('/admin/drivers/{driverId}/bank-details/review', 'adminGetBankReview'), ('/admin/bank-reviews', 'adminListBankReviews')):
+    assert P[path]['get']['operationId'] == op and P[path]['get']['x-permission'] == 'documents.approve', path
+item = S['BankReviewPage']['properties']['items']['items']['properties']
+assert set(item) == {'driverId', 'name', 'country', 'state', 'statement', 'waitingSince', 'last4'}, 'never a full number in the list'
+assert S['BankReviewPage']['properties']['counts']['required'] == ['waiting', 'approved', 'notApproved', 'rejected', 'all']
+assert 'bank_not_approved' in P['/admin/payouts/{payoutId}/paid']['post']['description']
 m = open('CONTRACT.md', encoding='utf-8').read()
-assert 'v0.18.332 (' in m and 'bank_not_approved' in m
-print('v0.18.332 money leaves to a driver only while his bank is approved: ok')
+assert 'v0.18.332 (' in m and 'bank_not_approved' in m and 'driverBankDetails.review' in m
+print('v0.18.332 money leaves only while the whole bank is approved: ok')
