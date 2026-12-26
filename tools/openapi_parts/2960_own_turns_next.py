@@ -5,7 +5,7 @@ _OT = C["ownTurns"]
 _VOT = "NEXT (contract.json#ownTurns): "
 _D = S["DispatchDocument"]["properties"]
 assert "ownTurns" not in _D, "DispatchDocument.ownTurns exists before NEXT"
-_D["ownTurns"] = obj({"on": b(_VOT + "true: in the three areas the driver's line and turn steps in GET /routes/driving may come from Movera's own route server; missing or false = off.")},
+_D["ownTurns"] = obj({"on": b(_VOT + "true: in the three areas the driver's line and turn steps in GET /routes/driving may come from Movera's own route server; false = off; missing = on.")},
                      required=("on",), desc=_VOT + _OT["setting"] + " " + _OT["adminSwitch"], addl=False)
 _O = S["OsrmRouteResponse"]["properties"]
 assert "routedBy" not in _O, "OsrmRouteResponse.routedBy exists before NEXT"

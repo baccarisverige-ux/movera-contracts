@@ -43950,18 +43950,22 @@ components:
         ownTurns:
           type: object
           description: 'NEXT (contract.json#ownTurns): DispatchDocument.ownTurns { on } per zone, or per country as the country
-            standard, beside liveTraffic (admin Dispatch > the zone). Missing, or anything but on true, = OFF. A save or publish
-            with ownTurns that is not { on: true | false } is refused (400 invalid_document). A kept key of the dispatch document
-            (configDocs.keptKeys.dispatch): another screen''s save that leaves it out keeps it. No database step for the switch.
-            The admin''s switch beside Live traffic (Google) is NOT part of this text yet: its words and look wait for the
-            owner. Without it the switch has no button and stays OFF.'
+            standard, beside liveTraffic (admin Dispatch > the zone > Rides, the card "Directions for the driver" directly
+            under Live traffic). Missing = ON (the owner 2026-12-26: start on); only { on: false } switches it off. What holds
+            the turns back is the route server''s address: without OWN_ROUTES_URL everything is as before in every zone. A
+            save or publish with ownTurns that is not { on: true | false } is refused (400 invalid_document). A kept key of
+            the dispatch document (configDocs.keptKeys.dispatch): another screen''s save that leaves it out keeps it. No database
+            step for the switch. Admin Dispatch > the zone > Rides: the card "Directions for the driver" directly under "Live
+            traffic (Google)", with the text "Turn right, turn left, roundabouts, in the driver app. Off: only the line on
+            the map, no turns. The price does not change." and one switch (On / Off), on when the document has no ownTurns.
+            Saving Off writes { on: false }.'
           required:
           - 'on'
           properties:
             'on':
               type: boolean
               description: 'NEXT (contract.json#ownTurns): true: in the three areas the driver''s line and turn steps in GET
-                /routes/driving may come from Movera''s own route server; missing or false = off.'
+                /routes/driving may come from Movera''s own route server; false = off; missing = on.'
           additionalProperties: false
       x-server-only: true
       x-ranges:
@@ -44911,9 +44915,9 @@ components:
               description: '[lng, lat] pairs'
       description: 'NEXT (contract.json#ownTurns): Street names are never sent in Arabic letters (French, English or Swedish
         only): in that one function every text of a step a driver could read (name, ref, destinations, exits) that holds a
-        letter outside the Latin script is emptied whole; the step, its maneuver and its distance stay. Latin letters with
-        accents, digits and punctuation are kept; a mixed name is emptied whole. The route server''s kit and the driver app
-        have the same guard; all three stay.'
+        letter outside the Latin script, or an Arabic-Indic digit (U+0660-0669, U+06F0-06F9), is emptied whole; the step,
+        its maneuver and its distance stay. Latin letters with accents, Latin digits and punctuation are kept; a mixed name
+        is emptied whole. The route server''s kit and the driver app have the same guard; all three stay.'
     OsrmRoute:
       type: object
       required:

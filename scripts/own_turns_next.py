@@ -19,6 +19,9 @@ assert 'headingCheck' not in t['notChanged']
 assert '0255' in t['oneMaker'] and 'turn_line' in t['oneMaker']
 assert '500 ms' in t['neverSlower'] and '5 failures' in t['neverSlower'] and '60 s' in t['neverSlower']
 assert 'ownTurns' in c['configDocs']['keptKeys']['dispatch']
+assert 'Missing = ON' in t['setting'] and 'only { on: false }' in t['setting'] and t['settingBefore0_18_NEXT_on'].startswith('DispatchDocument.ownTurns { on }')
+assert 'Arabic-Indic digit' in t['latinNames'] and t['latinNamesBefore0_18_NEXT_digits']
+assert 'off by default' not in t['note']
 lt = c['liveTraffic']
 for k in ('noOsrm', 'note', 'routeSourceRule'):
     old = lt[k + 'Before0_18_NEXT']
@@ -27,6 +30,7 @@ o = yaml.safe_load(open('openapi.yaml', encoding='utf-8'))
 S = o['components']['schemas']
 d = S['DispatchDocument']['properties']['ownTurns']
 assert d['type'] == 'object' and d['required'] == ['on'] and d['additionalProperties'] is False and list(d['properties']) == ['on']
+assert 'missing = on' in d['properties']['on']['description'].lower() and 'missing or false = off' not in d['properties']['on']['description']
 r = S['OsrmRouteResponse']['properties']['routedBy']
 assert r['enum'] == ['google', 'own', 'none'] and 'contract.json#ownTurns' in r['description']
 assert S['OsrmRouteResponse']['properties']['source']['enum'] == ['google', 'stored', 'estimate']
