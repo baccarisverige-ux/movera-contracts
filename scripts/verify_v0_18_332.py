@@ -16,6 +16,8 @@ for t in ('409 conflict, reason bank_not_approved', 'Nothing is written', 'confi
 for t in ('no new claim', 'no release of a held share', 'only looked up at Stripe', 'at the moment of its release'):
     assert t in a['cardJob'], t
 assert 'FOR UPDATE' in a['race'] and 'is not called back' in a['race'] and '0 or less' in a['open'] and 'nextPayoutAt is null' in a['payoutDay'] and 'also in a typed zone' in a['payoutDay'] and 'v0.18.332' in c['bankPayouts']['payoutDay']
+assert 'as the last entry of Driver.requiredDocuments' in r['statementFile'] and 'not needed for the activation' in r['statementFile']
+assert 'The way back' in c['driverBankDetails']['companyDriver'] and "the driver's own weeks only" in c['driverBankDetails']['approvedBank']['whoIsPaid']
 assert 'It does not expire (the owner, 29 October 2026' in r['statementFile'] and 'stored as expired counts as approved, so as clear' in r['statementFile']
 assert 'no new statement is asked for' in r['statementFile'] and 'another documentId or a higher version' in r['statementFile']
 for t in ('none =', 'statement_missing =', 'in_review =', 'refused =', 'approved =', 'in the same transaction'):
