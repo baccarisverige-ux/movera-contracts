@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.334 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.330 note (below).
+
+v0.18.330 (THE FINISH PREVIEW AFTER A CHANGE OF THE RIDE; R13; 2026-12-26; Rule 0; X-Api-Version stays `0.5`; one sentence, nothing new on the wire: no new call, field or reason value; nothing removed or renamed; follows v0.18.328, and v0.18.329 is not used here; Rule 25: the v0.18.328 note moved to CHANGELOG.md word for word): a preview frozen before a later change of the ride, sent as `previewId`, is not used any more, on every ride: **409 conflict, reason `price_changed`**, with a fresh preview, and the trip is not completed; the ride's running timers and the driver's position do not count (the list: contract.json#completePreview.frozen; the wording before is kept as frozenBefore0_18_330). A complete without `previewId` is unchanged.
+
 v0.18.330 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.328 note (below).
 
 v0.18.328 (RELEASE 3: ONE NUMBER FOR ITS WHOLE TEXT; 2026-12-26; Rule 0; X-Api-Version stays `0.5`; a join, no new text of its own; follows v0.18.326; Rule 25: the older notes on top moved to CHANGELOG.md word for word): this number holds v0.18.326 with everything under it, **v0.18.304** (SOS SMS: age of the place), **v0.18.307** (route kept after a change) and **v0.18.295** (the SOS case says driver, car and plate). v0.18.304, v0.18.307 and v0.18.295 are not published by themselves, and v0.18.327 is not used; their notes and checks stay as they are.
