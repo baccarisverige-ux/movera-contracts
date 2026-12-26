@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+NEXT NUMBER, texts follow the language the app shows (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.295 note (below).
+
+v0.18.295 (THE CASE SAYS THE DRIVER, THE CAR AND THE PLATE; row M16; Rule 0; X-Api-Version stays `0.5`; additive, optional; no new call, no admin setting; openapi part 2950; follows v0.18.272; Rule 25: the v0.18.271 note moved to CHANGELOG.md word for word): **Incident.driver { name, car?, plate? }** on GET /admin/incidents, GET /admin/incidents/{incidentId} and the case commands' answers, for every admin who may read the case (a safety admin needs no drivers.read); only when the case has a ride with a driver. car = make, model and colour of the ride's own car as one text. Never a phone number: reveal-contacts stays the one logged way (Q41). Not on the live feed's events. contract.json#caseDriver.
+
 v0.18.328 (join; Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.327 and v0.18.307 notes (below).
 
 v0.18.327 (RELEASE 3: ONE NUMBER FOR ITS WHOLE TEXT; 2026-12-26; Rule 0; X-Api-Version stays `0.5`; a join, no new text of its own, no new call or field; follows v0.18.326; Rule 25: the older notes on top moved to CHANGELOG.md word for word): this number holds v0.18.326 with everything under it, **v0.18.304** (SOS SMS: age of the place) and **v0.18.307** (route kept after a change). They are not published by themselves; their notes and checks stay as they are.
