@@ -2,6 +2,8 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.298 (DRIVER BONUS INSIDE ASSIGN, RADAR GROUP, CANCEL AND REASSIGN; M24, R14; the owner's order of 2026-12-25; Rule 0; X-Api-Version stays `0.5`; additive, optional; no database step; openapi part 2980; Rule 25: the v0.18.271 note moved to CHANGELOG.md word for word): the optional **driverBonus** of these four admin trip actions meets the **same maximum, the same per-trip count and the same second admin** as the Driver bonus button (contract.json#adminApproval.partB.bonusInside). **The action itself never waits**: over the maximum it runs at once **without** the bonus, the bonus waits alone as a money.driver_bonus request, and the 200 answer carries **bonusApproval** (PendingApproval). A waiting cancel / reassign bonus is paid to the driver who lost the trip. A panel that does not send approvalAware gets 409 admin_update_required and nothing moves. Within the maximum: as before.
+
 v0.18.328 (join; Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.327 and v0.18.307 notes (below).
 
 v0.18.327 (RELEASE 3: ONE NUMBER FOR ITS WHOLE TEXT; 2026-12-26; Rule 0; X-Api-Version stays `0.5`; a join, no new text of its own, no new call or field; follows v0.18.326; Rule 25: the older notes on top moved to CHANGELOG.md word for word): this number holds v0.18.326 with everything under it, **v0.18.304** (SOS SMS: age of the place) and **v0.18.307** (route kept after a change). They are not published by themselves; their notes and checks stay as they are.
