@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+Trial join of the language text into the bank text (join; Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.328 note (below).
+
+v0.18.328 (RELEASE 3: ONE NUMBER FOR ITS WHOLE TEXT; 2026-12-26; Rule 0; X-Api-Version stays `0.5`; a join, no new text of its own; follows v0.18.326; Rule 25: the older notes on top moved to CHANGELOG.md word for word): this number holds v0.18.326 with everything under it, **v0.18.304** (SOS SMS: age of the place), **v0.18.307** (route kept after a change) and **v0.18.295** (the SOS case says driver, car and plate). v0.18.304, v0.18.307 and v0.18.295 are not published by themselves, and v0.18.327 is not used; their notes and checks stay as they are.
+
 Join of the bank change pause (join; Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.301 notes (below).
 
 v0.18.332 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.321 note (below).
@@ -23,6 +27,8 @@ v0.18.321 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the 
 v0.18.281 (DRIVER BANK DETAILS TYPED IN THE APP; row L-DRIVER-BANK-IN-APP, contract line 11, owner's order 2026-12-24 14:32; ORDER.md + L's seven points and L's four points before typed, in one version; Rule 0; X-Api-Version stays `0.5`; additive; technical only, no sentence for a person but two PROPOSED ones; openapi part 2790; follows v0.18.272; Rule 25: the v0.18.271 note moved to CHANGELOG.md word for word): `GET` / `PUT /driver/bank-details` (masked back: last4, bankName; save needs the 10-minute sign-in, refused after a recent phone/e-mail change with an alert to the admins and a notice to the old contact, checks IBAN mod-97 / Swedish clearing before storing), `GET /admin/drivers/{driverId}/bank-details` (masked + history + nameDiffers) and `POST …/reveal` (**Super admin, fresh code each time, 10/h, alert, no-store, audited**; shows holdUntil, manualHold, nameDiffers, changedAt). Own tables, NEVER driver_payout_accounts; encrypted with keyId (no key → 503, nothing in the clear); no digit in logs, idempotency rows (keyed hash, HMAC-SHA-256), audit or notices. A change (and a first add with money waiting) starts the bank hold. Per zone `DriverAppConfig.bankDetails.mode` stripe | typed, default **stripe** everywhere, Super admin only, a kept key. **One way only**: a typed zone sends no Connect transfer, also with bankPayouts.on true. **Moves no money, marks nothing paid.** **Another holder name is refused** (400 `holder_name_differs`, nothing stored; a company: its owner's name, else the driver's own); its two sentences are PROPOSED (`refusalTexts`). The other owner questions stay OPEN with the strict default; Tunisia is answered: cash only, refused. contract.json#driverBankDetails.
 
 v0.18.281, v0.18.300 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.271 and v0.18.272 notes (below).
+
+NEXT NUMBER, texts follow the language the app shows (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.295 note (below).
 
 v0.18.328 (join; Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.327 and v0.18.307 notes (below).
 
