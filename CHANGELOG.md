@@ -2,6 +2,12 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.330 (join; Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.329 and v0.18.317 notes (below).
+
+v0.18.329 (SUPPORT CHAT: ONE NUMBER FOR ITS WHOLE TEXT; 2026-12-26; Rule 0; X-Api-Version stays `0.5`; a join, no new text of its own; follows v0.18.328; Rule 25: the older notes on top moved to CHANGELOG.md word for word): this number holds v0.18.328 with everything under it and the support chat: **v0.18.299** (the staff's last words), **v0.18.305** (who joined), **v0.18.306** (the ride and the persons beside a ticket), **v0.18.308** (who opens a conversation, an answer takes it, who had it) and **v0.18.317** (a private note). They are not published by themselves; their notes and checks stay as they are.
+
+v0.18.317 (PRIVATE NOTE ON A SUPPORT CONVERSATION; owner 2026-12-25; Rule 0; X-Api-Version stays `0.5`; additive; admin panel only; openapi part 3170; follows v0.18.306 until the numbers between are merged; Rule 25: the v0.18.272 note moved to CHANGELOG.md word for word): **`POST /admin/tickets/{ticketId}/note { note }`** (**support.reply**, 1-2000 characters) saves a private note for colleagues; the conversation stays as it is (state, holder, times, unread). Who: the rules of a staff reply; a closed one: 409 ticket_closed. **SupportTicket.notes** [{ adminFirstName?, at, text }] on the staff's one-ticket views only, those written with solve too (contract.json#supportDesk.privateNote). The rider and the driver never get a note. Also **SupportTicket.timeZone** and **trip.timeZone** beside zoneId on the staff views: the zone's clock, else the country's (contract.json#supportDesk.timeZone). Apps: nothing. Server: the command and the fields.
+
 v0.18.329 (join; Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.328, v0.18.308, v0.18.306, v0.18.305, v0.18.299 and v0.18.295 notes (below).
 
 v0.18.328 (RELEASE 3: ONE NUMBER FOR ITS WHOLE TEXT; 2026-12-26; Rule 0; X-Api-Version stays `0.5`; a join, no new text of its own; follows v0.18.326; Rule 25: the older notes on top moved to CHANGELOG.md word for word): this number holds v0.18.326 with everything under it, **v0.18.304** (SOS SMS: age of the place), **v0.18.307** (route kept after a change) and **v0.18.295** (the SOS case says driver, car and plate). v0.18.304, v0.18.307 and v0.18.295 are not published by themselves, and v0.18.327 is not used; their notes and checks stay as they are.
