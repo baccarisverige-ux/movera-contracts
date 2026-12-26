@@ -17,6 +17,7 @@ assert 'Before0_18_NEXT' in pa['press'] and 'its at' in pa['press'] and 'stays w
 # Rule 21: the v0.18.304 rule is kept word for word; no new words.
 assert "The press's own GPS" in pa['rule'] and 'exactly as before' in pa['rule']
 assert set(c['sosContactsSms']['texts']['lastKnown']) == {'sv', 'fr', 'en'}
+assert 'DECIDED by the owner' in pa['wordsDecided'] and '26 Dec 2026' in pa['wordsDecided']
 spec = yaml.safe_load(open('openapi.yaml', encoding='utf-8'))
 ip = spec['components']['schemas']['IncidentPosition']
 assert ip['required'] == ['lat', 'lng', 'at'] and set(ip['properties']) == {'lat', 'lng', 'accuracyM', 'at'}, 'nothing new on the wire'
