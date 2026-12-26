@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.327",
+  "version": "0.18.328",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -19092,5 +19092,17 @@
   "textsBefore0_18_304": {
     "note": "v0.18.304: the texts before v0.18.304 (Rule 21).",
     "sosContactsSms.text": "Language: the notice language rule (v0.18.66 noticeLanguage: the driver's own language, else the trip zone's country language, else en). texts.sms with {driver} = the driver's first name, {link} = the position link, {emergency} = the country's first emergency number (emergencyNumbers). Position = the GPS of this driver press (the SOS body), else the car's latest position the server has (driverPosition, kept at case open), else the case's position; never the rider's phone GPS first; {link} = positionLink with {lat} / {lng} (6 decimals); no position at all: texts.noPosition takes the place of 'Position: {link}' (fr 'Position : {link}')."
+  },
+  "caseDriver": {
+    "since": "0.18.295",
+    "rule": "v0.18.295 (additive, optional): Incident.driver { name, car?, plate? } on GET /admin/incidents, GET /admin/incidents/{incidentId} and the answers of the case commands (take, resolve, dismiss, level), for every admin who may read the case: a safety admin needs no drivers.read. Only when the case has a ride (tripId) with a driver (driverId).",
+    "name": "The driver's first and last name.",
+    "car": "The make, model and colour of the ride's car, as one text, e.g. 'Volvo V60, Black'; the car kept on the ride when the driver took it, not a car he chose later.",
+    "plate": "The plate of that same car.",
+    "absent": "No driver when the case has no ride or no driver, when his account is erased, or when he has no name. No car and no plate when the ride no longer holds this driver's car (for example the ride went to another driver): never another car's.",
+    "noPhone": "Never the phone, the e-mail or any other field: the numbers stay behind POST /admin/incidents/{incidentId}/reveal-contacts, logged (owner Q41).",
+    "feed": "Not on the events of GET /admin/incidents/stream: they are stored and, after escalation, go to every signed-in admin. The panel keeps the driver it has, or reads the case.",
+    "scope": "Who may read which case is not changed (incidents.read; a case outside the admin's zones is refused as before).",
+    "oldServers": "An older server sends no driver; the panel then shows the case as before."
   }
 }
