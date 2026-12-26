@@ -10082,7 +10082,15 @@ paths:
         a security boundary: approval still needs documents.approve and is audited. A legal number (licence number, org number;
         a Swedish sole trader''s org number is his personal number, plate) is never in an error text or a log line. The audit
         (fleet.licence_number with source / documentId / reason, document.confirm with type / field) keeps the last 4 characters
-        only. Org numbers keep today''s visibility (admins see them; not widened, not narrowed).'
+        only. Org numbers keep today''s visibility (admins see them; not widened, not narrowed). v0.18.297 (A 2): an approval
+        of a paper that has a file (POST /admin/documents/{documentId}/review { decision: approved } of a document or a renewal,
+        and POST /admin/drivers/{driverId}/bank/review { decision: approved }) counts only for the file this admin opened
+        with GET /admin/documents/{documentId}/file, at its version now; the server keeps each opening in the audit (document.file),
+        so the review body carries nothing new. Never opened by this admin (an opening by another admin does not count, nor
+        one saved before the audit kept the version) = 409 conflict, reason not_opened; the driver sent a newer file after
+        the opening = 409 version_mismatch with the document as projection. In both cases nothing is approved and the admin
+        opens the file and approves again. Reject needs no opening. A paper with no file keeps its rule (reviewNeedsFile,
+        settings.adminCheck).'
       tags:
       - Admin · People
       x-actor:
@@ -13299,7 +13307,15 @@ paths:
         has no endpoint. POST /admin/drivers/{driverId}/bank/review { decision: approved | rejected, note? } (documents.approve)
         → Document: the review of the account''s bank details document (bank_statement: Kontobevis in Sweden, RIB in France),
         like POST /admin/documents/{documentId}/review (no expiry date: the type does not expire by default). No such document
-        uploaded: 404 not_found, reason bank_not_uploaded. Rejecting needs a note (400 invalid_request, reason note_required).'
+        uploaded: 404 not_found, reason bank_not_uploaded. Rejecting needs a note (400 invalid_request, reason note_required).
+        v0.18.297 (A 2): an approval of a paper that has a file (POST /admin/documents/{documentId}/review { decision: approved
+        } of a document or a renewal, and POST /admin/drivers/{driverId}/bank/review { decision: approved }) counts only for
+        the file this admin opened with GET /admin/documents/{documentId}/file, at its version now; the server keeps each
+        opening in the audit (document.file), so the review body carries nothing new. Never opened by this admin (an opening
+        by another admin does not count, nor one saved before the audit kept the version) = 409 conflict, reason not_opened;
+        the driver sent a newer file after the opening = 409 version_mismatch with the document as projection. In both cases
+        nothing is approved and the admin opens the file and approves again. Reject needs no opening. A paper with no file
+        keeps its rule (reviewNeedsFile, settings.adminCheck).'
       tags:
       - Admin · People
       x-actor:
