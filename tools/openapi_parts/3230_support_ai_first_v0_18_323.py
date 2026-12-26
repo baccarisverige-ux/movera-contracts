@@ -40,3 +40,5 @@ op("post", "/admin/support/ai/testers/remove", "adminRemoveSupportAiTester", "Ta
 _AU323 = S["TicketMessage"]["properties"]["auto"]
 _AU323["enum"] = list(_AU323["enum"]) + ["ai", "ai_handed", "emergency"]
 _AU323["description"] += " " + _V323 + _AI["messages"]
+assert "supportAi" not in S["SupportTopics"]["properties"]
+S["SupportTopics"]["properties"]["supportAi"] = obj(OrderedDict([("answersFirst", {"type": "boolean", "enum": [True]}), ("name", s("The name to show, Movera AI assistant."))]), ["answersFirst", "name"], _V323 + _AI["beforeWriting"])

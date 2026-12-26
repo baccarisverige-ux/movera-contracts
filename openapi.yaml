@@ -38011,6 +38011,27 @@ components:
             - account
             - safety
             - other
+        supportAi:
+          type: object
+          description: 'v0.18.323 (contract.json#supportDesk.aiFirst): GET /support/topics (rider / driver, also a paused
+            rider) carries supportAi { answersFirst: true, name } when the AI answers first if this person writes now, so
+            an app can show the AI''s name and robot before the first message; name = words.name. The whole field is absent
+            in every other case: the AI is off for this person or not ready, paused after errors, the money of the day or
+            month is used up, or the person''s own answers of 24 hours are used up; the answer never says which. A read only:
+            it books nothing. It is a hint, SupportTicket.aiState decides after the first message. Two things it cannot know:
+            a message that is too long, or a limit reached in between, goes to a person; and its country is that of the topics
+            (supportDesk.topics), while a conversation about a ride has the ride''s country.'
+          required:
+          - answersFirst
+          - name
+          properties:
+            answersFirst:
+              type: boolean
+              enum:
+              - true
+            name:
+              type: string
+              description: The name to show, Movera AI assistant.
     TicketAssignCommand:
       type: object
       description: v0.18.15.

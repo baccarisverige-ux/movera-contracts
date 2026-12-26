@@ -14,6 +14,8 @@ assert P['/support/tickets/{ticketId}/solved']['post']['x-actor'] == ['rider', '
 assert [list(x['properties']) for x in S['TicketSolvedAnswer']['oneOf']] == [['solved'], ['person']], 'each answer names its question'
 assert 'only a staff member ends it' in A['danger'] and 'system_health:support_ai' in A['down']
 assert S['TicketMessage']['properties']['auto']['enum'][-3:] == ['ai', 'ai_handed', 'emergency']
+H = S['SupportTopics']
+assert list(H['properties']['supportAi']['properties']) == ['answersFirst', 'name'] and 'supportAi' not in H['required'] and 'absent in every other case' in A['beforeWriting']
 for path, method in (('', 'get'), ('', 'put'), ('/testers', 'post'), ('/testers/remove', 'post')):
     call = P['/admin/support/ai' + path][method]
     assert call['x-actor'] == ['admin'] and call['x-permission'] == 'settings.edit', path
