@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# WORKING NAME (account 2, 2026-12-26): the bank's own checks, kept here until the release session gives the bank its
+# number; then this file becomes scripts/verify_v<that number>.py and verify.sh runs it again. Not run by verify.sh now.
 """v0.18.332: money above 0 leaves only while the bank of the one who is paid is approved, in every zone; staff approve the
 statement and the typed details together, in two steps (contract.json#driverBankDetails.approvedBank, .review). The number
 also holds v0.18.321 and v0.18.301. Additive; X-Api-Version 0.5."""
