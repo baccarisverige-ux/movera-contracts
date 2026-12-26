@@ -38154,7 +38154,9 @@ components:
           maxLength: 500
     IncidentPosition:
       type: object
-      description: 'v0.7.0: a phone''s GPS position, measured once (CONTRACT.md §15).'
+      description: 'v0.7.0: a phone''s GPS position, measured once (CONTRACT.md §15). Before0_18_NEXT (contract.json#sosPlaceTime):
+        at = when the phone measured this place, never when it was sent or pressed; no readable measured time = no position;
+        accuracyM = this place''s own width, left out when not known (never 0).'
       required:
       - lat
       - lng
