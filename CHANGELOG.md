@@ -12,6 +12,10 @@ v0.18.320 (THE APPROVALS PAGE; owner 2026-12-25 'Yes show all admins that approv
 
 v0.18.319 (APPROVAL DIRECTION; row L-APPROVAL-NO-DIRECTION, CRITICAL; Rule 0; X-Api-Version stays `0.5`; additive; one optional field; no new call, no admin setting, no database step; openapi part 3190; follows v0.18.272; Rule 25: the v0.18.271 note moved to CHANGELOG.md word for word): a request that waits for a second admin says whether the driver gets the money or loses it: **Approval.moneyDirection** = **added** | **taken**, on money.payout_adjustment, money.driver_pay and trip.adjust (driver pay). The amount stays without a sign. Requests already waiting carry it too (worked out from what they keep); when it cannot be known the field is left out, never guessed. contract.json#adminApproval.moneyDirection.
 
+v0.18.330 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.328 note (below).
+
+v0.18.328 (RELEASE 3: ONE NUMBER FOR ITS WHOLE TEXT; 2026-12-26; Rule 0; X-Api-Version stays `0.5`; a join, no new text of its own; follows v0.18.326; Rule 25: the older notes on top moved to CHANGELOG.md word for word): this number holds v0.18.326 with everything under it, **v0.18.304** (SOS SMS: age of the place), **v0.18.307** (route kept after a change) and **v0.18.295** (the SOS case says driver, car and plate). v0.18.304, v0.18.307 and v0.18.295 are not published by themselves, and v0.18.327 is not used; their notes and checks stay as they are.
+
 v0.18.328 (join; Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.327 and v0.18.307 notes (below).
 
 v0.18.327 (RELEASE 3: ONE NUMBER FOR ITS WHOLE TEXT; 2026-12-26; Rule 0; X-Api-Version stays `0.5`; a join, no new text of its own, no new call or field; follows v0.18.326; Rule 25: the older notes on top moved to CHANGELOG.md word for word): this number holds v0.18.326 with everything under it, **v0.18.304** (SOS SMS: age of the place) and **v0.18.307** (route kept after a change). They are not published by themselves; their notes and checks stay as they are.
