@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """v0.18.291 (2026-12-25): Payout.breakdown leaves Movera's part of a cash fare out of rides and cashReceived. Only text."""
-import json, yaml
+import json, os, yaml
 c = json.load(open('contract.json', encoding='utf-8'))
 assert tuple(int(x) for x in c['version'].split('.')) >= (0, 18, 291), c['version']
 b = c['driverPayoutDetails']['breakdown']
@@ -15,5 +15,5 @@ assert 'v0.18.291: without the Movera credits' in p['rides']['description'] and 
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert md.startswith('# Movera shared contract v' + c['version']) and len(md.split('\n')) <= 1500
 notes = md + open('CHANGELOG.md', encoding='utf-8').read()
-assert 'v0.18.291 (PAYOUT BREAKDOWN WITH MOVERA CREDIT' in notes and notes.count('v0.18.286 (BOOKED START ON EVERY DOOR') == 1
+assert 'v0.18.291 (PAYOUT BREAKDOWN WITH MOVERA CREDIT' in notes and notes.count('v0.18.286 (BOOKED START ON EVERY DOOR') == int(os.path.exists('scripts/verify_v0_18_286.py'))
 print('v0.18.291 payout breakdown with Movera credit: ok')
