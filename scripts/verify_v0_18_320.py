@@ -17,6 +17,8 @@ for k in ('requestedByName', 'decidedByName', 'reason', 'expiresAt', 'closedBy',
 assert A['properties']['closedBy']['enum'] == ['admin', 'changed']
 assert A['properties']['person']['allOf'] == [{'$ref': '#/components/schemas/ApprovalPerson'}] and set(S['ApprovalPerson']['properties']) == {'type', 'id', 'firstName'}
 assert 'trip adjust' in p['details']['person'] and 'decidedAt' in p['list']['refundedAt'] and 'never read from targetId' in p['list']['runPeriod'] and 'never worked out from periodEnd' in p['list']['runPeriod']
+# A bonus given on a cancel or reassign is paid to the driver who lost the trip (partB.bonusInside): the request names him.
+assert 'on a cancel or reassign: the driver who LOST the trip, whoever has it now' in p['details']['person'] and 'earlier requests' in p['details']['person']
 assert set(P['/admin/approvals/{approvalId}']) == {'get'}
 g = P['/admin/approvals/{approvalId}']['get']
 assert g['x-actor'] == ['admin'] and 'requestBody' not in g and {'403', '404'} <= set(g['responses'])
