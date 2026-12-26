@@ -2,6 +2,14 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.327 (join; Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.326, v0.18.322 and v0.18.304 notes (below).
+
+v0.18.326 (RELEASE 2: ONE NUMBER FOR ITS WHOLE TEXT; 2026-12-26; Rule 0; X-Api-Version stays `0.5`; a join, no new text of its own, no new call or field; follows v0.18.294; Rule 25: the v0.18.294 and v0.18.285 notes moved to CHANGELOG.md word for word): this number holds v0.18.294 with everything under it (v0.18.283, v0.18.284, v0.18.285) and **v0.18.322** (old contacts go with the erase). v0.18.322 is not published by itself; its note and its check stay as they are.
+
+v0.18.322 (OLD CONTACTS GO WITH THE ERASE; owner 2026-12-25 "Yes, 30 days"; Rule 0; X-Api-Version stays `0.5`; text only, no call and no field changes; the server's step 0250; follows v0.18.272; the quick reply stays on top of the line; Rule 25: the v0.18.271 note moved to CHANGELOG.md word for word): the erase of an account (contract.json#accountDeletion.erase) also removes the phone numbers and e-mails the person had **before**, and a number typed for a change and never confirmed, in the same run as the current ones; only the person's own rows. What is kept (accountDeletion.kept) is unchanged. Admin, driver and rider: nothing.
+
+v0.18.304 (SOS SMS: AGE OF THE PLACE; SAFETY; Rule 0; X-Api-Version stays `0.5`; words only, nothing new on the wire; no migration; the sentences are PROPOSED, the owner decides them; follows v0.18.294; Rule 21: sosContactsSms.text keeps its old text at its start, the old text in contract.json#textsBefore0_18_304; Rule 25: the v0.18.285 note moved to CHANGELOG.md word for word): the SMS to the driver's emergency contacts says how old the place is when it is a **last known** one, measured more than **120 seconds** before the press (contract.json#sosContactsSms.placeAge, texts.lastKnown): "Last known position ({n} min ago): {link}" in place of "Position: {link}". The press's own place, a fresher place and no place: the text exactly as before.
+
 v0.18.326 (join; Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.294 and v0.18.285 notes (below).
 
 v0.18.294 (AUDIT ROWS SAY THEIR ZONE; row W1-18; Rule 0; X-Api-Version stays `0.5`; additive, optional; technical only, no sentence for a person; no new call, no admin setting; openapi part 2940; follows v0.18.285; Rule 25: the v0.18.283 note moved to CHANGELOG.md word for word): each row of **GET /admin/audit** carries optional **AuditEntry.zoneId**, the one zone the row belongs to; absent for a change of several zones at once or of no zone. Who sees which rows is not changed. contract.json#auditZone.
