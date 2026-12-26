@@ -15,16 +15,18 @@ for t in ('409 conflict, reason bank_not_approved', 'Nothing is written', 'confi
     assert t in a['markPaidByHand'], t
 for t in ('no new claim', 'no release of a held share', 'only looked up at Stripe', 'at the moment of its release'):
     assert t in a['cardJob'], t
-assert 'FOR UPDATE' in a['race'] and 'is not called back' in a['race'] and '0 or less' in a['open'] and 'nextPayoutAt is null' in a['payoutDay']
+assert 'FOR UPDATE' in a['race'] and 'is not called back' in a['race'] and '0 or less' in a['open'] and 'nextPayoutAt is null' in a['payoutDay'] and 'also in a typed zone' in a['payoutDay'] and 'v0.18.332' in c['bankPayouts']['payoutDay']
+assert 'no new statement is asked for' in r['statementFile'] and 'another documentId or a higher version' in r['statementFile']
 for t in ('none =', 'statement_missing =', 'in_review =', 'refused =', 'approved =', 'in the same transaction'):
     assert t in r['state'], t
 for t in ('bank_not_uploaded', 'bank_details_missing', 'bank_statement_not_clear', 'bank_changed', 'bank_already_decided', 'row lock'):
     assert t in r['step2'], t
 assert 'counts as clear' in r['step1'] and 'no reviewNote' in r['driverView'] and 'bank_details.view' in r['window'] and 'no-store' in r['window']
-assert 'running week is not in it' in r['waitingPayouts'] and r['noticeTexts']['status'].startswith('PROPOSED')
-for k in ('bank_approved', 'bank_refused'):
-    for part in ('title', 'body'):
-        assert set(r['noticeTexts'][k][part]) == {'sv', 'fr', 'en'} and '{' not in ''.join(r['noticeTexts'][k][part].values())
+assert 'running week is not in it' in r['waitingPayouts']
+N = r['noticeTexts']
+for k, body in (('bank_approved', ('Godkänt', 'Approuvé', 'Approved')), ('bank_refused', ('Avslaget', 'Refusé', 'Rejected'))):
+    assert N[k] == {'title': {'sv': 'Min bank', 'fr': 'Ma banque', 'en': 'My bank'}, 'body': dict(zip(('sv', 'fr', 'en'), body))}, k
+assert 'only write approve it or refuse it' in N['status']
 g = {k['kind']: k for k in json.load(open('fixtures/notice_groups.json', encoding='utf-8'))['kinds']}
 for k in ('bank_approved', 'bank_refused'):
     assert g[k]['group'] == 'money' and g[k]['important'] is True, k
