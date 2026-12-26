@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.328",
+  "version": "0.18.332",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -19127,7 +19127,7 @@
     "oldServers": "An older server sends no driver; the panel then shows the case as before."
   },
   "driverBankDetails": {
-    "since": "0.18.321",
+    "since": "0.18.332",
     "note": "Row L-DRIVER-BANK-IN-APP (contract line 11; owner's order 2026-12-24 14:32; owner 12:53: 'He needs to add his bank details like before it was in the app. Then in the admin he can see like this.'). The order is plan/reports/driver-bank/ORDER.md (the boss's nine lines) with L's seven points as hard lines (Rules plan/second-account/BANK-DETAILS-CONTRACT-DRAFT.md §9). The driver types his name and Swedish clearing + account, or IBAN (+ BIC), in the app; Movera stores them in its own table, encrypted; the app and the admin see them masked; one Super admin reveals one with a fresh code. Additive; X-Api-Version stays 0.5; nothing removed or renamed. Every owner question stays OPEN (ownerOpen) with the strict default written beside it.",
     "defaults": {
       "mode": "stripe",
@@ -19158,7 +19158,16 @@
     "key": "The numbers and the holder's name are encrypted with a key from the server's environment; each row stores keyId, so a key can be rotated (new saves use the new key, a job re-encrypts old rows, the old key goes after). Only kind, country, last4 and bankName are in the clear. No key at start, or a row whose keyId has no key: a save is 503 unavailable, reason bank_storage_unavailable, nothing stored in the clear; a read answers the clear masked fields; one startup warning (without the key); the admin health page shows bank storage off. The key is never in a backup, the repository or a log; a backup holds only the encrypted value (ownerOpen.q16) (L 6).",
     "noDigits": "No full number and no clearing number anywhere outside the encrypted row and the one reveal answer, also for a GOOD save (L 5): the request body of these paths is never logged; the stored idempotency row keeps a keyed hash of the body (beforeTyped.keyedHash) and the masked answer only; the audit rows keep kind, last4, bankName and changedAt only; the notices carry the new last 4 only; the crash reporter scrubs these paths' bodies; the slow-query log prints no parameters for these tables; a refusal's error body names the reason, never the value.",
     "erase": "The driver's account erase removes the numbers and the holder's name from both tables. A payment proof (payout row, amount, date, the bank's reference, last4 and bankName) is kept for the bookkeeping years without the digits (ownerOpen.q8, q17).",
-    "paysNothing": "This version stores and shows only: it moves no money, marks nothing paid, plans no transfer and touches no payout's status. Paying (by hand from Movera's bank) and marking paid stay the existing steps (ownerOpen.q1, q14).",
+    "paysNothing": "This version stores and shows only: it moves no money, marks nothing paid, plans no transfer and touches no payout's status. Paying (by hand from Movera's bank) and marking paid stay the existing steps (ownerOpen.q1, q14). v0.18.332: still true of these calls; when a payout may leave says approvedBank.",
+    "approvedBank": {
+      "since": "0.18.332",
+      "rule": "Money leaves to a driver only while his bank is approved. No bank can be approved yet in this version (the review of a typed bank comes as its own text), so until then every payout above 0 to a driver waits as it is, with no alert.",
+      "markPaidByHand": "POST /admin/payouts/{payoutId}/paid for a payout above 0 that goes to the driver: 409 conflict, reason bank_not_approved, nothing is written and the driver is told nothing. confirmBankHold does not pass it. It comes after already_paid, run_not_approved and the company stop.",
+      "cardJob": "The card job makes no new claim, no transfer and no release of a held share for it, also when bankPayouts.on is true and the driver's payout account is active; the payout is outside the balance check. A transfer Stripe has already made is still recorded, never sent again (bankPayouts.inFlight).",
+      "open": "Not stopped: a payout of 0 or less, a driver who pays Movera, and a company's payout closed as paid to that company outside Movera.",
+      "zones": "OPEN (owner): every zone, or only a zone whose bankDetails.mode is typed. Until answered: every zone.",
+      "oldAdmins": "An older admin page shows the refusal's message; nothing changes in what it sends."
+    },
     "stripeKept": "Rule 21: the Stripe Connect way stays in the code and in the contract (mode stripe); GET /driver/payout-account and DriverPayoutAccount keep their meaning. In typed mode its texts must not promise a transfer (words: ownerOpen.q10).",
     "oldApps": "Driver apps without these calls (builds 93 to 96) never see them; mode is new in DriverAppConfig and old apps ignore it, so their bank button still opens Stripe.",
     "refusals": "Reasons only, no words in this version: 403 reauth_required; 403 forbidden super_admin_only, invalid_totp_code, totp_not_enrolled; 409 conflict recent_contact_change, company_driver_no_bank, bank_country_not_supported, bank_details_mode_stripe, bank_details_publish_only; 400 invalid_request holder_missing, holder_name_differs, invalid_iban, iban_country_not_supported, invalid_bic, invalid_clearing, invalid_account; 429 rate_limited reveal_limit, sign_in_locked; 503 unavailable bank_storage_unavailable.",

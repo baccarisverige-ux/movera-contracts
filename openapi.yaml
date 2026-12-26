@@ -1,11 +1,11 @@
-# Movera API v0.18.328 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.332 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.328
+  version: 0.18.332
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.328 in this folder; this file must agree with them.
+    v0.18.332 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.328
+  version: 0.18.332
   source: contract.json
 paths:
   /auth/otp/request:
@@ -7259,7 +7259,10 @@ paths:
         have it: without a reason 400 invalid_request, reason reason_required, details ["not_sent"] (so the admin page does
         not say that Stripe refused it); with one the payout is paid and the claim is closed in the same transaction (the
         reason and the closed claim are in the audit), so the card job never sends it after, also when the zone goes on later.
-        A second call is refused as for every paid payout. While the zone is on nothing changes: 409 paid_by_card_transfer.'
+        A second call is refused as for every paid payout. While the zone is on nothing changes: 409 paid_by_card_transfer.
+        v0.18.332 (contract.json#driverBankDetails.approvedBank): POST /admin/payouts/{payoutId}/paid for a payout above 0
+        that goes to the driver: 409 conflict, reason bank_not_approved, nothing is written and the driver is told nothing.
+        confirmBankHold does not pass it. It comes after already_paid, run_not_approved and the company stop.'
       tags:
       - Admin · Money
       x-actor:
@@ -32789,17 +32792,18 @@ paths:
         shows each channel''s state. Texts: ownerOpen.q10. As built until those texts exist: the three notices of payoutHold.bankChange
         go out when a save starts a pause; a first add without a pause sends none (its text speaks of a pause). This version
         stores and shows only: it moves no money, marks nothing paid, plans no transfer and touches no payout''s status. Paying
-        (by hand from Movera''s bank) and marking paid stay the existing steps (ownerOpen.q1, q14). Reasons only, no words
-        in this version: 403 reauth_required; 403 forbidden super_admin_only, invalid_totp_code, totp_not_enrolled; 409 conflict
-        recent_contact_change, company_driver_no_bank, bank_country_not_supported, bank_details_mode_stripe, bank_details_publish_only;
-        400 invalid_request holder_missing, holder_name_differs, invalid_iban, iban_country_not_supported, invalid_bic, invalid_clearing,
-        invalid_account; 429 rate_limited reveal_limit, sign_in_locked; 503 unavailable bank_storage_unavailable. the stored
-        idempotency row''s hash of a save''s body is a KEYED hash, HMAC-SHA-256 with a server key from the environment (not
-        the encryption key; rotated with it), never a plain hash (an account number is too short for one). The same rule for
-        any other stored hash of a bank number. a save refused with recent_contact_change (nothing stored) also sends an alert
-        to the admins on the existing alert channel (the driver, the time, the contact that changed; never a digit) and a
-        notice to the OLD phone and the OLD verified e-mail of the contact that changed (texts: ownerOpen.q10), and writes
-        audit bank_details.save_refused { driverId, reason, at }. At most one alert and one notice per driver per hour.'
+        (by hand from Movera''s bank) and marking paid stay the existing steps (ownerOpen.q1, q14). v0.18.332: still true
+        of these calls; when a payout may leave says approvedBank. Reasons only, no words in this version: 403 reauth_required;
+        403 forbidden super_admin_only, invalid_totp_code, totp_not_enrolled; 409 conflict recent_contact_change, company_driver_no_bank,
+        bank_country_not_supported, bank_details_mode_stripe, bank_details_publish_only; 400 invalid_request holder_missing,
+        holder_name_differs, invalid_iban, iban_country_not_supported, invalid_bic, invalid_clearing, invalid_account; 429
+        rate_limited reveal_limit, sign_in_locked; 503 unavailable bank_storage_unavailable. the stored idempotency row''s
+        hash of a save''s body is a KEYED hash, HMAC-SHA-256 with a server key from the environment (not the encryption key;
+        rotated with it), never a plain hash (an account number is too short for one). The same rule for any other stored
+        hash of a bank number. a save refused with recent_contact_change (nothing stored) also sends an alert to the admins
+        on the existing alert channel (the driver, the time, the contact that changed; never a digit) and a notice to the
+        OLD phone and the OLD verified e-mail of the contact that changed (texts: ownerOpen.q10), and writes audit bank_details.save_refused
+        { driverId, reason, at }. At most one alert and one notice per driver per hour.'
       tags:
       - Driver · Money
       x-actor:

@@ -8,7 +8,7 @@ import json, yaml
 c = json.load(open('contract.json', encoding='utf-8'))
 assert tuple(int(x) for x in c['version'].split('.')) >= (0, 18, 321), c['version']
 d = c['driverBankDetails']
-assert d['since'] == '0.18.321'
+assert d['since'] == '0.18.332'
 for k in ('note', 'mode', 'modeSwitch', 'driverRead', 'driverSave', 'reauth', 'recentContactChange', 'companyDriver', 'countries',
           'checks', 'holderName', 'hold', 'notices', 'adminRead', 'reveal', 'revealLimit', 'store', 'key', 'noDigits',
           'erase', 'paysNothing', 'stripeKept', 'oldApps', 'refusals', 'tests', 'ownerOpen', 'noWords', 'notTouched', 'defaults', 'beforeTyped'):
