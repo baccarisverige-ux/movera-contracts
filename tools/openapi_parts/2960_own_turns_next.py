@@ -18,4 +18,4 @@ _ST["geometry"] = obj({"type": s(const="LineString"), "coordinates": arr(arr(n()
                       desc=_VOT + "the piece of the line this step stands for.")
 S["OsrmStep"]["description"] = _VOT + _OT["latinNames"]
 _N = PATHS["/routes/driving/{coordinates}"]["get"]
-_N["description"] = (_N.get("description", "") + " " + _VOT + " ".join(_OT[k] for k in ("where", "areas", "numbers", "googleAsks", "oneMaker", "guard", "neverSlower"))).strip()
+_N["description"] = (_N.get("description", "") + " " + _VOT + " ".join(_OT[k] for k in ("where", "areas", "numbers", "googleAsks", "oneMaker", "guard", "headingCheck", "neverSlower"))).strip()

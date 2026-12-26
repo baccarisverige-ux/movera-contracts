@@ -11951,10 +11951,16 @@ paths:
         answer of a leg that HAS a line, and written once the address is set, also with the switch off. A leg that began on
         Google''s line stays Google''s, also when the switch goes on in the middle. A leg on the own line can only go to Google''s,
         once, for good: the route server fails or refuses, a point is outside the areas, the switch goes off, or the guard.
-        An answer without a line (none) decides nothing. Where the own line lies farther from Google''s kept line of that
-        leg than Ride Check''s own off-route distance (driver_app_config.rideCheck.offRouteKm, the admin''s existing number;
-        no new number), the answer is the one of before, for good. A fall back always carries a line (the line of before):
-        an answer without a line would leave old steps on the driver''s screen. Never a line of exactly two points with steps.
+        An answer without a line (none) decides nothing. Where the own line lies farther than 200 m from Google''s kept line
+        of that leg (the rider map''s own distance, googleRoadLines.rider: a car more than 200 m from the line is not joined
+        to it; no new number), the answer is the one of before, for good, so the rider never sees the car beside his line
+        because of the own line. A fall back always carries a line (the line of before): an answer without a line would leave
+        old steps on the driver''s screen. Never a line of exactly two points with steps. The "not driving to the rider" check
+        (pickupWaiting.headingCheck): on a leg on the own line it measures the metres left along OUR kept line of that leg
+        (trips.turn_line), with Google''s speed of the leg as before, so a driver who follows the own line is not warned and
+        the rider''s cancel does not become free for that; a driver who does not drive to the rider is warned as before. On
+        a leg on Google''s line, and after a leg on the own line fell back to Google''s, exactly as before (Google''s kept
+        line). When the line it measures along changes, that check starts a new start line and keeps its answer and its clock.
         The ask waits at most 500 ms, then the answer of before. Breaker: after 5 failures in a row the route server is not
         asked for 60 s, then one ask tries again. "No road near this point" (a 4xx answer with a code) is an answer, not a
         failure. A failure is logged without a place, a person, a street name or the address, and never reaches the driver:
