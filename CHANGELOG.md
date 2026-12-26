@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.323 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.308 note (below).
+
+v0.18.308 (WHO OPENS A CONVERSATION, AN ANSWER TAKES IT, WHO HAD IT; support chat; owner 2026-12-25; Rule 0; X-Api-Version stays `0.5`; additive; no new call, no admin setting, no database step; openapi part 3080; follows v0.18.299 and v0.18.305): `supportDesk.access`: a Super admin opens every support conversation; another staff member a free one, his own, and an ended one in which he took part; else **403 `ticket_held_by_other`** with details `holder:<first name>` or `ended`. The list still shows the row, with **`canOpen`** false and without the person's words. Reading never takes; an answer to a free ticket does. Reopen: a Super admin or who took part. `supportDesk.history`: **`history`** (each time a staff member had it, from, until, how it stopped) and **`endedBy`** on the staff views; never for the rider or driver. Five parts: contract, server (branch claude/support-take-lock-history), admin (separate job); driver and rider apps: nothing.
+
 v0.18.317 on v0.18.294 (join; Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.294 and v0.18.285 notes (below).
 
 v0.18.294 (AUDIT ROWS SAY THEIR ZONE; row W1-18; Rule 0; X-Api-Version stays `0.5`; additive, optional; technical only, no sentence for a person; no new call, no admin setting; openapi part 2940; follows v0.18.285; Rule 25: the v0.18.283 note moved to CHANGELOG.md word for word): each row of **GET /admin/audit** carries optional **AuditEntry.zoneId**, the one zone the row belongs to; absent for a change of several zones at once or of no zone. Who sees which rows is not changed. contract.json#auditZone.
