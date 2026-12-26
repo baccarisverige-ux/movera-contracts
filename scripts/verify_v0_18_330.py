@@ -9,7 +9,9 @@ f = c['completePreview']
 assert f['frozen'].startswith(f['frozenBefore0_18_330']) and f['frozenBefore0_18_330'].startswith(f['frozenBefore0_18_99'])
 new = f['frozen'][len(f['frozenBefore0_18_330']):]
 assert new.startswith(' v0.18.330 (R13')
-for t in ('before a later change of the ride', 'route or stops', 'category', 'payment method', 'booked fare', "driver's pay", 'surge', 'extras or quote',
+for t in ('before a later change of the ride', 'route or stops', 'category', 'payment method', 'booked fare', 'surge', 'extras or quote',
+          "an admin's change of the driver's pay, of the charged waiting or of the driver's bonus", 'any other change that prices the ride again',
+          "the ride's running timers and the driver's position do not count", 'a preview stays the price while only they move',
           'sent as previewId', 'also one not paid in the car', '409 conflict, reason price_changed', 'with a fresh preview',
           'the trip is not completed', 'a complete without previewId is unchanged'):
     assert t in new, t
