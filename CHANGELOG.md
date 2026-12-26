@@ -2,6 +2,12 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.333 (join; Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.328 and v0.18.295 notes (below).
+
+v0.18.328 (RELEASE 3: ONE NUMBER FOR ITS WHOLE TEXT; 2026-12-26; Rule 0; X-Api-Version stays `0.5`; a join, no new text of its own; follows v0.18.326; Rule 25: the older notes on top moved to CHANGELOG.md word for word): this number holds v0.18.326 with everything under it, **v0.18.304** (SOS SMS: age of the place), **v0.18.307** (route kept after a change) and **v0.18.295** (the SOS case says driver, car and plate). v0.18.304, v0.18.307 and v0.18.295 are not published by themselves, and v0.18.327 is not used; their notes and checks stay as they are.
+
+v0.18.295 (THE CASE SAYS THE DRIVER, THE CAR AND THE PLATE; row M16; Rule 0; X-Api-Version stays `0.5`; additive, optional; no new call, no admin setting; openapi part 2950; follows v0.18.272; Rule 25: the v0.18.271 note moved to CHANGELOG.md word for word): **Incident.driver { name, car?, plate? }** on GET /admin/incidents, GET /admin/incidents/{incidentId} and the case commands' answers, for every admin who may read the case (a safety admin needs no drivers.read); only when the case has a ride with a driver. car = make, model and colour of the ride's own car as one text. Never a phone number: reveal-contacts stays the one logged way (Q41). Not on the live feed's events. contract.json#caseDriver.
+
 v0.18.286 (join; brought by claude/booked-start-gate b07ad05e; word for word): the v0.18.286 note (below).
 
 v0.18.286 (BOOKED START ON EVERY DOOR; job W1-14, 2026-12-25; Rule 0; X-Api-Version stays `0.5`; only added text: no field, no new call, no new reason, no new sentence for a person, no admin setting, no migration; openapi part 2760; follows v0.18.285; Rule 25: the v0.18.284 note moved to CHANGELOG.md word for word): the generic step `POST /trips/{tripId}/head-to-pickup` of a **booked ride kept for later** (kind scheduled, status accepted, `reservation.held` true) follows the same rule as `POST /driver/reservations/{tripId}/start`: before `scheduledAt` − `onlineBeforeMin` it answers **409 conflict, reason `reservation_too_early`**, with the driver's projection; from then on it is that start, with its other answers (`driver_on_trip`, `driver_not_available`). A live ride and a booked ride not kept for later: unchanged (contract.json#bookLater.driver.start).
