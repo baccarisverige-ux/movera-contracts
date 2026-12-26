@@ -13090,7 +13090,7 @@
         "route": "GET /admin/approvals/{approvalId}",
         "who": "Read only, waiting or finished: exactly who may decide that request (its own permission and zones, as approve and reject), and the admin who asked for it.",
         "errors": "404 not_found, reason approval_not_found; 403 forbidden, reason missing_permission or zone_out_of_scope.",
-        "person": "The person the money is about: the rider of a refund, a refund paid by hand, a fee refund, a no-show reversal or a wallet credit; the driver of a trip adjust, a driver pay change, a bonus, a payout by hand or a payout adjustment. Id and first name only. Absent for a weekly payout run.",
+        "person": "The person the money is about: the rider of a refund, a refund paid by hand, a fee refund, a no-show reversal or a wallet credit; the driver of a trip adjust, a driver pay change, a bonus, a payout by hand or a payout adjustment. Id and first name only. Absent for a weekly payout run. A bonus given on a cancel or reassign: the driver who LOST the trip, whoever has it now (partB.bonusInside), in the list, the details and the earlier requests.",
         "ride": "Only when the request is about one ride: the two addresses (no position), the price, what the rider paid, how, and what was already given back.",
         "payer": "Only for refunds: driver when the reason pick is driver_fault, else movera.",
         "payouts": "Only for a weekly payout run: its payouts (driver's first name, rides, amount, status now) and the total per currency as asked. complete false = the exact payouts are not known (a run asked before v0.18.320 that was not approved); then only the total is.",
