@@ -2,6 +2,12 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+Join of the bank change pause (join; Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.301 notes (below).
+
+v0.18.301 (BANK CHANGE PAUSE: SUPER ADMIN ONLY; R10; Rule 0; X-Api-Version stays `0.5`; additive; technical only, no sentence for a person; no migration; openapi part 3010; follows v0.18.272; Rule 25: the v0.18.271 note moved to CHANGELOG.md word for word): the payout pause after a driver's bank change is made **shorter** (0 included, PUT /admin/payments/bank-change-hold) or **ended early** for one driver (POST /admin/drivers/{driverId}/bank-hold/release) only by a **Super admin** with a **fresh second factor** (totpCode or recoveryCode, adminTwoFactor.freshCode) and a reason, as the bank payouts switch (v0.18.272): another admin gets **403 forbidden, reason super_admin_only**; a missing or wrong code 403 invalid_totp_code, not enrolled 403 totp_not_enrolled, locked 429 sign_in_locked; nothing is saved. The same hours or a longer pause saves as before. Mark as paid is not changed. One audit row each, as before. contract.json#payoutHold.bankChange.whoMayShorten / freshCode / audit; the old texts in textsBefore0_18_301. Also (words only): chat.adminMessage.route says which zone a new ticket of an admin's message gets: the first of the person's zones that the writing admin covers.
+
+v0.18.301 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.271 note (below).
+
 Join of the typed bank details (join; Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.295 and v0.18.300 notes (below).
 
 v0.18.295 (THE CASE SAYS THE DRIVER, THE CAR AND THE PLATE; row M16; Rule 0; X-Api-Version stays `0.5`; additive, optional; no new call, no admin setting; openapi part 2950; follows v0.18.272; Rule 25: the v0.18.271 note moved to CHANGELOG.md word for word): **Incident.driver { name, car?, plate? }** on GET /admin/incidents, GET /admin/incidents/{incidentId} and the case commands' answers, for every admin who may read the case (a safety admin needs no drivers.read); only when the case has a ride with a driver. car = make, model and colour of the ride's own car as one text. Never a phone number: reveal-contacts stays the one logged way (Q41). Not on the live feed's events. contract.json#caseDriver.
