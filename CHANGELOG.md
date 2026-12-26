@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.286 (join; brought by claude/booked-start-gate b07ad05e; word for word): the v0.18.286 note (below).
+
+v0.18.286 (BOOKED START ON EVERY DOOR; job W1-14, 2026-12-25; Rule 0; X-Api-Version stays `0.5`; only added text: no field, no new call, no new reason, no new sentence for a person, no admin setting, no migration; openapi part 2760; follows v0.18.285; Rule 25: the v0.18.284 note moved to CHANGELOG.md word for word): the generic step `POST /trips/{tripId}/head-to-pickup` of a **booked ride kept for later** (kind scheduled, status accepted, `reservation.held` true) follows the same rule as `POST /driver/reservations/{tripId}/start`: before `scheduledAt` − `onlineBeforeMin` it answers **409 conflict, reason `reservation_too_early`**, with the driver's projection; from then on it is that start, with its other answers (`driver_on_trip`, `driver_not_available`). A live ride and a booked ride not kept for later: unchanged (contract.json#bookLater.driver.start).
+
 v0.18.328 (join; Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.327 and v0.18.307 notes (below).
 
 v0.18.327 (RELEASE 3: ONE NUMBER FOR ITS WHOLE TEXT; 2026-12-26; Rule 0; X-Api-Version stays `0.5`; a join, no new text of its own, no new call or field; follows v0.18.326; Rule 25: the older notes on top moved to CHANGELOG.md word for word): this number holds v0.18.326 with everything under it, **v0.18.304** (SOS SMS: age of the place) and **v0.18.307** (route kept after a change). They are not published by themselves; their notes and checks stay as they are.

@@ -3653,6 +3653,10 @@ paths:
           $ref: '#/components/responses/RateLimited'
         '503':
           $ref: '#/components/responses/Unavailable'
+      description: 'v0.18.286 (W1-14; only added): the generic step POST /trips/{tripId}/head-to-pickup of a booked ride kept
+        for later (kind scheduled, status accepted, reservation.held true) follows the same rule as POST /driver/reservations/{tripId}/start:
+        before scheduledAt − onlineBeforeMin it answers 409 conflict, reason reservation_too_early, with the driver''s projection;
+        from then on it is that start. A live ride and a booked ride not kept for later: unchanged.'
   /trips/{tripId}/arrive:
     post:
       operationId: arriveAtPickup
@@ -17984,8 +17988,12 @@ paths:
     post:
       operationId: startReservation
       summary: Start driving to a booked ride's pickup
-      description: v0.18.17. POST /driver/reservations/{tripId}/start → TripProjection (head_to_pickup, accepted → driver_to_pickup),
-        from scheduledAt − onlineBeforeMin of the ride type; earlier → 409 conflict, reason reservation_too_early.
+      description: 'v0.18.17. POST /driver/reservations/{tripId}/start → TripProjection (head_to_pickup, accepted → driver_to_pickup),
+        from scheduledAt − onlineBeforeMin of the ride type; earlier → 409 conflict, reason reservation_too_early. v0.18.286
+        (W1-14; only added): the generic step POST /trips/{tripId}/head-to-pickup of a booked ride kept for later (kind scheduled,
+        status accepted, reservation.held true) follows this same rule: before scheduledAt − onlineBeforeMin it answers 409
+        conflict, reason reservation_too_early, with the driver''s projection; from then on it is this start. A live ride
+        and a booked ride not kept for later: unchanged.'
       tags:
       - Driver · Offers
       x-actor:
