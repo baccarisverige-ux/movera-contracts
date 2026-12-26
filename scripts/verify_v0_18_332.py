@@ -27,6 +27,7 @@ for t in ('bank_not_uploaded', 'bank_details_missing', 'bank_statement_not_clear
     assert t in r['step2'], t
 assert 'counts as clear' in r['step1'] and 'no reviewNote' in r['driverView'] and 'bank_details.view' in r['window'] and 'no-store' in r['window']
 assert 'running week is not in it' in r['waitingPayouts']
+assert "because the driver's own bank is not approved" in c['bankPayouts']['waitingSum'] and "paid to a company does not wait for the driver's bank" in c['bankPayouts']['waitingSum']
 N = r['noticeTexts']
 for k, body in (('bank_approved', ('Godkänt', 'Approuvé', 'Approved')), ('bank_refused', ('Avslaget', 'Refusé', 'Rejected'))):
     assert N[k] == {'title': {'sv': 'Min bank', 'fr': 'Ma banque', 'en': 'My bank'}, 'body': dict(zip(('sv', 'fr', 'en'), body))}, k
