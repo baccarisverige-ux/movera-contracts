@@ -2,6 +2,8 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.324 (RIDER'S NOTIFICATION LIST WITHOUT THE MOMENTS OF A RIDE; owner 2026-12-25; Rule 0; X-Api-Version stays `0.5`; text only: no new call, no new field, no migration, no openapi part; follows v0.18.272 until the numbers between are merged; Rule 25: the v0.18.271 note moved to CHANGELOG.md word for word): for a rider `GET /notifications` and `GET /notifications/unread-counts` leave out the kinds of the moments of a ride (`contract.json#riderTripPush.note` lists them); they are written and pushed as before. Every other kind is listed and counted. A driver's list does not change. The rider app's page has four sections, All / Messages / Receipts / Promotions, made by the app (`contract.json#driverNoticeGroups.rider`).
+
 v0.18.330 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.328 note (below).
 
 v0.18.328 (RELEASE 3: ONE NUMBER FOR ITS WHOLE TEXT; 2026-12-26; Rule 0; X-Api-Version stays `0.5`; a join, no new text of its own; follows v0.18.326; Rule 25: the older notes on top moved to CHANGELOG.md word for word): this number holds v0.18.326 with everything under it, **v0.18.304** (SOS SMS: age of the place), **v0.18.307** (route kept after a change) and **v0.18.295** (the SOS case says driver, car and plate). v0.18.304, v0.18.307 and v0.18.295 are not published by themselves, and v0.18.327 is not used; their notes and checks stay as they are.
