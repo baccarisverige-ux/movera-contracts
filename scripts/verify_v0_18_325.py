@@ -35,6 +35,8 @@ assert m['security'] == [] and m['parameters'] == [] and m['servers'][0]['url'].
 en = st['texts']['en']
 assert all(set(st['texts'][l]) == set(en) and all(st['texts'][l].values()) for l in ('sv', 'fr'))
 assert [en[k] for k in ('stepOnTheWay', 'stepAtPickup', 'stepOnTrip', 'stepArriving', 'notExact', 'stoppedTitle')] == ['On the way', 'At pickup', 'On trip', 'Arriving', 'This is not the exact location', 'The ride stopped here'], 'the words of the approved film'
+assert (st['texts']['sv']['stepAtPickup'], st['texts']['sv']['subAtPickup']) == ('Vid upphämtning', 'Vid upphämtningen'), 'the step is short, the line under the title is not'
+assert 'leaves out texts.notExact' in rp['stopAddress']
 notes = open('CONTRACT.md', encoding='utf-8').read() + open('CHANGELOG.md', encoding='utf-8').read()
 assert 'v0.18.325 (SHARED TRIP PAGE' in notes
 print('v0.18.325 shared trip page, the ride page look, old links keep their promise: ok')
