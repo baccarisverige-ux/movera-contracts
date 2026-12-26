@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.304 on v0.18.294 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.285 note (below).
+
+v0.18.285 (RIDE CHECK: THE REASON AND THE ANSWERS; job W1-1, safety, 2026-12-25; owner Q3 2026-12-11; Rule 0; X-Api-Version stays `0.5`; only added, optional; no admin setting; server database step 0242; openapi part 2750; follows v0.18.284; Rule 25: the v0.18.272 note moved to CHANGELOG.md word for word): (1) both ride-check calls take optional **`details { reasonCode, answers?: [{ questionId, optionId }], note? }`** (safety.rideCheck.details: the two reason lists, the limits 40 / 6 / 40 / 280; an unknown code is stored, never refused; details never make a report fail). (2) **`safety.rideCheck.silentCaseReasons`** = wrong_place, asked_to_leave, car_broke_down, something_else (this one only with a note, `silentCaseNeedsNote`): such an answer opens or joins the trip's one ride_check case without the alarm; **`incidentAnswers`** gains **`reported`**. (3) `Incident.rideCheck` and the rows of GET /admin/ride-checks carry **`reasonCode?`, `answers?`, `note?`**. (4) note is private free text: never in a log, trace, alert or push; only for admins who may read incidents. Both orders are safe: an older server ignores details, an older app sends none. (5) **`RideCheckReceipt.detailsStored?`** is true when details of this check are stored.
+
 v0.18.294 on v0.18.285 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.283 note (below).
 
 v0.18.283 (NAMES OF OWN ZONES FOR EVERY ADMIN; owner 2026-12-25 "Yes, only the names"; Rule 0; X-Api-Version stays `0.5`; additive; no migration; openapi part 2830; follows v0.18.272; Rule 25: the v0.18.271 note moved to CHANGELOG.md word for word): contract.json#zones.ownNames. New `GET /admin/zones/names`, read only, for every signed-in admin whatever the role: `{ zones: [{ zoneId, names { sv, fr, en }, country }] }` of the admin's own zones, open and closed, and no other field. `GET /admin/zones`, the settings, the prices and the outlines keep their permissions.
