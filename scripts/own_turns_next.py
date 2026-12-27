@@ -36,4 +36,12 @@ assert r['enum'] == ['google', 'own', 'none'] and 'contract.json#ownTurns' in r[
 assert S['OsrmRouteResponse']['properties']['source']['enum'] == ['google', 'stored', 'estimate']
 assert 'contract.json#ownTurns' in json.dumps(S['OsrmRoute'], ensure_ascii=False)
 assert 'contract.json#ownTurns' in o['paths']['/routes/driving/{coordinates}']['get']['description']
+# T5: wrong steps are silenced or repaired in the ONE step function; the old steps text is kept.
+T = c['ownTurns']
+w = T['wrongSteps']
+for t in ('silenced', 'arrow and words go', 'join the step before', 'the line stays whole', 'intersections', 'exit number',
+          'cannot be confirmed', 'exit roundabout', 'wrong side', 'bearings', '30 m', '20 degrees', 'never a merge',
+          'unsaid', '45 degrees', 'straighter', 'cut', 'the words the app already has', 'no new words'):
+    assert t in w.lower(), t
+assert T['steps'].startswith(T['stepsBefore0_18_NEXT_wrong']) and 'contract.json#ownTurns.wrongSteps' in T['steps'][len(T['stepsBefore0_18_NEXT_wrong']):]
 print('the turns (own route server, NEXT): ok')

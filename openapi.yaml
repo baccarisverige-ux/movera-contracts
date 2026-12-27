@@ -44989,11 +44989,12 @@ components:
             each { steps[] }. A step: name, distance (metres of its piece), geometry (GeoJSON LineString, [lng, lat]), maneuver
             { type, modifier, exit, location, bearing_before, bearing_after }, driving_side, intersections[] with only classes
             and lanes; ref, destinations and exits only when the route server sent them. No duration, weight or pronunciation.
-            Every step passes through ONE function on the server before it goes out. routes[0].distance and duration stay
-            the answer''s numbers of before: the kept Google numbers of the leg (trips.eta_route, else the booked line) brought
-            forward from the car. The own route server''s time and distance of the way never reach the driver, the rider,
-            the price, the ETA or any table; a step keeps its own distance in metres (the length of that piece of the line)
-            and has no duration. The own line is never written to trips.eta_route.'
+            Every step passes through ONE function on the server before it goes out. Before they go out, the steps of a leg
+            are checked (contract.json#ownTurns.wrongSteps): a few may be silenced, and a step may be cut in two. routes[0].distance
+            and duration stay the answer''s numbers of before: the kept Google numbers of the leg (trips.eta_route, else the
+            booked line) brought forward from the car. The own route server''s time and distance of the way never reach the
+            driver, the rider, the price, the ETA or any table; a step keeps its own distance in metres (the length of that
+            piece of the line) and has no duration. The own line is never written to trips.eta_route.'
     OsrmRouteResponse:
       type: object
       description: OSRM v5 route response passed through from Movera's OSRM; only the documented subset is contract, other
