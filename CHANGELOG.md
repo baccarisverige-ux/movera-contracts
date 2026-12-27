@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.336 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.335 note (below).
+
+v0.18.335 (WRONG PLACE, WRONG PRICE: WHAT A WIDE POSITION MAY DO; row 10 of release list 2; owner 2026-12-26; Rule 0; X-Api-Version stays `0.5`; words only: no new call, field or reason value, nothing removed or renamed; the server's database step is 0234; follows v0.18.334; Rule 25: the v0.18.334 note moved to CHANGELOG.md word for word): `sendAge.widePlace`: a wide position is heard but never replaces the car's place; offers are made from the last good place while it counts, else from the newest position heard in the last 300 s, so a driver with only rough places keeps getting offers. `sendAge.noWidth`: accuracy 0 counts as unknown only for a position that carries `ageAtSendMs`; from an older driver app it counts as before. The replaced wording is kept: `sendAge.widePlaceBefore0_18_335` and `sendAge.noWidthBefore`.
+
 v0.18.335 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.334 note (below).
 
 v0.18.334 (AN SOS PLACE GOES WITH THE TIME IT WAS MEASURED; SAFETY; 2026-12-27; Rule 0; X-Api-Version stays `0.5`; words only: no new call, field or reason value, nothing removed or renamed; no database step; follows v0.18.333; Rule 25: the v0.18.333 note moved to CHANGELOG.md word for word): `IncidentPosition.at` (SOS and Ride Check, rider and driver) is when the phone measured that place, never when it was sent or pressed; a place without a readable measured time is not sent, and an unknown width is left out (`contract.json#sosPlaceTime`). The driver's SOS SMS to the contacts judges the press's own place by its own time too: measured more than 120 seconds before the press it says its age, with the words of v0.18.304, which the owner has decided (`sosContactsSms.placeAge.press`, `.wordsDecided`). The older rule is kept word for word.
