@@ -14,7 +14,7 @@ for t in ('a zone\'s own saved share is served unchanged', 'stored value, else t
     assert t in s, t
 d = ll['defaultOn']
 assert d['since'] == '0.18.338' and d['owner'] == 'Rider + all places on'
-for t in ('only the default', 'own saved', 'no database step', 'X-Api-Version stays 0.5', 'nothing new on the wire'):
+for t in ('only the default', 'own saved', 'No database step', 'X-Api-Version stays 0.5', 'nothing new on the wire'):
     assert t in d['rule'], t
 spec = yaml.safe_load(open('openapi.yaml', encoding='utf-8'))
 share = spec['components']['schemas']['RiderAppConfig']['properties']['liveLocation']['properties']['share']

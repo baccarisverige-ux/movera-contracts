@@ -6,7 +6,8 @@ import json, yaml
 c = json.load(open('contract.json'))
 assert tuple(map(int, c['version'].split('.'))) >= (0, 18, 144), 'version 0.18.144 or later'
 d = c['configDefaults']
-assert d['liveLocationShare'] is False and d['adjustPickupMeters'] == 30 and d['liveLocationSendEverySeconds'] == 8, 'defaults'
+# v0.18.338 (owner 2026-12-27 "Rider + all places on"): the share default is ON (was False from v0.18.144); scripts/verify_v0_18_338.py.
+assert d['liveLocationShare'] is True and d['adjustPickupMeters'] == 30 and d['liveLocationSendEverySeconds'] == 8, 'defaults'
 ll = c['liveLocation']
 for k in ('note', 'owner', 'setting', 'adjustPickup', 'route', 'window', 'relay', 'privacy', 'send', 'driverSide', 'texts', 'load'):
     assert k in ll, 'liveLocation.' + k

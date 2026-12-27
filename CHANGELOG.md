@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.338 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.335 note (below).
+
+v0.18.335 (ONE PAYOUT BY ITS ID FOR THE ADMIN; job A3-2, list 2 row 18; Rule 0; X-Api-Version stays `0.5`; additive; no migration; openapi part 3120; nothing removed or renamed; this number holds the text of v0.18.312 (ONE PAYOUT BY ITS ID FOR THE ADMIN); follows v0.18.334; Rule 25: the v0.18.334 note moved to CHANGELOG.md word for word): contract.json#payoutById. New `GET /admin/payouts/{payoutId}` (finance.read, read only): the same row as in GET /admin/payouts, with the same zone rule. Unknown and outside the admin's zones are the same 404 `payout_not_found`.
+
 v0.18.335 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.334 note (below).
 
 v0.18.334 (AN SOS PLACE GOES WITH THE TIME IT WAS MEASURED; SAFETY; 2026-12-27; Rule 0; X-Api-Version stays `0.5`; words only: no new call, field or reason value, nothing removed or renamed; no database step; follows v0.18.333; Rule 25: the v0.18.333 note moved to CHANGELOG.md word for word): `IncidentPosition.at` (SOS and Ride Check, rider and driver) is when the phone measured that place, never when it was sent or pressed; a place without a readable measured time is not sent, and an unknown width is left out (`contract.json#sosPlaceTime`). The driver's SOS SMS to the contacts judges the press's own place by its own time too: measured more than 120 seconds before the press it says its age, with the words of v0.18.304, which the owner has decided (`sosContactsSms.placeAge.press`, `.wordsDecided`). The older rule is kept word for word.
