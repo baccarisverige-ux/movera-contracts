@@ -31,7 +31,7 @@ for w in ('never an answer', 'does not set firstReplyAt', 'waitingSince', 'suppo
     assert w in A['notAnAnswer'], w
 AM = S['SupportAutoMessage']
 assert AM['required'] == ['id', 'when', 'on', 'text'] and AM['properties']['when']['enum'][:5] == A['when'] and set(AM['properties']['when']['enum'][5:]) <= {'reopened'} and AM['properties']['on']['default'] is False
-assert S['TicketMessage']['properties']['auto']['enum'][:5] == A['when'] and set(S['TicketMessage']['properties']['auto']['enum'][5:]) <= {'reopened', 'support_joined'} and 'auto' not in S['TicketMessage']['required']
+assert S['TicketMessage']['properties']['auto']['enum'][:5] == A['when'] and set(S['TicketMessage']['properties']['auto']['enum'][5:]) <= {'reopened', 'support_joined', 'ai', 'ai_handed', 'emergency'} and 'auto' not in S['TicketMessage']['required']
 assert S['SupportSettings']['required'] == ['country', 'topics'], 'older saves stay valid'
 # A chat that becomes free by itself; only a Super admin changes the time.
 F = SD['autoFree']
@@ -62,7 +62,7 @@ assert 'cannot write on a closed trip' in c['chat']['window'] and 'chat_closed' 
 # A blocked rider's limited session: a closed list; everything else account_suspended.
 R = c['riderModeration']['limitedSession']
 assert R['open'] == ['GET /rider/profile', 'GET /support/topics', 'GET /support/tickets', 'POST /support/tickets', 'GET /support/tickets/{ticketId}',
-                     'POST /support/tickets/{ticketId}/messages', 'POST /support/tickets/{ticketId}/feedback', 'POST /push/devices', 'POST /push/devices/unregister',
+                     'POST /support/tickets/{ticketId}/messages', 'POST /support/tickets/{ticketId}/solved', 'POST /support/tickets/{ticketId}/feedback', 'POST /push/devices', 'POST /push/devices/unregister',
                      'POST /auth/refresh', 'POST /auth/sign-out'], 'exactly these'
 marked = {f'{m.upper()} {p}': op['x-limited-session'] for p, item in P.items() for m, op in item.items() if isinstance(op, dict) and 'x-limited-session' in op}
 assert marked == {**{x: True for x in R['open']}, **{x: 'running-ride' for x in R['runningRide']['open']}}, 'openapi marks the same calls'
