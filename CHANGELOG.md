@@ -2,6 +2,10 @@
 
 Moved from CONTRACT.md (Rule 25: file size); nothing removed. Newer notes stay at the top of CONTRACT.md.
 
+v0.18.337 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.336 note (below).
+
+v0.18.336 (THE TURNS, SERVER SIDE, ASLEEP; list 3; owner 2026-12-26; Rule 0; X-Api-Version stays `0.5`; additive, optional; nothing removed or renamed; the server's database step is 0255 (trips.turn_line); openapi part 2960; follows v0.18.335; Rule 25: the v0.18.335 note moved to CHANGELOG.md word for word): contract.json#ownTurns. In three areas the driver's line and turn steps in `GET /routes/driving/{coordinates}` may come from Movera's own route server, with one switch per zone (`DispatchDocument.ownTurns { on }`, missing = on). It sleeps as long as the server has no address of that route server (`OWN_ROUTES_URL`). New optional answer field `routedBy` (google, own, none). Price, times and the rider's line stay as they are. The replaced wording is kept: `liveTraffic.noteBefore0_18_336`, `noOsrmBefore0_18_336`, `routeSourceRuleBefore0_18_336`.
+
 v0.18.336 (Rule 25: moved from CONTRACT.md word for word, nothing removed): the v0.18.335 note (below).
 
 v0.18.335 (ONE PAYOUT BY ITS ID FOR THE ADMIN; job A3-2, list 2 row 18; Rule 0; X-Api-Version stays `0.5`; additive; no migration; openapi part 3120; nothing removed or renamed; this number holds the text of v0.18.312 (ONE PAYOUT BY ITS ID FOR THE ADMIN); follows v0.18.334; Rule 25: the v0.18.334 note moved to CHANGELOG.md word for word): contract.json#payoutById. New `GET /admin/payouts/{payoutId}` (finance.read, read only): the same row as in GET /admin/payouts, with the same zone rule. Unknown and outside the admin's zones are the same 404 `payout_not_found`.
