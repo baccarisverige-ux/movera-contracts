@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-# WORKING NAME (account 2, 2026-12-26): the bank's own checks, kept here until the release session gives the bank its
-# number; then this file becomes scripts/verify_v<that number>.py and verify.sh runs it again. Not run by verify.sh now.
+# v0.18.339 (2026-12-28, the number the boss session of account 2 gave; the release session may renumber): the bank's
+# own checks, before under the working name verify_bank_Before0_18_NEXT.py. verify.sh runs this file. It also runs the
+# checks of the app language text (scripts/verify_app_language.py), which the same number holds.
 """v0.18.332: money above 0 leaves only while the bank of the one who is paid is approved, in every zone; staff approve the
 statement and the typed details together, in two steps (contract.json#driverBankDetails.approvedBank, .review). The number
 also holds v0.18.321 and v0.18.301. Additive; X-Api-Version 0.5."""
@@ -60,3 +61,5 @@ assert 'bank_not_approved' in P['/admin/payouts/{payoutId}/paid']['post']['descr
 m = open('CONTRACT.md', encoding='utf-8').read()
 assert 'v0.18.332 (' in m and 'bank_not_approved' in m and 'driverBankDetails.review' in m
 print('v0.18.332 money leaves only while the whole bank is approved: ok')
+assert c['version'].split('.')[:2] == ['0', '18'] and len(c['version'].split('.')) == 3  # three parts: servers and apps read three
+import runpy; runpy.run_path('scripts/verify_app_language.py')
