@@ -79,7 +79,7 @@ for grp in g['groups']:
 assert g['labels']['messages']['sv'] == 'Meddelanden' and g['labels']['money']['sv'] == 'Pengar'
 want = {
     'trips': ['reservation_*', 'heading_not_to_rider', 'trip_taken_back', 'next_trip_cancelled', 'driver_trip_update', 'route_change', 'ride_check', 'driver_pay_changed'],
-    'money': ['payout_sent', 'earnings_summary', 'bank_changed'],  # + bank_changed in v0.18.226 (payoutHold.bankChange)
+    'money': ['payout_sent', 'earnings_summary', 'bank_changed', 'bank_approved', 'bank_refused'],  # + bank_changed in v0.18.226 (payoutHold.bankChange)
     'account': ['fleet_*', 'document_*', 'vehicle_*', 'finish_sign_up', 'driver_pay_movera', 'driver_refund_taken', 'signed_in_elsewhere', 'phone_changed', 'email_changed', 'review_warning', 'set_offline'],
     'messages': ['support_reply', 'movera_message'],
 }
