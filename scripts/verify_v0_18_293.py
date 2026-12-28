@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """v0.18.293 (second check of server #507 and admin #535): a refund given back by hand has its own state, given_back. It is
-never told as "sent to the card". Additive; X-Api-Version 0.5; the rider's words are a proposal until the owner says yes."""
+never told as "sent to the card". Additive; X-Api-Version 0.5; the rider's words were a proposal; the owner said yes on 2026-12-25 (v0.18.342 took the proposal line out)."""
 import json, yaml
 c = json.load(open('contract.json', encoding='utf-8'))
 assert tuple(int(x) for x in c['version'].split('.')) >= (0, 18, 293), c['version']
@@ -18,7 +18,8 @@ for part in ('title', 'help'):
         # The money may have gone by Swish, bank, cash or Stripe's dashboard: the words name no place.
         assert not any(w in low for w in ('card', 'kort', 'carte', 'swish', 'bank', 'banque')), (part, lang)
         assert ('{amount}' in words) == (part == 'title'), (part, lang)
-assert 'proposal' in gb['wordsStatus']
+# v0.18.342: the owner said yes to these words (2026-12-25), so the line that called them a proposal is gone.
+assert 'wordsStatus' not in gb
 fee = P['cardRefundFailedAdmin']['feeRows']
 assert 'fee_refund:' in fee and '404' in fee and 'It is given back' in fee
 s = yaml.safe_load(open('openapi.yaml', encoding='utf-8'))['components']['schemas']['RiderCardRefund']
