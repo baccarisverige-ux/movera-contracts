@@ -31,7 +31,9 @@ ws = S['SupportTicket']['properties']['waitingSince']
 assert ws['allOf'] == [{'$ref': '#/components/schemas/Timestamp'}] and 'v0.18.112' in ws['description'], 'SupportTicket.waitingSince'
 assert 'waitingSince' not in S['SupportTicket'].get('required', []), 'waitingSince optional'
 names = {q.get('name') for q in P['/admin/tickets']['get']['parameters'] if 'name' in q}
-assert not ({'sort', 'order', 'orderBy'} & names), 'no new sort query key'
+assert not ({'sort', 'orderBy'} & names), 'no new sort query key'
+# v0.18.299 (supportDesk.staffInbox): `order` is asked for by name; not sent, the order of this version stays.
+assert [q['schema'] for q in P['/admin/tickets']['get']['parameters'] if q.get('name') == 'order'] == [{'type': 'string', 'enum': ['waiting', 'newest'], 'default': 'waiting'}], 'order: waiting is the default'
 t = open('CONTRACT.md', encoding='utf-8').read()
 tc = t + open('CHANGELOG.md', encoding='utf-8').read()  # v0.18.117: the v0.18.109-v0.18.115 notes moved to CHANGELOG.md (Rule 25 size, Rule 21 kept word for word)
 assert t.startswith('# Movera shared contract v' + c['version']) and '\nv0.18.112 (BQ-A04' in tc, 'CONTRACT.md v0.18.112 note'
