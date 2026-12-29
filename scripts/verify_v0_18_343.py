@@ -7,7 +7,20 @@ cp = c['completePreview']
 assert 'price_changed' in cp['cashCount'] and 'with or without previewId' in cp['cashCount'] and 'never booked' in cp['cashCount']
 assert 'may not be below the cash part owed' in cp['unfrozen'] and 'keeps its old rule' in cp['unfrozenBefore0_18_343']
 assert 'payout_below_zero' in c['priceDisplay']['payoutSummary']['markPaidBelowZero'] and 'Driver paid Movera' in c['priceDisplay']['payoutSummary']['markPaidBelowZero']
-assert 'vouchers_not_ready' in c['promotions']['vouchers']['createStopped'] and 'makes no voucher' in c['promotions']['vouchers']['createStopped']
+assert 'vouchers_not_ready' in c['promotions']['vouchers']['createStopped'] and 'REPLACED' in c['promotions']['vouchers']['createStopped']
+# Round 2 (owner 2026-12-29): voucher money rules, netting, Stripe-form zones, first bank baseline, money alerts.
+mr = c['promotions']['vouchers']['moneyRules']
+assert mr['approvalAction'] == 'money.voucher_create' and 'finance.edit' in mr['permission'] and 'zone_out_of_scope' in mr['scope']
+assert mr['maxPerRider']['SEK'] == {'amountMinor': 50000, 'currency': 'SEK'} and mr['secondAdminAbove']['SEK'] == {'amountMinor': 20000, 'currency': 'SEK'}
+assert 'voucher_too_large' in mr['maxPerRiderNote'] and 'own_request' in mr['secondAdminNote'] and 'admin_update_required' in mr['secondAdminNote']
+nt = c['debtModel']['driverOwesNetting']
+assert 'open payouts above 0' in nt['owed'] and 'same transaction' in nt['markPaid'] and 'settledAgainstDebt' in nt['view']
+sz = c['driverBankDetails']['approvedBank']['stripeZone']
+assert 'active' in sz['rule'] and 'keeps its review' in sz['rule'] and 'bankChange' in sz['rule']
+assert 'baseline' in c['payoutHold']['bankChange']['firstBankAppRead']
+ad = c['alertDesk']
+for k in ('cash_short', 'fee_waived', 'payout_missed'):
+    assert ad['kindGroups'][k] == 'money' and ad['serverDetection']['kindDefaults'][k]['level'] == 'important', k
 rc = c['onTrip']['routeChange']
 assert 'ends the change as expired' in rc['acceptAfterFareMoved'] and 'kept on the new price' in rc['acceptAfterFareMoved']
 assert 'starts again at 0' in rc['rebookedPrice']
@@ -29,6 +42,10 @@ assert S['KpiDay']['properties']['cardLosses']['type'] == 'integer' and 'cardLos
 for p, t in (('/trips/{tripId}/complete', 'price_changed'), ('/admin/payouts/{payoutId}/paid', 'payout_below_zero'), ('/admin/vouchers', 'vouchers_not_ready'),
              ('/trips/{tripId}/reschedule', 'cancel-fee minutes'), ('/trips/{tripId}/route-change/accept', 'expired')):
     assert t in P[p]['post']['description'], p
+assert S['Payout']['properties']['settledAgainstDebt']['allOf'] == [{'$ref': '#/components/schemas/Money'}] and 'settledAgainstDebt' not in S['Payout'].get('required', [])
+assert P['/admin/vouchers']['post']['x-permission'] == 'finance.edit' and '202' in P['/admin/vouchers']['post']['responses']
+for v in ('pause', 'resume', 'end'):
+    assert P['/admin/vouchers/{voucherId}/' + v]['post']['x-permission'] == 'finance.edit', v
 head = open('CONTRACT.md', encoding='utf-8').read().split('\n')
 assert head[0] == f"# Movera shared contract v{c['version']}" or tuple(int(x) for x in c['version'].split('.')) > (0, 18, 343)
 print('v0.18.343 ok')

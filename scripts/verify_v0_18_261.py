@@ -22,7 +22,8 @@ for w in ('POST /admin/vouchers/{voucherId}/pause', 'POST /admin/vouchers/{vouch
     assert w in st, w
 for verb, body in (('pause', 'VoucherStepCommand'), ('resume', 'VoucherStepCommand'), ('end', 'VoucherEndCommand')):
     op = P['/admin/vouchers/{voucherId}/' + verb]['post']
-    assert op['x-permission'] == 'riders.promotions.start' and op['x-actor'] == ['admin']
+    # v0.18.343 round 2 (promotions.vouchers.moneyRules.permission): finance.edit, was riders.promotions.start.
+    assert op['x-permission'] == 'finance.edit' and op['x-actor'] == ['admin']
     assert op['requestBody']['content']['application/json']['schema']['$ref'].endswith('/' + body)
     assert any(x.get('$ref', '').endswith('/IdempotencyKey') for x in op['parameters'])
 assert S['VoucherEndCommand']['properties']['reason']['minLength'] == 3 and S['VoucherEndCommand']['properties']['reason']['maxLength'] == 300
