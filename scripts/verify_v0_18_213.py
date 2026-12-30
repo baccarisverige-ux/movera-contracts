@@ -137,7 +137,8 @@ _ROUTES = {
     ('post', '/admin/promotions/{promotionId}/start'): None, ('post', '/admin/promotions/{promotionId}/pause'): None,
     ('post', '/admin/promotions/{promotionId}/end'): None, ('put', '/admin/promotions/{promotionId}/budget'): None,
     ('get', '/admin/promotions/{promotionId}/results'): 'riders.read', ('get', '/admin/promotions/cost'): 'finance.read',
-    ('get', '/admin/vouchers'): 'riders.read', ('post', '/admin/vouchers'): 'riders.promotions',
+    ('get', '/admin/vouchers'): 'riders.read', ('post', '/admin/vouchers'): 'finance.edit',  # v0.18.343 round 2 (promotions.vouchers.moneyRules.permission; was riders.promotions)
+   
     ('get', '/admin/promotions/cards'): 'riders.read', ('post', '/admin/promotions/cards'): 'riders.promotions',
     ('put', '/admin/promotions/cards/{cardId}'): 'riders.promotions',
 }
