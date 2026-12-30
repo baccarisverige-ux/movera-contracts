@@ -17,6 +17,7 @@ assert os_['names'] == {i: i.capitalize() for i in IDS} and 'same in every langu
 assert 'unknown_offer_sound' in os_['driverChoice'] and 'missing = unchanged' in os_['driverChoice'] and 'null = back' in os_['driverChoice']
 assert "the trip zone's CountryRules.driverSound.offerSoundStart" in os_['push'] and 'never sent the key) exactly today' in os_['push'] and "movera is always exactly today's push" in os_['push']
 assert 'marks the driver' in os_['driverChoice']
+assert 'a saved id (movera included) wins' in os_['push'] and 'only when nothing is saved' in os_['push']
 nat = c['driverOffers']['push']['native']
 assert (nat['androidChannel'], nat['soundFile'], nat['iosSound'], nat['androidQuietChannel']) == ('movera_offers', 'movera_offer', 'movera_offer.caf', 'movera_offers_quiet'), 'today unchanged'
 assert list(nat['offerSounds']) == IDS[1:]
