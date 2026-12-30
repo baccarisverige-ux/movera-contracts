@@ -22,6 +22,7 @@ assert '400 invalid_request, reason battery_warn_order' in ds['settings']['check
 assert 'blinks white 3 times' in ds['settings']['fields']['flash'] and 'phone light flashes' in ds['settings']['fields']['flash']
 assert '400 invalid_document' in ds['settings']['check'] and 'no other key' in ds['settings']['check']
 assert 'GET /driver/config' in ds['apps'] and 'always complete' in ds['apps']
+assert 'sends no config_published' in ds['noPush'] and 'next GET /driver/config' in ds['noPush']
 assert 'configDefaults.driverSound' in ds['olderServer'] and 'always wins' in ds['driverChoiceWins']
 assert 'only while flash is on' in ds['settings']['fields']['torch']
 y = yaml.safe_load(open('openapi.yaml', encoding='utf-8'))
@@ -45,7 +46,8 @@ assert S['DriverAppConfig']['properties']['driverSound']['allOf'] == [{'$ref': '
 assert 'driverSound' not in S['DriverAppConfig']['required']
 assert 'driverSound' not in S['RiderAppConfig']['properties'], 'nothing for the rider app'
 assert 'v0.18.346' in y['paths']['/driver/config']['get']['description']
+assert 'sends no config_published' in y['paths']['/driver/config']['get']['description']
 md = open('CONTRACT.md', encoding='utf-8').read()
-assert 'batteryWarnCritical' in md and 'battery_warn_order' in md
+assert 'no stream event' in md and 'batteryWarnCritical' in md and 'battery_warn_order' in md
 assert '`CountryRules.driverSound`' in md and 'Driver sounds (v0.18.346' in md
 print('v0.18.346 ok')
