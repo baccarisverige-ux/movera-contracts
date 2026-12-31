@@ -37,7 +37,7 @@ assert 'blinks white 3 times' in ds['settings']['fields']['flash'] and 'phone li
 assert '400 invalid_document' in ds['settings']['check'] and 'no other key' in ds['settings']['check']
 assert 'GET /driver/config' in ds['apps'] and 'always complete' in ds['apps']
 assert 'sends no config_published' in ds['noPush'] and 'next GET /driver/config' in ds['noPush']
-assert 'configDefaults.driverSound' in ds['olderServer'] and 'always wins' in ds['driverChoiceWins']
+assert 'configDefaults.driverSound' in ds['olderServer'] and 'always wins' in ds['driverChoiceWins'] and 'never stores' not in ds['driverChoiceWins'] and 'stores only the driver' in ds['driverChoiceWins']
 assert 'only while flash is on' in ds['settings']['fields']['torch']
 y = yaml.safe_load(open('openapi.yaml', encoding='utf-8'))
 S = y['components']['schemas']
