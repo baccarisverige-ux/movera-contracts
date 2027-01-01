@@ -44619,14 +44619,13 @@ components:
     CategoryPricing:
       type: object
       description: 'One category''s prices in a zone (admin Pricing; zonePricing.ts CategoryPrice + commission + rider pickup
-        fee). The highest prices: contract.json#pricing.priceMax. v0.18.366 (job TEN OF TEN, owner 2027-01-01, point 5: the
-        server is the only judge): the highest prices of a zone''s or a country standard''s pricing document, by its currency,
-        in minor units. They are the admin Pricing page''s own numbers, there against a typing mistake, and not new ones.
-        An admin''s save, publish or restore with a higher price: 400 invalid_request, reason invalid_document, the message
-        names each field, nothing saved. A higher price that is already live in the zone (or in the standard the zone uses)
-        may stay as it is, so its other prices can still be changed; only a new or changed price above the highest is refused.
-        The server''s own rewrites (a car type archived in every zone) never stop on it. The cleaning fee has its own maximum,
-        cleaningFeeMax.'
+        fee). v0.18.366 (job TEN OF TEN, owner 2027-01-01, point 5: the server is the only judge): the highest prices of a
+        zone''s or a country standard''s pricing document, by its currency, in minor units. They are the admin Pricing page''s
+        own numbers, there against a typing mistake, and not new ones. An admin''s save, publish or restore with a higher
+        price: 400 invalid_request, reason invalid_document, the message names each field, nothing saved. A higher price that
+        is already live in the zone (or in the standard the zone uses) may stay as it is, so its other prices can still be
+        changed; only a new or changed price above the highest is refused. The server''s own rewrites (a car type archived
+        in every zone) never stop on it. The cleaning fee has its own maximum, cleaningFeeMax. The numbers: contract.json#pricing.priceMax.'
       required:
       - enabled
       - base
@@ -44771,25 +44770,11 @@ components:
               maximum: 72
               default: 24
               description: Hours after the ride's end the driver may ask.
-      description: 'The highest prices: contract.json#pricing.priceMax. v0.18.366 (job TEN OF TEN, owner 2027-01-01, point
-        5: the server is the only judge): the highest prices of a zone''s or a country standard''s pricing document, by its
-        currency, in minor units. They are the admin Pricing page''s own numbers, there against a typing mistake, and not
-        new ones. An admin''s save, publish or restore with a higher price: 400 invalid_request, reason invalid_document,
-        the message names each field, nothing saved. A higher price that is already live in the zone (or in the standard the
-        zone uses) may stay as it is, so its other prices can still be changed; only a new or changed price above the highest
-        is refused. The server''s own rewrites (a car type archived in every zone) never stop on it. The cleaning fee has
-        its own maximum, cleaningFeeMax.'
+      description: 'v0.18.366: the highest prices, and when a higher one is refused: contract.json#pricing.priceMax.'
     FixedRoute:
       type: object
       description: 'A fixed price between two admin-named places: replaces base + distance + time; no surge, minimum or maximum.
-        The highest prices: contract.json#pricing.priceMax. v0.18.366 (job TEN OF TEN, owner 2027-01-01, point 5: the server
-        is the only judge): the highest prices of a zone''s or a country standard''s pricing document, by its currency, in
-        minor units. They are the admin Pricing page''s own numbers, there against a typing mistake, and not new ones. An
-        admin''s save, publish or restore with a higher price: 400 invalid_request, reason invalid_document, the message names
-        each field, nothing saved. A higher price that is already live in the zone (or in the standard the zone uses) may
-        stay as it is, so its other prices can still be changed; only a new or changed price above the highest is refused.
-        The server''s own rewrites (a car type archived in every zone) never stop on it. The cleaning fee has its own maximum,
-        cleaningFeeMax.'
+        v0.18.366: the highest prices, and when a higher one is refused: contract.json#pricing.priceMax.'
       required:
       - id
       - from
