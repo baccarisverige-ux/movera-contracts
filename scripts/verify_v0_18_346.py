@@ -66,7 +66,7 @@ assert 'driverSound' not in S['RiderAppConfig']['properties'], 'nothing for the 
 assert 'v0.18.346' in y['paths']['/driver/config']['get']['description']
 assert 'sends no config_published' in y['paths']['/driver/config']['get']['description']
 md = open('CONTRACT.md', encoding='utf-8').read()
-top = md.split('\n')[2]
+top = next(line for line in md.split('\n') if line.startswith('v0.18.346 ('))  # its own note, also under a newer one
 assert 'no database step' not in top and 'database step 0258' in top and 'never stores it' not in top
 assert 'never stores' not in d['description'] and 'stores only the driver' in d['description']
 assert 'offerSoundStart' in md and 'offerSoundId' in md and 'tripVoice' in md and 'voiceId' not in md and 'no stream event' in md and 'batteryWarnCritical' in md and 'battery_warn_order' in md
