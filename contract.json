@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.353",
+  "version": "0.18.354",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -1605,7 +1605,7 @@
       "rider-waiting steps: the on steps not skipped, sorted by afterMin (stable), each fires at afterMin × 60 s from search start if not after the search end; TripProjection.searchStep shows the latest. alert_admin: Live alert, offers go on. keep_waiting: the rider answers POST /trips/{tripId}/keep-waiting: wait → search end += extraMin × 60 and a busy step not fired yet moves to no earlier than the new end; stop → the normal free rider cancel; no answer → the search goes on (owner decision 24). busy: the search ends at that moment.",
       "DispatchControl: paused stops new offers in running searches too (open ones run out); the waiting steps and the search end keep running. A forced mode applies to new searches only; forcing a mode that is off is 400 invalid_request (reason mode_off).",
       "a free driver holds at most 1 open Exclusive; a driver with a rider at most exclusiveWhileDriving.count; a driver already holding one is skipped and does not count toward exclusive.drivers. Radar deliveries follow §3.3.",
-      "a driver cancel that sends the trip back to searching starts a new search (t = 0, new steps); the driver who cancelled stays in asked.",
+      "a driver cancel that sends the trip back to searching starts a new search (t = 0, new steps); the driver who cancelled stays in asked. v0.18.354 (job TEN OF TEN, owner 2027-01-01): when a trip loses its driver before boarding (his cancel, an admin reassign or unassign, a take-back, a give-back), the next driver's pay is the ride's pay as it stands at that moment (upgrade, route change and raises included); the first driver's pickup pay, staff's change of his pay and his waiting money are not carried over, and the rider's price holds no waiting money of a driver who is gone.",
       "score inputs: acceptance and cancel rates over the last 30 days, rating as shown, fallbacks when there is no data; idleMin = minutes since the driver last became free or came online; favourites score 0 until the server has the data."
     ],
     "control": {
