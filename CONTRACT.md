@@ -1,4 +1,6 @@
-# Movera shared contract v0.18.354
+# Movera shared contract v0.18.356
+
+v0.18.356 (A LATE PAYMENT MESSAGE NEVER UNDOES A NEWER STATE, words only; job TEN OF TEN, the owner's order of 2027-01-01; Rule 0; X-Api-Version stays `0.5`; no new field, call, status, reason, setting or text, nothing removed or renamed, no database step; working number, the real number is set at merge time by the release order; follows v0.18.354, 0.18.355 is held for another job; Rule 25: two paragraphs of §7 joined, no word changed): `contract.json#stripeFees.webhook` and `contract.json#cardPayments.cardRefundFailed` say that Stripe's messages can come late and in the wrong order, and that a word that would undo a newer state is believed only after Stripe's present state is read. The apps and the admin page change nothing.
 
 v0.18.354 (THE NEXT DRIVER'S PAY AFTER A DRIVER CHANGE, words only; job TEN OF TEN, the owner's order of 2027-01-01; Rule 0; X-Api-Version stays `0.5`; no new field, call, status, reason, setting or text, nothing removed or renamed, no database step; working number, the real number is set at merge time by the release order; follows v0.18.353; Rule 25: two paragraphs of §3 joined, no word changed): `contract.json#dispatch.rules` says what a ride is worth to the next driver when it loses its driver before boarding: the next driver's pay is the ride's pay as it stands at that moment (upgrade, route change and raises included); the first driver's pickup pay, staff's change of his pay and his waiting money are not carried over, and the rider's price holds no waiting money of a driver who is gone. The apps and the admin change nothing.
 
@@ -558,9 +560,7 @@ Allowed values (the admin's checks, `contract.json#dispatch.ranges`): Radar driv
 
 ## 7. API surface (summary; full detail in `openapi.yaml`)
 
-Auth and devices (rider and driver, §8): `POST /auth/otp/request`, `POST /auth/otp/verify`, `POST /auth/provider`, `POST /auth/refresh`, `POST /auth/sign-out`, `POST /push/devices`, `POST /push/devices/unregister`.
-
-Rider: `POST /quotes`, `POST /trips`, `GET /trips/{id}`, `PATCH /trips/{id}` (route/payment), `POST /trips/{id}/route-quote`, `POST /trips/{id}/cancel`, `POST /trips/{id}/cancel-reason`, `POST /trips/{id}/end-early`, `GET /trips/{id}/events`, `GET /trips/{id}/pin`, `POST /trips/{id}/rating`, `GET /rider/trips?cursor`, `GET /rider/trips/active`, `GET /rider/config`, payments (`/payment-methods`, `/payments`, `/wallet`), `/rider/profile`, `/rider/places`, `/notifications`, `/trips/{id}/messages`, `/support/tickets`.
+Auth and devices (rider and driver, §8): `POST /auth/otp/request`, `POST /auth/otp/verify`, `POST /auth/provider`, `POST /auth/refresh`, `POST /auth/sign-out`, `POST /push/devices`, `POST /push/devices/unregister`. Rider: `POST /quotes`, `POST /trips`, `GET /trips/{id}`, `PATCH /trips/{id}` (route/payment), `POST /trips/{id}/route-quote`, `POST /trips/{id}/cancel`, `POST /trips/{id}/cancel-reason`, `POST /trips/{id}/end-early`, `GET /trips/{id}/events`, `GET /trips/{id}/pin`, `POST /trips/{id}/rating`, `GET /rider/trips?cursor`, `GET /rider/trips/active`, `GET /rider/config`, payments (`/payment-methods`, `/payments`, `/wallet`), `/rider/profile`, `/rider/places`, `/notifications`, `/trips/{id}/messages`, `/support/tickets`.
 
 Driver: `POST /driver/availability`, `POST /driver/location`, `GET /driver/offers`, `GET /driver/offers/stream`, `POST /offers/{id}/accept|decline`, `POST /trips/{id}/{head-to-pickup|arrive|board|start|complete|cancel|no-show}`, `POST /trips/{id}/pin/verify`, `GET /driver/reservations`, `GET /driver/config`, `GET /driver/earnings`, `/driver/profile`, `/driver/vehicles`, `/driver/documents`, `/driver/payouts`, `POST /trips/{id}/rating`.
 
