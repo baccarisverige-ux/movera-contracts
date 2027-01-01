@@ -44625,8 +44625,11 @@ components:
         own numbers, there against a typing mistake, and not new ones. An admin''s save, publish or restore with a higher
         price: 400 invalid_request, reason invalid_document, the message names each field, nothing saved. A higher price that
         is already live in the zone (or in the standard the zone uses) may stay as it is, so its other prices can still be
-        changed; only a new or changed price above the highest is refused. The server''s own rewrites (a car type archived
-        in every zone) never stop on it. The cleaning fee has its own maximum, cleaningFeeMax. The numbers: contract.json#pricing.priceMax.'
+        changed; only a new or changed price above the highest is refused; a fixed route counts as live only as the same route
+        (id, from, to, places, car type, price), and as often as it is live. Every price of the document is in the document''s
+        own currency, also one that is already live: else the same 400 invalid_document. The server''s own rewrites (a car
+        type archived in every zone) never stop on it. The cleaning fee has its own maximum, cleaningFeeMax. The numbers:
+        contract.json#pricing.priceMax.'
       required:
       - enabled
       - base
