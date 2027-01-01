@@ -1,11 +1,11 @@
-# Movera API v0.18.357 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
+# Movera API v0.18.358 — generated from contract.json (+ CONTRACT.md §7). PROPOSED; no backend exists.
 openapi: 3.1.0
 info:
   title: Movera API
-  version: 0.18.357
+  version: 0.18.358
   description: '**Proposed contract — no backend exists yet.** One future backend serves the Rider (Flutter), Driver (Flutter)
     and Admin (React/TS) apps. Source of truth for names, enums, transitions, realtime and errors is `contract.json` + `CONTRACT.md`
-    v0.18.357 in this folder; this file must agree with them.
+    v0.18.358 in this folder; this file must agree with them.
 
 
     Wire rules: ids match `^[A-Za-z0-9_-]{1,64}$`; times are RFC 3339 UTC with `Z`; durations are integer seconds; money is
@@ -84,7 +84,7 @@ tags:
 - name: Admin · Finance
 x-contract:
   name: movera
-  version: 0.18.357
+  version: 0.18.358
   source: contract.json
 paths:
   /auth/otp/request:
@@ -15423,7 +15423,8 @@ paths:
         with version + 1; every title and text needs sv, fr and en (text up to 20000 characters). An admin with a zone in
         that country, or a Super admin, may edit it. LegalCompany { companyName?, orgNumber?, address?, supportEmail?, supportPhone?
         }, filled by the admin. In the texts a placeholder {companyName} … is replaced by the admin''s value; a paragraph
-        whose placeholder has no value is left out, so nothing empty or made up is shown.'
+        whose placeholder has no value is left out, so nothing empty or made up is shown. v0.18.358 (legal.publishExpected):
+        with expectedVersion the publish is refused with 409 version_mismatch when that version is no longer the newest.'
       tags:
       - Admin · Config
       x-actor:
@@ -52841,6 +52842,15 @@ components:
           $ref: '#/components/schemas/LegalCompany'
         reaccept:
           type: boolean
+        expectedVersion:
+          type: integer
+          minimum: 0
+          description: 'v0.18.358 (job TEN OF TEN, owner 2027-01-01): POST /admin/legal/{country}/publish takes the optional
+            expectedVersion: the version the text was made from (0 = the built-in drafts). When it is not the country''s newest
+            version at the write, nothing is published and nothing is audited: 409 version_mismatch, with the live LegalVersion
+            as projection. Two publishes made from the same version: the first goes live, the second is refused. Without expectedVersion
+            the publish works as before (an older admin page). Each country has its own versions. The server never merges
+            two texts.'
     LegalAcceptCommand:
       type: object
       description: 'v0.18.5: POST /account/legal/accept { country, version } (rider, driver) → 204; version must be the live
