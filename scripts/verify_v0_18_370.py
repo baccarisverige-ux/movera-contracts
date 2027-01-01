@@ -11,7 +11,7 @@ assert field['allOf'][0] == {'$ref': '#/components/schemas/Money'} and field['al
 assert d['required'] == ['expectedVersion', 'reasonCode'], 'optional: an older app leaves it out'
 assert 'shownFee' not in json.dumps(y['components']['schemas']['AdminCancelCommand']), 'the rider only'
 rule = c['priceDisplay']['cancelPreview']['shownFee']
-for words in ('v0.18.370', 'optional shownFee', '409 conflict, reason cancel_fee_changed', 'Nothing is cancelled and nothing is charged', 'The same or a lower fee', 'Without shownFee (older apps) the cancel works as before', 'No tolerance'):
+for words in ('v0.18.370', 'optional shownFee', '409 conflict, reason cancel_fee_changed', 'Nothing is cancelled and nothing is charged', 'The same or a lower fee', 'Without shownFee (older apps) the cancel works as before', 'No tolerance', 'In this refusal only, cancelPreview.feeNow and kind are always sent', 'every other projection keeps its rule'):
     assert words in rule, words
 assert 'conflict' in c['errors']['codes'] and 'cancel_fee_changed' in c['errors']['reason']
 for path in ('/trips/{tripId}/cancel', '/rides/{rideId}/cancel'):
