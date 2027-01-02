@@ -1,6 +1,6 @@
 {
   "contract": "movera",
-  "version": "0.18.354",
+  "version": "0.18.355",
   "note": "Canonical cross-app contract for Rider, Driver and Admin. Frontend-only today; a future single backend implements it. Every app ships an identical copy under contracts/ and runs contract tests against it.",
   "wire": {
     "ids": {
@@ -1491,6 +1491,77 @@
       "maxMinor": {
         "SEK": 200000,
         "EUR": 15000
+      }
+    },
+    "priceMax": {
+      "note": "v0.18.355 (job TEN OF TEN, owner 2027-01-01, point 5: the server is the only judge): the highest prices of a zone's or a country standard's pricing document, by its currency, in minor units. They are the admin Pricing page's own numbers, there against a typing mistake, and not new ones. An admin's save, publish or restore with a higher price: 400 invalid_request, reason invalid_document, the message names each field, nothing saved. A higher price that is already live in the zone (or in the standard the zone uses) may stay as it is, so its other prices can still be changed; only a new or changed price above the highest is refused; a fixed route counts as live only as the same route (id, from, to, places, car type, price), and as often as it is live. Every price of the document is in the document's own currency, also one that is already live: else the same 400 invalid_document. The server's own rewrites (a car type archived in every zone) never stop on it. The cleaning fee has its own maximum, cleaningFeeMax.",
+      "maxMinor": {
+        "SEK": {
+          "categories": {
+            "base": 100000,
+            "perKm": 10000,
+            "perMin": 5000,
+            "stopWaitPerMin": 5000,
+            "extraStopFee": 50000,
+            "childSeatFee": 50000,
+            "minimum": 200000,
+            "maximum": 5000000,
+            "waiting": {
+              "perMin": 5000,
+              "noShowFee": 100000
+            }
+          },
+          "fees": {
+            "airportPickup": 100000,
+            "airportDropoff": 100000,
+            "reservationFee": 100000
+          },
+          "fixedRoute": 2000000
+        },
+        "EUR": {
+          "categories": {
+            "base": 9500,
+            "perKm": 950,
+            "perMin": 475,
+            "stopWaitPerMin": 475,
+            "extraStopFee": 4750,
+            "childSeatFee": 4750,
+            "minimum": 19000,
+            "maximum": 475000,
+            "waiting": {
+              "perMin": 475,
+              "noShowFee": 9500
+            }
+          },
+          "fees": {
+            "airportPickup": 9500,
+            "airportDropoff": 9500,
+            "reservationFee": 9500
+          },
+          "fixedRoute": 190000
+        },
+        "TND": {
+          "categories": {
+            "base": 300000,
+            "perKm": 30000,
+            "perMin": 15000,
+            "stopWaitPerMin": 15000,
+            "extraStopFee": 150000,
+            "childSeatFee": 150000,
+            "minimum": 600000,
+            "maximum": 15000000,
+            "waiting": {
+              "perMin": 15000,
+              "noShowFee": 300000
+            }
+          },
+          "fees": {
+            "airportPickup": 300000,
+            "airportDropoff": 300000,
+            "reservationFee": 300000
+          },
+          "fixedRoute": 6000000
+        }
       }
     },
     "fixedRoutePlaces": "v0.18.343 (money check of 2026-12-29; additive; X-Api-Version stays 0.5): a fixed route is the server's own choice: it applies when the ride's pickup lies inside the route's fromPlace and its drop-off inside its toPlace (each a point lat, lng with radiusMeters 50 to 5000; distance on the earth's surface). The rider no longer chooses it: an id the app sends (fixedRouteId) is ignored for the price. A route without both places is never applied. The admin names the places on a map (a design job; the owner sees the picture first)."
