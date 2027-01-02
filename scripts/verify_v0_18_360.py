@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v0.18.360 (job TEN OF TEN, owner 2027-01-01): Cancel free (keep-waiting, answer stop) is refused when a cancel fee would
 apply, and never charges one. Words only; X-Api-Version 0.5."""
-import json, yaml
+import json, re, yaml
 c = json.load(open('contract.json', encoding='utf-8'))
 y = yaml.safe_load(open('openapi.yaml', encoding='utf-8'))
 assert tuple(int(x) for x in c['version'].split('.')) >= (0, 18, 360), c['version']
@@ -18,4 +18,14 @@ assert set(y['components']['schemas']['KeepWaitingCommand']['properties']) == {'
 md = open('CONTRACT.md', encoding='utf-8').read()
 assert 'v0.18.360 (' in md and 'contract.json#cancelFreeAnyTime.keepWaitingStop' in md
 assert 'no fee: no driver accepted); v0.18.360: when a cancel fee would apply' in md
+# What settle speaks for: every road named takes the key, and the three null roads have a GET to read again.
+K = c['settleRequestKey']
+named = re.findall(r'(DELETE|PATCH|POST|PUT) (/admin/[^,. ]+)', K['onlyFor'])
+assert len(named) == 14 and K['neverRan'].endswith('(onlyFor).') and K['ran'].endswith('(answerNull).')
+takes = lambda op: any(p.get('$ref', '').endswith('/IdempotencyKey') for p in op['parameters'])
+assert all(takes(y['paths'][p][m.lower()]) for m, p in named)
+nulls = re.findall(r'PUT (/admin/[^,. ]+)', K['answerNull'])
+assert len(nulls) == 3 and all('get' in y['paths'][p] and takes(y['paths'][p]['put']) and ('PUT', p) not in named for p in nulls)
+d = y['paths']['/admin/request-keys/settle']['post']['description']
+assert K['onlyFor'] in d and K['answerNull'] in d
 print('v0.18.360 ok')
