@@ -1690,7 +1690,7 @@
       "a round with nobody in range moves on at once (no time passes).",
       "steps used up before the search end (owner decision 22, approved as \"Radar every 15 s at the widest area, and Exclusive to any driver not yet asked\"): the search never goes silent. Each repeat round at the widest step is: when exclusive.on and a driver in range has not been asked on Exclusive in this search (newly free drivers count), an Exclusive offer to the best such driver for exclusive.seconds; otherwise, when radar.on, a Radar round to the top radar.drivers in range for radar.seconds; otherwise wait radar.seconds (exclusive.seconds when Radar is off) and look again. Rounds go on until the search end.",
       "search end = min(radius.maxWaitMin, the first on busy step) measured from search start (t = 0, when the trip enters searching). No new offer starts at or after the end; Offer.expiresAt = min(sentAt + seconds, search end). At the end the trip takes system expire (expired) unless a driver accepted.",
-      "rider-waiting steps: the on steps not skipped, sorted by afterMin (stable), each fires at afterMin × 60 s from search start if not after the search end; TripProjection.searchStep shows the latest. alert_admin: Live alert, offers go on. keep_waiting: the rider answers POST /trips/{tripId}/keep-waiting: wait → search end += extraMin × 60 and a busy step not fired yet moves to no earlier than the new end; stop → the normal free rider cancel; no answer → the search goes on (owner decision 24). busy: the search ends at that moment.",
+      "rider-waiting steps: the on steps not skipped, sorted by afterMin (stable), each fires at afterMin × 60 s from search start if not after the search end; TripProjection.searchStep shows the latest. alert_admin: Live alert, offers go on. keep_waiting: the rider answers POST /trips/{tripId}/keep-waiting: wait → search end += extraMin × 60 and a busy step not fired yet moves to no earlier than the new end; stop → the normal free rider cancel (v0.18.360: when a cancel fee would apply (a booked ride inside its fee time), the answer stop is refused with 409 cancel_fee_changed and the rider cancels through POST /trips/{tripId}/cancel, which shows the fee; nothing is cancelled or charged); no answer → the search goes on (owner decision 24). busy: the search ends at that moment.",
       "DispatchControl: paused stops new offers in running searches too (open ones run out); the waiting steps and the search end keep running. A forced mode applies to new searches only; forcing a mode that is off is 400 invalid_request (reason mode_off).",
       "a free driver holds at most 1 open Exclusive; a driver with a rider at most exclusiveWhileDriving.count; a driver already holding one is skipped and does not count toward exclusive.drivers. Radar deliveries follow §3.3.",
       "a driver cancel that sends the trip back to searching starts a new search (t = 0, new steps); the driver who cancelled stays in asked.",
@@ -19981,5 +19981,25 @@
     "reportsZones": "A report on a ride outside the admin's zones is not listed; the part then has outsideZones true.",
     "rating": "average and count are the person's stored rating. spread counts the shown ratings by whole stars 1 to 5; a rating an admin hid is not counted. reviews are the ratings with words, newest first, with the ride and the reviewer's first name.",
     "log": "Each read writes one row in the audit log before the answer is sent: support.ticket_context_viewed or support.ticket_reports_viewed, with the ticket, its zone, the ids of the ride and persons and the names of the parts, never their content; ride.safetyCases, ride.rideChecks and reports.safety are named only when they were shown. If the row cannot be written, nothing is answered."
+  },
+  "settleRequestKey": {
+    "since": "0.18.359",
+    "note": "v0.18.359 (job TEN OF TEN; Rule 0; X-Api-Version stays 0.5; additive; no migration; openapi part 3590): when the answer of a command did not arrive, the admin page asks the server what became of it before it sends anything new.",
+    "route": "POST /admin/request-keys/settle",
+    "who": "Any signed-in admin, no permission id, for the own keys only: a key is bound to the admin who sent it, so the key of another admin is answered as one the server never saw, and that other admin's key stays as it is.",
+    "body": "{ key, sentAgoMs }: key = the Idempotency-Key of the earlier request (16 to 128 characters, else 400 idempotency_key_invalid); sentAgoMs = how long ago the page sent it, in whole milliseconds, 0 or more: the page's clock now minus the page's clock then, so a clock that is wrong does not matter. Never a clock time. A sentAgoMs that is missing, negative or no whole number is answered too_old, never refused.",
+    "outcomes": [
+      "ran",
+      "never_ran",
+      "let_go",
+      "too_old"
+    ],
+    "ran": "The request ran and is stored: status and answer are its first answer as it was sent (answer null when it had no body). Nothing runs again. A 202 pending_approval is also ran: the request waits for a second admin.",
+    "neverRan": "The request never ran, and now never will: the server takes the key in the same transaction, so that request arriving later is 409 conflict, reason idempotency_key_reused. A request that was refused, or that failed, also never ran: only 2xx answers are kept.",
+    "letGo": "This key was settled as never_ran before; nothing changes.",
+    "tooOld": "The server keeps a key for 24 hours after its request. One that is not there and whose sentAgoMs is more than 23 hours (82800000) may have been swept, so the server cannot say: nothing is written and the key is not taken. A key that is still there is answered ran or let_go, whatever its age.",
+    "waits": "A request that is still running with this key is waited for, as every repeat of a key is: ran when it goes through, never_ran when it does not.",
+    "repeat": "No Idempotency-Key of its own. Asking again is safe and never has a second effect: ran stays ran with the same answer, never_ran is let_go from the second time on.",
+    "audit": "One admin audit row per ran, never_ran or let_go: action admin.request_key.settled, target request_key / the key, detail { outcome, method?, route? } (the first request's, for ran); never the stored answer. too_old writes nothing."
   }
 }
