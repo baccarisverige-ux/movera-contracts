@@ -22232,22 +22232,25 @@ paths:
         reason no_stripe_payment; a payment of this fee that is refund_pending or refunded already is 409 version_mismatch,
         reason fee_payment_changed. Nothing is refunded in either case. Not named: the payment is chosen as before 0.18.362,
         among the fee''s payments that are succeeded: a paidTwice payment first, then the oldest; with none succeeded it is
-        409 no_stripe_payment. This choice without a name ends with the next number: an admin page names the payment. The
-        version_mismatch answer carries no projection: the admin page reads the list again. The limit of adminApproval counts
-        the amount of this payment. v0.18.226 (contract.json#adminApproval): Counted actions (0.18.226): POST /admin/trips/{tripId}/refund
-        (action trip.refund), POST /admin/refunds/{refundId}/paid (refund.paid: a Swish / bank refund paid by hand), POST
-        /admin/riders/{riderId}/fees/{tripId}/stripe-refund (rider.fee_stripe_refund). Every other admin action runs at once
-        as before. Part B (owner 2026-12-17, see partB): also rider wallet credit, a payout made by hand, the weekly payout
-        run, payout adjustments, a trip''s driver pay change (trip.adjust and driver-pay), a driver bonus on a trip and a
-        no-show reversal that gives the fee back. The amount compared is the money that leaves Movera in that currency, and
-        for a trip refund the TOTAL on that trip: refunds already made + requests still waiting for a second admin + this
-        one, so splitting never beats the maximum (100 + 100 over 150 → the second waits). A refund paid by hand compares
-        the trip''s refunds total; a fee refund compares the fee payment''s amount + its waiting requests. When no other admin
-        could approve (no other ACTIVE admin with that right covering the zone; the staging test admin ADMIN_TEST_EMAIL never
-        counts), the requester sends secondFactor { totpCode | recoveryCode } in the same call: right → the action runs at
-        once, audited <action>.self_approved_2fa; no code → 403 forbidden reason second_factor_required; not set up → 403
-        reason totp_not_enrolled (''Set up two-step sign-in to approve amounts over the limit.''); wrong → 403 invalid_totp_code
-        (counted for the sign-in lock). While another admin could approve, a code is not enough: the request waits.'
+        409 no_stripe_payment. Named or not, the payment is chosen once per call: when it was given back, or another amount
+        of it would go back, before this call had its turn (two calls at the same moment), the answer is 409 version_mismatch,
+        reason fee_payment_changed, and nothing is refunded. The choice without a name ends with the next number: an admin
+        page names the payment. The version_mismatch answer carries no projection: the admin page reads the list again. The
+        limit of adminApproval counts the amount of this payment. v0.18.226 (contract.json#adminApproval): Counted actions
+        (0.18.226): POST /admin/trips/{tripId}/refund (action trip.refund), POST /admin/refunds/{refundId}/paid (refund.paid:
+        a Swish / bank refund paid by hand), POST /admin/riders/{riderId}/fees/{tripId}/stripe-refund (rider.fee_stripe_refund).
+        Every other admin action runs at once as before. Part B (owner 2026-12-17, see partB): also rider wallet credit, a
+        payout made by hand, the weekly payout run, payout adjustments, a trip''s driver pay change (trip.adjust and driver-pay),
+        a driver bonus on a trip and a no-show reversal that gives the fee back. The amount compared is the money that leaves
+        Movera in that currency, and for a trip refund the TOTAL on that trip: refunds already made + requests still waiting
+        for a second admin + this one, so splitting never beats the maximum (100 + 100 over 150 → the second waits). A refund
+        paid by hand compares the trip''s refunds total; a fee refund compares the fee payment''s amount + its waiting requests.
+        When no other admin could approve (no other ACTIVE admin with that right covering the zone; the staging test admin
+        ADMIN_TEST_EMAIL never counts), the requester sends secondFactor { totpCode | recoveryCode } in the same call: right
+        → the action runs at once, audited <action>.self_approved_2fa; no code → 403 forbidden reason second_factor_required;
+        not set up → 403 reason totp_not_enrolled (''Set up two-step sign-in to approve amounts over the limit.''); wrong
+        → 403 invalid_totp_code (counted for the sign-in lock). While another admin could approve, a code is not enough: the
+        request waits.'
       tags:
       - Admin · People
       x-actor:
